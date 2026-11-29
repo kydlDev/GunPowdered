@@ -20,12 +20,14 @@
 - FAQ and README describe the gamepad controls.
 
 ### Testing
-- Unit tests: 891 passed. Integration tests: 54 passed.
+- Unit tests: 891 passed.
+- Integration tests: 54 passed.
 - Property-based tests (FsCheck, included in the unit tests above): 3 property checks with generated inputs.
 - Coverage of the testable code: 99.7%. Mutation testing (Stryker): 92.1% of the mutants are caught by the tests.
 - Performance benchmarks (BenchmarkDotNet): 97.
 - Static analysis (SonarQube): no Medium or High issues.
-- In game with DrakesTestLab: the full suite of 165 tests per run (137 game tests and 28 visual tests), run 3 times in a row on the release build, all green (the release requirement).
+- TestLab tests (in game with DrakesTestLab): the full suite of 165 tests per run, run 3 times in a row on the release build, all green (the release requirement).
+- Visual tests: 28 (screenshots of icons and views, looked at in the test run).
 
 ## 1.0.1
 
