@@ -27,6 +27,14 @@ namespace GunPowdered.Features.MobileCannon.Domain
         /// <summary>Wheel notches from the game's scroll value (one notch per sign; 0 when it did not move).</summary>
         internal static int Notches(float scroll) => scroll > 0.001f ? 1 : scroll < -0.001f ? -1 : 0;
 
+        /// <summary>D-200: crank notches from the gamepad D-pad this frame (up = +1 like the wheel up, down = -1, both or neither = 0).</summary>
+        internal static int PadNotches(bool up, bool down)
+        {
+            int notches = up == down ? 0 : up ? 1 : -1;
+            if (RuleLog.Due("MobileCannonAimRules.PadNotches", 2d)) RuleLog.Every("MobileCannonAimRules.PadNotches", 2d, $"MobileCannonAimRules.PadNotches(up={up}, down={down}): returns {notches}");
+            return notches;
+        }
+
         /// <summary>The crank's turn in degrees for a pitch.</summary>
         internal static float CrankAngle(float pitch) => pitch * CrankDegreesPerPitch;
 

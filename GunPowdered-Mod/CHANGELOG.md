@@ -2,16 +2,30 @@
 
 ## 1.0.2
 
-- Changed: GunPowdered no longer needs Jotunn. Items, pieces, deposits, skills, the musket's key hints and the version check on servers now come from KydlCore 1.2.0 (which this version requires). Saved skill levels, items and placed pieces carry over unchanged.
-- Changed: the buildable pieces (Leaching Station, Powder Mill, extensions, Rain Barrel, cannon pieces) now appear in the Hammer's KY-Items category together with the other KydlDev pieces.
-- Fixed: the musket's bullet is made even when the game's iron bolt cannot be found at game start (a start error reported "the musket cannot fire"); the bolt is looked up again when the musket is first fired.
+### New
+- Gamepad support
+  - Musket: Aim uses the game's secondary attack button and Reload the game's Use button (only while you are not pointing at something to interact with); both are settings (`[Musket] Aim Gamepad Button` / `Reload Gamepad Button`, a game button name). Fire and Block are as before. The musket's key hints show the gamepad glyphs.
+  - Mobile Cannon crank: look at the crank and press D-pad up / down to turn it, one notch per press (held = repeat); the game gets no D-pad press while you look at the crank.
+  - Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
 
-- New: the musket works with a gamepad. Aim uses the game's secondary attack button and Reload the game's Use button (only while you are not pointing at something to interact with); both are settings (`[Musket] Aim Gamepad Button` / `Reload Gamepad Button`, a game button name). Fire and Block are as before. The musket's key hints show the gamepad glyphs.
-- Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
+### Changed
+- GunPowdered no longer needs Jotunn. Items, pieces, deposits, skills, the musket's key hints and the version check on servers now come from KydlCore 1.2.0 (which this version requires). Saved skill levels, items and placed pieces carry over unchanged.
+- The buildable pieces (Leaching Station, Powder Mill, extensions, Rain Barrel, cannon pieces) now appear in the Hammer's KY-Items category together with the other KydlDev pieces.
+
+### Fixed
+- The musket's bullet is made even when the game's iron bolt cannot be found at game start (a start error reported "the musket cannot fire"); the bolt is looked up again when the musket is first fired.
+- The name of a GunPowdered skill showed as `skill_-<number>` when the skill went up a level (fixed in KydlCore 1.2.0).
+
+### Docs
+- FAQ and README describe the gamepad controls.
 
 ### Testing
-- Built and unit / integration tested against the 1.0.31 game files.
-- Not tested in game yet.
+- Unit tests: 891 passed. Integration tests: 54 passed.
+- Property-based tests (FsCheck, included in the unit tests above): 3 property checks with generated inputs.
+- Coverage of the testable code: 99.7%. Mutation testing (Stryker): 92.1% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 97.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 165 tests per run (137 game tests and 28 visual tests), run 3 times in a row on the release build, all green (the release requirement).
 
 ## 1.0.1
 

@@ -1,0 +1,195 @@
+{
+  "name": "mobilecannon-crank-pad",
+  "description": "D-200 (user 2026-11-28): the Mobile Cannon crank on a gamepad - while the player looks at the crank, D-pad up / down turn it one notch per press and the game's buttons on the same D-pad control (hotbar use, forsaken power) read as not pressed (KydlCore KyPadMask); not looked at = the D-pad is the game's again and the crank does not turn. Not tested with a real controller.",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GunPowdered.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "GunPowdered.arenaGround",
+        "contains": "ground flat"
+      },
+      "timeout": 45
+    },
+    {
+      "do": "hook",
+      "name": "GunPowdered.mobileCannonPlace",
+      "args": {
+        "metres": 4
+      },
+      "contains": "placed at",
+      "label": "build one in front"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "GunPowdered.mobileCannonPitch",
+      "contains": "pitch 0.0 deg",
+      "label": "starts level"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padMaskBlocks",
+      "args": {
+        "name": "JoyHotbarUse"
+      },
+      "expect": false,
+      "label": "not looked at: the game keeps its hotbar-use button"
+    },
+    {
+      "do": "hook",
+      "name": "GunPowdered.crankPadHover",
+      "args": {
+        "on": 1
+      },
+      "contains": "crank looked at"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "hook",
+      "name": "kc.padMask",
+      "contains": "JoyDPadUp=on",
+      "label": "looked at: D-pad up is claimed"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padMaskBlocks",
+      "args": {
+        "name": "JoyHotbarUse"
+      },
+      "expect": true,
+      "label": "the game's hotbar-use (same D-pad control) reads as not pressed"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padMaskBlocks",
+      "args": {
+        "name": "JoyDPadDown"
+      },
+      "expect": true,
+      "label": "D-pad down (the crank's other button) reads as not pressed"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padMaskBlocks",
+      "args": {
+        "name": "JoyHotbarLeft"
+      },
+      "expect": false,
+      "label": "D-pad left stays the game's"
+    },
+    {
+      "do": "pressKey",
+      "button": "JoyDPadUp",
+      "frames": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "GunPowdered.mobileCannonPitch",
+      "contains": "pitch 1.0 deg",
+      "label": "D-pad up: one notch up"
+    },
+    {
+      "do": "pressKey",
+      "button": "JoyDPadDown",
+      "frames": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "pressKey",
+      "button": "JoyDPadDown",
+      "frames": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "GunPowdered.mobileCannonPitch",
+      "contains": "pitch -1.0 deg",
+      "label": "D-pad down twice: two notches down"
+    },
+    {
+      "do": "hook",
+      "name": "GunPowdered.crankPadHover",
+      "args": {
+        "on": 0
+      },
+      "contains": "crank not looked at"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "hook",
+      "name": "kc.padMask",
+      "contains": "JoyDPadUp=off",
+      "label": "looked away: the claim is off"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padMaskBlocks",
+      "args": {
+        "name": "JoyHotbarUse"
+      },
+      "expect": false,
+      "label": "looked away: hotbar-use is the game's again"
+    },
+    {
+      "do": "pressKey",
+      "button": "JoyDPadUp",
+      "frames": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "GunPowdered.mobileCannonPitch",
+      "contains": "pitch -1.0 deg",
+      "label": "looked away: D-pad up does not turn the crank"
+    },
+    {
+      "do": "hook",
+      "name": "GunPowdered.mobileCannonRemove",
+      "contains": "removed"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GunPowdered"
+    }
+  ]
+}

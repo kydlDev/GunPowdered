@@ -24,6 +24,15 @@ namespace GunPowdered.Tests.Unit
             Assert.That(MobileCannonAimRules.Notches(scroll), Is.EqualTo(expected));
         }
 
+        [TestCase(true, false, 1)]
+        [TestCase(false, true, -1)]
+        [TestCase(true, true, 0)]
+        [TestCase(false, false, 0)]
+        public void PadNotches_UpRaises_DownLowers_BothOrNeitherNothing(bool up, bool down, int expected)
+        {
+            Assert.That(MobileCannonAimRules.PadNotches(up, down), Is.EqualTo(expected));
+        }
+
         [Test]
         public void CrankAndScrew_FollowThePitch()
         {
