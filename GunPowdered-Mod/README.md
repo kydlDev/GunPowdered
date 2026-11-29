@@ -95,9 +95,11 @@ All pieces and items are listed in the KY-Items viewer (grid or list view).
 | General | Enable Mod | true | Switches the whole mod on / off while playing |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
 | General | Enable Grenades / Cannons / Musket / Explosive Arrows / Dynamite | true | Switches one weapon type on / off (both cannons share one) |
+| General | Enable Guano / Water / Saltpeter / Sulfur / Gunpowder | true | Switches one resource or product on / off |
 | Musket | Reload Key | R | Key that reloads the musket |
 | Musket | Aim Key | Mouse2 (mouse wheel click) | Raises the lowered musket to the shoulder |
-| General | KY-Items View | Grid | KY-Items viewer: grid or list |
+| Musket | Aim Gamepad Button | SecondaryAttack | Gamepad: the game button that raises the musket (SecondaryAttack, Use, Hide, Sit, Crouch, Jump, Run, Inventory or None) |
+| Musket | Reload Gamepad Button | Use | Gamepad: the game button that reloads the musket (same list; Use reloads only while you do not look at something to interact with) |
 
 Edits to the file are picked up while the game runs.
 

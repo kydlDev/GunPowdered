@@ -1,0 +1,3 @@
+Can I use a gamepad with the Iron Musket and the Mobile Cannon?
+
+Yes. Musket: the game's secondary attack button raises it to the shoulder (Aim) and the game's Use button reloads it (only while you are not looking at something you can use); fire and block are as before. Both buttons are settings (`[Musket] Aim Gamepad Button` and `Reload Gamepad Button`, a game button name; None = no gamepad button). Mobile Cannon: look at the crank and press D-pad up or down to turn it, one notch per press (held = repeat); the game gets no D-pad press while you look at the crank. Controller support is offered, but it has not been tested with a real controller yet.
