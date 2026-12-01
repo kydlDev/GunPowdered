@@ -3,13 +3,193 @@
   "description": "The Spiked Grenade recipe in the game is the approved one (D-047: Workbench level 3, 3 Gunpowder + 2 Obsidian + 2 Stone + 1 Resin makes 5) and every item and piece of the mod is listed in KydlCore's KY-Items registry, which the item viewer shows",
   "timeout": 60,
   "steps": [
-    { "do": "hook", "name": "GunPowdered.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "wait", "until": { "check": "hook", "name": "GunPowdered.arenaGround", "contains": "ground flat" }, "timeout": 45 },
-    { "do": "hook", "name": "GunPowdered.recipeOf", "args": { "prefab": "GP_SpikedGrenade" }, "expect": "piece_workbench level 3, makes 5, enabled True: GP_Gunpowder x3, Obsidian x2, Stone x2, Resin x1", "label": "the grenade recipe in the game" },
-    { "do": "hook", "name": "GunPowdered.kyItemsListed", "contains": "all ", "label": "every item, piece, ingredient and deposit of the mod is in the KY-Items list" },
-    { "do": "hook", "name": "GunPowdered.kyMaterialsListed", "contains": "all ", "label": "the ingredients and deposits are KyKind.Material (the Materials tab)" },
-    { "do": "cleanArena" }
+    {
+      "do": "hook",
+      "name": "GunPowdered.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "GunPowdered.arenaGround",
+        "contains": "ground flat"
+      },
+      "timeout": 45
+    },
+    {
+      "do": "hook",
+      "name": "GunPowdered.recipeOf",
+      "args": {
+        "prefab": "GP_SpikedGrenade"
+      },
+      "expect": "piece_workbench level 3, makes 5, enabled True: GP_Gunpowder x3, Obsidian x2, Stone x2, Resin x1",
+      "label": "the grenade recipe in the game"
+    },
+    {
+      "do": "hook",
+      "name": "GunPowdered.kyItemsListed",
+      "contains": "all ",
+      "label": "every item, piece, ingredient and deposit of the mod is in the KY-Items list"
+    },
+    {
+      "do": "hook",
+      "name": "GunPowdered.kyMaterialsListed",
+      "contains": "all ",
+      "label": "the ingredients and deposits are KyKind.Material (the Materials tab)"
+    },
+    {
+      "do": "hook",
+      "name": "kc.itemsLook",
+      "args": {
+        "mod": "com.kydldev.GunPowdered"
+      },
+      "regex": "^entries [1-9][0-9]*, names bad 0, descriptions bad 0, icons bad 0, icons shared 0$",
+      "label": "every item and piece: a real name and description (no [key]) and an icon of its own"
+    },
+    {
+      "do": "hook",
+      "name": "kc.pickupFor",
+      "args": {
+        "mod": "com.kydldev.GunPowdered"
+      },
+      "regex": "^nocost off, picked up [1-9]",
+      "label": "nocost off; the ingredients, stations and a Hammer are spawned and picked up like a player does"
+    },
+    {
+      "do": "hook",
+      "name": "kc.unlockPopups",
+      "regex": ".*",
+      "label": "popup slots right after the pickup (logged)"
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 1 s after the pickup"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 3 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 6 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 9 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 12 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 16 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 20 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 24 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 29 s"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "popup shot at about 34 s"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "kc.popupsIdle",
+        "args": {},
+        "expect": true
+      },
+      "timeout": 120
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "after the last unlock popup has disappeared (queue empty, no popup on screen)"
+    },
+    {
+      "do": "hook",
+      "name": "kc.itemsKnown",
+      "args": {
+        "mod": "com.kydldev.GunPowdered"
+      },
+      "regex": "^known ([0-9]+) of \\1$",
+      "label": "every item and piece a player can learn is known after the pickup (the game learned it with its popup)"
+    },
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" }, { "check": "noErrors", "source": "GunPowdered" } ]
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GunPowdered"
+    }
+  ]
 }
