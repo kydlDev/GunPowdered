@@ -69,12 +69,12 @@ public class ManifestTests
     }
 
     [Test]
-    public void Manifest_Dependencies_UseFormatAndContainBepInExButNotJotunn()
+    public void Manifest_Dependencies_UseFormatAndContainBepInExAndKydlDevOnly()
     {
         var deps = Dependencies();
         foreach (var d in deps) Assert.That(DependencyFormat.IsMatch(d), Is.True, "bad dependency string: " + d);
         Assert.That(deps.Any(d => d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) >= 0), Is.True);
-        Assert.That(deps.Any(d => d.IndexOf("Jotunn", StringComparison.OrdinalIgnoreCase) >= 0), Is.False, "KydlCore 1.2.0 replaces Jotunn: the mod must not depend on it");
+        Assert.That(deps.Where(d => d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) < 0 && !d.StartsWith("KydlDev-", StringComparison.OrdinalIgnoreCase)), Is.Empty, "D-181: only BepInEx and KydlDev mods as dependencies");
     }
 
     /// The KydlCore version asked for by the plugin attribute: [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "x.y.z")] (or the GUID text).
@@ -108,12 +108,10 @@ public class ManifestTests
     }
 
     [Test]
-    public void Plugin_HasNoJotunnDependencyOrReference()
+    public void Plugin_HasNoNetworkCompatibilityAttribute()
     {
         var plugin = File.ReadAllText(Path.Combine(TestPaths.Src, "Bootstrap", "Plugin.cs"));
-        Assert.That(plugin, Does.Not.Match(@"using\s+Jotunn|Jotunn\.Main|\[NetworkCompatibility"), "Plugin.cs must not use Jotunn (KydlCore 1.2.0 replaces it)");
-        var csproj = File.ReadAllText(Directory.GetFiles(TestPaths.ModDir, "*.csproj").Single());
-        Assert.That(csproj, Does.Contain("<KydlNoJotunn>true</KydlNoJotunn>"), "the project must not reference Jotunn");
+        Assert.That(plugin, Does.Not.Contain("[NetworkCompatibility"), "the network check is ModSync.cs (KydlCore KyNetwork); the DLL guard is BuiltDll_ReferencesOnlyGameUnityBepInExHarmonyKydlDev");
     }
 
     [Test]

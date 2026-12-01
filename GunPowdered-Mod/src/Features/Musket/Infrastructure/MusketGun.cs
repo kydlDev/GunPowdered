@@ -177,7 +177,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
             foreach (System.Delegate d in listeners.GetInvocationList())
             {
                 try { ((System.Action<Player, ItemDrop.ItemData, Vector3, Vector3, int, GameObject>)d)(player, musket, muzzle, dir, left, bullet); }
-                catch (System.Exception e) { ModLog.Warn("MusketGun: a shot listener failed (" + d.Method.DeclaringType + "." + d.Method.Name + "): " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace); }      // foreign code: another mod's listener / Jotunn ran here - its exception types are not ours to know, so the catch-all is the only catch
+                catch (System.Exception e) { ModLog.Warn("MusketGun: a shot listener failed (" + d.Method.DeclaringType + "." + d.Method.Name + "): " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace); }      // foreign code: another mod's listener ran here - its exception types are not ours to know, so the catch-all is the only catch
             }
         }
 

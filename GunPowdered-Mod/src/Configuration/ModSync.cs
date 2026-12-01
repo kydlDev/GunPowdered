@@ -5,7 +5,7 @@ using GunPowdered.Bootstrap;
 namespace GunPowdered.Configuration
 {
     /// <summary>
-    /// Network compatibility through KydlCore 1.2.0's KyNetwork (ServerSync inside KydlCore; no Jotunn). EveryoneMustHave: every player on a server needs this
+    /// Network compatibility through KydlCore 1.2.0's KyNetwork (ServerSync inside KydlCore). EveryoneMustHave: every player on a server needs this
     /// mod in exactly this version (the old EveryoneMustHaveMod + Patch): the mod adds items, pieces, deposits and weapons that live in the shared world and talk
     /// through RPCs and saved values.
     /// </summary>

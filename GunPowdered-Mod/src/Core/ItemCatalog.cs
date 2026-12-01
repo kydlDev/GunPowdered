@@ -33,7 +33,7 @@ namespace GunPowdered.Core
 
     /// <summary>
     /// Everything the mod adds, as data (D-013, D-014). Pure: no Valheim types, so the unit tests check it. <see cref="CloneOf"/> is the vanilla prefab the
-    /// placeholder is cloned from until the real model comes from Unity / Blender; the Jotunn adapters turn each entry into a game object.
+    /// placeholder is cloned from until the real model comes from Unity / Blender; the KydlCore adapters turn each entry into a game object.
     /// </summary>
     public sealed class ItemSpec
     {
@@ -88,7 +88,7 @@ namespace GunPowdered.Core
         }
     }
 
-    /// <summary>The balance table the user approved (D-014) and the placeholder bases. Numbers are defaults; the Jotunn adapters read the Tunables.</summary>
+    /// <summary>The balance table the user approved (D-014) and the placeholder bases. Numbers are defaults; the KydlCore adapters read the Tunables.</summary>
     public static class ItemCatalog
     {
         public const string Workbench = "piece_workbench";
