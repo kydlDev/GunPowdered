@@ -65,7 +65,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
         {
             GameObject wood = KyPrefabs.Asset<GameObject>("Wood");
             if (wood == null || wood.GetComponent<ParticleSystem>() == null) { ModLog.Warn("DynamiteSetup: no Wood item sparkle found - the placed dynamite shows none"); return false; }
-            // the charge prefab lies under Jotunn's inactive prefab root, so the copy's game scripts (ItemDrop, ZNetView ...) never wake up before they go
+            // the charge prefab lies under the inactive prefab root (KyPrefabs), so the copy's game scripts (ItemDrop, ZNetView ...) never wake up before they go
             GameObject sparkle = Object.Instantiate(wood, stick.transform);
             sparkle.name = SparkleName;
             foreach (Transform child in sparkle.transform.Cast<Transform>().ToList()) Object.DestroyImmediate(child.gameObject);
