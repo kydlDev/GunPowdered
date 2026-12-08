@@ -141,6 +141,8 @@ namespace GunPowdered.Testing.TestHooks
                     sb.AppendLine("  " + b + " = " + path + " local " + bt.localPosition.ToString("0.000") + " " + bt.localEulerAngles.ToString("0"));
                     bones++;
                 }
+            // a relative file name lands in BepInEx/cache/GunPowdered (suites carry no PC paths)
+            if (!System.IO.Path.IsPathRooted(file)) { string dir = System.IO.Path.Combine(BepInEx.Paths.CachePath, "GunPowdered"); System.IO.Directory.CreateDirectory(dir); file = System.IO.Path.Combine(dir, file); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.AnimatorDump: writes to {file}"); }
             System.IO.File.WriteAllText(file, sb.ToString());
             { var returnedAt145 = "animator dump written, " + anim.layerCount + " layers, " + bones + " bones"; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.AnimatorDump: returns {returnedAt145} (line 145)"); return returnedAt145; }
         }

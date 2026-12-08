@@ -23,7 +23,7 @@
       "do": "hook",
       "name": "GunPowdered.musketAnimatorDump",
       "args": {
-        "file": "E:\\\\Projects\\\\Valheim\\\\GunPowdered\\\\_agent\\\\lab\\\\animator-dump.txt"
+        "file": "animator-dump.txt"
       },
       "contains": "animator dump written",
       "label": "dump the animator"
