@@ -169,7 +169,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             if (ch != null && !HitsCreature(ch)) { if (RuleLog.Due("CannonBallFlight.Ignored:169", 2d)) ModLog.Every("CannonBallFlight.Ignored:169", 2d, $"CannonBallFlight.Ignored: returns true because ch != null && !HitsCreature(ch) (line 169)"); return true; }                    // a friend while PvP is off: the ball flies through (D-055 addendum 2)
             // a tree the ball breaks drops its logs right where it stood: they are still that tree, not a second target (run cannonA)
             if (_passedTreeAt.HasValue && c.GetComponentInParent<TreeLog>() != null && Flat(_passedTreeAt.Value, c.transform.position) < TreeLogReach) { if (RuleLog.Due("CannonBallFlight.Ignored:171", 2d)) ModLog.Every("CannonBallFlight.Ignored:171", 2d, $"CannonBallFlight.Ignored: returns true because _passedTreeAt.HasValue && c.GetComponentInParent<TreeLog>() != null && Flat(_passedTreeAt.Value, c.transform.position) < TreeLogReach (line 171)"); return true; }
-            { var returnedAt172 = _passedRoots.Contains(RootId(c)); if (RuleLog.Due("CannonBallFlight.Ignored:172", 2d)) ModLog.Every("CannonBallFlight.Ignored:172", 2d, $"CannonBallFlight.Ignored: returns {returnedAt172} (line 172)"); return returnedAt172; }
+            { var ignored = _passedRoots.Contains(RootId(c)); if (RuleLog.Due("CannonBallFlight.Ignored:172", 2d)) ModLog.Every("CannonBallFlight.Ignored:172", 2d, $"CannonBallFlight.Ignored: returns {ignored} (line 172)"); return ignored; }
         }
 
         // the game's own friendly-fire rule for a player's projectile (Projectile.OnHit + Character.RPC_Damage, 1.0.21), decided by CannonRules
@@ -182,7 +182,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             bool hits = CannonRules.HitsCreature(check);
             ModLog.Decision("cannon ball target", hits ? "hit" : "flies through", Utils.GetPrefabName(ch.gameObject.name) + " (" + check
                 + ", tamed " + ch.IsTamed() + ")");
-            { var returnedAt185 = hits; if (RuleLog.Due("CannonBallFlight.HitsCreature:185", 2d)) ModLog.Every("CannonBallFlight.HitsCreature:185", 2d, $"CannonBallFlight.HitsCreature: returns {returnedAt185} (line 185)"); return returnedAt185; }
+            { var hitsCreature = hits; if (RuleLog.Due("CannonBallFlight.HitsCreature:185", 2d)) ModLog.Every("CannonBallFlight.HitsCreature:185", 2d, $"CannonBallFlight.HitsCreature: returns {hitsCreature} (line 185)"); return hitsCreature; }
         }
 
         // one impact; true when the step ends here (the ball stopped or flies on along a new arc)
@@ -240,7 +240,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             string label = "cannon ball hit " + creature.m_name;
             float total = hit.m_damage.m_pierce + hit.m_damage.m_blunt;
             FlightRecorder.Track(creature, label, () => "hit by a cannon ball for " + Fmt(total) + " (pierce + blunt), pass " + _passed);
-            { var returnedAt243 = total; if (RuleLog.Due("CannonBallFlight.HitCreature:243", 2d)) ModLog.Every("CannonBallFlight.HitCreature:243", 2d, $"CannonBallFlight.HitCreature: returns {returnedAt243} (line 243)"); return returnedAt243; }
+            { var hitCreature = total; if (RuleLog.Due("CannonBallFlight.HitCreature:243", 2d)) ModLog.Every("CannonBallFlight.HitCreature:243", 2d, $"CannonBallFlight.HitCreature: returns {hitCreature} (line 243)"); return hitCreature; }
         }
 
         float HitTree(IDestructible tree, Vector3 at)
@@ -249,14 +249,14 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             HitData hit = MakeHit(at);
             hit.m_damage.m_chop = hit.m_damage.m_pierce + hit.m_damage.m_blunt;     // a tree only cares for chopping; the ball breaks it like an axe
             tree.Damage(hit);
-            { var returnedAt252 = hit.m_damage.m_pierce + hit.m_damage.m_blunt; if (RuleLog.Due("CannonBallFlight.HitTree:252", 2d)) ModLog.Every("CannonBallFlight.HitTree:252", 2d, $"CannonBallFlight.HitTree: returns {returnedAt252} (line 252)"); return returnedAt252; }
+            { var hitTree = hit.m_damage.m_pierce + hit.m_damage.m_blunt; if (RuleLog.Due("CannonBallFlight.HitTree:252", 2d)) ModLog.Every("CannonBallFlight.HitTree:252", 2d, $"CannonBallFlight.HitTree: returns {hitTree} (line 252)"); return hitTree; }
         }
 
         static ImpactKind KindOf(bool passable, IDestructible solid)
         {
             if (RuleLog.Due("CannonBallFlight.KindOf", 2d)) ModLog.Every("CannonBallFlight.KindOf", 2d, $"CannonBallFlight.KindOf(passable={RuleLog.Shown(passable)}, solid={RuleLog.Shown(solid)})");
             if (passable) return ImpactKind.Passable;
-            { var returnedAt259 = solid != null ? ImpactKind.Solid : ImpactKind.Ground; if (RuleLog.Due("CannonBallFlight.KindOf:259", 2d)) ModLog.Every("CannonBallFlight.KindOf:259", 2d, $"CannonBallFlight.KindOf: returns {returnedAt259} (line 259)"); return returnedAt259; }
+            { var kindOf = solid != null ? ImpactKind.Solid : ImpactKind.Ground; if (RuleLog.Due("CannonBallFlight.KindOf:259", 2d)) ModLog.Every("CannonBallFlight.KindOf:259", 2d, $"CannonBallFlight.KindOf: returns {kindOf} (line 259)"); return kindOf; }
         }
 
         // the damage of one impact on whatever was struck (exactly one of creature / tree / solid is set)
@@ -264,7 +264,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
         {
             if (RuleLog.Due("CannonBallFlight.Damage", 2d)) ModLog.Every("CannonBallFlight.Damage", 2d, $"CannonBallFlight.Damage(creature={RuleLog.Shown(creature)}, tree={RuleLog.Shown(tree)}, solid={RuleLog.Shown(solid)}, c={RuleLog.Shown(c)}, at={RuleLog.Shown(at)})");
             if (creature != null) return HitCreature(creature, at);
-            { var returnedAt267 = tree != null ? HitTree(tree, at) : HitSolid(solid, c, at); if (RuleLog.Due("CannonBallFlight.Damage:267", 2d)) ModLog.Every("CannonBallFlight.Damage:267", 2d, $"CannonBallFlight.Damage: returns {returnedAt267} (line 267)"); return returnedAt267; }
+            { var damageResult = tree != null ? HitTree(tree, at) : HitSolid(solid, c, at); if (RuleLog.Due("CannonBallFlight.Damage:267", 2d)) ModLog.Every("CannonBallFlight.Damage:267", 2d, $"CannonBallFlight.Damage: returns {damageResult} (line 267)"); return damageResult; }
         }
 
         // a building piece (WearNTear) or a rock (MineRock, MineRock5, Destructible) under the collider; null for bare ground
@@ -288,7 +288,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             solid.Damage(hit);
             ModLog.Verbose("CannonBallFlight: " + (building ? "building piece " : "rock ") + Name(c) + " takes " + Fmt(total) + " (momentum "
                 + Fmt(_momentum) + ")");
-            { var returnedAt291 = total; if (RuleLog.Due("CannonBallFlight.HitSolid:291", 2d)) ModLog.Every("CannonBallFlight.HitSolid:291", 2d, $"CannonBallFlight.HitSolid: returns {returnedAt291} (line 291)"); return returnedAt291; }
+            { var hitSolid = total; if (RuleLog.Due("CannonBallFlight.HitSolid:291", 2d)) ModLog.Every("CannonBallFlight.HitSolid:291", 2d, $"CannonBallFlight.HitSolid: returns {hitSolid} (line 291)"); return hitSolid; }
         }
 
         bool _mobile;

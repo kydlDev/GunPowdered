@@ -47,7 +47,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
             if (layer >= 0) foreach (Transform t in stick.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
             stick.AddComponent<DynamiteCharge>().m_kindId = kind.ChargeId;
             KyPrefabs.Add(stick);
-            { var returnedAt52 = stick; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteSetup.MakeCharge: returns {returnedAt52} (line 52)"); return returnedAt52; }
+            { var makeCharge = stick; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteSetup.MakeCharge: returns {makeCharge} (line 52)"); return makeCharge; }
         }
 
         /// <summary>D-158: the child that holds the placed stick's sparkle (DynamiteCharge hides it once the fuse burns).</summary>
@@ -97,7 +97,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
             if (!Mathf.Approximately(kind.ExplosionScale, 1f))        // the pack's bang looks bigger; the Aoe reach is its radius, not the scale
                 foreach (Transform t in clone.transform) if (t.name != CreatureChild) t.localScale *= kind.ExplosionScale;
             KyPrefabs.Add(clone);
-            { var returnedAt102 = clone; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteSetup.MakeExplosion: returns {returnedAt102} (line 102)"); return returnedAt102; }
+            { var makeExplosion = clone; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteSetup.MakeExplosion: returns {makeExplosion} (line 102)"); return makeExplosion; }
         }
 
         /// <summary>Craters of other blasts (D-182: the grenade's) that are listed as terrain operations with the charges' own.</summary>
@@ -147,7 +147,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
             if (KyPrefabs.Get(CraterBase) == null) { ModLog.Error("DynamiteSetup: no vanilla " + CraterBase + " - " + id + " digs no hole"); return null; }
             GameObject clone = KyPrefabs.Clone(id, CraterBase);
             if (clone != null) KyPrefabs.Add(clone);
-            { var returnedAt110 = clone; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteSetup.MakeCrater: returns {returnedAt110} (line 110)"); return returnedAt110; }
+            { var makeCrater = clone; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteSetup.MakeCrater: returns {makeCrater} (line 110)"); return makeCrater; }
         }
 
         static bool AttachHandModel(GameObject item, bool stickGrip)

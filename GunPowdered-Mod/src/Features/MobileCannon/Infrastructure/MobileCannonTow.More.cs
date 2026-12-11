@@ -205,7 +205,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
         {
             if (RuleLog.Due("MobileCannonTow.Speed", 2d)) ModLog.Every("MobileCannonTow.Speed", 2d, $"MobileCannonTow.Speed()");
             Rigidbody b = GetComponent<Rigidbody>();
-            { var returnedAt405 = b != null ? b.linearVelocity.magnitude : 0f; if (RuleLog.Due("MobileCannonTow.Speed:405", 2d)) ModLog.Every("MobileCannonTow.Speed:405", 2d, $"MobileCannonTow.Speed: returns {returnedAt405} (line 405)"); return returnedAt405; }
+            { var speedResult = b != null ? b.linearVelocity.magnitude : 0f; if (RuleLog.Due("MobileCannonTow.Speed:405", 2d)) ModLog.Every("MobileCannonTow.Speed:405", 2d, $"MobileCannonTow.Speed: returns {speedResult} (line 405)"); return speedResult; }
         }
     }
 }

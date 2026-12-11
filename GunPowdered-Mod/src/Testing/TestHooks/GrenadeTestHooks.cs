@@ -53,7 +53,7 @@ namespace GunPowdered.Testing.TestHooks
             _note = started ? "thrown" : "the attack did not start";
             ModLog.Verbose("GrenadeTestHooks: throw " + _note);
             if (started) WatchBlastOnce();
-            { var returnedAt56 = started; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.ThrowGrenade: returns {returnedAt56} (line 56)"); return returnedAt56; }
+            { var throwGrenadeResult = started; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.ThrowGrenade: returns {throwGrenadeResult} (line 56)"); return throwGrenadeResult; }
         }
 
         /// Starts following a throw that is about to happen (the aimed throw lets the game start the attack itself): remembers where it should land and which blasts are old.
@@ -93,8 +93,8 @@ namespace GunPowdered.Testing.TestHooks
         [TestHook("GunPowdered.grenadeFollowedArc")]
         static string FollowedArc()
         {
-            if (!_predicted.HasValue) { var returnedAt96 = "bad: no landing was drawn when it was thrown (" + _note + ")"; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.FollowedArc: returns {returnedAt96} because !_predicted.HasValue (line 96)"); return returnedAt96; }
-            if (!_blast.HasValue) { var returnedAt97 = "bad: no blast seen (" + _note + ")"; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.FollowedArc: returns {returnedAt97} because !_blast.HasValue (line 97)"); return returnedAt97; }
+            if (!_predicted.HasValue) { var followedArc = "bad: no landing was drawn when it was thrown (" + _note + ")"; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.FollowedArc: returns {followedArc} because !_predicted.HasValue (line 96)"); return followedArc; }
+            if (!_blast.HasValue) { var followedArcResult = "bad: no blast seen (" + _note + ")"; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.FollowedArc: returns {followedArcResult} because !_blast.HasValue (line 97)"); return followedArcResult; }
             float flat = Vector2.Distance(new Vector2(_predicted.Value.x, _predicted.Value.z), new Vector2(_blast.Value.x, _blast.Value.z));
             string nums = "drawn " + _predicted.Value.ToString("0.00") + ", blast " + _blast.Value.ToString("0.00") + ", " + flat.ToString("0.00", CultureInfo.InvariantCulture) + " m apart";
             if (_throwTestDrag > 0f) ModLog.Info("GrenadeTestHooks: intended miss of the negative test (test flight drag " + _throwTestDrag.ToString("0.###", CultureInfo.InvariantCulture) + " at the throw): " + nums);
@@ -134,7 +134,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.PieceDamaged(prefab={prefab})");
             float pct = PieceHealth(prefab);
-            { var returnedAt137 = pct >= 0f && pct < 99.9f; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.PieceDamaged: returns {returnedAt137} (line 137)"); return returnedAt137; }
+            { var pieceDamagedResult = pct >= 0f && pct < 99.9f; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.PieceDamaged: returns {pieceDamagedResult} (line 137)"); return pieceDamagedResult; }
         }
 
         /// Health of the nearest piece of a prefab within 20 m, in percent (100 = untouched), or -1 when there is none.
@@ -182,7 +182,7 @@ namespace GunPowdered.Testing.TestHooks
             Vector3? l = ThrowArcView.LastLanding;
             GameObject source = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
             if (!l.HasValue) { if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.SpawnAtLanding: returns \"no landing drawn\" because !l.HasValue (line 184)"); return "no landing drawn"; }
-            if (source == null) { var returnedAt185 = "no prefab " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.SpawnAtLanding: returns {returnedAt185} because source == null (line 185)"); return returnedAt185; }
+            if (source == null) { var spawnAtLandingResult = "no prefab " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeTestHooks.SpawnAtLanding: returns {spawnAtLandingResult} because source == null (line 185)"); return spawnAtLandingResult; }
             GameObject go = Object.Instantiate(source, l.Value, Quaternion.identity);
             if (go != null) Placed.Add(go);
             ModLog.Verbose("GrenadeTestHooks: " + prefab + " placed on the landing " + l.Value.ToString("0.00"));

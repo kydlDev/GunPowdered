@@ -132,7 +132,7 @@ namespace GunPowdered.Testing.TestHooks
                 float d = Vector3.Distance(c.transform.position, p.transform.position);
                 if (d < bestDist) { best = m; bestDist = d; }
             }
-            { var returnedAt135 = best; if (RuleLog.Due("NoiseTestHooks.Nearest:135", 2d)) ModLog.Every("NoiseTestHooks.Nearest:135", 2d, $"NoiseTestHooks.Nearest: returns {returnedAt135} (line 135)"); return returnedAt135; }
+            { var nearestResult = best; if (RuleLog.Due("NoiseTestHooks.Nearest:135", 2d)) ModLog.Every("NoiseTestHooks.Nearest:135", 2d, $"NoiseTestHooks.Nearest: returns {nearestResult} (line 135)"); return nearestResult; }
         }
     }
 }

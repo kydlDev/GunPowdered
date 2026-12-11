@@ -44,7 +44,7 @@ namespace GunPowdered.Testing.TestHooks
             if (p == null || flightPrefab == null || ExplosiveArrowSetup.Item == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowTestHooks.ShootAt: returns \"no player or no arrow\" because p == null || flightPrefab == null || ExplosiveArrowSetup.Item == null (line 44)"); return "no player or no arrow"; }
             Vector3 from = p.GetEyePoint() + p.transform.forward * 0.6f;
             Vector3? target = Nearest(prefab, from);
-            if (!target.HasValue) { var returnedAt47 = "no " + prefab + " within 40 m"; if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowTestHooks.ShootAt: returns {returnedAt47} because !target.HasValue (line 47)"); return returnedAt47; }
+            if (!target.HasValue) { var shootAt = "no " + prefab + " within 40 m"; if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowTestHooks.ShootAt: returns {shootAt} because !target.HasValue (line 47)"); return shootAt; }
             Vector3 dir = (target.Value - from).normalized;
             GameObject arrow = Object.Instantiate(flightPrefab, from, Quaternion.LookRotation(dir));
             var flight = arrow.GetComponent<Projectile>();
@@ -76,13 +76,13 @@ namespace GunPowdered.Testing.TestHooks
             if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowTestHooks.PlacePieceAhead(prefab={prefab}, metres={metres})");
             Player p = Player.m_localPlayer;
             GameObject source = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
-            if (p == null || source == null) { var returnedAt79 = "no player or no prefab " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowTestHooks.PlacePieceAhead: returns {returnedAt79} because p == null || source == null (line 79)"); return returnedAt79; }
+            if (p == null || source == null) { var placePieceAheadResult = "no player or no prefab " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowTestHooks.PlacePieceAhead: returns {placePieceAheadResult} because p == null || source == null (line 79)"); return placePieceAheadResult; }
             Vector3 at = p.transform.position + p.transform.forward * (float)metres;
             float ground;
             if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out ground)) at.y = ground;
             GameObject go = Object.Instantiate(source, at, Quaternion.LookRotation(-p.transform.forward));
             if (go != null) Placed.Add(go);
-            { var returnedAt85 = go != null ? "placed " + prefab : "could not place " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowTestHooks.PlacePieceAhead: returns {returnedAt85} (line 85)"); return returnedAt85; }
+            { var placePieceAheadValue = go != null ? "placed " + prefab : "could not place " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowTestHooks.PlacePieceAhead: returns {placePieceAheadValue} (line 85)"); return placePieceAheadValue; }
         }
 
         /// <summary>Removes what placePieceAhead placed. Returns "removed N".</summary>
@@ -100,7 +100,7 @@ namespace GunPowdered.Testing.TestHooks
                 n++;
             }
             Placed.Clear();
-            { var returnedAt103 = "removed " + n; if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowTestHooks.RemovePiecesAhead: returns {returnedAt103} (line 103)"); return returnedAt103; }
+            { var removePiecesAheadResult = "removed " + n; if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowTestHooks.RemovePiecesAhead: returns {removePiecesAheadResult} (line 103)"); return removePiecesAheadResult; }
         }
 
         static Vector3? Nearest(string prefab, Vector3 from)
@@ -116,7 +116,7 @@ namespace GunPowdered.Testing.TestHooks
                 float d = Vector3.Distance(from, at);
                 if (d < bestDist) { best = at; bestDist = d; }
             }
-            { var returnedAt119 = best; if (RuleLog.Due("ExplosiveArrowTestHooks.Nearest:119", 2d)) ModLog.Every("ExplosiveArrowTestHooks.Nearest:119", 2d, $"ExplosiveArrowTestHooks.Nearest: returns {returnedAt119} (line 119)"); return returnedAt119; }
+            { var nearestResult = best; if (RuleLog.Due("ExplosiveArrowTestHooks.Nearest:119", 2d)) ModLog.Every("ExplosiveArrowTestHooks.Nearest:119", 2d, $"ExplosiveArrowTestHooks.Nearest: returns {nearestResult} (line 119)"); return nearestResult; }
         }
     }
 }

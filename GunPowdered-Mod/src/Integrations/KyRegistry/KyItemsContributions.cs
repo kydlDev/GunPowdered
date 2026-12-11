@@ -41,7 +41,7 @@ namespace GunPowdered.Integrations.KyRegistry
             if (RuleLog.IsOn()) ModLog.Verbose($"KyItemsContributions.ListedCount()");
             int n = 0;
             foreach (ItemSpec s in Wanted()) if (KyItems.FindById(IdOf(s.Id)) != null) n++;
-            { var returnedAt45 = n; if (RuleLog.IsOn()) ModLog.Verbose($"KyItemsContributions.ListedCount: returns {returnedAt45} (line 45)"); return returnedAt45; }
+            { var listedCount = n; if (RuleLog.IsOn()) ModLog.Verbose($"KyItemsContributions.ListedCount: returns {listedCount} (line 45)"); return listedCount; }
         }
 
         /// <summary>Does KY-Items list this prefab of the mod now (test hook).</summary>
@@ -55,7 +55,7 @@ namespace GunPowdered.Integrations.KyRegistry
             if (RuleLog.Due("KyItemsContributions.Wanted", 2d)) ModLog.Every("KyItemsContributions.Wanted", 2d, $"KyItemsContributions.Wanted()");
             var list = new List<ItemSpec>();
             foreach (ItemSpec s in ItemCatalog.All) list.Add(s);
-            { var returnedAt59 = list; if (RuleLog.Due("KyItemsContributions.Wanted:59", 2d)) ModLog.Every("KyItemsContributions.Wanted:59", 2d, $"KyItemsContributions.Wanted: returns {returnedAt59} (line 59)"); return returnedAt59; }
+            { var wantedResult = list; if (RuleLog.Due("KyItemsContributions.Wanted:59", 2d)) ModLog.Every("KyItemsContributions.Wanted:59", 2d, $"KyItemsContributions.Wanted: returns {wantedResult} (line 59)"); return wantedResult; }
         }
 
         /// <summary>Ingredients (what recipes and stations consume) and gatherables / deposits: the Materials tab of the item viewer.</summary>
@@ -74,7 +74,7 @@ namespace GunPowdered.Integrations.KyRegistry
                 KyEntry e = KyItems.FindById(IdOf(s.Id));
                 if (e != null && e.Kind == KyKind.Material) listed++;
             }
-            { var returnedAt78 = listed + "/" + wanted; if (RuleLog.IsOn()) ModLog.Verbose($"KyItemsContributions.MaterialsListed: returns {returnedAt78} (line 78)"); return returnedAt78; }
+            { var materialsListed = listed + "/" + wanted; if (RuleLog.IsOn()) ModLog.Verbose($"KyItemsContributions.MaterialsListed: returns {materialsListed} (line 78)"); return materialsListed; }
         }
 
         static void OnPrefabsRegistered() => ModLog.Verbose("KyItemsContributions: prefabs registered, " + ContributeAll() + " entries listed");
@@ -84,7 +84,7 @@ namespace GunPowdered.Integrations.KyRegistry
             if (RuleLog.Due("KyItemsContributions.ContributeAll", 2d)) ModLog.Every("KyItemsContributions.ContributeAll", 2d, $"KyItemsContributions.ContributeAll()");
             int listed = 0;
             foreach (ItemSpec s in Wanted()) if (TryContribute(s)) listed++;
-            { var returnedAt88 = listed; if (RuleLog.Due("KyItemsContributions.ContributeAll:88", 2d)) ModLog.Every("KyItemsContributions.ContributeAll:88", 2d, $"KyItemsContributions.ContributeAll: returns {returnedAt88} (line 88)"); return returnedAt88; }
+            { var contributeAll = listed; if (RuleLog.Due("KyItemsContributions.ContributeAll:88", 2d)) ModLog.Every("KyItemsContributions.ContributeAll:88", 2d, $"KyItemsContributions.ContributeAll: returns {contributeAll} (line 88)"); return contributeAll; }
         }
 
         static bool TryContribute(ItemSpec s)
@@ -93,7 +93,7 @@ namespace GunPowdered.Integrations.KyRegistry
             if (KyItems.FindById(id) != null) { if (RuleLog.Due("KyItemsContributions.TryContribute:94", 2d)) ModLog.Every("KyItemsContributions.TryContribute:94", 2d, $"KyItemsContributions.TryContribute: returns true because KyItems.FindById(id) != null (line 94)"); return true; }
             GameObject prefab = KyPrefabs.Get(s.Id);
             if (prefab == null) { if (RuleLog.Due("KyItemsContributions.TryContribute:96", 2d)) ModLog.Every("KyItemsContributions.TryContribute:96", 2d, $"KyItemsContributions.TryContribute: returns false because prefab == null (line 96)"); return false; }
-            { var returnedAt101 = Contribute(s, prefab, false); if (RuleLog.Due("KyItemsContributions.TryContribute:101", 2d)) ModLog.Every("KyItemsContributions.TryContribute:101", 2d, $"KyItemsContributions.TryContribute: returns {returnedAt101} (line 101)"); return returnedAt101; }
+            { var contribute = Contribute(s, prefab, false); if (RuleLog.Due("KyItemsContributions.TryContribute:101", 2d)) ModLog.Every("KyItemsContributions.TryContribute:101", 2d, $"KyItemsContributions.TryContribute: returns {contribute} (line 101)"); return contribute; }
         }
 
         /// <summary>
@@ -117,7 +117,7 @@ namespace GunPowdered.Integrations.KyRegistry
                 Tags = IsMaterial(s) ? new[] { "GunPowdered", s.Kind.ToString(), s.Kind == ItemKind.Deposit ? "deposit" : "ingredient" } : new[] { "GunPowdered", s.Kind.ToString() }
             });
             if (!r.Accepted) ModLog.Warn("KyItemsContributions: KY-Items refused " + id + ": " + r.Reason);
-            { var returnedAt109 = r.Accepted; if (RuleLog.Due("KyItemsContributions.Contribute:109", 2d)) ModLog.Every("KyItemsContributions.Contribute:109", 2d, $"KyItemsContributions.Contribute: returns {returnedAt109} (line 109)"); return returnedAt109; }
+            { var contribute = r.Accepted; if (RuleLog.Due("KyItemsContributions.Contribute:109", 2d)) ModLog.Every("KyItemsContributions.Contribute:109", 2d, $"KyItemsContributions.Contribute: returns {contribute} (line 109)"); return contribute; }
         }
 
         static KyRecipe RecipeOf(ItemSpec s)
@@ -128,7 +128,7 @@ namespace GunPowdered.Integrations.KyRegistry
             IList<CostLine> cost = Integrations.Items.ItemRegistry.CostsOf(s);
             var resources = new KyResource[cost.Count];
             for (int i = 0; i < resources.Length; i++) resources[i] = new KyResource(cost[i].Prefab, cost[i].Amount);
-            { var returnedAt119 = new KyRecipe { CraftingStation = station, MinStationLevel = s.StationLevel, Amount = Integrations.Items.ItemRegistry.YieldOf(s), Resources = resources }; if (RuleLog.Due("KyItemsContributions.RecipeOf:119", 2d)) ModLog.Every("KyItemsContributions.RecipeOf:119", 2d, $"KyItemsContributions.RecipeOf: returns {returnedAt119} (line 119)"); return returnedAt119; }
+            { var recipeOf = new KyRecipe { CraftingStation = station, MinStationLevel = s.StationLevel, Amount = Integrations.Items.ItemRegistry.YieldOf(s), Resources = resources }; if (RuleLog.Due("KyItemsContributions.RecipeOf:119", 2d)) ModLog.Every("KyItemsContributions.RecipeOf:119", 2d, $"KyItemsContributions.RecipeOf: returns {recipeOf} (line 119)"); return recipeOf; }
         }
     }
 }

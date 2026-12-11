@@ -16,7 +16,7 @@ namespace GunPowdered.Testing.TestHooks
             var pos = new Vector3((float)x, (float)y, (float)z);
             var rot = new Vector3((float)rx, (float)ry, (float)rz);
             bool ok = MusketSetup.SetHandPose(pos, rot);
-            { var returnedAt19 = (ok ? "pose " : "no model ") + pos.ToString("0.00") + " " + rot.ToString("0"); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.HandPose: returns {returnedAt19} (line 19)"); return returnedAt19; }
+            { var handPose = (ok ? "pose " : "no model ") + pos.ToString("0.00") + " " + rot.ToString("0"); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.HandPose: returns {handPose} (line 19)"); return handPose; }
         }
 
         /// <summary>What the local player holds right now: the item name, its animation state, whether the weapon counts as loaded, and the hand model's renderers.</summary>
@@ -29,7 +29,7 @@ namespace GunPowdered.Testing.TestHooks
             if (w == null) { if (RuleLog.Due("MusketTestHooks.Held:29", 2d)) ModLog.Every("MusketTestHooks.Held:29", 2d, $"MusketTestHooks.Held: returns \"nothing in hand\" because w == null (line 29)"); return "nothing in hand"; }
             int renderers = 0;
             foreach (Renderer r in p.GetComponentsInChildren<Renderer>(false)) if (r.enabled && r.transform.name.StartsWith("musket_")) renderers++;
-            { var returnedAt32 = w.m_shared.m_name + ", animation " + w.m_shared.m_animationState + ", type " + w.m_shared.m_itemType + ", loaded " + p.IsWeaponLoaded() + ", musket renderers " + renderers; if (RuleLog.Due("MusketTestHooks.Held:32", 2d)) ModLog.Every("MusketTestHooks.Held:32", 2d, $"MusketTestHooks.Held: returns {returnedAt32} (line 32)"); return returnedAt32; }
+            { var held = w.m_shared.m_name + ", animation " + w.m_shared.m_animationState + ", type " + w.m_shared.m_itemType + ", loaded " + p.IsWeaponLoaded() + ", musket renderers " + renderers; if (RuleLog.Due("MusketTestHooks.Held:32", 2d)) ModLog.Every("MusketTestHooks.Held:32", 2d, $"MusketTestHooks.Held: returns {held} (line 32)"); return held; }
         }
 
         /// <summary>
@@ -47,7 +47,7 @@ namespace GunPowdered.Testing.TestHooks
             Vector3 x = body.InverseTransformDirection(hand.right), y = body.InverseTransformDirection(hand.up), z = body.InverseTransformDirection(hand.forward);
             Vector3 pos = body.InverseTransformPoint(hand.position);
             Transform head = vis.m_helmet != null ? vis.m_helmet : null;
-            { var returnedAt50 = "hand X " + x.ToString("0.00") + " Y " + y.ToString("0.00") + " Z " + z.ToString("0.00") + " at " + pos.ToString("0.00") + " head " + (head != null ? body.InverseTransformPoint(head.position).ToString("0.00") : "n/a"); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.HandAxes: returns {returnedAt50} (line 50)"); return returnedAt50; }
+            { var handAxes = "hand X " + x.ToString("0.00") + " Y " + y.ToString("0.00") + " Z " + z.ToString("0.00") + " at " + pos.ToString("0.00") + " head " + (head != null ? body.InverseTransformPoint(head.position).ToString("0.00") : "n/a"); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.HandAxes: returns {handAxes} (line 50)"); return handAxes; }
         }
 
         /// <summary>Poses the musket model that is in the player's hand RIGHT NOW (position in metres, rotation in degrees, in the item's attach space), so poses can be tried one after the other without re-equipping.</summary>
@@ -65,7 +65,7 @@ namespace GunPowdered.Testing.TestHooks
                 t.localEulerAngles = new Vector3((float)rx, (float)ry, (float)rz);
                 n++;
             }
-            { var returnedAt68 = "live pose on " + n + " model(s) " + x.ToString("0.00") + "," + y.ToString("0.00") + "," + z.ToString("0.00") + " rot " + rx.ToString("0") + "," + ry.ToString("0") + "," + rz.ToString("0"); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.LivePose: returns {returnedAt68} (line 68)"); return returnedAt68; }
+            { var livePose = "live pose on " + n + " model(s) " + x.ToString("0.00") + "," + y.ToString("0.00") + "," + z.ToString("0.00") + " rot " + rx.ToString("0") + "," + ry.ToString("0") + "," + rz.ToString("0"); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.LivePose: returns {livePose} (line 68)"); return livePose; }
         }
 
         const string FreeCamName = "gp_freecam";
@@ -95,7 +95,7 @@ namespace GunPowdered.Testing.TestHooks
             Vector3 pos = centre + Quaternion.AngleAxis(-(float)azimuth, Vector3.up) * (Quaternion.AngleAxis((float)elevation, p.transform.right) * behind) * (float)metres;
             go.transform.position = pos;
             go.transform.LookAt(centre);
-            { var returnedAt98 = "free camera at " + pos.ToString("0.0"); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.FreeCam: returns {returnedAt98} (line 98)"); return returnedAt98; }
+            { var freeCamResult = "free camera at " + pos.ToString("0.0"); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.FreeCam: returns {freeCamResult} (line 98)"); return freeCamResult; }
         }
 
         /// <summary>Removes the free camera again.</summary>
@@ -144,7 +144,7 @@ namespace GunPowdered.Testing.TestHooks
             // a relative file name lands in BepInEx/cache/GunPowdered (suites carry no PC paths)
             if (!System.IO.Path.IsPathRooted(file)) { string dir = System.IO.Path.Combine(BepInEx.Paths.CachePath, "GunPowdered"); System.IO.Directory.CreateDirectory(dir); file = System.IO.Path.Combine(dir, file); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.AnimatorDump: writes to {file}"); }
             System.IO.File.WriteAllText(file, sb.ToString());
-            { var returnedAt145 = "animator dump written, " + anim.layerCount + " layers, " + bones + " bones"; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.AnimatorDump: returns {returnedAt145} (line 145)"); return returnedAt145; }
+            { var animatorDump = "animator dump written, " + anim.layerCount + " layers, " + bones + " bones"; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.AnimatorDump: returns {animatorDump} (line 145)"); return animatorDump; }
         }
 
         /// <summary>Plays a musket action on the local player's arms (hold / fire / reload) and returns what the rig reports.</summary>
@@ -155,9 +155,9 @@ namespace GunPowdered.Testing.TestHooks
             Player p = Player.m_localPlayer;
             var rig = p != null ? p.GetComponent<GunPowdered.Features.Musket.Infrastructure.MusketRig>() : null;
             if (rig == null) { if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.Action: returns \"no musket rig\" because rig == null (line 155)"); return "no musket rig"; }
-            if (!System.Enum.TryParse(action, true, out GunPowdered.Features.Musket.Domain.MusketAction a)) { var returnedAt156 = "unknown action " + action; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.Action: returns {returnedAt156} because !System.Enum.TryParse(action, true, out GunPowdered.Features.Musket.Domain.MusketAction a) (line 156)"); return returnedAt156; }
+            if (!System.Enum.TryParse(action, true, out GunPowdered.Features.Musket.Domain.MusketAction a)) { var actionResult = "unknown action " + action; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.Action: returns {actionResult} because !System.Enum.TryParse(action, true, out GunPowdered.Features.Musket.Domain.MusketAction a) (line 156)"); return actionResult; }
             rig.Play(a);
-            { var returnedAt158 = "playing " + rig.CurrentAction; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.Action: returns {returnedAt158} (line 158)"); return returnedAt158; }
+            { var actionValue = "playing " + rig.CurrentAction; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.Action: returns {actionValue} (line 158)"); return actionValue; }
         }
 
         /// <summary>
@@ -206,7 +206,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.Due("MusketTestHooks.Loaded", 2d)) ModLog.Every("MusketTestHooks.Loaded", 2d, $"MusketTestHooks.Loaded()");
             ItemDrop.ItemData m = MusketGun.Held(Player.m_localPlayer);
-            { var returnedAt207 = m != null ? MusketGun.Loaded(m) : -1; if (RuleLog.Due("MusketTestHooks.Loaded:207", 2d)) ModLog.Every("MusketTestHooks.Loaded:207", 2d, $"MusketTestHooks.Loaded: returns {returnedAt207} (line 207)"); return returnedAt207; }
+            { var loadedResult = m != null ? MusketGun.Loaded(m) : -1; if (RuleLog.Due("MusketTestHooks.Loaded:207", 2d)) ModLog.Every("MusketTestHooks.Loaded:207", 2d, $"MusketTestHooks.Loaded: returns {loadedResult} (line 207)"); return loadedResult; }
         }
 
         /// <summary>Why the last reload ended and how many cartridges it moved in.</summary>
@@ -222,8 +222,8 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.BulletFlew(metres={metres})");
             GameObject b = MusketGun.LastBullet;
-            if (b == null) { var returnedAt223 = MusketGun.LastBulletReach >= metres; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.BulletFlew: returns {returnedAt223} because b == null (line 223)"); return returnedAt223; }
-            { var returnedAt224 = Vector3.Distance(b.transform.position, MusketGun.LastMuzzle) >= metres || MusketGun.LastBulletReach >= metres; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.BulletFlew: returns {returnedAt224} (line 224)"); return returnedAt224; }
+            if (b == null) { var bulletFlew = MusketGun.LastBulletReach >= metres; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.BulletFlew: returns {bulletFlew} because b == null (line 223)"); return bulletFlew; }
+            { var bulletFlewResult = Vector3.Distance(b.transform.position, MusketGun.LastMuzzle) >= metres || MusketGun.LastBulletReach >= metres; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.BulletFlew: returns {bulletFlewResult} (line 224)"); return bulletFlewResult; }
         }
 
     }

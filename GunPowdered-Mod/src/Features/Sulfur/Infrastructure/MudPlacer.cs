@@ -31,7 +31,7 @@ namespace GunPowdered.Features.Sulfur.Infrastructure
         {
             if (RuleLog.Due("MudPlacer.NearPile", 2d)) ModLog.Every("MudPlacer.NearPile", 2d, $"MudPlacer.NearPile(centre={RuleLog.Shown(centre)}, seed={RuleLog.Shown(seed)})");
             PilesSeen++;
-            { var returnedAt34 = Place(centre, seed, ModSettings.MudPerDraugrPile.Value, PileMin, PileMax, true); if (RuleLog.Due("MudPlacer.NearPile:34", 2d)) ModLog.Every("MudPlacer.NearPile:34", 2d, $"MudPlacer.NearPile: returns {returnedAt34} (line 34)"); return returnedAt34; }
+            { var place = Place(centre, seed, ModSettings.MudPerDraugrPile.Value, PileMin, PileMax, true); if (RuleLog.Due("MudPlacer.NearPile:34", 2d)) ModLog.Every("MudPlacer.NearPile:34", 2d, $"MudPlacer.NearPile: returns {place} (line 34)"); return place; }
         }
 
         static int Place(Vector3 centre, int seed, int count, float minR, float maxR, bool needWater)
@@ -56,7 +56,7 @@ namespace GunPowdered.Features.Sulfur.Infrastructure
                     { if (RuleLog.Due("MudPlacer.Place:56", 2d)) ModLog.Every("MudPlacer.Place:56", 2d, $"MudPlacer.Place: leaves the loop / case (break) (line 56)"); break; }
                 }
             }
-            { var returnedAt59 = placed; if (RuleLog.Due("MudPlacer.Place:59", 2d)) ModLog.Every("MudPlacer.Place:59", 2d, $"MudPlacer.Place: returns {returnedAt59} (line 59)"); return returnedAt59; }
+            { var place = placed; if (RuleLog.Due("MudPlacer.Place:59", 2d)) ModLog.Every("MudPlacer.Place:59", 2d, $"MudPlacer.Place: returns {place} (line 59)"); return place; }
         }
 
         /// <summary>
@@ -90,7 +90,7 @@ namespace GunPowdered.Features.Sulfur.Infrastructure
                 if (DepositSpawner.Spawn(GunPowderedPrefabs.SulfurousMud, floor, amount, seed + n) != null) { placed++; used.Add(floor); }
             }
             KydlCore.Common.ModLog.Verbose("MudPlacer: pile at " + centre.ToString("0.0") + ": " + scanned + " ring points scanned, " + (wet.Count + used.Count) + " under water left/used - PlaceInWater returns " + placed + " (of " + count + ")");
-            { var returnedAt93 = placed; if (RuleLog.Due("MudPlacer.PlaceInWater:93", 2d)) ModLog.Every("MudPlacer.PlaceInWater:93", 2d, $"MudPlacer.PlaceInWater: returns {returnedAt93} (line 93)"); return returnedAt93; }
+            { var placeInWater = placed; if (RuleLog.Due("MudPlacer.PlaceInWater:93", 2d)) ModLog.Every("MudPlacer.PlaceInWater:93", 2d, $"MudPlacer.PlaceInWater: returns {placeInWater} (line 93)"); return placeInWater; }
         }
 
         static bool UnderWaterQuiet(Vector3 floor)
@@ -109,7 +109,7 @@ namespace GunPowdered.Features.Sulfur.Infrastructure
             float surface = Mathf.Max(Floating.GetLiquidLevel(floor, 1f, LiquidType.Water), sea);
             bool under = surface > floor.y + 0.1f;
             KydlCore.Common.ModLog.Verbose("MudPlacer: floor " + floor.ToString("0.0") + ", water surface " + surface.ToString("0.0") + " -> under water " + under);
-            { var returnedAt112 = under; if (RuleLog.Due("MudPlacer.UnderWater:112", 2d)) ModLog.Every("MudPlacer.UnderWater:112", 2d, $"MudPlacer.UnderWater: returns {returnedAt112} (line 112)"); return returnedAt112; }
+            { var underWater = under; if (RuleLog.Due("MudPlacer.UnderWater:112", 2d)) ModLog.Every("MudPlacer.UnderWater:112", 2d, $"MudPlacer.UnderWater: returns {underWater} (line 112)"); return underWater; }
         }
     }
 }

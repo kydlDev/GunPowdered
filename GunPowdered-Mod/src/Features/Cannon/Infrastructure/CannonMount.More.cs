@@ -27,7 +27,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             Inventory inv = p.GetInventory();
             string why = CannonStateRules.WhyNotLoad(s, CannonInventory.Count(inv, GunPowderedPrefabs.Gunpowder), PowderPerShot(),
                 CannonAmmoRules.CountTaken(CannonAmmoRules.HandCannonMinTier, CannonInventory.BallsCarried(inv)));
-            if (why != null) { var returnedAt236 = Tell(p, why); if (RuleLog.Due("CannonMount.Load:236", 2d)) ModLog.Every("CannonMount.Load:236", 2d, $"CannonMount.Load: returns {returnedAt236} because why != null (line 236)"); return returnedAt236; }
+            if (why != null) { var tell = Tell(p, why); if (RuleLog.Due("CannonMount.Load:236", 2d)) ModLog.Every("CannonMount.Load:236", 2d, $"CannonMount.Load: returns {tell} because why != null (line 236)"); return tell; }
             StartCoroutine(LoadAtMuzzle(p));
             { if (RuleLog.Due("CannonMount.Load:238", 2d)) ModLog.Every("CannonMount.Load:238", 2d, $"CannonMount.Load: returns true (line 238)"); return true; }
         }
@@ -114,7 +114,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
         internal string Light(Player p, Vector3 velocity, float targetFlat)
         {
             string why = CannonStateRules.WhyNotLight(Status(), CannonInventory.HoldsTorch(p));
-            if (why != null || _fireQueued) { var returnedAt314 = why ?? CannonStateRules.FuseBurning; if (RuleLog.Due("CannonMount.Light:314", 2d)) ModLog.Every("CannonMount.Light:314", 2d, $"CannonMount.Light: returns {returnedAt314} because why != null || _fireQueued (line 314)"); return returnedAt314; }
+            if (why != null || _fireQueued) { var light = why ?? CannonStateRules.FuseBurning; if (RuleLog.Due("CannonMount.Light:314", 2d)) ModLog.Every("CannonMount.Light:314", 2d, $"CannonMount.Light: returns {light} because why != null || _fireQueued (line 314)"); return light; }
             Claim();
             _nview.GetZDO().Set(KeyFuse, (long)(ZNet.instance.GetTimeSeconds() * 1000d));
             _fireQueued = true;
@@ -206,7 +206,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"CannonMount.Deep(root={RuleLog.Shown(root)}, name={RuleLog.Shown(name)})");
             if (root == null) return null;
-            foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) { var returnedAt406 = t; if (RuleLog.IsOn()) ModLog.Verbose($"CannonMount.Deep: returns {returnedAt406} because t.name == name (line 406)"); return returnedAt406; }
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) { var deep = t; if (RuleLog.IsOn()) ModLog.Verbose($"CannonMount.Deep: returns {deep} because t.name == name (line 406)"); return deep; }
             { if (RuleLog.IsOn()) ModLog.Verbose($"CannonMount.Deep: returns null (line 407)"); return null; }
         }
 

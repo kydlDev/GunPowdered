@@ -67,7 +67,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
         {
             if (RuleLog.Due("AsksvinReverse.Of", 2d)) ModLog.Every("AsksvinReverse.Of", 2d, "AsksvinReverse.Of(ai=" + RuleLog.Shown(ai) + ")");
             AsksvinReverse r;
-            { var returnedAt70 = ai != null && ByAi.Count > 0 && ByAi.TryGetValue(ai, out r) ? r : null; if (RuleLog.Due("AsksvinReverse.Of:70", 2d)) ModLog.Every("AsksvinReverse.Of:70", 2d, $"AsksvinReverse.Of: returns {returnedAt70} (line 70)"); return returnedAt70; }
+            { var ofResult = ai != null && ByAi.Count > 0 && ByAi.TryGetValue(ai, out r) ? r : null; if (RuleLog.Due("AsksvinReverse.Of:70", 2d)) ModLog.Every("AsksvinReverse.Of:70", 2d, $"AsksvinReverse.Of: returns {ofResult} (line 70)"); return ofResult; }
         }
 
         /// <summary>The rider's controls (local player, every frame from Sadle.ApplyControlls): sends back / turn to the owner when they change.</summary>
@@ -195,14 +195,14 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
         {
             if (RuleLog.Due("AsksvinReverse.Ridden", 2d)) ModLog.Every("AsksvinReverse.Ridden", 2d, "AsksvinReverse.Ridden()");
             Sadle s = _tame != null ? _tame.m_saddle : null;
-            { var returnedAt198 = s != null && s.HaveValidUser(); if (RuleLog.Due("AsksvinReverse.Ridden:198", 2d)) ModLog.Every("AsksvinReverse.Ridden:198", 2d, $"AsksvinReverse.Ridden: returns {returnedAt198} (line 198)"); return returnedAt198; }
+            { var ridden = s != null && s.HaveValidUser(); if (RuleLog.Due("AsksvinReverse.Ridden:198", 2d)) ModLog.Every("AsksvinReverse.Ridden:198", 2d, $"AsksvinReverse.Ridden: returns {ridden} (line 198)"); return ridden; }
         }
 
         static Vector3 Flat(Vector3 v)
         {
             if (RuleLog.Due("AsksvinReverse.Flat", 2d)) ModLog.Every("AsksvinReverse.Flat", 2d, "AsksvinReverse.Flat(v=" + RuleLog.Shown(v) + ")");
             v.y = 0f;
-            { var returnedAt205 = v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.forward; if (RuleLog.Due("AsksvinReverse.Flat:205", 2d)) ModLog.Every("AsksvinReverse.Flat:205", 2d, $"AsksvinReverse.Flat: returns {returnedAt205} (line 205)"); return returnedAt205; }
+            { var flat = v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.forward; if (RuleLog.Due("AsksvinReverse.Flat:205", 2d)) ModLog.Every("AsksvinReverse.Flat:205", 2d, $"AsksvinReverse.Flat: returns {flat} (line 205)"); return flat; }
         }
 
         /// <summary>The move direction a backing Asksvin's turn must ignore (Character.m_moveDir).</summary>

@@ -37,7 +37,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             var cannon = _mobile
                 ? new ShotDamage(0f, ModSettings.MobileCannonBlunt.Value * _blunt, ModSettings.MobileCannonPickaxe.Value, ModSettings.MobileCannonFire.Value, 0)
                 : new ShotDamage(0f, ModSettings.CannonBlunt.Value * _blunt, ModSettings.CannonPickaxe.Value, ModSettings.CannonFire.Value, 0);
-            { var returnedAt40 = ShotDamage.Sum(cannon, BallDamage(_ball)); if (RuleLog.Due("CannonBallFlight.Damage:40", 2d)) ModLog.Every("CannonBallFlight.Damage:40", 2d, $"CannonBallFlight.Damage: returns {returnedAt40} (line 40)"); return returnedAt40; }
+            { var sum = ShotDamage.Sum(cannon, BallDamage(_ball)); if (RuleLog.Due("CannonBallFlight.Damage:40", 2d)) ModLog.Every("CannonBallFlight.Damage:40", 2d, $"CannonBallFlight.Damage: returns {sum} (line 40)"); return sum; }
         }
 
         /// <summary>A ball's part of the shot (D-145), from its Tunables.</summary>
@@ -45,7 +45,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
         {
             if (RuleLog.Due("CannonBallFlight.BallDamage", 2d)) ModLog.Every("CannonBallFlight.BallDamage", 2d, $"CannonBallFlight.BallDamage(ball={RuleLog.Shown(ball)})");
             if (ball == GunPowderedPrefabs.FlametalCannonBall) return new ShotDamage(ModSettings.FlametalBallPierce.Value, 0f, 0f, 0f, Mathf.RoundToInt(ModSettings.FlametalBallToolTier.Value));
-            { var returnedAt48 = new ShotDamage(ModSettings.IronBallPierce.Value, 0f, 0f, 0f, Mathf.RoundToInt(ModSettings.IronBallToolTier.Value)); if (RuleLog.Due("CannonBallFlight.BallDamage:48", 2d)) ModLog.Every("CannonBallFlight.BallDamage:48", 2d, $"CannonBallFlight.BallDamage: returns {returnedAt48} (line 48)"); return returnedAt48; }
+            { var ballDamage = new ShotDamage(ModSettings.IronBallPierce.Value, 0f, 0f, 0f, Mathf.RoundToInt(ModSettings.IronBallToolTier.Value)); if (RuleLog.Due("CannonBallFlight.BallDamage:48", 2d)) ModLog.Every("CannonBallFlight.BallDamage:48", 2d, $"CannonBallFlight.BallDamage: returns {ballDamage} (line 48)"); return ballDamage; }
         }
 
         HitData MakeHit(Vector3 at)
@@ -62,7 +62,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             hit.m_pushForce = 30f * _momentum;
             hit.m_toolTier = (short)d.ToolTier;
             if (_shooter != null) hit.SetAttacker(_shooter);
-            { var returnedAt65 = hit; if (RuleLog.Due("CannonBallFlight.MakeHit:65", 2d)) ModLog.Every("CannonBallFlight.MakeHit:65", 2d, $"CannonBallFlight.MakeHit: returns {returnedAt65} (line 65)"); return returnedAt65; }
+            { var makeHit = hit; if (RuleLog.Due("CannonBallFlight.MakeHit:65", 2d)) ModLog.Every("CannonBallFlight.MakeHit:65", 2d, $"CannonBallFlight.MakeHit: returns {makeHit} (line 65)"); return makeHit; }
         }
 
         void Spark(Vector3 at, Vector3 normal)
@@ -100,8 +100,8 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             if (RuleLog.Due("CannonBallFlight.GroundY", 2d)) ModLog.Every("CannonBallFlight.GroundY", 2d, $"CannonBallFlight.GroundY(spot={RuleLog.Shown(spot)})");
             RaycastHit h;
             int ground = LayerMask.GetMask("Default", "static_solid", "terrain", "piece");
-            if (Physics.Raycast(spot + (Vector3.up * 60f), Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore)) { var returnedAt103 = h.point.y; if (RuleLog.Due("CannonBallFlight.GroundY:103", 2d)) ModLog.Every("CannonBallFlight.GroundY:103", 2d, $"CannonBallFlight.GroundY: returns {returnedAt103} because Physics.Raycast(spot + (Vector3.up * 60f), Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore) (line 103)"); return returnedAt103; }
-            { var returnedAt104 = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(spot) : spot.y; if (RuleLog.Due("CannonBallFlight.GroundY:104", 2d)) ModLog.Every("CannonBallFlight.GroundY:104", 2d, $"CannonBallFlight.GroundY: returns {returnedAt104} (line 104)"); return returnedAt104; }
+            if (Physics.Raycast(spot + (Vector3.up * 60f), Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore)) { var groundY = h.point.y; if (RuleLog.Due("CannonBallFlight.GroundY:103", 2d)) ModLog.Every("CannonBallFlight.GroundY:103", 2d, $"CannonBallFlight.GroundY: returns {groundY} because Physics.Raycast(spot + (Vector3.up * 60f), Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore) (line 103)"); return groundY; }
+            { var groundYResult = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(spot) : spot.y; if (RuleLog.Due("CannonBallFlight.GroundY:104", 2d)) ModLog.Every("CannonBallFlight.GroundY:104", 2d, $"CannonBallFlight.GroundY: returns {groundYResult} (line 104)"); return groundYResult; }
         }
 
         internal static int Mask()
@@ -110,7 +110,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             if (_mask == 0)
                 _mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "piece_nonsolid", "terrain", "vehicle", "character",
                     "character_net", "character_ghost", "character_noenv", "hitbox");
-            { var returnedAt113 = _mask; if (RuleLog.Due("CannonBallFlight.Mask:113", 2d)) ModLog.Every("CannonBallFlight.Mask:113", 2d, $"CannonBallFlight.Mask: returns {returnedAt113} (line 113)"); return returnedAt113; }
+            { var mask = _mask; if (RuleLog.Due("CannonBallFlight.Mask:113", 2d)) ModLog.Every("CannonBallFlight.Mask:113", 2d, $"CannonBallFlight.Mask: returns {mask} (line 113)"); return mask; }
         }
 
         static int RootId(Collider c)
@@ -118,7 +118,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             if (RuleLog.Due("CannonBallFlight.RootId", 2d)) ModLog.Every("CannonBallFlight.RootId", 2d, $"CannonBallFlight.RootId(c={RuleLog.Shown(c)})");
             Component owner = (Component)c.GetComponentInParent<Character>() ?? (Component)c.GetComponentInParent<TreeBase>()
                 ?? (Component)c.GetComponentInParent<TreeLog>() ?? c.transform.root;
-            { var returnedAt121 = owner.gameObject.GetInstanceID(); if (RuleLog.Due("CannonBallFlight.RootId:121", 2d)) ModLog.Every("CannonBallFlight.RootId:121", 2d, $"CannonBallFlight.RootId: returns {returnedAt121} (line 121)"); return returnedAt121; }
+            { var instanceID = owner.gameObject.GetInstanceID(); if (RuleLog.Due("CannonBallFlight.RootId:121", 2d)) ModLog.Every("CannonBallFlight.RootId:121", 2d, $"CannonBallFlight.RootId: returns {instanceID} (line 121)"); return instanceID; }
         }
 
         static string Name(Collider c)
@@ -126,7 +126,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             if (RuleLog.Due("CannonBallFlight.Name", 2d)) ModLog.Every("CannonBallFlight.Name", 2d, $"CannonBallFlight.Name(c={RuleLog.Shown(c)})");
             Character ch = c.GetComponentInParent<Character>();
             GameObject go = ch != null ? ch.gameObject : (c.attachedRigidbody != null ? c.attachedRigidbody.gameObject : c.transform.root.gameObject);
-            { var returnedAt129 = Utils.GetPrefabName(go.name); if (RuleLog.Due("CannonBallFlight.Name:129", 2d)) ModLog.Every("CannonBallFlight.Name:129", 2d, $"CannonBallFlight.Name: returns {returnedAt129} (line 129)"); return returnedAt129; }
+            { var nameResult = Utils.GetPrefabName(go.name); if (RuleLog.Due("CannonBallFlight.Name:129", 2d)) ModLog.Every("CannonBallFlight.Name:129", 2d, $"CannonBallFlight.Name: returns {nameResult} (line 129)"); return nameResult; }
         }
 
         static float Flat(Vector3 a, Vector3 b) => new Vector2(b.x - a.x, b.z - a.z).magnitude;

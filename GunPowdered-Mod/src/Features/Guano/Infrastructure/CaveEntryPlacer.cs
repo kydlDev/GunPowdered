@@ -93,7 +93,7 @@ namespace GunPowdered.Features.Guano.Infrastructure
         {
             if (RuleLog.Due("Stats.Generator", 2d)) ModLog.Every("Stats.Generator", 2d, $"Stats.Generator(loc={RuleLog.Shown(loc)})");
             if (loc == null) return null;
-            { var returnedAt96 = loc.m_generator != null ? loc.m_generator : loc.GetComponentInChildren<DungeonGenerator>(true); if (RuleLog.Due("Stats.Generator:96", 2d)) ModLog.Every("Stats.Generator:96", 2d, $"Stats.Generator: returns {returnedAt96} (line 96)"); return returnedAt96; }
+            { var generatorResult = loc.m_generator != null ? loc.m_generator : loc.GetComponentInChildren<DungeonGenerator>(true); if (RuleLog.Due("Stats.Generator:96", 2d)) ModLog.Every("Stats.Generator:96", 2d, $"Stats.Generator: returns {generatorResult} (line 96)"); return generatorResult; }
         }
 
         // Rooms of a generated dungeon, the fixed room pieces under a Troll cave's Interior, or else every Room within the interior radius of the

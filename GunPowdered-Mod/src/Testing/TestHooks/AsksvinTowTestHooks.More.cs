@@ -40,7 +40,7 @@ namespace GunPowdered.Testing.TestHooks
                 body.linearVelocity = Vector3.zero;
             }
             sadle.Interact(p, false, false);
-            { var returnedAt262 = "riding " + p.IsRiding(); if (RuleLog.Due("AsksvinTowTestHooks.Mount:262", 2d)) ModLog.Every("AsksvinTowTestHooks.Mount:262", 2d, $"AsksvinTowTestHooks.Mount: returns {returnedAt262} (line 262)"); return returnedAt262; }
+            { var mount = "riding " + p.IsRiding(); if (RuleLog.Due("AsksvinTowTestHooks.Mount:262", 2d)) ModLog.Every("AsksvinTowTestHooks.Mount:262", 2d, $"AsksvinTowTestHooks.Mount: returns {mount} (line 262)"); return mount; }
         }
 
         /// <summary>
@@ -61,7 +61,7 @@ namespace GunPowdered.Testing.TestHooks
             AsksvinSpeedProbe probe = _animal.GetComponent<AsksvinSpeedProbe>();
             if (probe != null && run) probe.Top = 0f;
             sadle.ApplyControlls(run || walk ? Vector3.forward : Vector3.back, away, run, false, false);
-            { var returnedAt283 = how + " sent, riding " + p.IsRiding(); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Ride: returns {returnedAt283} (line 283)"); return returnedAt283; }
+            { var ride = how + " sent, riding " + p.IsRiding(); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Ride: returns {ride} (line 283)"); return ride; }
         }
 
         /// <summary>Gets the local player off the Asksvin. Returns "riding False".</summary>
@@ -73,7 +73,7 @@ namespace GunPowdered.Testing.TestHooks
             if (p == null) { if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Dismount: returns \"no player\" because p == null (line 292)"); return "no player"; }
             p.StopDoodadControl();      // the game's own way off a saddle (it also ends the attach)
             p.AttachStop();
-            { var returnedAt295 = "riding " + p.IsRiding(); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Dismount: returns {returnedAt295} (line 295)"); return returnedAt295; }
+            { var dismount = "riding " + p.IsRiding(); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Dismount: returns {dismount} (line 295)"); return dismount; }
         }
 
         /// <summary>The spawned Asksvin's top speed since the last run order (m/s, horizontal): "asksvin top S m/s".</summary>
@@ -102,7 +102,7 @@ namespace GunPowdered.Testing.TestHooks
             }
             _driveTo = null;
             _animal = best;
-            { var returnedAt324 = best == null ? "none" : "found at " + bestDist.ToString("0") + " m"; if (RuleLog.Due("AsksvinTowTestHooks.Find:324", 2d)) ModLog.Every("AsksvinTowTestHooks.Find:324", 2d, $"AsksvinTowTestHooks.Find: returns {returnedAt324} (line 324)"); return returnedAt324; }
+            { var find = best == null ? "none" : "found at " + bestDist.ToString("0") + " m"; if (RuleLog.Due("AsksvinTowTestHooks.Find:324", 2d)) ModLog.Every("AsksvinTowTestHooks.Find:324", 2d, $"AsksvinTowTestHooks.Find: returns {find} (line 324)"); return find; }
         }
 
         /// <summary>
@@ -134,7 +134,7 @@ namespace GunPowdered.Testing.TestHooks
             if (owner == me) { if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Who: returns \"mine\" because owner == me (line 353)"); return "mine"; }
             if (ZNet.instance != null)
                 foreach (ZNetPeer peer in ZNet.instance.GetPeers())
-                    if (peer.m_uid == owner) { var returnedAt356 = peer.m_playerName.Contains("Player2") || peer.m_playerName.Contains("Bjornita") ? "Bjornita's" : peer.m_playerName + "'s"; if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Who: returns {returnedAt356} because peer.m_uid == owner (line 356)"); return returnedAt356; }
+                    if (peer.m_uid == owner) { var who = peer.m_playerName.Contains("Player2") || peer.m_playerName.Contains("Bjornita") ? "Bjornita's" : peer.m_playerName + "'s"; if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Who: returns {who} because peer.m_uid == owner (line 356)"); return who; }
             { if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Who: returns \"other\" (line 357)"); return "other"; }
         }
 
@@ -169,7 +169,7 @@ namespace GunPowdered.Testing.TestHooks
         static string DriveTo(double x, double z)
         {
             string s = FollowTo(x, z);
-            if (s.StartsWith("no ")) { var returnedAt391 = s; if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.DriveTo: returns {returnedAt391} because s.StartsWith(\"no \") (line 391)"); return returnedAt391; }
+            if (s.StartsWith("no ")) { var driveTo = s; if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.DriveTo: returns {driveTo} because s.StartsWith(\"no \") (line 391)"); return driveTo; }
             GunPowdered.Integrations.HarmonyPatches.AsksvinTestDrivePatch.Apply(DriveTarget);
             _driveTo = Player.m_localPlayer.transform.position;
             ModLog.Info("AsksvinTowTestHooks: straight drive to " + _driveTo.Value.ToString("0.0"));
@@ -191,7 +191,7 @@ namespace GunPowdered.Testing.TestHooks
             Character c = _animal != null ? _animal.GetComponent<Character>() : null;
             if (c == null) { if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Tame: returns \"no asksvin\" because c == null (line 411)"); return "no asksvin"; }
             c.SetTamed(true);
-            { var returnedAt413 = "tamed " + c.IsTamed(); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Tame: returns {returnedAt413} (line 413)"); return returnedAt413; }
+            { var tame = "tamed " + c.IsTamed(); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Tame: returns {tame} (line 413)"); return tame; }
         }
 
         internal static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);

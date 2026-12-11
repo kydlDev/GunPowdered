@@ -58,7 +58,7 @@ namespace GunPowdered.Configuration
             bool b;
             if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
             {
-                { var returnedAt57 = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {returnedAt57} (line 57)"); return returnedAt57; }
+                { var oldResult = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {oldResult} (line 57)"); return oldResult; }
             }
         }
 

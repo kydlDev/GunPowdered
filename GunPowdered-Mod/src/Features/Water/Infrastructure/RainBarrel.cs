@@ -82,7 +82,7 @@ namespace GunPowdered.Features.Water.Infrastructure
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"RainBarrel.GetHoverText()");
             string line = Localization.instance.Localize("[<color=yellow><b>$KEY_Use</b></color>] Take all water");
-            { var returnedAt85 = ItemCatalog.RainBarrel.Name + " (" + Mathf.FloorToInt(Water) + "/" + Mathf.FloorToInt(ModSettings.RainBarrelCapacity.Value) + ")\n" + line; if (RuleLog.Due("RainBarrel.GetHoverText:85", 2d)) ModLog.Every("RainBarrel.GetHoverText:85", 2d, $"RainBarrel.GetHoverText: returns {returnedAt85} (line 85)"); return returnedAt85; }
+            { var getHoverText = ItemCatalog.RainBarrel.Name + " (" + Mathf.FloorToInt(Water) + "/" + Mathf.FloorToInt(ModSettings.RainBarrelCapacity.Value) + ")\n" + line; if (RuleLog.Due("RainBarrel.GetHoverText:85", 2d)) ModLog.Every("RainBarrel.GetHoverText:85", 2d, $"RainBarrel.GetHoverText: returns {getHoverText} (line 85)"); return getHoverText; }
         }
 
         public string GetHoverName() { return ItemCatalog.RainBarrel.Name; }
@@ -128,7 +128,7 @@ namespace GunPowdered.Features.Water.Infrastructure
             if (RuleLog.Due("RainBarrel.FreeRoom", 2d)) ModLog.Every("RainBarrel.FreeRoom", 2d, $"RainBarrel.FreeRoom(inv={RuleLog.Shown(inv)})");
             GameObject water = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.Water) : null;
             if (inv == null || water == null) { if (RuleLog.Due("RainBarrel.FreeRoom:130", 2d)) ModLog.Every("RainBarrel.FreeRoom:130", 2d, $"RainBarrel.FreeRoom: returns 0 because inv == null || water == null (line 130)"); return 0; }
-            for (int n = Mathf.Min(MaxTake, Mathf.FloorToInt(ModSettings.RainBarrelCapacity.Value)); n > 0; n--) if (inv.CanAddItem(water, n)) { var returnedAt131 = n; if (RuleLog.Due("RainBarrel.FreeRoom:131", 2d)) ModLog.Every("RainBarrel.FreeRoom:131", 2d, $"RainBarrel.FreeRoom: returns {returnedAt131} because inv.CanAddItem(water, n) (line 131)"); return returnedAt131; }
+            for (int n = Mathf.Min(MaxTake, Mathf.FloorToInt(ModSettings.RainBarrelCapacity.Value)); n > 0; n--) if (inv.CanAddItem(water, n)) { var freeRoom = n; if (RuleLog.Due("RainBarrel.FreeRoom:131", 2d)) ModLog.Every("RainBarrel.FreeRoom:131", 2d, $"RainBarrel.FreeRoom: returns {freeRoom} because inv.CanAddItem(water, n) (line 131)"); return freeRoom; }
             { if (RuleLog.Due("RainBarrel.FreeRoom:132", 2d)) ModLog.Every("RainBarrel.FreeRoom:132", 2d, $"RainBarrel.FreeRoom: returns 0 (line 132)"); return 0; }
         }
     }

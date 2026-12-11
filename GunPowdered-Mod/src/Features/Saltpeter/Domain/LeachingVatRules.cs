@@ -45,10 +45,10 @@ namespace GunPowdered.Features.Saltpeter.Domain
         {
             if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Accept(prefab={RuleLog.Shown(prefab)}, have={RuleLog.Shown(have)}, need={RuleLog.Shown(need)})");
             if (string.IsNullOrEmpty(prefab)) return Feed.Refused;
-            if (prefab == "GP_BatGuano") { var returnedAt48 = have.Guano < need.Guano ? Feed.Guano : Feed.Refused; if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Accept: returns {returnedAt48} because prefab == \"GP_BatGuano\" (line 48)"); return returnedAt48; }
-            if (prefab == "GP_Water") { var returnedAt49 = have.Water < need.Water ? Feed.Water : Feed.Refused; if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Accept: returns {returnedAt49} because prefab == \"GP_Water\" (line 49)"); return returnedAt49; }
-            if (prefab == "Wood") { var returnedAt50 = have.Fuel < need.Fuel ? Feed.Wood : Feed.Refused; if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Accept: returns {returnedAt50} because prefab == \"Wood\" (line 50)"); return returnedAt50; }
-            { var returnedAt51 = Feed.Refused; if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Accept: returns {returnedAt51} (line 51)"); return returnedAt51; }
+            if (prefab == "GP_BatGuano") { var accept = have.Guano < need.Guano ? Feed.Guano : Feed.Refused; if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Accept: returns {accept} because prefab == \"GP_BatGuano\" (line 48)"); return accept; }
+            if (prefab == "GP_Water") { var acceptResult = have.Water < need.Water ? Feed.Water : Feed.Refused; if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Accept: returns {acceptResult} because prefab == \"GP_Water\" (line 49)"); return acceptResult; }
+            if (prefab == "Wood") { var acceptValue = have.Fuel < need.Fuel ? Feed.Wood : Feed.Refused; if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Accept: returns {acceptValue} because prefab == \"Wood\" (line 50)"); return acceptValue; }
+            { var accept2 = Feed.Refused; if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Accept: returns {accept2} (line 51)"); return accept2; }
         }
 
         /// <summary>The barrel is ready when it holds a whole batch of guano and of water. Expected outcome: false for any shortfall or a bad setting.</summary>
@@ -60,7 +60,7 @@ namespace GunPowdered.Features.Saltpeter.Domain
         {
             if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Batches(guano={RuleLog.Shown(guano)}, water={RuleLog.Shown(water)}, guanoPerBatch={RuleLog.Shown(guanoPerBatch)}, waterPerBatch={RuleLog.Shown(waterPerBatch)})");
             if (guanoPerBatch < 1 || waterPerBatch < 1) return 0;
-            { var returnedAt63 = Math.Max(0, Math.Min(guano / guanoPerBatch, water / waterPerBatch)); if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Batches: returns {returnedAt63} (line 63)"); return returnedAt63; }   // a negative amount (bad input) gives 0
+            { var max = Math.Max(0, Math.Min(guano / guanoPerBatch, water / waterPerBatch)); if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.Batches: returns {max} (line 63)"); return max; }   // a negative amount (bad input) gives 0
         }
 
         /// <summary>Saltpeter for a number of batches. Expected outcome: batches x perBatch, 0 for no batches or a negative setting.</summary>
@@ -89,7 +89,7 @@ namespace GunPowdered.Features.Saltpeter.Domain
         {
             if (RuleLog.IsOn()) RuleLog.Verbose($"VatAmounts.SecondsLeft(startSeconds={RuleLog.Shown(startSeconds)}, nowSeconds={RuleLog.Shown(nowSeconds)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)}, days={RuleLog.Shown(days)})");
             double left = ReadyAt(startSeconds, dayLengthSeconds, days) - nowSeconds;
-            { var returnedAt92 = Math.Max(0d, left); if (RuleLog.Due("VatAmounts.SecondsLeft:92", 2d)) RuleLog.Every("VatAmounts.SecondsLeft:92", 2d, $"VatAmounts.SecondsLeft: returns {returnedAt92} (line 92)"); return returnedAt92; }
+            { var secondsLeft = Math.Max(0d, left); if (RuleLog.Due("VatAmounts.SecondsLeft:92", 2d)) RuleLog.Every("VatAmounts.SecondsLeft:92", 2d, $"VatAmounts.SecondsLeft: returns {secondsLeft} (line 92)"); return secondsLeft; }
         }
     }
 }

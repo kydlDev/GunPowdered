@@ -113,7 +113,7 @@ namespace GunPowdered.Features.Grenades.Infrastructure
             Read(Wanted);
             bool same = _everApplied;
             for (int i = 0; same && i < Wanted.Length; i++) same = Wanted[i].CompareTo(Applied[i]) == 0;
-            { var returnedAt112 = same ? _item != null : Apply(); if (RuleLog.Due("GrenadeSetup.ApplyIfChanged:112", 2d)) ModLog.Every("GrenadeSetup.ApplyIfChanged:112", 2d, $"GrenadeSetup.ApplyIfChanged: returns {returnedAt112} (line 112)"); return returnedAt112; }
+            { var applyIfChanged = same ? _item != null : Apply(); if (RuleLog.Due("GrenadeSetup.ApplyIfChanged:112", 2d)) ModLog.Every("GrenadeSetup.ApplyIfChanged:112", 2d, $"GrenadeSetup.ApplyIfChanged: returns {applyIfChanged} (line 112)"); return applyIfChanged; }
         }
 
         static void Read(float[] into)
@@ -190,7 +190,7 @@ namespace GunPowdered.Features.Grenades.Infrastructure
             ModLog.Verbose("GrenadeSetup: applied - speed " + speed + " m/s, gravity " + flight.m_gravity + ", fuse " + flight.m_ttl + " s, burst offset " + flight.m_spawnOffset + ", radius " + blast.m_radius
                 + " m, damage blunt " + blast.m_damage.m_blunt + " pierce " + blast.m_damage.m_pierce + " fire " + blast.m_damage.m_fire + " pickaxe " + blast.m_damage.m_pickaxe + " tier " + blast.m_toolTier + ", hole " + hole + ", recoil " + attack.m_recoilPushback
                 + (TestFlightDrag > 0f ? ", TEST flight drag " + TestFlightDrag : ""));
-            { var returnedAt182 = Mathf.Approximately(attack.m_projectileVel, speed) && Mathf.Approximately(blast.m_radius, ModSettings.GrenadeRadius.Value) && blast.m_hitProps; if (RuleLog.Due("GrenadeSetup.Apply:182", 2d)) ModLog.Every("GrenadeSetup.Apply:182", 2d, $"GrenadeSetup.Apply: returns {returnedAt182} (line 182)"); return returnedAt182; }
+            { var approximately = Mathf.Approximately(attack.m_projectileVel, speed) && Mathf.Approximately(blast.m_radius, ModSettings.GrenadeRadius.Value) && blast.m_hitProps; if (RuleLog.Due("GrenadeSetup.Apply:182", 2d)) ModLog.Every("GrenadeSetup.Apply:182", 2d, $"GrenadeSetup.Apply: returns {approximately} (line 182)"); return approximately; }
         }
 
         static GameObject CloneFirst(string id, string[] bases)

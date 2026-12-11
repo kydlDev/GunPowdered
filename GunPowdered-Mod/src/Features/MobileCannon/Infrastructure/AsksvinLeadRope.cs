@@ -44,7 +44,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
         {
             if (RuleLog.Due("AsksvinLeadRope.WorldPoint", 2d)) ModLog.Every("AsksvinLeadRope.WorldPoint", 2d, "AsksvinLeadRope.WorldPoint(reverse=" + RuleLog.Shown(reverse) + ")");
             Transform t = reverse != null ? reverse.transform.Find(ObjectName) : null;
-            { var returnedAt47 = t != null ? t.position : reverse != null ? reverse.transform.TransformPoint(FallbackLocal) : Vector3.zero; if (RuleLog.Due("AsksvinLeadRope.WorldPoint:47", 2d)) ModLog.Every("AsksvinLeadRope.WorldPoint:47", 2d, $"AsksvinLeadRope.WorldPoint: returns {returnedAt47} (line 47)"); return returnedAt47; }
+            { var worldPoint = t != null ? t.position : reverse != null ? reverse.transform.TransformPoint(FallbackLocal) : Vector3.zero; if (RuleLog.Due("AsksvinLeadRope.WorldPoint:47", 2d)) ModLog.Every("AsksvinLeadRope.WorldPoint:47", 2d, $"AsksvinLeadRope.WorldPoint: returns {worldPoint} (line 47)"); return worldPoint; }
         }
 
         void Update()
@@ -81,7 +81,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             if (_reverse == null || !_reverse.Saddled) return "";
             Player p = Player.m_localPlayer;
             bool mine = p != null && _reverse.Leader == p.GetZDOID();
-            { var returnedAt84 = Localization.instance.Localize("Chest rope\n[<color=yellow><b>$KEY_Use</b></color>] " + (mine ? AsksvinReverseRules.LetGoHover : AsksvinReverseRules.LeadHover)); if (RuleLog.Due("AsksvinLeadRope.GetHoverText:84", 2d)) ModLog.Every("AsksvinLeadRope.GetHoverText:84", 2d, $"AsksvinLeadRope.GetHoverText: returns {returnedAt84} (line 84)"); return returnedAt84; }
+            { var getHoverText = Localization.instance.Localize("Chest rope\n[<color=yellow><b>$KEY_Use</b></color>] " + (mine ? AsksvinReverseRules.LetGoHover : AsksvinReverseRules.LeadHover)); if (RuleLog.Due("AsksvinLeadRope.GetHoverText:84", 2d)) ModLog.Every("AsksvinLeadRope.GetHoverText:84", 2d, $"AsksvinLeadRope.GetHoverText: returns {getHoverText} (line 84)"); return getHoverText; }
         }
 
         public string GetHoverName() => "Chest rope";

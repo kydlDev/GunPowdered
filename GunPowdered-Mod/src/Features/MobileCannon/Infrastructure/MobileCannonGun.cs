@@ -78,7 +78,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             go.transform.SetParent(_barrel, false);
             go.transform.position = empty.position;
             go.transform.rotation = _barrel.rotation;
-            { var returnedAt72 = go.transform; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonGun.Point: returns {returnedAt72} (line 72)"); return returnedAt72; }
+            { var point = go.transform; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonGun.Point: returns {point} (line 72)"); return point; }
         }
 
         void Handle<T>(Transform at, Vector3 size) where T : MobileCannonPart
@@ -96,10 +96,10 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
         {
             if (RuleLog.Due("MobileCannonGun.Load", 2d)) ModLog.Every("MobileCannonGun.Load", 2d, $"MobileCannonGun.Load(p={RuleLog.Shown(p)})");
             if (p == null || !IsValid) return false;
-            if (_loading) { var returnedAt90 = Tell(p, "Already loading"); if (RuleLog.Due("MobileCannonGun.Load:90", 2d)) ModLog.Every("MobileCannonGun.Load:90", 2d, $"MobileCannonGun.Load: returns {returnedAt90} because _loading (line 90)"); return returnedAt90; }
+            if (_loading) { var tell = Tell(p, "Already loading"); if (RuleLog.Due("MobileCannonGun.Load:90", 2d)) ModLog.Every("MobileCannonGun.Load:90", 2d, $"MobileCannonGun.Load: returns {tell} because _loading (line 90)"); return tell; }
             Inventory inv = p.GetInventory();
             string why = MobileCannonFireRules.WhyNotLoad(Loaded, CannonInventory.Count(inv, GunPowderedPrefabs.Gunpowder), Powder(), CannonAmmoRules.CountTaken(CannonAmmoRules.MobileCannonMinTier, CannonInventory.BallsCarried(inv)));
-            if (why != null) { var returnedAt93 = Tell(p, why); if (RuleLog.Due("MobileCannonGun.Load:93", 2d)) ModLog.Every("MobileCannonGun.Load:93", 2d, $"MobileCannonGun.Load: returns {returnedAt93} because why != null (line 93)"); return returnedAt93; }
+            if (why != null) { var loadResult = Tell(p, why); if (RuleLog.Due("MobileCannonGun.Load:93", 2d)) ModLog.Every("MobileCannonGun.Load:93", 2d, $"MobileCannonGun.Load: returns {loadResult} because why != null (line 93)"); return loadResult; }
             StartCoroutine(LoadAtMuzzle(p));
             { if (RuleLog.Due("MobileCannonGun.Load:95", 2d)) ModLog.Every("MobileCannonGun.Load:95", 2d, $"MobileCannonGun.Load: returns true (line 95)"); return true; }
         }
@@ -154,7 +154,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
         {
             if (p == null || !IsValid) { if (RuleLog.Due("MobileCannonGun.Light:137", 2d)) ModLog.Every("MobileCannonGun.Light:137", 2d, $"MobileCannonGun.Light: returns \"no cannon\" because p == null || !IsValid (line 137)"); return "no cannon"; }
             string why = MobileCannonFireRules.WhyNotLight(Loaded, _fireQueued, CannonInventory.HoldsTorch(p));
-            if (why != null) { Tell(p, why); { var returnedAt139 = why; if (RuleLog.Due("MobileCannonGun.Light:139", 2d)) ModLog.Every("MobileCannonGun.Light:139", 2d, $"MobileCannonGun.Light: returns {returnedAt139} because why != null (line 139)"); return returnedAt139; } }
+            if (why != null) { Tell(p, why); { var light = why; if (RuleLog.Due("MobileCannonGun.Light:139", 2d)) ModLog.Every("MobileCannonGun.Light:139", 2d, $"MobileCannonGun.Light: returns {light} because why != null (line 139)"); return light; } }
             Claim();
             _nview.GetZDO().Set(KeyFuse, (long)(ZNet.instance.GetTimeSeconds() * 1000d));
             _fireQueued = true;

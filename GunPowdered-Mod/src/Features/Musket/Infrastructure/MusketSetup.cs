@@ -94,7 +94,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
             shared.m_blockAdrenaline = MusketRules.BlockAdrenaline;
             shared.m_movementModifier = MusketRules.MovementModifier;
             shared.m_skillType = GunPowdered.Features.Skilling.Infrastructure.GunSkills.Muskets;     // D-157: the musket's own skill, not Crossbows
-            { var returnedAt98 = !shared.m_attack.m_requiresReload; if (RuleLog.IsOn()) ModLog.Verbose($"MusketSetup.MakeGun: returns {returnedAt98} (line 98)"); return returnedAt98; }
+            { var makeGun = !shared.m_attack.m_requiresReload; if (RuleLog.IsOn()) ModLog.Verbose($"MusketSetup.MakeGun: returns {makeGun} (line 98)"); return makeGun; }
         }
 
         // the bullet: a clone of the vanilla iron bolt's projectile (the game's flight, hit, friendly fire and skill rules) with the Iron Bullet's model

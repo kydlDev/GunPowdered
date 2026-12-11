@@ -106,8 +106,8 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.Due("TowGroundTestHooks.GroundY", 2d)) ModLog.Every("TowGroundTestHooks.GroundY", 2d, $"TowGroundTestHooks.GroundY(at={at})");
             float h;
-            if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h) && h != 0f) { var returnedAt109 = h; if (RuleLog.Due("TowGroundTestHooks.GroundY:109", 2d)) ModLog.Every("TowGroundTestHooks.GroundY:109", 2d, $"TowGroundTestHooks.GroundY: returns {returnedAt109} because ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h) && h != 0f (line 109)"); return returnedAt109; }
-            { var returnedAt110 = WorldGenerator.instance != null ? WorldGenerator.instance.GetHeight(at.x, at.z) : at.y; if (RuleLog.Due("TowGroundTestHooks.GroundY:110", 2d)) ModLog.Every("TowGroundTestHooks.GroundY:110", 2d, $"TowGroundTestHooks.GroundY: returns {returnedAt110} (line 110)"); return returnedAt110; }
+            if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h) && h != 0f) { var groundY = h; if (RuleLog.Due("TowGroundTestHooks.GroundY:109", 2d)) ModLog.Every("TowGroundTestHooks.GroundY:109", 2d, $"TowGroundTestHooks.GroundY: returns {groundY} because ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h) && h != 0f (line 109)"); return groundY; }
+            { var groundYResult = WorldGenerator.instance != null ? WorldGenerator.instance.GetHeight(at.x, at.z) : at.y; if (RuleLog.Due("TowGroundTestHooks.GroundY:110", 2d)) ModLog.Every("TowGroundTestHooks.GroundY:110", 2d, $"TowGroundTestHooks.GroundY: returns {groundYResult} (line 110)"); return groundYResult; }
         }
 
         // ---- slopes: the KydlFlat template's baked cliffs ----
@@ -140,7 +140,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"TowGroundTestHooks.CannonHeightBetween(min={min}, max={max})");
             GameObject cannon = MobileCannonTestHooks.Cannon;
-            { var returnedAt143 = cannon != null && cannon.transform.position.y >= min && cannon.transform.position.y <= max; if (RuleLog.IsOn()) ModLog.Verbose($"TowGroundTestHooks.CannonHeightBetween: returns {returnedAt143} (line 143)"); return returnedAt143; }
+            { var cannonHeightBetweenResult = cannon != null && cannon.transform.position.y >= min && cannon.transform.position.y <= max; if (RuleLog.IsOn()) ModLog.Verbose($"TowGroundTestHooks.CannonHeightBetween: returns {cannonHeightBetweenResult} (line 143)"); return cannonHeightBetweenResult; }
         }
 
         static Vector3 _arenaSpot;
@@ -168,7 +168,7 @@ namespace GunPowdered.Testing.TestHooks
             if (RuleLog.IsOn()) ModLog.Verbose($"TowGroundTestHooks.GroundUnderPlayer()");
             Player p = Player.m_localPlayer;
             if (p == null || p.IsTeleporting()) { if (RuleLog.IsOn()) ModLog.Verbose($"TowGroundTestHooks.GroundUnderPlayer: returns false because p == null || p.IsTeleporting() (line 170)"); return false; }
-            { var returnedAt171 = Physics.Raycast(p.transform.position + Vector3.up * 1f, Vector3.down, 4f, LayerMask.GetMask("terrain")); if (RuleLog.IsOn()) ModLog.Verbose($"TowGroundTestHooks.GroundUnderPlayer: returns {returnedAt171} (line 171)"); return returnedAt171; }
+            { var groundUnderPlayerResult = Physics.Raycast(p.transform.position + Vector3.up * 1f, Vector3.down, 4f, LayerMask.GetMask("terrain")); if (RuleLog.IsOn()) ModLog.Verbose($"TowGroundTestHooks.GroundUnderPlayer: returns {groundUnderPlayerResult} (line 171)"); return groundUnderPlayerResult; }
         }
 
 
@@ -208,7 +208,7 @@ namespace GunPowdered.Testing.TestHooks
                 if (v != null && v.IsValid()) { v.ClaimOwnership(); ZNetScene.instance.Destroy(t); n++; }
             }
             Trees.Clear();
-            { var returnedAt211 = "trees removed " + n; if (RuleLog.IsOn()) ModLog.Verbose($"TowGroundTestHooks.TreesRemove: returns {returnedAt211} (line 211)"); return returnedAt211; }
+            { var treesRemoveResult = "trees removed " + n; if (RuleLog.IsOn()) ModLog.Verbose($"TowGroundTestHooks.TreesRemove: returns {treesRemoveResult} (line 211)"); return treesRemoveResult; }
         }
 
     }

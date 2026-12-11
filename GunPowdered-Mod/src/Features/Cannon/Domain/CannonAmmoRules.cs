@@ -22,7 +22,7 @@ namespace GunPowdered.Features.Cannon.Domain
             int tier = 0;
             for (int i = 0; i < Balls.Length; i++)
                 if (Balls[i] == ball) tier = i + 1;
-            { var returnedAt25 = tier; if (RuleLog.Due("CannonAmmoRules.TierOf:25", 2d)) RuleLog.Every("CannonAmmoRules.TierOf:25", 2d, $"CannonAmmoRules.TierOf: returns {returnedAt25} (line 25)"); return returnedAt25; }
+            { var tierOf = tier; if (RuleLog.Due("CannonAmmoRules.TierOf:25", 2d)) RuleLog.Every("CannonAmmoRules.TierOf:25", 2d, $"CannonAmmoRules.TierOf: returns {tierOf} (line 25)"); return tierOf; }
         }
 
         /// <summary>A cannon whose lowest tier is <paramref name="minTier"/> takes this ball.</summary>
@@ -30,7 +30,7 @@ namespace GunPowdered.Features.Cannon.Domain
         {
             if (RuleLog.Due("CannonAmmoRules.Takes", 2d)) RuleLog.Every("CannonAmmoRules.Takes", 2d, $"CannonAmmoRules.Takes(minTier={RuleLog.Shown(minTier)}, ball={RuleLog.Shown(ball)})");
             int tier = TierOf(ball);
-            { var returnedAt33 = tier > 0 && tier >= minTier; if (RuleLog.IsOn()) RuleLog.Verbose($"CannonAmmoRules.Takes: returns {returnedAt33} (line 33)"); return returnedAt33; }
+            { var takesResult = tier > 0 && tier >= minTier; if (RuleLog.IsOn()) RuleLog.Verbose($"CannonAmmoRules.Takes: returns {takesResult} (line 33)"); return takesResult; }
         }
 
         /// <summary>
@@ -43,7 +43,7 @@ namespace GunPowdered.Features.Cannon.Domain
             string chosen = null;
             for (int i = Balls.Length - 1; i >= 0; i--)
                 if (i + 1 >= minTier && carried != null && i < carried.Length && carried[i] > 0) chosen = Balls[i];
-            { var returnedAt46 = chosen; if (RuleLog.Due("CannonAmmoRules.Choose:46", 2d)) RuleLog.Every("CannonAmmoRules.Choose:46", 2d, $"CannonAmmoRules.Choose: returns {returnedAt46} (line 46)"); return returnedAt46; }
+            { var choose = chosen; if (RuleLog.Due("CannonAmmoRules.Choose:46", 2d)) RuleLog.Every("CannonAmmoRules.Choose:46", 2d, $"CannonAmmoRules.Choose: returns {choose} (line 46)"); return choose; }
         }
 
         /// <summary>How many balls the player carries that a cannon of <paramref name="minTier"/> takes (for the "you need a ball" check).</summary>
@@ -53,7 +53,7 @@ namespace GunPowdered.Features.Cannon.Domain
             int n = 0;
             for (int i = 0; i < Balls.Length; i++)
                 if (i + 1 >= minTier && carried != null && i < carried.Length && carried[i] > 0) n += carried[i];
-            { var returnedAt56 = n; if (RuleLog.Due("CannonAmmoRules.CountTaken:56", 2d)) RuleLog.Every("CannonAmmoRules.CountTaken:56", 2d, $"CannonAmmoRules.CountTaken: returns {returnedAt56} (line 56)"); return returnedAt56; }
+            { var countTaken = n; if (RuleLog.Due("CannonAmmoRules.CountTaken:56", 2d)) RuleLog.Every("CannonAmmoRules.CountTaken:56", 2d, $"CannonAmmoRules.CountTaken: returns {countTaken} (line 56)"); return countTaken; }
         }
 
         /// <summary>The ball that comes back from a loaded cannon: the stored one, or the Iron Cannon Ball for a cannon loaded before D-145 (nothing stored).</summary>

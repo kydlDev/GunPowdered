@@ -41,7 +41,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.Due("DepositPersistTestHooks.Count", 2d)) ModLog.Every("DepositPersistTestHooks.Count", 2d, $"DepositPersistTestHooks.Count(l={l})");
             int mud = l.FindAll(r => r.prefab == Prefabs[0]).Count, guano = l.Count - mud;
-            { var returnedAt44 = mud + " mud, " + guano + " guano"; if (RuleLog.Due("DepositPersistTestHooks.Count:44", 2d)) ModLog.Every("DepositPersistTestHooks.Count:44", 2d, $"DepositPersistTestHooks.Count: returns {returnedAt44} (line 44)"); return returnedAt44; }
+            { var countResult = mud + " mud, " + guano + " guano"; if (RuleLog.Due("DepositPersistTestHooks.Count:44", 2d)) ModLog.Every("DepositPersistTestHooks.Count:44", 2d, $"DepositPersistTestHooks.Count: returns {countResult} (line 44)"); return countResult; }
         }
 
         /// <summary>Remembers every deposit record. Returns "snapshot N mud, M guano".</summary>

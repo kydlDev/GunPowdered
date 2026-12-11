@@ -68,7 +68,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeAimTestHooks.LookYaw()");
             Player p = Player.m_localPlayer;
-            { var returnedAt71 = p == null ? 0 : UnityEngine.Mathf.RoundToInt(UnityEngine.Quaternion.LookRotation(p.GetLookDir()).eulerAngles.y / 30f) * 30 % 360; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeAimTestHooks.LookYaw: returns {returnedAt71} (line 71)"); return returnedAt71; }
+            { var lookYawResult = p == null ? 0 : UnityEngine.Mathf.RoundToInt(UnityEngine.Quaternion.LookRotation(p.GetLookDir()).eulerAngles.y / 30f) * 30 % 360; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeAimTestHooks.LookYaw: returns {lookYawResult} (line 71)"); return lookYawResult; }
         }
     }
 }

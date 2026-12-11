@@ -55,7 +55,7 @@ namespace GunPowdered.Features.Grenades.Infrastructure
             Vector3? t = Target;
             Player p = Player.m_localPlayer;
             string where = t.HasValue && p != null ? "target " + t.Value.ToString("0.0") + ", " + Vector2.Distance(new Vector2(p.transform.position.x, p.transform.position.z), new Vector2(t.Value.x, t.Value.z)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " m" : "no target";
-            { var returnedAt58 = _phase + ", spot " + _spot + ", " + where; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeAim.Describe: returns {returnedAt58} (line 58)"); return returnedAt58; }
+            { var describe = _phase + ", spot " + _spot + ", " + where; if (RuleLog.IsOn()) ModLog.Verbose($"GrenadeAim.Describe: returns {describe} (line 58)"); return describe; }
         }
 
         /// <summary>Test input: mouse movement the next look filter treats as the player's own (right, up in game mouse units).</summary>
@@ -182,7 +182,7 @@ namespace GunPowdered.Features.Grenades.Infrastructure
             if (player == null || player != Player.m_localPlayer || player.IsDead()) return false;
             if (!ModSettings.FeatureOn(ModSettings.EnableGrenades)) { if (RuleLog.Due("GrenadeAim.Applies:183", 2d)) ModLog.Every("GrenadeAim.Applies:183", 2d, $"GrenadeAim.Applies: returns false because !ModSettings.FeatureOn(ModSettings.EnableGrenades) (line 183)"); return false; }
             if (InventoryGui.IsVisible() || Menu.IsVisible()) { if (RuleLog.Due("GrenadeAim.Applies:184", 2d)) ModLog.Every("GrenadeAim.Applies:184", 2d, $"GrenadeAim.Applies: returns false because InventoryGui.IsVisible() || Menu.IsVisible() (line 184)"); return false; }
-            { var returnedAt185 = GrenadeSetup.IsGrenade(player.GetCurrentWeapon()); if (RuleLog.Due("GrenadeAim.Applies:185", 2d)) ModLog.Every("GrenadeAim.Applies:185", 2d, $"GrenadeAim.Applies: returns {returnedAt185} (line 185)"); return returnedAt185; }
+            { var isGrenade = GrenadeSetup.IsGrenade(player.GetCurrentWeapon()); if (RuleLog.Due("GrenadeAim.Applies:185", 2d)) ModLog.Every("GrenadeAim.Applies:185", 2d, $"GrenadeAim.Applies: returns {isGrenade} (line 185)"); return isGrenade; }
         }
 
         // the landing spot dropped onto the ground below it, so the solver aims at the floor and not at the air
@@ -193,7 +193,7 @@ namespace GunPowdered.Features.Grenades.Infrastructure
             Vector3 p = player.transform.position + (dir * spot.Distance);
             RaycastHit hit;
             if (Physics.Raycast(p + (Vector3.up * 30f), Vector3.down, out hit, 80f, ThrowArcView.SolidsMask(), QueryTriggerInteraction.Ignore)) p.y = hit.point.y;
-            { var returnedAt196 = p; if (RuleLog.Due("GrenadeAim.TargetPoint:196", 2d)) ModLog.Every("GrenadeAim.TargetPoint:196", 2d, $"GrenadeAim.TargetPoint: returns {returnedAt196} (line 196)"); return returnedAt196; }
+            { var targetPoint = p; if (RuleLog.Due("GrenadeAim.TargetPoint:196", 2d)) ModLog.Every("GrenadeAim.TargetPoint:196", 2d, $"GrenadeAim.TargetPoint: returns {targetPoint} (line 196)"); return targetPoint; }
         }
 
         static AimTuning Tuning() => new AimTuning(ModSettings.GrenadeAimMetersPerUnit.Value, ModSettings.GrenadeAimDegreesPerUnit.Value,

@@ -83,7 +83,7 @@ namespace GunPowdered.Features.Dynamite.Domain
         {
             if (RuleLog.Due("DynamiteRules.TimerText", 2d)) RuleLog.Every("DynamiteRules.TimerText", 2d, $"DynamiteRules.TimerText(name={RuleLog.Shown(name)}, secondsLeft={RuleLog.Shown(secondsLeft)})");
             float s = secondsLeft > 0f ? secondsLeft : 0f;
-            { var returnedAt71 = name + ": " + s.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s - get away!"; if (RuleLog.Due("DynamiteRules.TimerText:71", 2d)) RuleLog.Every("DynamiteRules.TimerText:71", 2d, $"DynamiteRules.TimerText: returns {returnedAt71} (line 71)"); return returnedAt71; }
+            { var timerText = name + ": " + s.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s - get away!"; if (RuleLog.Due("DynamiteRules.TimerText:71", 2d)) RuleLog.Every("DynamiteRules.TimerText:71", 2d, $"DynamiteRules.TimerText: returns {timerText} (line 71)"); return timerText; }
         }
 
         /// <summary>The damage a creature takes from a blast that does <paramref name="buildingDamage"/> to buildings (never below 0).</summary>
@@ -99,7 +99,7 @@ namespace GunPowdered.Features.Dynamite.Domain
             if (RuleLog.Due("DynamiteRules.FuseLeft", 2d)) RuleLog.Every("DynamiteRules.FuseLeft", 2d, $"DynamiteRules.FuseLeft(litAt={RuleLog.Shown(litAt)}, now={RuleLog.Shown(now)})");
             if (litAt < 0d) return fuseSeconds;
             double left = fuseSeconds - (now - litAt);
-            { var returnedAt87 = left > 0d ? (float)left : 0f; if (RuleLog.Due("DynamiteRules.FuseLeft:87", 2d)) RuleLog.Every("DynamiteRules.FuseLeft:87", 2d, $"DynamiteRules.FuseLeft: returns {returnedAt87} (line 87)"); return returnedAt87; }
+            { var fuseLeft = left > 0d ? (float)left : 0f; if (RuleLog.Due("DynamiteRules.FuseLeft:87", 2d)) RuleLog.Every("DynamiteRules.FuseLeft:87", 2d, $"DynamiteRules.FuseLeft: returns {fuseLeft} (line 87)"); return fuseLeft; }
         }
 
         /// <summary>Whether a stick lit at <paramref name="litAt"/> blows at <paramref name="now"/> (never for an unlit one).</summary>
@@ -114,7 +114,7 @@ namespace GunPowdered.Features.Dynamite.Domain
         {
             if (RuleLog.Due("DynamiteRules.WhyNotLight", 2d)) RuleLog.Every("DynamiteRules.WhyNotLight", 2d, $"DynamiteRules.WhyNotLight(lit={RuleLog.Shown(lit)}, torchInHand={RuleLog.Shown(torchInHand)})");
             if (lit) return Burning;
-            { var returnedAt102 = torchInHand ? null : NeedTorch; if (RuleLog.Due("DynamiteRules.WhyNotLight:102", 2d)) RuleLog.Every("DynamiteRules.WhyNotLight:102", 2d, $"DynamiteRules.WhyNotLight: returns {returnedAt102} (line 102)"); return returnedAt102; }
+            { var whyNotLight = torchInHand ? null : NeedTorch; if (RuleLog.Due("DynamiteRules.WhyNotLight:102", 2d)) RuleLog.Every("DynamiteRules.WhyNotLight:102", 2d, $"DynamiteRules.WhyNotLight: returns {whyNotLight} (line 102)"); return whyNotLight; }
         }
     }
 }

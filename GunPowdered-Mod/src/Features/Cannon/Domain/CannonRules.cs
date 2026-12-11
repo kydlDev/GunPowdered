@@ -67,7 +67,7 @@ namespace GunPowdered.Features.Cannon.Domain
             if (pitchDegrees <= 0f || pitchDegrees >= 90f)
                 { if (RuleLog.IsOn()) RuleLog.Verbose($"CannonRules.SpeedForRange: throws new ArgumentOutOfRangeException(nameof(pitchDegrees), pitchDegrees, \"the pitch  (line 68)"); throw new ArgumentOutOfRangeException(nameof(pitchDegrees), pitchDegrees, "the pitch must be between 0 and 90 degrees"); }
             double sin2 = Math.Sin(2d * pitchDegrees * Math.PI / 180d);
-            { var returnedAt70 = (float)Math.Sqrt(range * gravity / sin2); if (RuleLog.IsOn()) RuleLog.Verbose($"CannonRules.SpeedForRange: returns {returnedAt70} (line 70)"); return returnedAt70; }
+            { var speedForRange = (float)Math.Sqrt(range * gravity / sin2); if (RuleLog.IsOn()) RuleLog.Verbose($"CannonRules.SpeedForRange: returns {speedForRange} (line 70)"); return speedForRange; }
         }
 
         /// <summary>
@@ -79,7 +79,7 @@ namespace GunPowdered.Features.Cannon.Domain
         {
             if (RuleLog.Due("CannonRules.PassThroughLanding", 2d)) RuleLog.Every("CannonRules.PassThroughLanding", 2d, $"CannonRules.PassThroughLanding(target={RuleLog.Shown(target)}, hit={RuleLog.Shown(hit)})");
             float t = Math.Max(0f, target), h = Math.Max(0f, hit);
-            { var returnedAt82 = h >= t ? h : h + ((t - h) / 2f); if (RuleLog.Due("CannonRules.PassThroughLanding:82", 2d)) RuleLog.Every("CannonRules.PassThroughLanding:82", 2d, $"CannonRules.PassThroughLanding: returns {returnedAt82} (line 82)"); return returnedAt82; }
+            { var passThroughLanding = h >= t ? h : h + ((t - h) / 2f); if (RuleLog.Due("CannonRules.PassThroughLanding:82", 2d)) RuleLog.Every("CannonRules.PassThroughLanding:82", 2d, $"CannonRules.PassThroughLanding: returns {passThroughLanding} (line 82)"); return passThroughLanding; }
         }
 
         /// <summary>
@@ -91,8 +91,8 @@ namespace GunPowdered.Features.Cannon.Domain
         {
             if (RuleLog.Due("CannonRules.OnImpact", 2d)) RuleLog.Every("CannonRules.OnImpact", 2d, $"CannonRules.OnImpact(kind={RuleLog.Shown(kind)}, passedSoFar={RuleLog.Shown(passedSoFar)})");
             if (kind == ImpactKind.Ground) return ImpactOutcome.Stop;
-            if (kind == ImpactKind.Solid) { var returnedAt94 = ImpactOutcome.StopWithDamage; if (RuleLog.Due("CannonRules.OnImpact:94", 2d)) RuleLog.Every("CannonRules.OnImpact:94", 2d, $"CannonRules.OnImpact: returns {returnedAt94} because kind == ImpactKind.Solid (line 94)"); return returnedAt94; }
-            { var returnedAt95 = passedSoFar <= 0 ? ImpactOutcome.PassThrough : ImpactOutcome.StopWithDamage; if (RuleLog.Due("CannonRules.OnImpact:95", 2d)) RuleLog.Every("CannonRules.OnImpact:95", 2d, $"CannonRules.OnImpact: returns {returnedAt95} (line 95)"); return returnedAt95; }
+            if (kind == ImpactKind.Solid) { var onImpact = ImpactOutcome.StopWithDamage; if (RuleLog.Due("CannonRules.OnImpact:94", 2d)) RuleLog.Every("CannonRules.OnImpact:94", 2d, $"CannonRules.OnImpact: returns {onImpact} because kind == ImpactKind.Solid (line 94)"); return onImpact; }
+            { var onImpactResult = passedSoFar <= 0 ? ImpactOutcome.PassThrough : ImpactOutcome.StopWithDamage; if (RuleLog.Due("CannonRules.OnImpact:95", 2d)) RuleLog.Every("CannonRules.OnImpact:95", 2d, $"CannonRules.OnImpact: returns {onImpactResult} (line 95)"); return onImpactResult; }
         }
 
         /// <summary>
@@ -104,7 +104,7 @@ namespace GunPowdered.Features.Cannon.Domain
         {
             if (RuleLog.Due("CannonRules.HitsCreature", 2d)) RuleLog.Every("CannonRules.HitsCreature", 2d, $"CannonRules.HitsCreature(c={RuleLog.Shown(c)})");
             bool friendHit = c.ShooterPvp && (!c.TargetIsPlayer || c.TargetPvp);
-            { var returnedAt107 = c.EnemyOfShooter || friendHit; if (RuleLog.Due("CannonRules.HitsCreature:107", 2d)) RuleLog.Every("CannonRules.HitsCreature:107", 2d, $"CannonRules.HitsCreature: returns {returnedAt107} (line 107)"); return returnedAt107; }
+            { var hitsCreature = c.EnemyOfShooter || friendHit; if (RuleLog.Due("CannonRules.HitsCreature:107", 2d)) RuleLog.Every("CannonRules.HitsCreature:107", 2d, $"CannonRules.HitsCreature: returns {hitsCreature} (line 107)"); return hitsCreature; }
         }
 
         /// <summary>
@@ -115,7 +115,7 @@ namespace GunPowdered.Features.Cannon.Domain
         {
             if (RuleLog.Due("CannonRules.MomentumAfter", 2d)) RuleLog.Every("CannonRules.MomentumAfter", 2d, $"CannonRules.MomentumAfter(passed={RuleLog.Shown(passed)}, factor={RuleLog.Shown(factor)})");
             float f = factor < 0f ? 0f : (factor > 1f ? 1f : factor);
-            { var returnedAt118 = passed <= 0 ? 1f : (float)Math.Pow(f, passed); if (RuleLog.Due("CannonRules.MomentumAfter:118", 2d)) RuleLog.Every("CannonRules.MomentumAfter:118", 2d, $"CannonRules.MomentumAfter: returns {returnedAt118} (line 118)"); return returnedAt118; }
+            { var momentumAfter = passed <= 0 ? 1f : (float)Math.Pow(f, passed); if (RuleLog.Due("CannonRules.MomentumAfter:118", 2d)) RuleLog.Every("CannonRules.MomentumAfter:118", 2d, $"CannonRules.MomentumAfter: returns {momentumAfter} (line 118)"); return momentumAfter; }
         }
 
         /// <summary>The flat distance to aim at: the wanted one clamped into min..max. Expected outcome: a distance inside the range (max wins when min is above max).</summary>
@@ -123,7 +123,7 @@ namespace GunPowdered.Features.Cannon.Domain
         {
             if (RuleLog.Due("CannonRules.ClampAim", 2d)) RuleLog.Every("CannonRules.ClampAim", 2d, $"CannonRules.ClampAim(wanted={RuleLog.Shown(wanted)}, min={RuleLog.Shown(min)}, max={RuleLog.Shown(max)})");
             if (wanted > max) return max;
-            { var returnedAt126 = wanted < min ? Math.Min(min, max) : wanted; if (RuleLog.Due("CannonRules.ClampAim:126", 2d)) RuleLog.Every("CannonRules.ClampAim:126", 2d, $"CannonRules.ClampAim: returns {returnedAt126} (line 126)"); return returnedAt126; }
+            { var clampAim = wanted < min ? Math.Min(min, max) : wanted; if (RuleLog.Due("CannonRules.ClampAim:126", 2d)) RuleLog.Every("CannonRules.ClampAim:126", 2d, $"CannonRules.ClampAim: returns {clampAim} (line 126)"); return clampAim; }
         }
     }
 }

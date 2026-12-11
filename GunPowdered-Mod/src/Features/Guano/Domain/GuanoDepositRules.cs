@@ -36,7 +36,7 @@ namespace GunPowdered.Features.Guano.Domain
             for (int count = 1; count < chances.Length; count++)
             {
                 upTo += chances[count];
-                if (roll < upTo) { var returnedAt39 = count; if (RuleLog.Due("GuanoDepositRules.DepositCount:39", 2d)) RuleLog.Every("GuanoDepositRules.DepositCount:39", 2d, $"GuanoDepositRules.DepositCount: returns {returnedAt39} because roll < upTo (line 39)"); return returnedAt39; }
+                if (roll < upTo) { var depositCount = count; if (RuleLog.Due("GuanoDepositRules.DepositCount:39", 2d)) RuleLog.Every("GuanoDepositRules.DepositCount:39", 2d, $"GuanoDepositRules.DepositCount: returns {depositCount} because roll < upTo (line 39)"); return depositCount; }
             }
             // a kind whose chances add up to 1 (mountain caves, D-151) always gets a count: a roll past the rounded sum takes the last one, never 0
             if (upTo >= 0.999999d) { var last = chances.Length - 1; if (RuleLog.Due("GuanoDepositRules.DepositCount:sum1", 2d)) RuleLog.Every("GuanoDepositRules.DepositCount:sum1", 2d, $"GuanoDepositRules.DepositCount: returns {last} (the chances add up to 1)"); return last; }
@@ -57,7 +57,7 @@ namespace GunPowdered.Features.Guano.Domain
             int deposits = DepositCount(kind, next01);
             var plan = new int[deposits];
             for (int i = 0; i < deposits; i++) plan[i] = GatherablesPerDeposit(kind, next01);
-            { var returnedAt60 = plan; if (RuleLog.Due("GuanoDepositRules.Plan:60", 2d)) RuleLog.Every("GuanoDepositRules.Plan:60", 2d, $"GuanoDepositRules.Plan: returns {returnedAt60} (line 60)"); return returnedAt60; }
+            { var planResult = plan; if (RuleLog.Due("GuanoDepositRules.Plan:60", 2d)) RuleLog.Every("GuanoDepositRules.Plan:60", 2d, $"GuanoDepositRules.Plan: returns {planResult} (line 60)"); return planResult; }
         }
 
         /// <summary>Most gatherables one deposit holds: 1-4 in mountain caves, 1-2 elsewhere.</summary>
@@ -79,9 +79,9 @@ namespace GunPowdered.Features.Guano.Domain
             if (RuleLog.Due("GuanoDepositRules.CountChances", 2d)) RuleLog.Every("GuanoDepositRules.CountChances", 2d, $"GuanoDepositRules.CountChances(kind={RuleLog.Shown(kind)})");
             switch (kind)
             {
-                case CaveKind.MountainCave: { var returnedAt82 = MountainCounts; if (RuleLog.Due("GuanoDepositRules.CountChances:82", 2d)) RuleLog.Every("GuanoDepositRules.CountChances:82", 2d, $"GuanoDepositRules.CountChances: returns {returnedAt82} (line 82)"); return returnedAt82; }
-                case CaveKind.SwampBatArea: { var returnedAt83 = SwampCounts; if (RuleLog.Due("GuanoDepositRules.CountChances:83", 2d)) RuleLog.Every("GuanoDepositRules.CountChances:83", 2d, $"GuanoDepositRules.CountChances: returns {returnedAt83} (line 83)"); return returnedAt83; }
-                default: { var returnedAt84 = TrollOrBurialCounts; if (RuleLog.Due("GuanoDepositRules.CountChances:84", 2d)) RuleLog.Every("GuanoDepositRules.CountChances:84", 2d, $"GuanoDepositRules.CountChances: returns {returnedAt84} (line 84)"); return returnedAt84; }
+                case CaveKind.MountainCave: { var countChances = MountainCounts; if (RuleLog.Due("GuanoDepositRules.CountChances:82", 2d)) RuleLog.Every("GuanoDepositRules.CountChances:82", 2d, $"GuanoDepositRules.CountChances: returns {countChances} (line 82)"); return countChances; }
+                case CaveKind.SwampBatArea: { var countChancesResult = SwampCounts; if (RuleLog.Due("GuanoDepositRules.CountChances:83", 2d)) RuleLog.Every("GuanoDepositRules.CountChances:83", 2d, $"GuanoDepositRules.CountChances: returns {countChancesResult} (line 83)"); return countChancesResult; }
+                default: { var countChancesValue = TrollOrBurialCounts; if (RuleLog.Due("GuanoDepositRules.CountChances:84", 2d)) RuleLog.Every("GuanoDepositRules.CountChances:84", 2d, $"GuanoDepositRules.CountChances: returns {countChancesValue} (line 84)"); return countChancesValue; }
             }
         }
     }

@@ -61,7 +61,7 @@ namespace GunPowdered.Integrations.Valheim
             foreach (Patch p in info.Prefixes) parts.Add(p.owner + " prefix " + p.PatchMethod.DeclaringType?.FullName);
             foreach (Patch p in info.Postfixes) parts.Add(p.owner + " postfix " + p.PatchMethod.DeclaringType?.FullName);
             foreach (Patch p in info.Transpilers) parts.Add(p.owner + " transpiler " + p.PatchMethod.DeclaringType?.FullName);
-            { var returnedAt64 = parts.Count == 0 ? "none" : string.Join(", ", parts.ToArray()); if (RuleLog.Due("GunNoise.PatchOwners:64", 2d)) ModLog.Every("GunNoise.PatchOwners:64", 2d, $"GunNoise.PatchOwners: returns {returnedAt64} (line 64)"); return returnedAt64; }
+            { var patchOwners = parts.Count == 0 ? "none" : string.Join(", ", parts.ToArray()); if (RuleLog.Due("GunNoise.PatchOwners:64", 2d)) ModLog.Every("GunNoise.PatchOwners:64", 2d, $"GunNoise.PatchOwners: returns {patchOwners} (line 64)"); return patchOwners; }
         }
     }
 }

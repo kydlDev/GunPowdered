@@ -27,7 +27,7 @@ namespace GunPowdered.Testing.TestHooks
                 ModLog.Verbose("ItemListingTestHooks: recipe of " + prefab + " = " + sb);
                 return sb.ToString();
             }
-            { var returnedAt30 = "no recipe for " + prefab; if (RuleLog.Due("ItemListingTestHooks.RecipeOf:30", 2d)) ModLog.Every("ItemListingTestHooks.RecipeOf:30", 2d, $"ItemListingTestHooks.RecipeOf: returns {returnedAt30} (line 30)"); return returnedAt30; }
+            { var recipeOfResult = "no recipe for " + prefab; if (RuleLog.Due("ItemListingTestHooks.RecipeOf:30", 2d)) ModLog.Every("ItemListingTestHooks.RecipeOf:30", 2d, $"ItemListingTestHooks.RecipeOf: returns {recipeOfResult} (line 30)"); return recipeOfResult; }
         }
 
         /// The game's build piece of a prefab: "category Misc, station piece_workbench: Wood x10, Resin x4, in KY-Items True" or why there is none.
@@ -36,7 +36,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             GameObject go = KyPrefabs.Get(prefab);
             Piece p = go != null ? go.GetComponent<Piece>() : null;
-            if (p == null) { var returnedAt39 = "no piece " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"ItemListingTestHooks.PieceOf: returns {returnedAt39} because p == null (line 39)"); return returnedAt39; }
+            if (p == null) { var pieceOfResult = "no piece " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"ItemListingTestHooks.PieceOf: returns {pieceOfResult} because p == null (line 39)"); return pieceOfResult; }
             var sb = new StringBuilder();
             sb.Append("category ").Append(p.m_category == KyItems.Category ? KyCategory.Name : p.m_category.ToString()).Append(", station ").Append(p.m_craftingStation != null ? p.m_craftingStation.name : "none").Append(", enabled ").Append(p.m_enabled).Append(':');
             for (int i = 0; i < p.m_resources.Length; i++) sb.Append(i == 0 ? " " : ", ").Append(p.m_resources[i].m_resItem.name).Append(" x").Append(p.m_resources[i].m_amount.ToString(CultureInfo.InvariantCulture));
@@ -52,9 +52,9 @@ namespace GunPowdered.Testing.TestHooks
             if (RuleLog.IsOn()) ModLog.Verbose($"ItemListingTestHooks.ItemOf(prefab={prefab})");
             GameObject go = KyPrefabs.Get(prefab);
             ItemDrop drop = go != null ? go.GetComponent<ItemDrop>() : null;
-            if (drop == null) { var returnedAt55 = "no item " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"ItemListingTestHooks.ItemOf: returns {returnedAt55} because drop == null (line 55)"); return returnedAt55; }
+            if (drop == null) { var itemOfResult = "no item " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"ItemListingTestHooks.ItemOf: returns {itemOfResult} because drop == null (line 55)"); return itemOfResult; }
             ItemDrop.ItemData.SharedData s = drop.m_itemData.m_shared;
-            { var returnedAt57 = "stack " + s.m_maxStackSize.ToString(CultureInfo.InvariantCulture) + ", weight " + s.m_weight.ToString("0.##", CultureInfo.InvariantCulture) + ", type " + s.m_itemType; if (RuleLog.IsOn()) ModLog.Verbose($"ItemListingTestHooks.ItemOf: returns {returnedAt57} (line 57)"); return returnedAt57; }
+            { var itemOfValue = "stack " + s.m_maxStackSize.ToString(CultureInfo.InvariantCulture) + ", weight " + s.m_weight.ToString("0.##", CultureInfo.InvariantCulture) + ", type " + s.m_itemType; if (RuleLog.IsOn()) ModLog.Verbose($"ItemListingTestHooks.ItemOf: returns {itemOfValue} (line 57)"); return itemOfValue; }
         }
 
         /// "all N listed" when KY-Items lists every item and piece of the mod, else "M of N listed".

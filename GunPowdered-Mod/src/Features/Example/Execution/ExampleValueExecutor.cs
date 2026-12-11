@@ -29,7 +29,7 @@ namespace GunPowdered.Features.Example.Execution
             if (RuleLog.Due("ExampleValueExecutor.Apply", 2d)) RuleLog.Every("ExampleValueExecutor.Apply", 2d, $"ExampleValueExecutor.Apply(value={RuleLog.Shown(value)})");
             if (!_owner.IsOwner) return OperationResponse<float>.Rejected(NotOwner);
             _apply(value);
-            { var returnedAt32 = OperationResponse<float>.Success(value, Applied); if (RuleLog.Due("ExampleValueExecutor.Apply:32", 2d)) RuleLog.Every("ExampleValueExecutor.Apply:32", 2d, $"ExampleValueExecutor.Apply: returns {returnedAt32} (line 32)"); return returnedAt32; }
+            { var applyResult = OperationResponse<float>.Success(value, Applied); if (RuleLog.Due("ExampleValueExecutor.Apply:32", 2d)) RuleLog.Every("ExampleValueExecutor.Apply:32", 2d, $"ExampleValueExecutor.Apply: returns {applyResult} (line 32)"); return applyResult; }
         }
     }
 }

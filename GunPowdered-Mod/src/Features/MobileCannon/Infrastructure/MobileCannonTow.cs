@@ -69,7 +69,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTow.FindPoint()");
             foreach (Transform t in GetComponentsInChildren<Transform>(true)) if (t.name == MobileCannonSetup.TrailName) return t;
-            { var returnedAt72 = _vagon.m_attachPoint; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTow.FindPoint: returns {returnedAt72} (line 72)"); return returnedAt72; }
+            { var findPoint = _vagon.m_attachPoint; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTow.FindPoint: returns {findPoint} (line 72)"); return findPoint; }
         }
 
         /// <summary>E on the tow ring: unhitches a towed cannon, else hitches it to the nearest harnessed Asksvin. Expected outcome: true when a request was sent.</summary>
@@ -108,7 +108,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
                 float d = Mathf.Min(Vector3.Distance(_ring.position, c.transform.TransformPoint(AsksvinHarness.HookLocal)), Vector3.Distance(_ring.position, c.transform.position));
                 if (AsksvinTowRules.Nearer(d, bestDist, Range())) { best = h; bestDist = d; }
             }
-            { var returnedAt111 = best; if (RuleLog.Due("MobileCannonTow.Nearest:111", 2d)) ModLog.Every("MobileCannonTow.Nearest:111", 2d, $"MobileCannonTow.Nearest: returns {returnedAt111} (line 111)"); return returnedAt111; }
+            { var nearestResult = best; if (RuleLog.Due("MobileCannonTow.Nearest:111", 2d)) ModLog.Every("MobileCannonTow.Nearest:111", 2d, $"MobileCannonTow.Nearest: returns {nearestResult} (line 111)"); return nearestResult; }
         }
 
         /// <summary>Diagnostics for a refused hitch: every Asksvin loaded here with its harness / tame / dead state and its hook and body distance from the tow ring.</summary>
@@ -123,7 +123,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
                 sb.Append("; " + c.name + " harnessed " + h.Harnessed + " tamed " + c.IsTamed() + " dead " + c.IsDead() + " hook " + Vector3.Distance(_ring.position, c.transform.TransformPoint(AsksvinHarness.HookLocal)).ToString("0.0")
                     + " m body " + Vector3.Distance(_ring.position, c.transform.position).ToString("0.0") + " m up " + c.transform.up.y.ToString("0.00"));
             }
-            { var returnedAt126 = sb.ToString(); if (RuleLog.Due("MobileCannonTow.Candidates:126", 2d)) ModLog.Every("MobileCannonTow.Candidates:126", 2d, $"MobileCannonTow.Candidates: returns {returnedAt126} (line 126)"); return returnedAt126; }
+            { var candidates = sb.ToString(); if (RuleLog.Due("MobileCannonTow.Candidates:126", 2d)) ModLog.Every("MobileCannonTow.Candidates:126", 2d, $"MobileCannonTow.Candidates: returns {candidates} (line 126)"); return candidates; }
         }
 
         static float Range() => ModSettings.MobileCannonHitchRange.Value;
@@ -247,7 +247,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTowRing.GetHoverText()");
             string what = Tow != null && Tow.Towed ? "Unhitch from the Asksvin" : "Hitch to a harnessed Asksvin";
-            { var returnedAt420 = Localization.instance.Localize("Mobile Cannon tow ring\n[<color=yellow><b>$KEY_Use</b></color>] " + what); if (RuleLog.Due("MobileCannonTowRing.GetHoverText:420", 2d)) ModLog.Every("MobileCannonTowRing.GetHoverText:420", 2d, $"MobileCannonTowRing.GetHoverText: returns {returnedAt420} (line 420)"); return returnedAt420; }
+            { var getHoverText = Localization.instance.Localize("Mobile Cannon tow ring\n[<color=yellow><b>$KEY_Use</b></color>] " + what); if (RuleLog.Due("MobileCannonTowRing.GetHoverText:420", 2d)) ModLog.Every("MobileCannonTowRing.GetHoverText:420", 2d, $"MobileCannonTowRing.GetHoverText: returns {getHoverText} (line 420)"); return getHoverText; }
         }
 
         public float GetHoverOffset() => 0f;

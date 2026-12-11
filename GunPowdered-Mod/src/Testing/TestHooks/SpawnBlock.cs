@@ -45,7 +45,7 @@ namespace GunPowdered.Testing.TestHooks
             bool was = Active;
             _radius = 0f;
             if (was) ModLog.Info($"SpawnBlock: disarmed after {Blocked} skipped spawn(s)");
-            { var returnedAt48 = !Active; if (RuleLog.IsOn()) ModLog.Verbose($"SpawnBlock.Disarm: returns {returnedAt48} (line 48)"); return returnedAt48; }
+            { var disarm = !Active; if (RuleLog.IsOn()) ModLog.Verbose($"SpawnBlock.Disarm: returns {disarm} (line 48)"); return disarm; }
         }
 
         /// <summary>
@@ -60,7 +60,7 @@ namespace GunPowdered.Testing.TestHooks
             if (allowed) { if (RuleLog.Due("SpawnBlock.Allows:60", 5d)) ModLog.Every("SpawnBlock.Allows:60", 5d, $"SpawnBlock.Allows: returns {allowed} because !Active || distance > _radius (line 60)"); return allowed; }
             Blocked++;
             ModLog.Info($"SpawnBlock: spawn of {prefab} at {spawnPoint:F0} skipped, {distance:F0} m from the player ({Blocked} since armed)");
-            { var returnedAt63 = allowed; if (RuleLog.IsOn()) ModLog.Verbose($"SpawnBlock.Allows: returns {returnedAt63} (line 63)"); return returnedAt63; }
+            { var allows = allowed; if (RuleLog.IsOn()) ModLog.Verbose($"SpawnBlock.Allows: returns {allows} (line 63)"); return allows; }
         }
 
         // the lava rocks already falling when the block is armed: they were spawned before it and would still land
@@ -79,7 +79,7 @@ namespace GunPowdered.Testing.TestHooks
                 ZNetScene.instance.Destroy(nv.gameObject);
                 n++;
             }
-            { var returnedAt82 = n; if (RuleLog.IsOn()) ModLog.Verbose($"SpawnBlock.RemoveLavaRocks: returns {returnedAt82} (line 82)"); return returnedAt82; }
+            { var removeLavaRocks = n; if (RuleLog.IsOn()) ModLog.Verbose($"SpawnBlock.RemoveLavaRocks: returns {removeLavaRocks} (line 82)"); return removeLavaRocks; }
         }
 
         static float Flat(Vector3 d) => new Vector2(d.x, d.z).magnitude;

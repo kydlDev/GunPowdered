@@ -57,7 +57,7 @@ namespace GunPowdered.Integrations.Items
         internal static bool SetEnabled(string featureId, bool on)
         {
             FeatureSet set;
-            if (!Sets.TryGetValue(featureId, out set)) { var returnedAt60 = set == null; if (RuleLog.IsOn()) ModLog.Verbose($"FeatureSet.SetEnabled: returns {returnedAt60} because !Sets.TryGetValue(featureId, out set) (line 60)"); return returnedAt60; }
+            if (!Sets.TryGetValue(featureId, out set)) { var setEnabled = set == null; if (RuleLog.IsOn()) ModLog.Verbose($"FeatureSet.SetEnabled: returns {setEnabled} because !Sets.TryGetValue(featureId, out set) (line 60)"); return setEnabled; }
             foreach (string id in set.RecipeIds) { Recipe r = RecipeOf(id); if (r != null) r.m_enabled = RecipeGate.IsOn(on, KeyOf(id), HasKey); }
             foreach (var p in set.Pieces) p.m_enabled = on;
             bool state = set.RecipeIds.TrueForAll(id => { Recipe r = RecipeOf(id); return r == null || r.m_enabled == RecipeGate.IsOn(on, KeyOf(id), HasKey); }) && set.Pieces.TrueForAll(p => p.m_enabled == on);
@@ -89,14 +89,14 @@ namespace GunPowdered.Integrations.Items
                     if (want && key != null) on++;
                 }
             }
-            { var returnedAt92 = on; if (RuleLog.Due("FeatureSet.RefreshKeyed:86", 2d)) ModLog.Every("FeatureSet.RefreshKeyed:92", 2d, $"FeatureSet.RefreshKeyed: returns {returnedAt92} (line 92)"); return returnedAt92; }
+            { var refreshKeyed = on; if (RuleLog.Due("FeatureSet.RefreshKeyed:86", 2d)) ModLog.Every("FeatureSet.RefreshKeyed:92", 2d, $"FeatureSet.RefreshKeyed: returns {refreshKeyed} (line 92)"); return refreshKeyed; }
         }
 
         static string KeyOf(string id)
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"FeatureSet.KeyOf(id={RuleLog.Shown(id)})");
             string key;
-            if (Keyed.TryGetValue(id, out key)) { var returnedAt99 = key; if (RuleLog.IsOn()) ModLog.Verbose($"FeatureSet.KeyOf: returns {returnedAt99} because the recipe waits for a world key (line 99)"); return returnedAt99; }
+            if (Keyed.TryGetValue(id, out key)) { var keyOf = key; if (RuleLog.IsOn()) ModLog.Verbose($"FeatureSet.KeyOf: returns {keyOf} because the recipe waits for a world key (line 99)"); return keyOf; }
             { if (RuleLog.IsOn()) ModLog.Verbose($"FeatureSet.KeyOf: returns null (line 100)"); return null; }
         }
 
@@ -107,10 +107,10 @@ namespace GunPowdered.Integrations.Items
             if (db == null) { if (RuleLog.Due("ItemRegistry.RecipeOf:nodb", 2d)) ModLog.Every("ItemRegistry.RecipeOf:nodb", 2d, $"ItemRegistry.RecipeOf({id}): returns null (no ObjectDB)"); return null; }
             if (!ReferenceEquals(db, _recipeDb)) { RecipeCache.Clear(); _recipeDb = db; }
             Recipe cached;
-            if (RecipeCache.TryGetValue(id, out cached) && cached != null) { var returnedAt110 = cached; if (RuleLog.Due("FeatureSet.RecipeOf:110", 2d)) ModLog.Every("FeatureSet.RecipeOf:110", 2d, $"FeatureSet.RecipeOf: returns {returnedAt110} because it is cached (line 110)"); return returnedAt110; }
+            if (RecipeCache.TryGetValue(id, out cached) && cached != null) { var recipeOf = cached; if (RuleLog.Due("FeatureSet.RecipeOf:110", 2d)) ModLog.Every("FeatureSet.RecipeOf:110", 2d, $"FeatureSet.RecipeOf: returns {recipeOf} because it is cached (line 110)"); return recipeOf; }
             string name = "Recipe_" + id;
             foreach (Recipe r in db.m_recipes)
-                if (r != null && r.name == name) { RecipeCache[id] = r; { var returnedAt113 = r; if (RuleLog.Due("FeatureSet.RecipeOf:113", 2d)) ModLog.Every("FeatureSet.RecipeOf:113", 2d, $"FeatureSet.RecipeOf: returns {returnedAt113} because the name matches (line 113)"); return returnedAt113; } }
+                if (r != null && r.name == name) { RecipeCache[id] = r; { var recipeOfResult = r; if (RuleLog.Due("FeatureSet.RecipeOf:113", 2d)) ModLog.Every("FeatureSet.RecipeOf:113", 2d, $"FeatureSet.RecipeOf: returns {recipeOfResult} because the name matches (line 113)"); return recipeOfResult; } }
             { if (RuleLog.Due("ItemRegistry.RecipeOf:none", 2d)) ModLog.Every("ItemRegistry.RecipeOf:none", 2d, $"ItemRegistry.RecipeOf({id}): returns null (not in ObjectDB yet)"); return null; }
         }
 
@@ -156,17 +156,17 @@ namespace GunPowdered.Integrations.Items
             if (RuleLog.Due("FeatureSet.IsOn", 2d)) ModLog.Every("FeatureSet.IsOn", 2d, $"FeatureSet.IsOn(featureId={RuleLog.Shown(featureId)})");
             switch (featureId)
             {
-                case "guano": { var returnedAt159 = ModSettings.FeatureOn(ModSettings.EnableGuano); if (RuleLog.Due("FeatureSet.IsOn:137", 2d)) ModLog.Every("FeatureSet.IsOn:159", 2d, $"FeatureSet.IsOn: returns {returnedAt159} (line 159)"); return returnedAt159; }
-                case "water": { var returnedAt160 = ModSettings.FeatureOn(ModSettings.EnableWater); if (RuleLog.Due("FeatureSet.IsOn:138", 2d)) ModLog.Every("FeatureSet.IsOn:160", 2d, $"FeatureSet.IsOn: returns {returnedAt160} (line 160)"); return returnedAt160; }
-                case "saltpeter": { var returnedAt161 = ModSettings.FeatureOn(ModSettings.EnableSaltpeter); if (RuleLog.Due("FeatureSet.IsOn:139", 2d)) ModLog.Every("FeatureSet.IsOn:161", 2d, $"FeatureSet.IsOn: returns {returnedAt161} (line 161)"); return returnedAt161; }
-                case "sulfur": { var returnedAt162 = ModSettings.FeatureOn(ModSettings.EnableSulfur); if (RuleLog.Due("FeatureSet.IsOn:140", 2d)) ModLog.Every("FeatureSet.IsOn:162", 2d, $"FeatureSet.IsOn: returns {returnedAt162} (line 162)"); return returnedAt162; }
-                case "gunpowder": { var returnedAt163 = ModSettings.FeatureOn(ModSettings.EnableGunpowder); if (RuleLog.Due("FeatureSet.IsOn:141", 2d)) ModLog.Every("FeatureSet.IsOn:163", 2d, $"FeatureSet.IsOn: returns {returnedAt163} (line 163)"); return returnedAt163; }
-                case "grenades": { var returnedAt164 = ModSettings.FeatureOn(ModSettings.EnableGrenades); if (RuleLog.Due("FeatureSet.IsOn:142", 2d)) ModLog.Every("FeatureSet.IsOn:164", 2d, $"FeatureSet.IsOn: returns {returnedAt164} (line 164)"); return returnedAt164; }
-                case "cannon": { var returnedAt165 = ModSettings.FeatureOn(ModSettings.EnableCannon); if (RuleLog.Due("FeatureSet.IsOn:143", 2d)) ModLog.Every("FeatureSet.IsOn:165", 2d, $"FeatureSet.IsOn: returns {returnedAt165} (line 165)"); return returnedAt165; }
-                case "musket": { var returnedAt166 = ModSettings.FeatureOn(ModSettings.EnableMusket); if (RuleLog.Due("FeatureSet.IsOn:144", 2d)) ModLog.Every("FeatureSet.IsOn:166", 2d, $"FeatureSet.IsOn: returns {returnedAt166} (line 166)"); return returnedAt166; }
-                case "arrows": { var returnedAt167 = ModSettings.FeatureOn(ModSettings.EnableExplosiveArrows); if (RuleLog.Due("FeatureSet.IsOn:145", 2d)) ModLog.Every("FeatureSet.IsOn:167", 2d, $"FeatureSet.IsOn: returns {returnedAt167} (line 167)"); return returnedAt167; }
-                case "dynamite": { var returnedAt168 = ModSettings.FeatureOn(ModSettings.EnableDynamite); if (RuleLog.Due("FeatureSet.IsOn:146", 2d)) ModLog.Every("FeatureSet.IsOn:168", 2d, $"FeatureSet.IsOn: returns {returnedAt168} (line 168)"); return returnedAt168; }
-                case "mobilecannon": { var returnedAt169 = ModSettings.FeatureOn(ModSettings.EnableCannon); if (RuleLog.Due("FeatureSet.IsOn:147", 2d)) ModLog.Every("FeatureSet.IsOn:169", 2d, $"FeatureSet.IsOn: returns {returnedAt169} (line 169)"); return returnedAt169; }   // one switch for both cannon types
+                case "guano": { var isOn = ModSettings.FeatureOn(ModSettings.EnableGuano); if (RuleLog.Due("FeatureSet.IsOn:137", 2d)) ModLog.Every("FeatureSet.IsOn:159", 2d, $"FeatureSet.IsOn: returns {isOn} (line 159)"); return isOn; }
+                case "water": { var isOnResult = ModSettings.FeatureOn(ModSettings.EnableWater); if (RuleLog.Due("FeatureSet.IsOn:138", 2d)) ModLog.Every("FeatureSet.IsOn:160", 2d, $"FeatureSet.IsOn: returns {isOnResult} (line 160)"); return isOnResult; }
+                case "saltpeter": { var featureOnResult = ModSettings.FeatureOn(ModSettings.EnableSaltpeter); if (RuleLog.Due("FeatureSet.IsOn:139", 2d)) ModLog.Every("FeatureSet.IsOn:161", 2d, $"FeatureSet.IsOn: returns {featureOnResult} (line 161)"); return featureOnResult; }
+                case "sulfur": { var featureOnValue = ModSettings.FeatureOn(ModSettings.EnableSulfur); if (RuleLog.Due("FeatureSet.IsOn:140", 2d)) ModLog.Every("FeatureSet.IsOn:162", 2d, $"FeatureSet.IsOn: returns {featureOnValue} (line 162)"); return featureOnValue; }
+                case "gunpowder": { var featureOn2 = ModSettings.FeatureOn(ModSettings.EnableGunpowder); if (RuleLog.Due("FeatureSet.IsOn:141", 2d)) ModLog.Every("FeatureSet.IsOn:163", 2d, $"FeatureSet.IsOn: returns {featureOn2} (line 163)"); return featureOn2; }
+                case "grenades": { var featureOn3 = ModSettings.FeatureOn(ModSettings.EnableGrenades); if (RuleLog.Due("FeatureSet.IsOn:142", 2d)) ModLog.Every("FeatureSet.IsOn:164", 2d, $"FeatureSet.IsOn: returns {featureOn3} (line 164)"); return featureOn3; }
+                case "cannon": { var featureOn4 = ModSettings.FeatureOn(ModSettings.EnableCannon); if (RuleLog.Due("FeatureSet.IsOn:143", 2d)) ModLog.Every("FeatureSet.IsOn:165", 2d, $"FeatureSet.IsOn: returns {featureOn4} (line 165)"); return featureOn4; }
+                case "musket": { var featureOn5 = ModSettings.FeatureOn(ModSettings.EnableMusket); if (RuleLog.Due("FeatureSet.IsOn:144", 2d)) ModLog.Every("FeatureSet.IsOn:166", 2d, $"FeatureSet.IsOn: returns {featureOn5} (line 166)"); return featureOn5; }
+                case "arrows": { var featureOn6 = ModSettings.FeatureOn(ModSettings.EnableExplosiveArrows); if (RuleLog.Due("FeatureSet.IsOn:145", 2d)) ModLog.Every("FeatureSet.IsOn:167", 2d, $"FeatureSet.IsOn: returns {featureOn6} (line 167)"); return featureOn6; }
+                case "dynamite": { var featureOn7 = ModSettings.FeatureOn(ModSettings.EnableDynamite); if (RuleLog.Due("FeatureSet.IsOn:146", 2d)) ModLog.Every("FeatureSet.IsOn:168", 2d, $"FeatureSet.IsOn: returns {featureOn7} (line 168)"); return featureOn7; }
+                case "mobilecannon": { var featureOn8 = ModSettings.FeatureOn(ModSettings.EnableCannon); if (RuleLog.Due("FeatureSet.IsOn:147", 2d)) ModLog.Every("FeatureSet.IsOn:169", 2d, $"FeatureSet.IsOn: returns {featureOn8} (line 169)"); return featureOn8; }   // one switch for both cannon types
                 default: { if (RuleLog.Due("FeatureSet.IsOn:148", 2d)) ModLog.Every("FeatureSet.IsOn:170", 2d, $"FeatureSet.IsOn: returns false (line 170)"); return false; }
             }
         }

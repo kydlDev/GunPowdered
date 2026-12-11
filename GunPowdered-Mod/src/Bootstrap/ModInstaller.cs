@@ -69,7 +69,7 @@ namespace GunPowdered.Bootstrap
             OperationResponse<int> r = Features.Refresh();
             if (r.Status == ResponseStatus.Failed) ModLog.Warn("ModInstaller: " + r.Reason);
             else ModLog.Verbose("ModInstaller: refresh - " + r);
-            { var returnedAt72 = r.IsSuccess; if (RuleLog.Due("ModInstaller.Refresh:72", 2d)) ModLog.Every("ModInstaller.Refresh:72", 2d, $"ModInstaller.Refresh: returns {returnedAt72} (line 72)"); return returnedAt72; }
+            { var refreshResult = r.IsSuccess; if (RuleLog.Due("ModInstaller.Refresh:72", 2d)) ModLog.Every("ModInstaller.Refresh:72", 2d, $"ModInstaller.Refresh: returns {refreshResult} (line 72)"); return refreshResult; }
         }
 
         /// Mod unload. Expected outcome: true when every feature stopped and the hub page is gone.
@@ -79,7 +79,7 @@ namespace GunPowdered.Bootstrap
             if (!r.IsSuccess) ModLog.Warn("ModInstaller: " + r.Reason);
             bool gone = HubTabs.UnregisterModPage();
             if (Current == this) Current = null;
-            { var returnedAt82 = r.IsSuccess && gone; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {returnedAt82} (line 82)"); return returnedAt82; }
+            { var uninstall = r.IsSuccess && gone; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall} (line 82)"); return uninstall; }
         }
 
         void Add(IFeature feature)

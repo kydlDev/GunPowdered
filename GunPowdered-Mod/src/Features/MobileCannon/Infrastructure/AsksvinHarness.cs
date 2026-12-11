@@ -88,7 +88,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinHarness.NewKey()");
             long key = 0L;
             while (key == 0L) key = ((long)UnityEngine.Random.Range(int.MinValue, int.MaxValue) << 32) ^ (uint)UnityEngine.Random.Range(int.MinValue, int.MaxValue);
-            { var returnedAt91 = key; if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinHarness.NewKey: returns {returnedAt91} (line 91)"); return returnedAt91; }
+            { var newKey = key; if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinHarness.NewKey: returns {newKey} (line 91)"); return newKey; }
         }
 
         /// <summary>The loaded, harnessed Asksvin with this tow key. Expected outcome: it, or null when none is loaded here.</summary>
@@ -99,7 +99,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             foreach (Character c in Character.GetAllCharacters())
             {
                 AsksvinHarness h = c != null ? c.GetComponent<AsksvinHarness>() : null;
-                if (h != null && h.TowKey == key) { var returnedAt102 = h; if (RuleLog.Due("AsksvinHarness.WithKey:102", 2d)) ModLog.Every("AsksvinHarness.WithKey:102", 2d, $"AsksvinHarness.WithKey: returns {returnedAt102} because h != null && h.TowKey == key (line 102)"); return returnedAt102; }
+                if (h != null && h.TowKey == key) { var withKey = h; if (RuleLog.Due("AsksvinHarness.WithKey:102", 2d)) ModLog.Every("AsksvinHarness.WithKey:102", 2d, $"AsksvinHarness.WithKey: returns {withKey} because h != null && h.TowKey == key (line 102)"); return withKey; }
             }
             { if (RuleLog.Due("AsksvinHarness.WithKey:104", 2d)) ModLog.Every("AsksvinHarness.WithKey:104", 2d, $"AsksvinHarness.WithKey: returns null (line 104)"); return null; }
         }
@@ -370,14 +370,14 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             v.transform.localScale = Vector3.one;
             foreach (Collider c in v.GetComponentsInChildren<Collider>(true)) Destroy(c);
             foreach (Transform t in v.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = gameObject.layer;
-            { var returnedAt373 = v; if (RuleLog.Due("AsksvinHarness.MakeVisual:373", 2d)) ModLog.Every("AsksvinHarness.MakeVisual:373", 2d, $"AsksvinHarness.MakeVisual: returns {returnedAt373} (line 373)"); return returnedAt373; }
+            { var makeVisual = v; if (RuleLog.Due("AsksvinHarness.MakeVisual:373", 2d)) ModLog.Every("AsksvinHarness.MakeVisual:373", 2d, $"AsksvinHarness.MakeVisual: returns {makeVisual} (line 373)"); return makeVisual; }
         }
 
         static Transform Model()
         {
             if (RuleLog.Due("AsksvinHarness.Model", 2d)) ModLog.Every("AsksvinHarness.Model", 2d, $"AsksvinHarness.Model()");
             GameObject source = Plugin.Bundle != null ? Plugin.Bundle.LoadAsset<GameObject>(GunPowderedPrefabs.AsksvinHarness) : null;
-            { var returnedAt380 = source != null ? source.transform.Find("model") : null; if (RuleLog.Due("AsksvinHarness.Model:380", 2d)) ModLog.Every("AsksvinHarness.Model:380", 2d, $"AsksvinHarness.Model: returns {returnedAt380} (line 380)"); return returnedAt380; }
+            { var modelResult = source != null ? source.transform.Find("model") : null; if (RuleLog.Due("AsksvinHarness.Model:380", 2d)) ModLog.Every("AsksvinHarness.Model:380", 2d, $"AsksvinHarness.Model: returns {modelResult} (line 380)"); return modelResult; }
         }
 
         static Transform Find(Transform root, string name)
@@ -399,7 +399,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
 
         internal static bool Load()
         {
-            if (_tried) { var returnedAt402 = Points != null; if (RuleLog.Due("DonorFile.Load:402", 2d)) ModLog.Every("DonorFile.Load:402", 2d, $"DonorFile.Load: returns {returnedAt402} because _tried (line 402)"); return returnedAt402; }
+            if (_tried) { var load = Points != null; if (RuleLog.Due("DonorFile.Load:402", 2d)) ModLog.Every("DonorFile.Load:402", 2d, $"DonorFile.Load: returns {load} because _tried (line 402)"); return load; }
             _tried = true;
             TextAsset text = Plugin.Bundle != null ? Plugin.Bundle.LoadAsset<TextAsset>(AssetName) : null;
             if (text == null) { ModLog.Warn("AsksvinHarness: no " + AssetName + " in the bundle"); return false; }
@@ -496,7 +496,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             System.Array.Reverse(wt);
             System.Array.Reverse(idx);
             float sum = wt[0] + wt[1] + wt[2] + wt[3];
-            if (sum <= 0f) { var returnedAt499 = new BoneWeight { boneIndex0 = root, weight0 = 1f }; if (RuleLog.Due("SkinDonor.Blend:499", 2d)) ModLog.Every("SkinDonor.Blend:499", 2d, $"SkinDonor.Blend: returns {returnedAt499} because sum <= 0f (line 499)"); return returnedAt499; }
+            if (sum <= 0f) { var blendResult = new BoneWeight { boneIndex0 = root, weight0 = 1f }; if (RuleLog.Due("SkinDonor.Blend:499", 2d)) ModLog.Every("SkinDonor.Blend:499", 2d, $"SkinDonor.Blend: returns {blendResult} because sum <= 0f (line 499)"); return blendResult; }
             return new BoneWeight
             {
                 boneIndex0 = idx[0], weight0 = wt[0] / sum, boneIndex1 = idx[1], weight1 = wt[1] / sum,

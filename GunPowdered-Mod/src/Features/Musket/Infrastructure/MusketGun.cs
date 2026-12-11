@@ -48,7 +48,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
             ItemDrop.ItemData weapon = player != null ? player.GetCurrentWeapon() : null;
             // D-155: with a torch next to the lowered musket the current weapon is the torch; the musket is still in the hand (the bow-type left slot)
             if (!IsMusket(weapon) && player != null && IsMusket(player.LeftItem)) weapon = player.LeftItem;
-            { var returnedAt51 = IsMusket(weapon) ? weapon : null; if (RuleLog.Due("MusketGun.Held:51", 2d)) ModLog.Every("MusketGun.Held:51", 2d, $"MusketGun.Held: returns {returnedAt51} (line 51)"); return returnedAt51; }
+            { var held = IsMusket(weapon) ? weapon : null; if (RuleLog.Due("MusketGun.Held:51", 2d)) ModLog.Every("MusketGun.Held:51", 2d, $"MusketGun.Held: returns {held} (line 51)"); return held; }
         }
 
         /// <summary>How many cartridges this musket holds (0 when nothing is stored).</summary>
@@ -57,7 +57,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
             if (RuleLog.Due("MusketGun.Loaded", 2d)) ModLog.Every("MusketGun.Loaded", 2d, $"MusketGun.Loaded(musket={RuleLog.Shown(musket)})");
             if (musket == null || musket.m_customData == null) return 0;
             string stored;
-            { var returnedAt60 = musket.m_customData.TryGetValue(LoadedKey, out stored) ? MusketRules.ParseLoaded(stored) : 0; if (RuleLog.Due("MusketGun.Loaded:60", 2d)) ModLog.Every("MusketGun.Loaded:60", 2d, $"MusketGun.Loaded: returns {returnedAt60} (line 60)"); return returnedAt60; }
+            { var loadedResult = musket.m_customData.TryGetValue(LoadedKey, out stored) ? MusketRules.ParseLoaded(stored) : 0; if (RuleLog.Due("MusketGun.Loaded:60", 2d)) ModLog.Every("MusketGun.Loaded:60", 2d, $"MusketGun.Loaded: returns {loadedResult} (line 60)"); return loadedResult; }
         }
 
         /// <summary>Stores a load on the musket (kept inside 0..5). Expected outcome: the load stored.</summary>
@@ -68,7 +68,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
             int v = MusketRules.ClampLoaded(loaded);
             if (musket.m_customData == null) musket.m_customData = new System.Collections.Generic.Dictionary<string, string>();
             musket.m_customData[LoadedKey] = v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            { var returnedAt71 = v; if (RuleLog.Due("MusketGun.SetLoaded:71", 2d)) ModLog.Every("MusketGun.SetLoaded:71", 2d, $"MusketGun.SetLoaded: returns {returnedAt71} (line 71)"); return returnedAt71; }
+            { var setLoaded = v; if (RuleLog.Due("MusketGun.SetLoaded:71", 2d)) ModLog.Every("MusketGun.SetLoaded:71", 2d, $"MusketGun.SetLoaded: returns {setLoaded} (line 71)"); return setLoaded; }
         }
 
         /// <summary>
@@ -79,7 +79,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
         {
             if (RuleLog.Due("MusketGun.Fire", 2d)) ModLog.Every("MusketGun.Fire", 2d, $"MusketGun.Fire(player={RuleLog.Shown(player)})");
             LastAttempt = FireCore(player);
-            { var returnedAt82 = LastAttempt; if (RuleLog.Due("MusketGun.Fire:82", 2d)) ModLog.Every("MusketGun.Fire:82", 2d, $"MusketGun.Fire: returns {returnedAt82} (line 82)"); return returnedAt82; }
+            { var fireResult = LastAttempt; if (RuleLog.Due("MusketGun.Fire:82", 2d)) ModLog.Every("MusketGun.Fire:82", 2d, $"MusketGun.Fire: returns {fireResult} (line 82)"); return fireResult; }
         }
 
         /// <summary>What the last press of the attack button with the musket did (for test hooks).</summary>
@@ -105,7 +105,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
             if (why != null)
             {
                 player.Message(MessageHud.MessageType.Center, why);
-                { var returnedAt108 = why; if (RuleLog.Due("MusketGun.FireCore:108", 2d)) ModLog.Every("MusketGun.FireCore:108", 2d, $"MusketGun.FireCore: returns {returnedAt108} (line 108)"); return returnedAt108; }
+                { var fireCore = why; if (RuleLog.Due("MusketGun.FireCore:108", 2d)) ModLog.Every("MusketGun.FireCore:108", 2d, $"MusketGun.FireCore: returns {fireCore} (line 108)"); return fireCore; }
             }
             GameObject prefab = MusketSetup.Bullet;
             if (prefab == null)
@@ -145,7 +145,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
             ModLog.Info("MusketGun: " + player.GetPlayerName() + " " + LastShot);
             RaiseFired(player, musket, muzzle, dir, left, bullet);
             MusketReloader.AfterShot(player, left);          // D-182: empty -> reload by itself
-            { var returnedAt147 = "fired, " + left + " left"; if (RuleLog.Due("MusketGun.FireCore:147", 2d)) ModLog.Every("MusketGun.FireCore:147", 2d, $"MusketGun.FireCore: returns {returnedAt147} (line 147)"); return returnedAt147; }
+            { var fireCoreResult = "fired, " + left + " left"; if (RuleLog.Due("MusketGun.FireCore:147", 2d)) ModLog.Every("MusketGun.FireCore:147", 2d, $"MusketGun.FireCore: returns {fireCoreResult} (line 147)"); return fireCoreResult; }
         }
 
         /// <summary>On the bullet this client fired: notes how far it got (MusketGun.LastBulletReach).</summary>
@@ -167,7 +167,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
             Rigidbody body = player.GetComponent<Rigidbody>();
             float push = MusketRules.RecoilPushForce(MusketRules.RecoilShoveMetres, body != null ? body.mass : 0f, player.GetEquipmentMovementModifier());
             if (push > 0f) player.ApplyPushback(-dir, push);
-            { var returnedAt169 = push; if (RuleLog.Due("MusketBulletTrace.Shove:169", 2d)) ModLog.Every("MusketBulletTrace.Shove:169", 2d, $"MusketBulletTrace.Shove: returns {returnedAt169} (line 169)"); return returnedAt169; }
+            { var shoveResult = push; if (RuleLog.Due("MusketBulletTrace.Shove:169", 2d)) ModLog.Every("MusketBulletTrace.Shove:169", 2d, $"MusketBulletTrace.Shove: returns {shoveResult} (line 169)"); return shoveResult; }
         }
 
         static void RaiseFired(Player player, ItemDrop.ItemData musket, Vector3 muzzle, Vector3 dir, int left, GameObject bullet)
@@ -187,7 +187,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
             Vector3 side = Vector3.Cross(aim, Vector3.up);
             if (side.sqrMagnitude < 1e-6f) side = Vector3.right;
             Vector3 d = Quaternion.AngleAxis(Random.Range(-degrees, degrees), side) * aim;
-            { var returnedAt189 = (Quaternion.AngleAxis(Random.Range(-degrees, degrees), Vector3.up) * d).normalized; if (RuleLog.Due("MusketBulletTrace.Spread:189", 2d)) ModLog.Every("MusketBulletTrace.Spread:189", 2d, $"MusketBulletTrace.Spread: returns {returnedAt189} (line 189)"); return returnedAt189; }
+            { var spread = (Quaternion.AngleAxis(Random.Range(-degrees, degrees), Vector3.up) * d).normalized; if (RuleLog.Due("MusketBulletTrace.Spread:189", 2d)) ModLog.Every("MusketBulletTrace.Spread:189", 2d, $"MusketBulletTrace.Spread: returns {spread} (line 189)"); return spread; }
         }
 
         static int PlayMuzzle(Vector3 at, Vector3 forward)
@@ -202,7 +202,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
                 Object.Instantiate(fx, at, Quaternion.LookRotation(forward));
                 made++;
             }
-            { var returnedAt204 = made; if (RuleLog.Due("MusketBulletTrace.PlayMuzzle:204", 2d)) ModLog.Every("MusketBulletTrace.PlayMuzzle:204", 2d, $"MusketBulletTrace.PlayMuzzle: returns {returnedAt204} (line 204)"); return returnedAt204; }
+            { var playMuzzle = made; if (RuleLog.Due("MusketBulletTrace.PlayMuzzle:204", 2d)) ModLog.Every("MusketBulletTrace.PlayMuzzle:204", 2d, $"MusketBulletTrace.PlayMuzzle: returns {playMuzzle} (line 204)"); return playMuzzle; }
         }
     }
 }

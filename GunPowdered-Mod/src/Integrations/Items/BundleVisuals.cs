@@ -83,7 +83,7 @@ namespace GunPowdered.Integrations.Items
                 return null;
             }
             Transform existing = target.transform.Find(newName);
-            if (existing != null) { var returnedAt86 = existing.gameObject; if (RuleLog.IsOn()) ModLog.Verbose($"BundleVisuals.CopyChild: returns {returnedAt86} because existing != null (line 86)"); return returnedAt86; }
+            if (existing != null) { var copyChild = existing.gameObject; if (RuleLog.IsOn()) ModLog.Verbose($"BundleVisuals.CopyChild: returns {copyChild} because existing != null (line 86)"); return copyChild; }
             GameObject copy = Object.Instantiate(part.gameObject, target.transform);
             copy.name = newName;
             copy.transform.localPosition = part.localPosition;
@@ -107,7 +107,7 @@ namespace GunPowdered.Integrations.Items
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"BundleVisuals.IconName(id={RuleLog.Shown(id)})");
             if (id == GunPowderedPrefabs.LeachingVat) return "LeachingStation";
-            { var returnedAt110 = id.StartsWith("GP_") ? id.Substring(3) : id; if (RuleLog.Due("BundleVisuals.IconName:110", 2d)) ModLog.Every("BundleVisuals.IconName:110", 2d, $"BundleVisuals.IconName: returns {returnedAt110} (line 110)"); return returnedAt110; }
+            { var iconName = id.StartsWith("GP_") ? id.Substring(3) : id; if (RuleLog.Due("BundleVisuals.IconName:110", 2d)) ModLog.Every("BundleVisuals.IconName:110", 2d, $"BundleVisuals.IconName: returns {iconName} (line 110)"); return iconName; }
         }
 
         static void SetLayer(GameObject go, int layer)

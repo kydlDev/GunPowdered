@@ -79,7 +79,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteCharge.GetHoverText()");
             if (IsLit) return Kind.Name + "\n" + DynamiteRules.Burning + " (" + DynamiteRules.FuseLeft(LitAt, Now(), Fuse).ToString("0.0") + " s)";
-            { var returnedAt82 = Localization.instance.Localize(Kind.Name + "\n[<color=yellow><b>$KEY_Use</b></color>] Light the fuse (hold a Torch)"); if (RuleLog.Due("DynamiteCharge.GetHoverText:82", 2d)) ModLog.Every("DynamiteCharge.GetHoverText:82", 2d, $"DynamiteCharge.GetHoverText: returns {returnedAt82} (line 82)"); return returnedAt82; }
+            { var localize = Localization.instance.Localize(Kind.Name + "\n[<color=yellow><b>$KEY_Use</b></color>] Light the fuse (hold a Torch)"); if (RuleLog.Due("DynamiteCharge.GetHoverText:82", 2d)) ModLog.Every("DynamiteCharge.GetHoverText:82", 2d, $"DynamiteCharge.GetHoverText: returns {localize} (line 82)"); return localize; }
         }
 
         public bool Interact(Humanoid user, bool hold, bool alt)
@@ -98,7 +98,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
             if (why != null)
             {
                 user.Message(MessageHud.MessageType.Center, why);
-                { var returnedAt101 = why; if (RuleLog.Due("DynamiteCharge.Light:101", 2d)) ModLog.Every("DynamiteCharge.Light:101", 2d, $"DynamiteCharge.Light: returns {returnedAt101} (line 101)"); return returnedAt101; }
+                { var lightResult = why; if (RuleLog.Due("DynamiteCharge.Light:101", 2d)) ModLog.Every("DynamiteCharge.Light:101", 2d, $"DynamiteCharge.Light: returns {lightResult} (line 101)"); return lightResult; }
             }
             Player p = user as Player;
             // D-157: the lighter's Explosives skill sets the fuse (5 s at level 0 .. 3 s at level 100); skills live on the lighter's client, so it is sent along

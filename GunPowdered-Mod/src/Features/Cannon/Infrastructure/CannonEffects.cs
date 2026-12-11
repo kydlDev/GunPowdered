@@ -29,7 +29,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
         {
             if (RuleLog.Due("CannonEffects.PlayFuse", 2d)) ModLog.Every("CannonEffects.PlayFuse", 2d, $"CannonEffects.PlayFuse(at={RuleLog.Shown(at)})");
             FuseCount++;
-            { var returnedAt32 = Play(Fuse, at, Quaternion.LookRotation(Vector3.up)); if (RuleLog.Due("CannonEffects.PlayFuse:32", 2d)) ModLog.Every("CannonEffects.PlayFuse:32", 2d, $"CannonEffects.PlayFuse: returns {returnedAt32} (line 32)"); return returnedAt32; }
+            { var play = Play(Fuse, at, Quaternion.LookRotation(Vector3.up)); if (RuleLog.Due("CannonEffects.PlayFuse:32", 2d)) ModLog.Every("CannonEffects.PlayFuse:32", 2d, $"CannonEffects.PlayFuse: returns {play} (line 32)"); return play; }
         }
 
         /// <summary>The blast out of the muzzle, along the shot. Expected outcome: the number of effect objects made.</summary>
@@ -37,7 +37,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
         {
             if (RuleLog.Due("CannonEffects.PlayMuzzle", 2d)) ModLog.Every("CannonEffects.PlayMuzzle", 2d, $"CannonEffects.PlayMuzzle(at={RuleLog.Shown(at)}, forward={RuleLog.Shown(forward)})");
             MuzzleCount++;
-            { var returnedAt40 = Play(Muzzle, at, Quaternion.LookRotation(forward.sqrMagnitude > 0f ? forward : Vector3.forward)); if (RuleLog.Due("CannonEffects.PlayMuzzle:40", 2d)) ModLog.Every("CannonEffects.PlayMuzzle:40", 2d, $"CannonEffects.PlayMuzzle: returns {returnedAt40} (line 40)"); return returnedAt40; }
+            { var playMuzzle = Play(Muzzle, at, Quaternion.LookRotation(forward.sqrMagnitude > 0f ? forward : Vector3.forward)); if (RuleLog.Due("CannonEffects.PlayMuzzle:40", 2d)) ModLog.Every("CannonEffects.PlayMuzzle:40", 2d, $"CannonEffects.PlayMuzzle: returns {playMuzzle} (line 40)"); return playMuzzle; }
         }
 
         /// <summary>The spark burst where the ball hits something. Expected outcome: the number of effect objects made.</summary>
@@ -45,7 +45,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
         {
             if (RuleLog.Due("CannonEffects.PlayImpact", 2d)) ModLog.Every("CannonEffects.PlayImpact", 2d, $"CannonEffects.PlayImpact(at={RuleLog.Shown(at)}, normal={RuleLog.Shown(normal)})");
             ImpactCount++;
-            { var returnedAt48 = Play(Impact, at, Quaternion.LookRotation(normal.sqrMagnitude > 0f ? normal : Vector3.up)); if (RuleLog.Due("CannonEffects.PlayImpact:48", 2d)) ModLog.Every("CannonEffects.PlayImpact:48", 2d, $"CannonEffects.PlayImpact: returns {returnedAt48} (line 48)"); return returnedAt48; }
+            { var playImpact = Play(Impact, at, Quaternion.LookRotation(normal.sqrMagnitude > 0f ? normal : Vector3.up)); if (RuleLog.Due("CannonEffects.PlayImpact:48", 2d)) ModLog.Every("CannonEffects.PlayImpact:48", 2d, $"CannonEffects.PlayImpact: returns {playImpact} (line 48)"); return playImpact; }
         }
 
         static int Play(string[] names, Vector3 at, Quaternion rotation)
@@ -63,7 +63,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
                 Object.Instantiate(prefab, at, rotation);
                 made++;
             }
-            { var returnedAt66 = made; if (RuleLog.Due("CannonEffects.Play:66", 2d)) ModLog.Every("CannonEffects.Play:66", 2d, $"CannonEffects.Play: returns {returnedAt66} (line 66)"); return returnedAt66; }
+            { var play = made; if (RuleLog.Due("CannonEffects.Play:66", 2d)) ModLog.Every("CannonEffects.Play:66", 2d, $"CannonEffects.Play: returns {play} (line 66)"); return play; }
         }
     }
 }

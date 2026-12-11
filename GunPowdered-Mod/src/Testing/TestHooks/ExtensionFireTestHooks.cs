@@ -28,7 +28,7 @@ namespace GunPowdered.Testing.TestHooks
         static string FireState(GameObject target)
         {
             var fire = target != null ? target.GetComponent<ExtensionFire>() : null;
-            if (fire == null) { var returnedAt31 = "no oven fire on " + (target != null ? target.name : "null"); if (RuleLog.IsOn()) ModLog.Verbose($"ExtensionFireTestHooks.FireState: returns {returnedAt31} because fire == null (line 31)"); return returnedAt31; }
+            if (fire == null) { var fireStateResult = "no oven fire on " + (target != null ? target.name : "null"); if (RuleLog.IsOn()) ModLog.Verbose($"ExtensionFireTestHooks.FireState: returns {fireStateResult} because fire == null (line 31)"); return fireStateResult; }
             string answer = string.Format(CultureInfo.InvariantCulture, "burning {0}, flames {1}, light {2:0.00}", fire.Burning, fire.FlamesShown, fire.LightNow);
             ModLog.Verbose("ExtensionFireTestHooks: " + target.name + " " + answer);
             return answer;
@@ -41,7 +41,7 @@ namespace GunPowdered.Testing.TestHooks
             if (RuleLog.IsOn()) ModLog.Verbose($"ExtensionFireTestHooks.FireMarkIdle(target={target})");
             Color c = Panes(target);
             if (target != null) Idle[target.GetInstanceID()] = c;
-            { var returnedAt44 = Luma(c); if (RuleLog.IsOn()) ModLog.Verbose($"ExtensionFireTestHooks.FireMarkIdle: returns {returnedAt44} (line 44)"); return returnedAt44; }
+            { var fireMarkIdleResult = Luma(c); if (RuleLog.IsOn()) ModLog.Verbose($"ExtensionFireTestHooks.FireMarkIdle: returns {fireMarkIdleResult} (line 44)"); return fireMarkIdleResult; }
         }
 
         /// Renders the panes now and returns how many times brighter they are than the oven's IDLE picture (fireMarkIdle); -1 without one.

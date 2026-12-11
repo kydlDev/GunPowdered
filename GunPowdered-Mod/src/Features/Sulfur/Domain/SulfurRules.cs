@@ -42,7 +42,7 @@ namespace GunPowdered.Features.Sulfur.Domain
         {
             if (RuleLog.Due("SulfurRules.KillChance", 2d)) RuleLog.Every("SulfurRules.KillChance", 2d, $"SulfurRules.KillChance(source={RuleLog.Shown(source)}, blobOozerChance={RuleLog.Shown(blobOozerChance)}, writhanChance={RuleLog.Shown(writhanChance)})");
             double chance = source == SulfurSource.SulfurousMud ? 1d : source == SulfurSource.Writhan ? writhanChance : blobOozerChance;
-            { var returnedAt45 = Math.Max(0d, Math.Min(1d, chance)); if (RuleLog.Due("SulfurRules.KillChance:45", 2d)) RuleLog.Every("SulfurRules.KillChance:45", 2d, $"SulfurRules.KillChance: returns {returnedAt45} (line 45)"); return returnedAt45; }
+            { var max = Math.Max(0d, Math.Min(1d, chance)); if (RuleLog.Due("SulfurRules.KillChance:45", 2d)) RuleLog.Every("SulfurRules.KillChance:45", 2d, $"SulfurRules.KillChance: returns {max} (line 45)"); return max; }
         }
 
         /// <summary>Expected outcome: a whole number from <see cref="MinOf"/> to <see cref="Max"/> of the source, every amount equally likely.</summary>

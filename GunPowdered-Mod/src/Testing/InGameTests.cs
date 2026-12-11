@@ -20,7 +20,7 @@ namespace GunPowdered.Testing
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.Startup_ConfigBound()");
             if (ModSettings.EnableMod == null) return "FAIL: ModSettings.Bind did not run (EnableMod is null)";
-            { var returnedAt23 = ModSettings.On ? "PASS: EnableMod on" : "SKIP: EnableMod is off in the config"; if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.Startup_ConfigBound: returns {returnedAt23} (line 23)"); return returnedAt23; }
+            { var startup_ConfigBound = ModSettings.On ? "PASS: EnableMod on" : "SKIP: EnableMod is off in the config"; if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.Startup_ConfigBound: returns {startup_ConfigBound} (line 23)"); return startup_ConfigBound; }
         }
 
         /// The installer ran and the feature registry holds the mod's features (each started per its Enable switch).
@@ -84,7 +84,7 @@ namespace GunPowdered.Testing
         static UnityEngine.Transform WorldModel(UnityEngine.Transform root)
         {
             var direct = root.Find("gp_model");
-            if (direct != null) { var returnedAt87 = direct; if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.WorldModel: returns {returnedAt87} because direct != null (line 87)"); return returnedAt87; }
+            if (direct != null) { var worldModel = direct; if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.WorldModel: returns {worldModel} because direct != null (line 87)"); return worldModel; }
             foreach (UnityEngine.Transform child in root)
             {
                 if (child.name == "attach") { if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.WorldModel: skips to the next item (continue) because child.name == \"attach\" (line 90)"); continue; }
@@ -120,7 +120,7 @@ namespace GunPowdered.Testing
             bool station = go.GetComponent<CraftingStation>() != null;
             ModLog.Verbose($"InGameTests: World_PowderMillAutomatic mill {mill}, arm {spin}, crafting station {station}");
             if (!mill || !spin) return $"FAIL: the Powder Mill lacks its automatic parts (mill {mill}, arm {spin})";
-            { var returnedAt123 = station ? "FAIL: the Powder Mill still has a crafting station" : "PASS: the Powder Mill grinds by itself (no crafting station)"; if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_PowderMillAutomatic: returns {returnedAt123} (line 123)"); return returnedAt123; }
+            { var world_PowderMillAutomatic = station ? "FAIL: the Powder Mill still has a crafting station" : "PASS: the Powder Mill grinds by itself (no crafting station)"; if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_PowderMillAutomatic: returns {world_PowderMillAutomatic} (line 123)"); return world_PowderMillAutomatic; }
         }
 
         /// The Spiked Grenade (D-047) is wired as approved: its own flight and blast prefabs are registered, the throw has no random spread, the blast
@@ -137,13 +137,13 @@ namespace GunPowdered.Testing
             ModLog.Verbose("InGameTests: World_GrenadeReady item " + (item != null) + ", flight " + (flight != null) + ", blast " + (blast != null)
                 + (attack != null ? ", accuracy " + attack.m_projectileAccuracy + "/" + attack.m_projectileAccuracyMin + ", projectile " + (attack.m_attackProjectile != null ? attack.m_attackProjectile.name : "none") : "")
                 + (aoe != null ? ", blast hits props " + aoe.m_hitProps + ", radius " + aoe.m_radius : ""));
-            if (item == null || flight == null || blast == null) { var returnedAt140 = "FAIL: missing prefab - item " + (item != null) + ", flight " + (flight != null) + ", blast " + (blast != null); if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_GrenadeReady: returns {returnedAt140} because item == null || flight == null || blast == null (line 140)"); return returnedAt140; }
-            if (attack.m_attackProjectile != flight) { var returnedAt141 = "FAIL: the grenade throws " + (attack.m_attackProjectile != null ? attack.m_attackProjectile.name : "nothing") + ", not its own flight"; if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_GrenadeReady: returns {returnedAt141} because attack.m_attackProjectile != flight (line 141)"); return returnedAt141; }
+            if (item == null || flight == null || blast == null) { var world_GrenadeReady = "FAIL: missing prefab - item " + (item != null) + ", flight " + (flight != null) + ", blast " + (blast != null); if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_GrenadeReady: returns {world_GrenadeReady} because item == null || flight == null || blast == null (line 140)"); return world_GrenadeReady; }
+            if (attack.m_attackProjectile != flight) { var world_GrenadeReadyResult = "FAIL: the grenade throws " + (attack.m_attackProjectile != null ? attack.m_attackProjectile.name : "nothing") + ", not its own flight"; if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_GrenadeReady: returns {world_GrenadeReadyResult} because attack.m_attackProjectile != flight (line 141)"); return world_GrenadeReadyResult; }
             if (attack.m_projectileAccuracy > 0f || attack.m_projectileAccuracyMin > 0f || attack.m_randomVelocity) { if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_GrenadeReady: returns \"FAIL: the throw has random spread, it would not follow the arc\" because attack.m_projectileAccuracy > 0f || attack.m_projectileAccuracyMin > 0f || attack.m_randomVelocity (line 142)"); return "FAIL: the throw has random spread, it would not follow the arc"; }
-            if (aoe == null || !aoe.m_hitProps || aoe.m_hitTerrain) { var returnedAt143 = "FAIL: the blast " + (aoe == null ? "has no Aoe" : (!aoe.m_hitProps ? "spares buildings (D-100: it must damage them)" : "changes the terrain")); if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_GrenadeReady: returns {returnedAt143} because aoe == null || !aoe.m_hitProps || aoe.m_hitTerrain (line 143)"); return returnedAt143; }
+            if (aoe == null || !aoe.m_hitProps || aoe.m_hitTerrain) { var world_GrenadeReadyValue = "FAIL: the blast " + (aoe == null ? "has no Aoe" : (!aoe.m_hitProps ? "spares buildings (D-100: it must damage them)" : "changes the terrain")); if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_GrenadeReady: returns {world_GrenadeReadyValue} because aoe == null || !aoe.m_hitProps || aoe.m_hitTerrain (line 143)"); return world_GrenadeReadyValue; }
             if (attack.m_recoilPushback <= 0f) { if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_GrenadeReady: returns \"FAIL: the throw has no recoil (D-045: every weapon has some)\" because attack.m_recoilPushback <= 0f (line 144)"); return "FAIL: the throw has no recoil (D-045: every weapon has some)"; }
             if (attach == null || attach.Find("gp_model") == null) { if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_GrenadeReady: returns \"FAIL: no clay pot in the hand model (attach)\" because attach == null || attach.Find(\"gp_model\") == null (line 145)"); return "FAIL: no clay pot in the hand model (attach)"; }
-            { var returnedAt146 = "PASS: grenade, flight and blast ready (radius " + aoe.m_radius + " m, speed " + attack.m_projectileVel + " m/s, no spread, recoil " + attack.m_recoilPushback + ", buildings spared)"; if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_GrenadeReady: returns {returnedAt146} (line 146)"); return returnedAt146; }
+            { var world_GrenadeReady2 = "PASS: grenade, flight and blast ready (radius " + aoe.m_radius + " m, speed " + attack.m_projectileVel + " m/s, no spread, recoil " + attack.m_recoilPushback + ", buildings spared)"; if (RuleLog.IsOn()) ModLog.Verbose($"InGameTests.World_GrenadeReady: returns {world_GrenadeReady2} (line 146)"); return world_GrenadeReady2; }
         }
 
         /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).

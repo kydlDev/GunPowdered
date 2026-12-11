@@ -73,7 +73,7 @@ namespace GunPowdered.Testing.TestHooks
             _fuse0 = CannonEffects.FuseCount;
             _muzzle0 = CannonEffects.MuzzleCount;
             _impact0 = CannonEffects.ImpactCount;
-            { var returnedAt76 = "adopted at " + F(bestDist) + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.AdoptStock: returns {returnedAt76} (line 76)"); return returnedAt76; }
+            { var adoptStock = "adopted at " + F(bestDist) + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.AdoptStock: returns {adoptStock} (line 76)"); return adoptStock; }
         }
 
         /// The player interacts with the stock (alt = shift + use). Returns what Interact answered.
@@ -95,7 +95,7 @@ namespace GunPowdered.Testing.TestHooks
             if (_stock == null) return "no stock";
             CannonStatus s = _stock.Status();
             bool barrel = _stock.Barrel != null && _stock.Barrel.gameObject.activeSelf;
-            { var returnedAt98 = "mounted " + s.Mounted + ", loaded " + s.Loaded + ", barrel shown " + barrel + ", loading " + _stock.Loading + ", aiming " + (CannonAim.Current == _stock); if (RuleLog.Due("CannonTestHooks.State:98", 2d)) ModLog.Every("CannonTestHooks.State:98", 2d, $"CannonTestHooks.State: returns {returnedAt98} (line 98)"); return returnedAt98; }
+            { var stateResult = "mounted " + s.Mounted + ", loaded " + s.Loaded + ", barrel shown " + barrel + ", loading " + _stock.Loading + ", aiming " + (CannonAim.Current == _stock); if (RuleLog.Due("CannonTestHooks.State:98", 2d)) ModLog.Every("CannonTestHooks.State:98", 2d, $"CannonTestHooks.State: returns {stateResult} (line 98)"); return stateResult; }
         }
 
         /// Is the cast ball in the player's right hand right now (the game's own hand visual, as everybody sees it)?
@@ -105,7 +105,7 @@ namespace GunPowdered.Testing.TestHooks
             if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.BallInHand()");
             Player p = Player.m_localPlayer;
             ZNetView nv = p != null ? p.GetComponent<ZNetView>() : null;
-            { var returnedAt108 = nv != null && nv.IsValid() && nv.GetZDO().GetInt(ZDOVars.s_rightItem, 0) == GunPowderedPrefabs.CannonBall.GetStableHashCode(); if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.BallInHand: returns {returnedAt108} (line 108)"); return returnedAt108; }
+            { var ballInHand = nv != null && nv.IsValid() && nv.GetZDO().GetInt(ZDOVars.s_rightItem, 0) == GunPowderedPrefabs.CannonBall.GetStableHashCode(); if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.BallInHand: returns {ballInHand} (line 108)"); return ballInHand; }
         }
 
         /// Starts aiming (Interact) at a spot distance metres out and side degrees off the stock's forward. Returns "aiming True at D m".
@@ -117,7 +117,7 @@ namespace GunPowdered.Testing.TestHooks
             if (p == null || _stock == null) { if (RuleLog.Due("CannonTestHooks.Aim:117", 2d)) ModLog.Every("CannonTestHooks.Aim:117", 2d, $"CannonTestHooks.Aim: returns \"no stock\" because p == null || _stock == null (line 117)"); return "no stock"; }
             CannonAim.TestAim = new Vector2((float)distance, (float)side);
             if (CannonAim.Current != _stock) _stock.Interact(p, false, false);
-            { var returnedAt120 = "aiming " + (CannonAim.Current == _stock) + " at " + F(CannonAim.TargetDistance) + " m"; if (RuleLog.Due("CannonTestHooks.Aim:120", 2d)) ModLog.Every("CannonTestHooks.Aim:120", 2d, $"CannonTestHooks.Aim: returns {returnedAt120} (line 120)"); return returnedAt120; }
+            { var aimResult = "aiming " + (CannonAim.Current == _stock) + " at " + F(CannonAim.TargetDistance) + " m"; if (RuleLog.Due("CannonTestHooks.Aim:120", 2d)) ModLog.Every("CannonTestHooks.Aim:120", 2d, $"CannonTestHooks.Aim: returns {aimResult} (line 120)"); return aimResult; }
         }
 
         /// Presses attack the way the game does (Humanoid.StartAttack). Returns the cannon's answer: "lit" or why not.
@@ -129,7 +129,7 @@ namespace GunPowdered.Testing.TestHooks
             if (p == null) { if (RuleLog.Due("CannonTestHooks.Light:129", 2d)) ModLog.Every("CannonTestHooks.Light:129", 2d, $"CannonTestHooks.Light: returns \"no player\" because p == null (line 129)"); return "no player"; }
             CannonBallFlight.ClearLast();
             p.StartAttack(null, false);
-            { var returnedAt132 = CannonAim.LastLight; if (RuleLog.Due("CannonTestHooks.Light:132", 2d)) ModLog.Every("CannonTestHooks.Light:132", 2d, $"CannonTestHooks.Light: returns {returnedAt132} (line 132)"); return returnedAt132; }
+            { var light = CannonAim.LastLight; if (RuleLog.Due("CannonTestHooks.Light:132", 2d)) ModLog.Every("CannonTestHooks.Light:132", 2d, $"CannonTestHooks.Light: returns {light} (line 132)"); return light; }
         }
 
         /// What the last shot did ("landed at ... m (aimed ... m), passed N, stopped by ..., hits: ...").
@@ -157,7 +157,7 @@ namespace GunPowdered.Testing.TestHooks
             if (!ShotDone() || CannonBallFlight.LastPassed < 1) return "no pass-through shot";
             float want = CannonRules.PassThroughLanding(CannonBallFlight.LastAimed, CannonBallFlight.LastPassAt);
             bool ok = Mathf.Abs(CannonBallFlight.LastDistance - want) <= (float)tolerance;
-            { var returnedAt160 = (ok ? "held" : "broken") + ", expected " + F(want) + ", landed " + F(CannonBallFlight.LastDistance); if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.LandingRule: returns {returnedAt160} (line 160)"); return returnedAt160; }
+            { var landingRule = (ok ? "held" : "broken") + ", expected " + F(want) + ", landed " + F(CannonBallFlight.LastDistance); if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.LandingRule: returns {landingRule} (line 160)"); return landingRule; }
         }
 
         /// The damage of each hit of the last ball, in order: "130.0, 65.0" ("none").
@@ -168,7 +168,7 @@ namespace GunPowdered.Testing.TestHooks
             if (CannonBallFlight.LastDamages.Count == 0) return "none";
             var parts = new List<string>();
             foreach (float d in CannonBallFlight.LastDamages) parts.Add(F(d));
-            { var returnedAt171 = string.Join(", ", parts.ToArray()); if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Damages: returns {returnedAt171} (line 171)"); return returnedAt171; }
+            { var damages = string.Join(", ", parts.ToArray()); if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Damages: returns {damages} (line 171)"); return damages; }
         }
 
         /// How many trees / creatures the last ball passed.
@@ -201,7 +201,7 @@ namespace GunPowdered.Testing.TestHooks
             if (p == null || !CannonBallFlight.LastStop.HasValue) { if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.PickBall: returns false because p == null || !CannonBallFlight.LastStop.HasValue (line 201)"); return false; }
             foreach (ItemDrop d in Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None))
                 if (Utils.GetPrefabName(d.gameObject) == StoppedBall() && Vector3.Distance(d.transform.position, CannonBallFlight.LastStop.Value) < 1.5f)
-                    { var returnedAt204 = p.Pickup(d.gameObject, false, false); if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.PickBall: returns {returnedAt204} (line 204)"); return returnedAt204; }
+                    { var pickBall = p.Pickup(d.gameObject, false, false); if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.PickBall: returns {pickBall} (line 204)"); return pickBall; }
             { if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.PickBall: returns false (line 205)"); return false; }
         }
 
@@ -230,7 +230,7 @@ namespace GunPowdered.Testing.TestHooks
         static string PlaceOnLine(string prefab, double distance)
         {
             GameObject go = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
-            if (go == null || _stock == null) { var returnedAt233 = "no prefab " + prefab + " or no stock"; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.PlaceOnLine: returns {returnedAt233} because go == null || _stock == null (line 233)"); return returnedAt233; }
+            if (go == null || _stock == null) { var placeOnLine = "no prefab " + prefab + " or no stock"; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.PlaceOnLine: returns {placeOnLine} because go == null || _stock == null (line 233)"); return placeOnLine; }
             Vector3 fwd = _stock.transform.forward;
             Vector3 at = _stock.transform.position + (fwd * (float)distance);
             at.y = Ground(at);
@@ -257,7 +257,7 @@ namespace GunPowdered.Testing.TestHooks
             foreach (Collider col in cols) b.Encapsulate(col.bounds);
             float lift = groundY - b.min.y;
             if (lift > 0.01f) made.transform.position += Vector3.up * lift;
-            { var returnedAt260 = "colliders y " + F(b.min.y) + ".." + F(b.max.y) + ", lifted " + F(lift > 0.01f ? lift : 0f) + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.StandOnGround: returns {returnedAt260} (line 260)"); return returnedAt260; }
+            { var standOnGround = "colliders y " + F(b.min.y) + ".." + F(b.max.y) + ", lifted " + F(lift > 0.01f ? lift : 0f) + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.StandOnGround: returns {standOnGround} (line 260)"); return standOnGround; }
         }
 
         /// How many of the placed creatures of a prefab have lost health.
@@ -271,7 +271,7 @@ namespace GunPowdered.Testing.TestHooks
                 Character c = g != null ? g.GetComponent<Character>() : null;
                 if (c != null && Utils.GetPrefabName(g) == prefab && (c.IsDead() || c.GetHealth() < c.GetMaxHealth() - 0.5f)) n++;
             }
-            { var returnedAt274 = n; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Hurt: returns {returnedAt274} (line 274)"); return returnedAt274; }
+            { var hurt = n; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Hurt: returns {hurt} (line 274)"); return hurt; }
         }
 
         /// What the right hand shows: "N renderers, enabled M, size X m, at Y m from the hand, lossy scale S" of the objects under the hand joint.
@@ -307,7 +307,7 @@ namespace GunPowdered.Testing.TestHooks
             var field = HarmonyLib.AccessTools.Field(typeof(GameCamera), "m_distance");
             float old = (float)field.GetValue(GameCamera.instance);
             field.SetValue(GameCamera.instance, (float)metres);
-            { var returnedAt310 = old; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.CameraDistance: returns {returnedAt310} (line 310)"); return returnedAt310; }
+            { var cameraDistanceResult = old; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.CameraDistance: returns {cameraDistanceResult} (line 310)"); return cameraDistanceResult; }
         }
 
         /// How many of the objects placed on the line with that prefab still exist (a rock the ball broke is gone).
@@ -367,7 +367,7 @@ namespace GunPowdered.Testing.TestHooks
             }
             Placed.Clear();
             int fragments = RemoveRockFragments(me != null ? me.transform.position : Vector3.zero, 60f);
-            { var returnedAt370 = "cleaned " + removed + ", rock fragments " + fragments; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Cleanup: returns {returnedAt370} (line 370)"); return returnedAt370; }
+            { var cleanupResult = "cleaned " + removed + ", rock fragments " + fragments; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Cleanup: returns {cleanupResult} (line 370)"); return cleanupResult; }
         }
 
         // a rock the ball breaks leaves fragments (a "..._frac" prefab or a "___MineRock5" object, run a5cannon1); the arena has no rocks of its own,
@@ -403,15 +403,15 @@ namespace GunPowdered.Testing.TestHooks
             int n = 0;
             foreach (ItemDrop d in Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None))
                 if (Utils.GetPrefabName(d.gameObject) == prefab && Vector3.Distance(d.transform.position, at) <= radius) n += d.m_itemData.m_stack;
-            { var returnedAt406 = n; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Drops: returns {returnedAt406} (line 406)"); return returnedAt406; }
+            { var dropsResult = n; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Drops: returns {dropsResult} (line 406)"); return dropsResult; }
         }
 
         static float Ground(Vector3 at)
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Ground(at={at})");
             RaycastHit h;
-            if (Physics.Raycast(at + (Vector3.up * 50f), Vector3.down, out h, 120f, LayerMask.GetMask("Default", "static_solid", "terrain"), QueryTriggerInteraction.Ignore)) { var returnedAt413 = h.point.y; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Ground: returns {returnedAt413} because Physics.Raycast(at + (Vector3.up * 50f), Vector3.down, out h, 120f, LayerMask.GetMask(\"Default\", \"static_solid\", \"terrain\"), QueryTriggerInteraction.Ignore) (line 413)"); return returnedAt413; }
-            { var returnedAt414 = at.y; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Ground: returns {returnedAt414} (line 414)"); return returnedAt414; }
+            if (Physics.Raycast(at + (Vector3.up * 50f), Vector3.down, out h, 120f, LayerMask.GetMask("Default", "static_solid", "terrain"), QueryTriggerInteraction.Ignore)) { var groundResult = h.point.y; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Ground: returns {groundResult} because Physics.Raycast(at + (Vector3.up * 50f), Vector3.down, out h, 120f, LayerMask.GetMask(\"Default\", \"static_solid\", \"terrain\"), QueryTriggerInteraction.Ignore) (line 413)"); return groundResult; }
+            { var groundValue = at.y; if (RuleLog.IsOn()) ModLog.Verbose($"CannonTestHooks.Ground: returns {groundValue} (line 414)"); return groundValue; }
         }
 
         static string F(float f) => f.ToString("0.0", CultureInfo.InvariantCulture);

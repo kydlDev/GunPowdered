@@ -90,11 +90,11 @@ namespace GunPowdered.Integrations.HarmonyPatches
         {
             if (RuleLog.Due("LocationSpawnPatch.Spots", 2d)) ModLog.Every("LocationSpawnPatch.Spots", 2d, $"LocationSpawnPatch.Spots(loc={RuleLog.Shown(loc)}, pos={RuleLog.Shown(pos)}, rot={RuleLog.Shown(rot)})");
             var spots = new List<Vector3>();
-            if (loc.m_prefab == null || !loc.m_prefab.IsLoaded) { var returnedAt93 = spots; if (RuleLog.Due("LocationSpawnPatch.Spots:93", 2d)) ModLog.Every("LocationSpawnPatch.Spots:93", 2d, $"LocationSpawnPatch.Spots: returns {returnedAt93} because loc.m_prefab == null || !loc.m_prefab.IsLoaded (line 93)"); return returnedAt93; }
+            if (loc.m_prefab == null || !loc.m_prefab.IsLoaded) { var spotsResult = spots; if (RuleLog.Due("LocationSpawnPatch.Spots:93", 2d)) ModLog.Every("LocationSpawnPatch.Spots:93", 2d, $"LocationSpawnPatch.Spots: returns {spotsResult} because loc.m_prefab == null || !loc.m_prefab.IsLoaded (line 93)"); return spotsResult; }
             Transform root = loc.m_prefab.Asset.transform;
             foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith(DraugrPile)) spots.Add(pos + rot * root.InverseTransformPoint(t.position));
-            { var returnedAt97 = spots; if (RuleLog.Due("LocationSpawnPatch.Spots:97", 2d)) ModLog.Every("LocationSpawnPatch.Spots:97", 2d, $"LocationSpawnPatch.Spots: returns {returnedAt97} (line 97)"); return returnedAt97; }
+            { var spotsValue = spots; if (RuleLog.Due("LocationSpawnPatch.Spots:97", 2d)) ModLog.Every("LocationSpawnPatch.Spots:97", 2d, $"LocationSpawnPatch.Spots: returns {spotsValue} (line 97)"); return spotsValue; }
         }
 
         static IEnumerator PlaceLater(string name, bool geyser, Vector3 pos, List<Vector3> spots, int seed)

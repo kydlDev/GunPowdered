@@ -14,7 +14,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             if (inv == null) return 0;
             int n = 0;
             foreach (ItemDrop.ItemData i in inv.GetAllItems()) if (Is(i, prefab)) n += i.m_stack;
-            { var returnedAt17 = n; if (RuleLog.Due("CannonInventory.Count:17", 2d)) ModLog.Every("CannonInventory.Count:17", 2d, $"CannonInventory.Count: returns {returnedAt17} (line 17)"); return returnedAt17; }
+            { var count = n; if (RuleLog.Due("CannonInventory.Count:17", 2d)) ModLog.Every("CannonInventory.Count:17", 2d, $"CannonInventory.Count: returns {count} (line 17)"); return count; }
         }
 
         /// <summary>How many of each cannon ball (CannonAmmoRules.Balls, in that order) the inventory holds (D-145).</summary>
@@ -24,7 +24,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             string[] balls = GunPowdered.Features.Cannon.Domain.CannonAmmoRules.Balls;
             var counts = new int[balls.Length];
             for (int i = 0; i < balls.Length; i++) counts[i] = Count(inv, balls[i]);
-            { var returnedAt27 = counts; if (RuleLog.Due("CannonInventory.BallsCarried:27", 2d)) ModLog.Every("CannonInventory.BallsCarried:27", 2d, $"CannonInventory.BallsCarried: returns {returnedAt27} (line 27)"); return returnedAt27; }
+            { var ballsCarried = counts; if (RuleLog.Due("CannonInventory.BallsCarried:27", 2d)) ModLog.Every("CannonInventory.BallsCarried:27", 2d, $"CannonInventory.BallsCarried: returns {ballsCarried} (line 27)"); return ballsCarried; }
         }
 
         /// <summary>Takes amount items of the prefab out of the inventory. Expected outcome: true when all of them were taken (nothing is taken when too few).</summary>
@@ -42,7 +42,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
                 inv.RemoveItem(i, take);
                 left -= take;
             }
-            { var returnedAt45 = left <= 0; if (RuleLog.Due("CannonInventory.Take:45", 2d)) ModLog.Every("CannonInventory.Take:45", 2d, $"CannonInventory.Take: returns {returnedAt45} (line 45)"); return returnedAt45; }
+            { var takeResult = left <= 0; if (RuleLog.Due("CannonInventory.Take:45", 2d)) ModLog.Every("CannonInventory.Take:45", 2d, $"CannonInventory.Take: returns {takeResult} (line 45)"); return takeResult; }
         }
 
         /// <summary>
@@ -60,7 +60,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
                 else Drop(prefab, 1, p.transform.position + (p.transform.forward * 0.6f) + Vector3.up);
             }
             if (added < amount) ModLog.Verbose("CannonInventory: " + (amount - added) + " " + prefab + " did not fit, dropped");
-            { var returnedAt63 = added; if (RuleLog.Due("CannonInventory.Give:63", 2d)) ModLog.Every("CannonInventory.Give:63", 2d, $"CannonInventory.Give: returns {returnedAt63} (line 63)"); return returnedAt63; }
+            { var give = added; if (RuleLog.Due("CannonInventory.Give:63", 2d)) ModLog.Every("CannonInventory.Give:63", 2d, $"CannonInventory.Give: returns {give} (line 63)"); return give; }
         }
 
         /// <summary>Drops amount items of the prefab into the world at the position. Expected outcome: the number dropped.</summary>
@@ -75,7 +75,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
                 ItemDrop item = drop.GetComponent<ItemDrop>();
                 if (item != null) ItemDrop.OnCreateNew(item);
             }
-            { var returnedAt78 = amount; if (RuleLog.Due("CannonInventory.Drop:78", 2d)) ModLog.Every("CannonInventory.Drop:78", 2d, $"CannonInventory.Drop: returns {returnedAt78} (line 78)"); return returnedAt78; }
+            { var dropResult = amount; if (RuleLog.Due("CannonInventory.Drop:78", 2d)) ModLog.Every("CannonInventory.Drop:78", 2d, $"CannonInventory.Drop: returns {dropResult} (line 78)"); return dropResult; }
         }
 
         /// <summary>Does the player hold a torch (a Torch type item equipped in either hand)?</summary>

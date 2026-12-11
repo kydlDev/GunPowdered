@@ -46,7 +46,7 @@ namespace GunPowdered.Features.Skilling.Infrastructure
         {
             float level = who != null && _registered ? who.GetSkillLevel(skill) : 0f;
             if (Core.RuleLog.Due("GunSkills.Level", 2d)) ModLog.Every("GunSkills.Level", 2d, "GunSkills.Level: " + (who != null ? who.name : "nobody") + " skill " + (int)skill + " = " + level.ToString("0.0"));
-            { var returnedAt51 = level; if (RuleLog.Due("GunSkills.Level:51", 2d)) ModLog.Every("GunSkills.Level:51", 2d, $"GunSkills.Level: returns {returnedAt51} (line 51)"); return returnedAt51; }
+            { var levelResult = level; if (RuleLog.Due("GunSkills.Level:51", 2d)) ModLog.Every("GunSkills.Level:51", 2d, $"GunSkills.Level: returns {levelResult} (line 51)"); return levelResult; }
         }
 
         /// <summary>Raises a GunPowdered skill for a player (the game's own RaiseSkill: its gain, its level-up message). Expected outcome: true when raised.</summary>

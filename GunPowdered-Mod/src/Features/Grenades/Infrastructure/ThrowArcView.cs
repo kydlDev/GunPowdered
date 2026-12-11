@@ -65,7 +65,7 @@ namespace GunPowdered.Features.Grenades.Infrastructure
             lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             lr.receiveShadows = false;
             lr.numCapVertices = 2;
-            { var returnedAt68 = lr; if (RuleLog.Due("ThrowArcView.MakeLine:68", 2d)) ModLog.Every("ThrowArcView.MakeLine:68", 2d, $"ThrowArcView.MakeLine: returns {returnedAt68} (line 68)"); return returnedAt68; }
+            { var makeLine = lr; if (RuleLog.Due("ThrowArcView.MakeLine:68", 2d)) ModLog.Every("ThrowArcView.MakeLine:68", 2d, $"ThrowArcView.MakeLine: returns {makeLine} (line 68)"); return makeLine; }
         }
 
         // white dashes on a clear background; the line tiles it once per metre-ish (width-relative tiling)
@@ -75,7 +75,7 @@ namespace GunPowdered.Features.Grenades.Infrastructure
             var tex = new Texture2D(8, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
             for (int x = 0; x < 8; x++) tex.SetPixel(x, 0, x < 5 ? Color.white : Color.clear);
             tex.Apply();
-            { var returnedAt78 = tex; if (RuleLog.IsOn()) ModLog.Verbose($"ThrowArcView.DashTexture: returns {returnedAt78} (line 78)"); return returnedAt78; }
+            { var dashTexture = tex; if (RuleLog.IsOn()) ModLog.Verbose($"ThrowArcView.DashTexture: returns {dashTexture} (line 78)"); return dashTexture; }
         }
 
         void LateUpdate()
@@ -159,7 +159,7 @@ namespace GunPowdered.Features.Grenades.Infrastructure
             if (Physics.Raycast(a, d / len, out hit, len, _mask, QueryTriggerInteraction.Ignore) && !IsLocalPlayer(hit.collider))
             {
                 _stoppedBy = hit.collider.name + " (layer " + LayerMask.LayerToName(hit.collider.gameObject.layer) + ", root " + hit.collider.transform.root.name + ")";
-                { var returnedAt162 = hit.distance / len; if (RuleLog.IsOn()) ModLog.Verbose($"ThrowArcView.HitFraction: returns {returnedAt162} (line 162)"); return returnedAt162; }
+                { var hitFraction = hit.distance / len; if (RuleLog.IsOn()) ModLog.Verbose($"ThrowArcView.HitFraction: returns {hitFraction} (line 162)"); return hitFraction; }
             }
             { if (RuleLog.IsOn()) ModLog.Verbose($"ThrowArcView.HitFraction: returns null (line 164)"); return null; }
         }
@@ -173,7 +173,7 @@ namespace GunPowdered.Features.Grenades.Infrastructure
         {
             if (RuleLog.Due("ThrowArcView.SolidsMask", 2d)) ModLog.Every("ThrowArcView.SolidsMask", 2d, $"ThrowArcView.SolidsMask()");
             if (_solidsMask == 0) _solidsMask = ReadSolidsMask();
-            { var returnedAt176 = _solidsMask; if (RuleLog.Due("ThrowArcView.SolidsMask:176", 2d)) ModLog.Every("ThrowArcView.SolidsMask:176", 2d, $"ThrowArcView.SolidsMask: returns {returnedAt176} (line 176)"); return returnedAt176; }
+            { var solidsMask = _solidsMask; if (RuleLog.Due("ThrowArcView.SolidsMask:176", 2d)) ModLog.Every("ThrowArcView.SolidsMask:176", 2d, $"ThrowArcView.SolidsMask: returns {solidsMask} (line 176)"); return solidsMask; }
         }
 
         static int ReadSolidsMask()

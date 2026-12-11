@@ -18,7 +18,7 @@ namespace GunPowdered.Integrations.HarmonyPatches
         {
             if (!SpawnBlock.Active) { if (RuleLog.Due("SpawnBlockPatch.Prefix:19", 5d)) ModLog.Every("SpawnBlockPatch.Prefix:19", 5d, $"SpawnBlockPatch.Prefix: returns {!SpawnBlock.Active} because !SpawnBlock.Active (line 19)"); return !SpawnBlock.Active; }
             string prefab = critter != null && critter.m_prefab != null ? critter.m_prefab.name : "<none>";
-            { var returnedAt21 = SpawnBlock.Allows(prefab, spawnPoint); if (RuleLog.IsOn()) ModLog.Verbose($"SpawnBlockPatch.Prefix: returns {returnedAt21} (line 21)"); return returnedAt21; }
+            { var prefixResult = SpawnBlock.Allows(prefab, spawnPoint); if (RuleLog.IsOn()) ModLog.Verbose($"SpawnBlockPatch.Prefix: returns {prefixResult} (line 21)"); return prefixResult; }
         }
     }
 }

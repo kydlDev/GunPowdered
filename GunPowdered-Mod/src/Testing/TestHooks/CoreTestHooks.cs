@@ -42,7 +42,7 @@ namespace GunPowdered.Testing.TestHooks
                 case "int": zdo.Set(key, (int)value); { if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.SetZdo: leaves the loop / case (break) (line 42)"); break; }
                 case "float": zdo.Set(key, (float)value); { if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.SetZdo: leaves the loop / case (break) (line 43)"); break; }
                 case "long": zdo.Set(key, (long)value); { if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.SetZdo: leaves the loop / case (break) (line 44)"); break; }
-                default: { var returnedAt45 = "unknown type " + type; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.SetZdo: returns {returnedAt45} (line 45)"); return returnedAt45; }
+                default: { var setZdoResult = "unknown type " + type; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.SetZdo: returns {setZdoResult} (line 45)"); return setZdoResult; }
             }
             ModLog.Verbose("CoreTestHooks: set " + key + " (" + type + ") of " + target.name + " to " + value);
             return view.IsOwner() ? "set" : "not owner";
@@ -67,7 +67,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.HeldPrefab()");
             Player p = Player.m_localPlayer;
-            { var returnedAt70 = p != null ? BucketUse.PrefabOf(p.GetCurrentWeapon()) : "no player"; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.HeldPrefab: returns {returnedAt70} (line 70)"); return returnedAt70; }
+            { var heldPrefabResult = p != null ? BucketUse.PrefabOf(p.GetCurrentWeapon()) : "no player"; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.HeldPrefab: returns {heldPrefabResult} (line 70)"); return heldPrefabResult; }
         }
 
         /// One ZDO value of a tagged object as a number (float, then int), for checks with min / max; -1 without an object.
@@ -87,7 +87,7 @@ namespace GunPowdered.Testing.TestHooks
         static string SetTunable(string field, string value)
         {
             var info = HarmonyLib.AccessTools.Field(typeof(GunPowdered.Configuration.ModSettings), field);
-            if (!(info?.GetValue(null) is Tunable<float> t)) { var returnedAt90 = "no float Tunable " + field; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.SetTunable: returns {returnedAt90} because !(info?.GetValue(null) is Tunable<float> t) (line 90)"); return returnedAt90; }
+            if (!(info?.GetValue(null) is Tunable<float> t)) { var setTunableResult = "no float Tunable " + field; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.SetTunable: returns {setTunableResult} because !(info?.GetValue(null) is Tunable<float> t) (line 90)"); return setTunableResult; }
             if (value == "reset") t.Reset();
             else t.Value = float.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
             ModLog.Verbose("CoreTestHooks: Tunable " + field + " = " + t.Value);
@@ -107,7 +107,7 @@ namespace GunPowdered.Testing.TestHooks
                 float d = Vector3.Distance(c.transform.position, p.transform.position);
                 if (c != p && Utils.GetPrefabName(c.gameObject) == prefab && d < bestDist) { best = c; bestDist = d; }
             }
-            if (best == null) { var returnedAt110 = "no " + prefab + " within 30 m"; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.KillNearest: returns {returnedAt110} because best == null (line 110)"); return returnedAt110; }
+            if (best == null) { var killNearestResult = "no " + prefab + " within 30 m"; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.KillNearest: returns {killNearestResult} because best == null (line 110)"); return killNearestResult; }
             var hit = new HitData { m_point = best.transform.position, m_dir = Vector3.down };
             hit.m_damage.m_blunt = best.GetHealth() * 10f + 1000f;
             hit.SetAttacker(p);
@@ -175,7 +175,7 @@ namespace GunPowdered.Testing.TestHooks
                         if (dist < best) { found = true; best = dist; bestStand = new Vector3(stand.x, ground + 0.2f, stand.z); bestDir = dir; }
                     }
                 }
-            if (!found) { var returnedAt178 = "no water within " + radius.ToString("0") + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.GoToWater: returns {returnedAt178} because !found (line 178)"); return returnedAt178; }
+            if (!found) { var goToWaterResult = "no water within " + radius.ToString("0") + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.GoToWater: returns {goToWaterResult} because !found (line 178)"); return goToWaterResult; }
             p.TeleportTo(bestStand, Quaternion.LookRotation(bestDir), true);
             ModLog.Verbose("CoreTestHooks: shore at " + bestStand.ToString("0.0") + ", facing " + bestDir.ToString("0.0") + ", " + best.ToString("0") + " m away, water level " + ZoneSystem.instance.m_waterLevel);
             return "shore at (" + bestStand.x.ToString("0") + ", " + bestStand.z.ToString("0") + "), water ahead";
@@ -225,7 +225,7 @@ namespace GunPowdered.Testing.TestHooks
             double minutes = pickedAt > 1 ? (ZNet.instance.GetTime() - new DateTime(pickedAt)).TotalMinutes : -1d;
             ModLog.Verbose("CoreTestHooks: deposit " + target.name + " picked " + minutes.ToString("0.0") + " min ago, respawn after "
                 + pick.m_respawnTimeMinutes.ToString("0") + " min -> " + (picked ? "empty" : "refilled"));
-            { var returnedAt228 = picked ? "empty" : "refilled"; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.DepositRespawnCheck: returns {returnedAt228} (line 228)"); return returnedAt228; }
+            { var depositRespawnCheckResult = picked ? "empty" : "refilled"; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.DepositRespawnCheck: returns {depositRespawnCheckResult} (line 228)"); return depositRespawnCheckResult; }
         }
 
     }

@@ -46,7 +46,7 @@ namespace GunPowdered.Testing.TestHooks
             DynamiteCharge c = NearestCharge();
             GameObject pf = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
             if (p == null || c == null) { if (RuleLog.IsOn()) ModLog.Verbose($"Target.SpawnBeyond: returns \"no player or no charge\" because p == null || c == null (line 48)"); return "no player or no charge"; }
-            if (pf == null) { var returnedAt49 = "no prefab " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"Target.SpawnBeyond: returns {returnedAt49} because pf == null (line 49)"); return returnedAt49; }
+            if (pf == null) { var spawnBeyond = "no prefab " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"Target.SpawnBeyond: returns {spawnBeyond} because pf == null (line 49)"); return spawnBeyond; }
             Vector3 dir = Vector3.ProjectOnPlane(c.transform.position - p.transform.position, Vector3.up).normalized;
             Vector3 at = c.transform.position + dir * (float)metres;
             float h;
@@ -81,7 +81,7 @@ namespace GunPowdered.Testing.TestHooks
                 n++;
             }
             Targets.Clear();
-            { var returnedAt84 = "removed " + n; if (RuleLog.IsOn()) ModLog.Verbose($"Target.Cleanup: returns {returnedAt84} (line 84)"); return returnedAt84; }
+            { var cleanup = "removed " + n; if (RuleLog.IsOn()) ModLog.Verbose($"Target.Cleanup: returns {cleanup} (line 84)"); return cleanup; }
         }
 
         /// <summary>The countdown the local player saw: "shows N, last 'text'".</summary>
@@ -98,7 +98,7 @@ namespace GunPowdered.Testing.TestHooks
             bool was = zs.GetGlobalKey(key);
             if (!KeysAtStart.ContainsKey(key)) KeysAtStart[key] = was;
             if (on) zs.SetGlobalKey(key); else zs.RemoveGlobalKey(key);
-            { var returnedAt101 = "key " + key + " was " + was + ", now " + zs.GetGlobalKey(key); if (RuleLog.IsOn()) ModLog.Verbose($"Target.GlobalKey: returns {returnedAt101} (line 101)"); return returnedAt101; }
+            { var globalKeyResult = "key " + key + " was " + was + ", now " + zs.GetGlobalKey(key); if (RuleLog.IsOn()) ModLog.Verbose($"Target.GlobalKey: returns {globalKeyResult} (line 101)"); return globalKeyResult; }
         }
 
         /// <summary>Puts every key globalKey touched back the way it was. Returns "restored N".</summary>
@@ -111,7 +111,7 @@ namespace GunPowdered.Testing.TestHooks
             if (zs != null)
                 foreach (var kv in KeysAtStart) { if (kv.Value) zs.SetGlobalKey(kv.Key); else zs.RemoveGlobalKey(kv.Key); n++; }
             KeysAtStart.Clear();
-            { var returnedAt114 = "restored " + n; if (RuleLog.IsOn()) ModLog.Verbose($"Target.GlobalKeysRestore: returns {returnedAt114} (line 114)"); return returnedAt114; }
+            { var globalKeysRestoreResult = "restored " + n; if (RuleLog.IsOn()) ModLog.Verbose($"Target.GlobalKeysRestore: returns {globalKeysRestoreResult} (line 114)"); return globalKeysRestoreResult; }
         }
 
         /// <summary>
@@ -150,7 +150,7 @@ namespace GunPowdered.Testing.TestHooks
                 float d = p != null ? Vector3.Distance(c.transform.position, p.transform.position) : 0f;
                 if (d < bestDist) { best = c; bestDist = d; }
             }
-            if (best == null) { var returnedAt153 = "no " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"Target.BackstabUsed: returns {returnedAt153} because best == null (line 153)"); return returnedAt153; }
+            if (best == null) { var backstabUsed = "no " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"Target.BackstabUsed: returns {backstabUsed} because best == null (line 153)"); return backstabUsed; }
             HarmonyLib.AccessTools.Field(typeof(Character), "m_backstabTime").SetValue(best, Time.time);
             ModLog.Info("PackTestHooks: backstab of " + best.name + " used up (alerted " + (best.GetComponent<BaseAI>() != null && best.GetComponent<BaseAI>().IsAlerted()) + ")");
             return "backstab used on " + prefab;
@@ -172,9 +172,9 @@ namespace GunPowdered.Testing.TestHooks
                 float d = p != null ? Vector3.Distance(c.transform.position, p.transform.position) : 0f;
                 if (d < bestDist) { _watched = c; bestDist = d; }
             }
-            if (_watched == null) { var returnedAt175 = "no " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"Target.DamageWatch: returns {returnedAt175} because _watched == null (line 175)"); return returnedAt175; }
+            if (_watched == null) { var damageWatch = "no " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"Target.DamageWatch: returns {damageWatch} because _watched == null (line 175)"); return damageWatch; }
             GunPowdered.Integrations.HarmonyPatches.DamageWatchTestPatch.Apply(c => c != null && c == _watched);
-            { var returnedAt177 = "watching " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"Target.DamageWatch: returns {returnedAt177} (line 177)"); return returnedAt177; }
+            { var damageWatchResult = "watching " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"Target.DamageWatch: returns {damageWatchResult} (line 177)"); return damageWatchResult; }
         }
 
         /// <summary>How many hits the watched creature took since creatureDamageWatch: "hits N".</summary>
@@ -192,7 +192,7 @@ namespace GunPowdered.Testing.TestHooks
                 float x = p != null ? Vector3.Distance(c.transform.position, p.transform.position) : 0f;
                 if (x < d) { d = x; best = c; }
             }
-            { var returnedAt195 = best; if (RuleLog.IsOn()) ModLog.Verbose($"Target.NearestCharge: returns {returnedAt195} (line 195)"); return returnedAt195; }
+            { var nearestCharge = best; if (RuleLog.IsOn()) ModLog.Verbose($"Target.NearestCharge: returns {nearestCharge} (line 195)"); return nearestCharge; }
         }
 
         // parts still standing: a MineRock5's hit areas with health left, else 1 for a whole object
@@ -210,7 +210,7 @@ namespace GunPowdered.Testing.TestHooks
                 object h = a != null ? HarmonyLib.AccessTools.Field(a.GetType(), "m_health")?.GetValue(a) : null;
                 if (h is float f && f > 0f) n++;
             }
-            { var returnedAt213 = n; if (RuleLog.IsOn()) ModLog.Verbose($"Target.Parts: returns {returnedAt213} (line 213)"); return returnedAt213; }
+            { var partsResult = n; if (RuleLog.IsOn()) ModLog.Verbose($"Target.Parts: returns {partsResult} (line 213)"); return partsResult; }
         }
     }
 }

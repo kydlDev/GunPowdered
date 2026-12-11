@@ -62,7 +62,7 @@ namespace GunPowdered.Integrations.Valheim
             if (inWindow) floor = new Vector3(around.x, ground, around.z);
             KydlCore.Common.ModLog.Verbose("DepositSpawner: no collider under " + around.ToString("0.0") + ", terrain height "
                 + (loaded ? ground.ToString("0.0") : "not loaded") + (inWindow ? " used" : " not used"));
-            { var returnedAt65 = inWindow; if (RuleLog.Due("DepositSpawner.Floor:65", 2d)) ModLog.Every("DepositSpawner.Floor:65", 2d, $"DepositSpawner.Floor: returns {returnedAt65} (line 65)"); return returnedAt65; }
+            { var floorResult = inWindow; if (RuleLog.Due("DepositSpawner.Floor:65", 2d)) ModLog.Every("DepositSpawner.Floor:65", 2d, $"DepositSpawner.Floor: returns {floorResult} (line 65)"); return floorResult; }
         }
 
         /// <summary>A random point on the ring [minR, maxR] around the centre, from a seeded source of numbers.</summary>
@@ -71,7 +71,7 @@ namespace GunPowdered.Integrations.Valheim
             if (RuleLog.Due("DepositSpawner.OnRing", 2d)) ModLog.Every("DepositSpawner.OnRing", 2d, $"DepositSpawner.OnRing(centre={RuleLog.Shown(centre)}, minR={RuleLog.Shown(minR)}, maxR={RuleLog.Shown(maxR)}, rng={RuleLog.Shown(rng)})");
             float angle = (float)(rng.NextDouble() * Math.PI * 2d);
             float r = minR + (float)rng.NextDouble() * (maxR - minR);
-            { var returnedAt74 = centre + new Vector3(Mathf.Cos(angle) * r, 0f, Mathf.Sin(angle) * r); if (RuleLog.Due("DepositSpawner.OnRing:74", 2d)) ModLog.Every("DepositSpawner.OnRing:74", 2d, $"DepositSpawner.OnRing: returns {returnedAt74} (line 74)"); return returnedAt74; }
+            { var onRing = centre + new Vector3(Mathf.Cos(angle) * r, 0f, Mathf.Sin(angle) * r); if (RuleLog.Due("DepositSpawner.OnRing:74", 2d)) ModLog.Every("DepositSpawner.OnRing:74", 2d, $"DepositSpawner.OnRing: returns {onRing} (line 74)"); return onRing; }
         }
 
         /// <summary>Picks the given number of distinct entries (or all when there are fewer) from a list, using the seeded source.</summary>
@@ -86,7 +86,7 @@ namespace GunPowdered.Integrations.Valheim
                 picked.Add(pool[i]);
                 pool.RemoveAt(i);
             }
-            { var returnedAt89 = picked; if (RuleLog.IsOn()) ModLog.Verbose($"DepositSpawner.Pick: returns {returnedAt89} (line 89)"); return returnedAt89; }
+            { var pick = picked; if (RuleLog.IsOn()) ModLog.Verbose($"DepositSpawner.Pick: returns {pick} (line 89)"); return pick; }
         }
     }
 }

@@ -16,7 +16,7 @@ namespace GunPowdered.Features.MobileCannon.Domain
             if (RuleLog.Due("MobileCannonPullRules.CapSpeed", 2d)) RuleLog.Every("MobileCannonPullRules.CapSpeed", 2d, $"MobileCannonPullRules.CapSpeed(speed={RuleLog.Shown(speed)}, maxSpeed={RuleLog.Shown(maxSpeed)})");
             // speed clamped into 0 .. max(maxSpeed, 0): the Min / Max form has no ties where a mutant gives the same number (a11gate Stryker: 3 such survivors)
             float max = System.Math.Max(maxSpeed, 0f);
-            { var returnedAt19 = System.Math.Min(System.Math.Max(speed, 0f), max); if (RuleLog.Due("MobileCannonPullRules.CapSpeed:19", 2d)) RuleLog.Every("MobileCannonPullRules.CapSpeed:19", 2d, $"MobileCannonPullRules.CapSpeed: returns {returnedAt19} (line 19)"); return returnedAt19; }
+            { var min = System.Math.Min(System.Math.Max(speed, 0f), max); if (RuleLog.Due("MobileCannonPullRules.CapSpeed:19", 2d)) RuleLog.Every("MobileCannonPullRules.CapSpeed:19", 2d, $"MobileCannonPullRules.CapSpeed: returns {min} (line 19)"); return min; }
         }
 
         /// <summary>Stamina used in one frame: <paramref name="perSecond"/> x the frame time while moving faster than <see cref="StandingSpeed"/>, else 0.</summary>
@@ -24,7 +24,7 @@ namespace GunPowdered.Features.MobileCannon.Domain
         {
             if (RuleLog.Due("MobileCannonPullRules.StaminaCost", 2d)) RuleLog.Every("MobileCannonPullRules.StaminaCost", 2d, $"MobileCannonPullRules.StaminaCost(speed={RuleLog.Shown(speed)}, deltaSeconds={RuleLog.Shown(deltaSeconds)}, perSecond={RuleLog.Shown(perSecond)})");
             if (speed <= StandingSpeed || deltaSeconds <= 0f || perSecond <= 0f) return 0f;
-            { var returnedAt27 = perSecond * deltaSeconds; if (RuleLog.Due("MobileCannonPullRules.StaminaCost:27", 2d)) RuleLog.Every("MobileCannonPullRules.StaminaCost:27", 2d, $"MobileCannonPullRules.StaminaCost: returns {returnedAt27} (line 27)"); return returnedAt27; }
+            { var staminaCost = perSecond * deltaSeconds; if (RuleLog.Due("MobileCannonPullRules.StaminaCost:27", 2d)) RuleLog.Every("MobileCannonPullRules.StaminaCost:27", 2d, $"MobileCannonPullRules.StaminaCost: returns {staminaCost} (line 27)"); return staminaCost; }
         }
 
         /// <summary>True when the player has no stamina left and lets go of the cannon.</summary>

@@ -29,10 +29,10 @@ namespace GunPowdered.Testing.TestHooks
             Player p = Player.m_localPlayer;
             PieceTable table = p != null ? BuildPieces(p) : null;
             GameObject source = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
-            if (table == null || source == null) { var returnedAt32 = "no hammer in hand or no prefab " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"StationPlacementTestHooks.BuildSelect: returns {returnedAt32} because table == null || source == null (line 32)"); return returnedAt32; }
+            if (table == null || source == null) { var buildSelectResult = "no hammer in hand or no prefab " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"StationPlacementTestHooks.BuildSelect: returns {buildSelectResult} because table == null || source == null (line 32)"); return buildSelectResult; }
             NoCost(p) = true;
             AccessTools.Method(typeof(Player), "UpdateAvailablePiecesList").Invoke(p, null);
-            if (!table.GetPieceIndex(source.GetComponent<Piece>(), out Vector2Int index, out Piece.PieceCategory category)) { var returnedAt35 = prefab + " is not in the build menu"; if (RuleLog.IsOn()) ModLog.Verbose($"StationPlacementTestHooks.BuildSelect: returns {returnedAt35} because !table.GetPieceIndex(source.GetComponent<Piece>(), out Vector2Int index, out Piece.PieceCategory category) (line 35)"); return returnedAt35; }
+            if (!table.GetPieceIndex(source.GetComponent<Piece>(), out Vector2Int index, out Piece.PieceCategory category)) { var buildSelectValue = prefab + " is not in the build menu"; if (RuleLog.IsOn()) ModLog.Verbose($"StationPlacementTestHooks.BuildSelect: returns {buildSelectValue} because !table.GetPieceIndex(source.GetComponent<Piece>(), out Vector2Int index, out Piece.PieceCategory category) (line 35)"); return buildSelectValue; }
             table.SetCategory(category);
             table.SetSelected(index);
             AccessTools.Method(typeof(Player), "SetupPlacementGhost").Invoke(p, null);

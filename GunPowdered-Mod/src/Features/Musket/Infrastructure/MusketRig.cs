@@ -346,7 +346,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
             if (flat.sqrMagnitude < 1e-4f) { if (RuleLog.Due("MusketRig.AimChest:346", 2d)) ModLog.Every("MusketRig.AimChest:346", 2d, $"MusketRig.AimChest: returns 0f because flat.sqrMagnitude < 1e-4f (line 346)"); return 0f; }
             float pitch = Mathf.Clamp(Vector3.SignedAngle(flat.normalized, look, body.right), -MaxAimPitch, MaxAimPitch) * (1f - _carry);
             chest.rotation = Quaternion.AngleAxis(pitch, body.right) * chest.rotation;
-            { var returnedAt349 = pitch; if (RuleLog.Due("MusketRig.AimChest:349", 2d)) ModLog.Every("MusketRig.AimChest:349", 2d, $"MusketRig.AimChest: returns {returnedAt349} (line 349)"); return returnedAt349; }
+            { var aimChest = pitch; if (RuleLog.Due("MusketRig.AimChest:349", 2d)) ModLog.Every("MusketRig.AimChest:349", 2d, $"MusketRig.AimChest: returns {aimChest} (line 349)"); return aimChest; }
         }
 
         // ---- D-155: the side carry placed in the body's space (the animation state - one-handed, left torch, crossbow, running - bends the spine and

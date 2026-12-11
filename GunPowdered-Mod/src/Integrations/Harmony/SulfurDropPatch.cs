@@ -61,8 +61,8 @@ namespace GunPowdered.Integrations.HarmonyPatches
         {
             if (RuleLog.Due("SulfurDropPatch.SourceOf", 2d)) ModLog.Every("SulfurDropPatch.SourceOf", 2d, $"SulfurDropPatch.SourceOf(prefabName={RuleLog.Shown(prefabName)})");
             if (prefabName == BlobPrefab) return SulfurSource.Blob;
-            if (prefabName == OozerPrefab) { var returnedAt64 = SulfurSource.Oozer; if (RuleLog.Due("SulfurDropPatch.SourceOf:64", 2d)) ModLog.Every("SulfurDropPatch.SourceOf:64", 2d, $"SulfurDropPatch.SourceOf: returns {returnedAt64} because prefabName == OozerPrefab (line 64)"); return returnedAt64; }
-            if (prefabName == WrithanPrefab) { var returnedAt65 = SulfurSource.Writhan; if (RuleLog.Due("SulfurDropPatch.SourceOf:65", 2d)) ModLog.Every("SulfurDropPatch.SourceOf:65", 2d, $"SulfurDropPatch.SourceOf: returns {returnedAt65} because prefabName == WrithanPrefab (line 65)"); return returnedAt65; }
+            if (prefabName == OozerPrefab) { var sourceOf = SulfurSource.Oozer; if (RuleLog.Due("SulfurDropPatch.SourceOf:64", 2d)) ModLog.Every("SulfurDropPatch.SourceOf:64", 2d, $"SulfurDropPatch.SourceOf: returns {sourceOf} because prefabName == OozerPrefab (line 64)"); return sourceOf; }
+            if (prefabName == WrithanPrefab) { var sourceOfResult = SulfurSource.Writhan; if (RuleLog.Due("SulfurDropPatch.SourceOf:65", 2d)) ModLog.Every("SulfurDropPatch.SourceOf:65", 2d, $"SulfurDropPatch.SourceOf: returns {sourceOfResult} because prefabName == WrithanPrefab (line 65)"); return sourceOfResult; }
             { if (RuleLog.Due("SulfurDropPatch.SourceOf:66", 2d)) ModLog.Every("SulfurDropPatch.SourceOf:66", 2d, $"SulfurDropPatch.SourceOf: returns null (line 66)"); return null; }
         }
     }

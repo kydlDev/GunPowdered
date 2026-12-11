@@ -59,7 +59,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"ChargeKind.KindOfCharge(chargeId={RuleLog.Shown(chargeId)})");
             foreach (ChargeKind k in Kinds) if (k.ChargeId == chargeId) return k;
-            { var returnedAt64 = StickKind; if (RuleLog.IsOn()) ModLog.Verbose($"ChargeKind.KindOfCharge: returns {returnedAt64} (line 64)"); return returnedAt64; }
+            { var kindOfCharge = StickKind; if (RuleLog.IsOn()) ModLog.Verbose($"ChargeKind.KindOfCharge: returns {kindOfCharge} (line 64)"); return kindOfCharge; }
         }
         /// <summary>
         /// The hand model under the item's "attach" (= RightHand_Attach when held). The vanilla Club's handle runs along attach +Z through the origin (radius 0.017),
@@ -108,7 +108,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
             // both kinds are set up even when the stick fails, so one broken charge does not hide the other (Sonar S2178: two named results instead of '&')
             bool stickReady = ApplyKind(StickKind);
             bool packReady = PackKind.Explosion == null || ApplyKind(PackKind);
-            { var returnedAt112 = stickReady && packReady; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteSetup.Apply: stick {stickReady}, pack {packReady} - returns {RuleLog.Shown(returnedAt112)} (line 112)"); return returnedAt112; }
+            { var apply = stickReady && packReady; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteSetup.Apply: stick {stickReady}, pack {packReady} - returns {RuleLog.Shown(apply)} (line 112)"); return apply; }
         }
 
         static bool ApplyKind(ChargeKind kind)
@@ -147,7 +147,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
             creatures.m_blockable = false;
 
             if (!ShapeCrater(kind.Crater, kind.CraterRadius(), kind.CraterDepth())) { ModLog.Warn($"ChargeKind.ApplyKind: {kind.Name} crater has no TerrainOp - returns false"); return false; }
-            { var returnedAt165 = Mathf.Approximately(props.m_radius, r) && Mathf.Approximately(creatures.m_damage.m_blunt, c); if (RuleLog.Due("ChargeKind.ApplyKind:165", 2d)) ModLog.Every("ChargeKind.ApplyKind:165", 2d, $"ChargeKind.ApplyKind: returns {returnedAt165} (line 165)"); return returnedAt165; }
+            { var approximately = Mathf.Approximately(props.m_radius, r) && Mathf.Approximately(creatures.m_damage.m_blunt, c); if (RuleLog.Due("ChargeKind.ApplyKind:165", 2d)) ModLog.Every("ChargeKind.ApplyKind:165", 2d, $"ChargeKind.ApplyKind: returns {approximately} (line 165)"); return approximately; }
         }
 
         /// <summary>
@@ -161,7 +161,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
             bool all = true;
             foreach (ChargeKind k in Kinds) if (k.Crater != null) all &= ListOne(db, k.Crater);
             foreach (GameObject extra in ExtraCraters) all &= ListOne(db, extra);
-            { var returnedAt178 = all; if (RuleLog.Due("ChargeKind.ListCrater:178", 2d)) ModLog.Every("ChargeKind.ListCrater:178", 2d, $"ChargeKind.ListCrater: returns {returnedAt178} (line 178)"); return returnedAt178; }
+            { var listCrater = all; if (RuleLog.Due("ChargeKind.ListCrater:178", 2d)) ModLog.Every("ChargeKind.ListCrater:178", 2d, $"ChargeKind.ListCrater: returns {listCrater} (line 178)"); return listCrater; }
         }
 
         static bool ListOne(ObjectDB db, GameObject crater)
@@ -172,7 +172,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
             if (!db.m_terrainOps.Contains(op)) db.m_terrainOps.Add(op);
             int hash = Utils.GetPrefabName(crater.name).GetStableHashCode();
             db.m_terrainOpsByHash[hash] = op;
-            { var returnedAt189 = db.TryGetTerrainOp(hash, out TerrainOp found) && found == op; if (RuleLog.Due("ChargeKind.ListOne:189", 2d)) ModLog.Every("ChargeKind.ListOne:189", 2d, $"ChargeKind.ListOne: returns {returnedAt189} (line 189)"); return returnedAt189; }
+            { var listOne = db.TryGetTerrainOp(hash, out TerrainOp found) && found == op; if (RuleLog.Due("ChargeKind.ListOne:189", 2d)) ModLog.Every("ChargeKind.ListOne:189", 2d, $"ChargeKind.ListOne: returns {listOne} (line 189)"); return listOne; }
         }
 
         /// <summary>D-149: the burning fuse's crackle - the game's sfx_FireAddFuel at <see cref="FuseVolume"/> of its volume (user: "too loud"), its own network prefab.</summary>
@@ -200,7 +200,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
             kind = null;
             ItemDrop.ItemData item = player != null ? player.GetCurrentWeapon() : null;
             if (item == null || item.m_dropPrefab == null) { if (RuleLog.Due("ChargeKind.HeldKind:216", 2d)) ModLog.Every("ChargeKind.HeldKind:216", 2d, $"ChargeKind.HeldKind: returns null because item == null || item.m_dropPrefab == null (line 216)"); return null; }
-            foreach (ChargeKind k in Kinds) if (item.m_dropPrefab.name == k.ItemId) { kind = k; { var returnedAt217 = item; if (RuleLog.Due("ChargeKind.HeldKind:217", 2d)) ModLog.Every("ChargeKind.HeldKind:217", 2d, $"ChargeKind.HeldKind: returns {returnedAt217} because item.m_dropPrefab.name == k.ItemId (line 217)"); return returnedAt217; } }
+            foreach (ChargeKind k in Kinds) if (item.m_dropPrefab.name == k.ItemId) { kind = k; { var heldKind = item; if (RuleLog.Due("ChargeKind.HeldKind:217", 2d)) ModLog.Every("ChargeKind.HeldKind:217", 2d, $"ChargeKind.HeldKind: returns {heldKind} because item.m_dropPrefab.name == k.ItemId (line 217)"); return heldKind; } }
             { if (RuleLog.Due("ChargeKind.HeldKind:218", 2d)) ModLog.Every("ChargeKind.HeldKind:218", 2d, $"ChargeKind.HeldKind: returns null (line 218)"); return null; }
         }
 
@@ -225,12 +225,12 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
             const float metres = DynamiteRules.PlaceDistance;
             ItemDrop.ItemData held = HeldKind(player, out ChargeKind kind);
             if (held == null) { if (RuleLog.Due("ChargeKind.PlaceStick:241", 2d)) ModLog.Every("ChargeKind.PlaceStick:241", 2d, $"ChargeKind.PlaceStick: returns \"no dynamite in hand\" because held == null (line 241)"); return "no dynamite in hand"; }
-            if (kind.Charge == null) { var returnedAt242 = "no charge prefab for " + kind.Name; if (RuleLog.Due("ChargeKind.PlaceStick:242", 2d)) ModLog.Every("ChargeKind.PlaceStick:242", 2d, $"ChargeKind.PlaceStick: returns {returnedAt242} because kind.Charge == null (line 242)"); return returnedAt242; }
+            if (kind.Charge == null) { var placeStick = "no charge prefab for " + kind.Name; if (RuleLog.Due("ChargeKind.PlaceStick:242", 2d)) ModLog.Every("ChargeKind.PlaceStick:242", 2d, $"ChargeKind.PlaceStick: returns {placeStick} because kind.Charge == null (line 242)"); return placeStick; }
             if (Time.time - _lastPlaced < 0.5f) { if (RuleLog.Due("ChargeKind.PlaceStick:243", 2d)) ModLog.Every("ChargeKind.PlaceStick:243", 2d, $"ChargeKind.PlaceStick: returns \"too soon\" because Time.time - _lastPlaced < 0.5f (line 243)"); return "too soon"; }
             if (!FindSpot(player, metres, out Vector3 spot))
             {
                 player.Message(MessageHud.MessageType.Center, DynamiteRules.NoGround);
-                { var returnedAt247 = DynamiteRules.NoGround; if (RuleLog.Due("ChargeKind.PlaceStick:247", 2d)) ModLog.Every("ChargeKind.PlaceStick:247", 2d, $"ChargeKind.PlaceStick: returns {returnedAt247} (line 247)"); return returnedAt247; }
+                { var placeStickResult = DynamiteRules.NoGround; if (RuleLog.Due("ChargeKind.PlaceStick:247", 2d)) ModLog.Every("ChargeKind.PlaceStick:247", 2d, $"ChargeKind.PlaceStick: returns {placeStickResult} (line 247)"); return placeStickResult; }
             }
             player.StartEmote("kneel");                                // D-148: the character bends down to set it on the ground (the game's own kneel)
             player.StartCoroutine(StandUp(player));      // D-158: the game's kneel stays until the player moves; stand up again after it
@@ -301,7 +301,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
             string terrain = Heightmap.GetHeight(from, out h) ? $"heightmap ground y {h:0.00}" : "no heightmap here";
             Heightmap hm = Heightmap.FindHeightmap(from);
             Collider col = hm != null ? hm.GetComponent<Collider>() : null;
-            { var returnedAt318 = $" ({hit}, {terrain}, heightmap collider {(col == null ? "none" : col.enabled ? "on" : "off")})"; if (RuleLog.Due("ChargeKind.DeepBelow:318", 2d)) ModLog.Every("ChargeKind.DeepBelow:318", 2d, $"ChargeKind.DeepBelow: returns {returnedAt318} (line 318)"); return returnedAt318; }
+            { var deepBelow = $" ({hit}, {terrain}, heightmap collider {(col == null ? "none" : col.enabled ? "on" : "off")})"; if (RuleLog.Due("ChargeKind.DeepBelow:318", 2d)) ModLog.Every("ChargeKind.DeepBelow:318", 2d, $"ChargeKind.DeepBelow: returns {deepBelow} (line 318)"); return deepBelow; }
         }
 
         /// <summary>The blast of one stick at <paramref name="at"/> (made by the stick's owner). Expected outcome: the number of objects made (blast + crater).</summary>
@@ -318,7 +318,7 @@ namespace GunPowdered.Features.Dynamite.Infrastructure
                 made++;
             }
             if (CraterPlacer.Place(kind.Crater, at, kind.CraterDepth(), kind.Name)) made++;      // D-182: from the ground under the charge
-            { var returnedAt339 = made; if (RuleLog.Due("ChargeKind.Blast:339", 2d)) ModLog.Every("ChargeKind.Blast:339", 2d, $"ChargeKind.Blast: returns {returnedAt339} (line 339)"); return returnedAt339; }
+            { var blastResult = made; if (RuleLog.Due("ChargeKind.Blast:339", 2d)) ModLog.Every("ChargeKind.Blast:339", 2d, $"ChargeKind.Blast: returns {blastResult} (line 339)"); return blastResult; }
         }
 
     }

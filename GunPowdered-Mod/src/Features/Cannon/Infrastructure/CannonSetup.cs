@@ -27,7 +27,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
         {
             if (RuleLog.Due("CannonSetup.ProjectileFor", 2d)) ModLog.Every("CannonSetup.ProjectileFor", 2d, $"CannonSetup.ProjectileFor(ball={ball})");
             GameObject p = null;
-            { var returnedAt32 = ball != null && Projectiles.TryGetValue(ball, out p) ? p : null; if (RuleLog.Due("CannonSetup.ProjectileFor:32", 2d)) ModLog.Every("CannonSetup.ProjectileFor:32", 2d, $"CannonSetup.ProjectileFor: returns {returnedAt32} (line 32)"); return returnedAt32; }
+            { var projectileFor = ball != null && Projectiles.TryGetValue(ball, out p) ? p : null; if (RuleLog.Due("CannonSetup.ProjectileFor:32", 2d)) ModLog.Every("CannonSetup.ProjectileFor:32", 2d, $"CannonSetup.ProjectileFor: returns {projectileFor} (line 32)"); return projectileFor; }
         }
 
         /// <summary>

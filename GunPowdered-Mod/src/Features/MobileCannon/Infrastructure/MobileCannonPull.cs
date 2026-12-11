@@ -75,7 +75,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             if (RuleLog.Due("MobileCannonPull.PulledBy", 2d)) ModLog.Every("MobileCannonPull.PulledBy", 2d, $"MobileCannonPull.PulledBy(c={RuleLog.Shown(c)})");
             if (c == null) return null;
             foreach (MobileCannonPull p in Instances)
-                if (p != null && p.Hitched == c) { var returnedAt78 = p; if (RuleLog.Due("MobileCannonPull.PulledBy:78", 2d)) ModLog.Every("MobileCannonPull.PulledBy:78", 2d, $"MobileCannonPull.PulledBy: returns {returnedAt78} because p != null && p.Hitched == c (line 78)"); return returnedAt78; }
+                if (p != null && p.Hitched == c) { var pulledBy = p; if (RuleLog.Due("MobileCannonPull.PulledBy:78", 2d)) ModLog.Every("MobileCannonPull.PulledBy:78", 2d, $"MobileCannonPull.PulledBy: returns {pulledBy} because p != null && p.Hitched == c (line 78)"); return pulledBy; }
             { if (RuleLog.Due("MobileCannonPull.PulledBy:79", 2d)) ModLog.Every("MobileCannonPull.PulledBy:79", 2d, $"MobileCannonPull.PulledBy: returns null (line 79)"); return null; }
         }
 
@@ -85,7 +85,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             if (RuleLog.Due("MobileCannonPull.FacingFor", 2d)) ModLog.Every("MobileCannonPull.FacingFor", 2d, $"MobileCannonPull.FacingFor(c={RuleLog.Shown(c)})");
             Vector3 to = transform.position - c.transform.position;
             to.y = 0f;
-            { var returnedAt88 = to.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(to.normalized) : c.transform.rotation; if (RuleLog.Due("MobileCannonPull.FacingFor:88", 2d)) ModLog.Every("MobileCannonPull.FacingFor:88", 2d, $"MobileCannonPull.FacingFor: returns {returnedAt88} (line 88)"); return returnedAt88; }
+            { var facingFor = to.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(to.normalized) : c.transform.rotation; if (RuleLog.Due("MobileCannonPull.FacingFor:88", 2d)) ModLog.Every("MobileCannonPull.FacingFor:88", 2d, $"MobileCannonPull.FacingFor: returns {facingFor} (line 88)"); return facingFor; }
         }
 
         void Update()

@@ -75,7 +75,7 @@ namespace GunPowdered.Features.Musket.Domain
                     }
                     { if (RuleLog.Due("MusketPoseRules.Evaluate:76", 2d)) RuleLog.Every("MusketPoseRules.Evaluate:76", 2d, $"MusketPoseRules.Evaluate: leaves the loop / case (break) (line 76)"); break; }
             }
-            { var returnedAt78 = into.Length >= MusketPoses.Count; if (RuleLog.Due("MusketPoseRules.Evaluate:78", 2d)) RuleLog.Every("MusketPoseRules.Evaluate:78", 2d, $"MusketPoseRules.Evaluate: returns {returnedAt78} (line 78)"); return returnedAt78; }
+            { var evaluate = into.Length >= MusketPoses.Count; if (RuleLog.Due("MusketPoseRules.Evaluate:78", 2d)) RuleLog.Every("MusketPoseRules.Evaluate:78", 2d, $"MusketPoseRules.Evaluate: returns {evaluate} (line 78)"); return evaluate; }
         }
 
         /// <summary>Where the left hand is in the ramrod stroke of one cartridge: 0 (low) at the start and end of the 1.2 s, 1 (at the muzzle) in the middle.</summary>
@@ -85,7 +85,7 @@ namespace GunPowdered.Features.Musket.Domain
             if (seconds <= 0f) return 0f;
             float len = strokeSeconds > 0.05f ? strokeSeconds : ReloadSecondsPerCartridge;      // D-157: the stroke lasts what the Muskets skill gave the reload
             float u = seconds % len / len;
-            { var returnedAt88 = (float)Math.Sin(Math.PI * u); if (RuleLog.Due("MusketPoseRules.Stroke:88", 2d)) RuleLog.Every("MusketPoseRules.Stroke:88", 2d, $"MusketPoseRules.Stroke: returns {returnedAt88} (line 88)"); return returnedAt88; }
+            { var strokeResult = (float)Math.Sin(Math.PI * u); if (RuleLog.Due("MusketPoseRules.Stroke:88", 2d)) RuleLog.Every("MusketPoseRules.Stroke:88", 2d, $"MusketPoseRules.Stroke: returns {strokeResult} (line 88)"); return strokeResult; }
         }
 
         /// <summary>D-155: running must last this long before the musket goes to the side, so a short speed spike (a teleport, a knock back) does not lower it.</summary>
@@ -181,7 +181,7 @@ namespace GunPowdered.Features.Musket.Domain
             float target = raised ? 0f : 1f;
             float step = deltaSeconds > 0f ? deltaSeconds / (raised ? RaiseSeconds : BlendSeconds) : 0f;
             float c = Clamp01(carry);
-            { var returnedAt172 = c < target ? Math.Min(target, c + step) : Math.Max(target, c - step); if (RuleLog.Due("MusketPoseRules.NextCarry:172", 2d)) RuleLog.Every("MusketPoseRules.NextCarry:172", 2d, $"MusketPoseRules.NextCarry: returns {returnedAt172} (line 172)"); return returnedAt172; }
+            { var nextCarry = c < target ? Math.Min(target, c + step) : Math.Max(target, c - step); if (RuleLog.Due("MusketPoseRules.NextCarry:172", 2d)) RuleLog.Every("MusketPoseRules.NextCarry:172", 2d, $"MusketPoseRules.NextCarry: returns {nextCarry} (line 172)"); return nextCarry; }
         }
 
         /// <summary>How far the musket has moved from the aiming grip to the reload grip (0 .. 1): it goes over in <see cref="BlendSeconds"/> when a reload begins.</summary>
@@ -198,7 +198,7 @@ namespace GunPowdered.Features.Musket.Domain
         {
             if (RuleLog.Due("MusketPoseRules.SpineSteadiness", 2d)) RuleLog.Every("MusketPoseRules.SpineSteadiness", 2d, $"MusketPoseRules.SpineSteadiness(action={RuleLog.Shown(action)}, carry={RuleLog.Shown(carry)})");
             if (action == MusketAction.Reload) return 0f;
-            { var returnedAt189 = 1f - Clamp01(carry); if (RuleLog.Due("MusketPoseRules.SpineSteadiness:189", 2d)) RuleLog.Every("MusketPoseRules.SpineSteadiness:189", 2d, $"MusketPoseRules.SpineSteadiness: returns {returnedAt189} (line 189)"); return returnedAt189; }
+            { var spineSteadiness = 1f - Clamp01(carry); if (RuleLog.Due("MusketPoseRules.SpineSteadiness:189", 2d)) RuleLog.Every("MusketPoseRules.SpineSteadiness:189", 2d, $"MusketPoseRules.SpineSteadiness: returns {spineSteadiness} (line 189)"); return spineSteadiness; }
         }
 
         /// <summary>The share of the way a slow follower moves towards its target in <paramref name="dt"/> seconds with time constant <paramref name="seconds"/> (0 .. 1).</summary>
@@ -207,7 +207,7 @@ namespace GunPowdered.Features.Musket.Domain
             if (RuleLog.Due("MusketPoseRules.FollowFactor", 2d)) RuleLog.Every("MusketPoseRules.FollowFactor", 2d, $"MusketPoseRules.FollowFactor(dt={RuleLog.Shown(dt)}, seconds={RuleLog.Shown(seconds)})");
             if (dt <= 0f) return 0f;
             if (seconds <= 0f) { if (RuleLog.Due("MusketPoseRules.FollowFactor:197", 2d)) RuleLog.Every("MusketPoseRules.FollowFactor:197", 2d, $"MusketPoseRules.FollowFactor: returns 1f because seconds <= 0f (line 197)"); return 1f; }
-            { var returnedAt198 = Clamp01(1f - (float)Math.Exp(-dt / seconds)); if (RuleLog.Due("MusketPoseRules.FollowFactor:198", 2d)) RuleLog.Every("MusketPoseRules.FollowFactor:198", 2d, $"MusketPoseRules.FollowFactor: returns {returnedAt198} (line 198)"); return returnedAt198; }
+            { var followFactor = Clamp01(1f - (float)Math.Exp(-dt / seconds)); if (RuleLog.Due("MusketPoseRules.FollowFactor:198", 2d)) RuleLog.Every("MusketPoseRules.FollowFactor:198", 2d, $"MusketPoseRules.FollowFactor: returns {followFactor} (line 198)"); return followFactor; }
         }
 
         internal static float Clamp01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;

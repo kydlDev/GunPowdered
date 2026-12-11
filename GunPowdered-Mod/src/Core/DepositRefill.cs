@@ -16,7 +16,7 @@ namespace GunPowdered.Core
         {
             if (RuleLog.IsOn()) RuleLog.Verbose($"DepositRefill.RefillAt(emptiedAt={RuleLog.Shown(emptiedAt)}, days={RuleLog.Shown(days)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)})");
             bool bad = double.IsNaN(emptiedAt) || double.IsInfinity(emptiedAt) || days < 0 || double.IsNaN(days) || dayLengthSeconds <= 0 || double.IsNaN(dayLengthSeconds);
-            { var returnedAt19 = bad ? double.NaN : emptiedAt + days * dayLengthSeconds; if (RuleLog.Due("DepositRefill.RefillAt:19", 2d)) RuleLog.Every("DepositRefill.RefillAt:19", 2d, $"DepositRefill.RefillAt: returns {returnedAt19} (line 19)"); return returnedAt19; }
+            { var refillAt = bad ? double.NaN : emptiedAt + days * dayLengthSeconds; if (RuleLog.Due("DepositRefill.RefillAt:19", 2d)) RuleLog.Every("DepositRefill.RefillAt:19", 2d, $"DepositRefill.RefillAt: returns {refillAt} (line 19)"); return refillAt; }
         }
 
         /// <summary>Expected outcome: true when the refill time has been reached (bad input is never ready).</summary>
@@ -24,7 +24,7 @@ namespace GunPowdered.Core
         {
             if (RuleLog.IsOn()) RuleLog.Verbose($"DepositRefill.IsFull(emptiedAt={RuleLog.Shown(emptiedAt)}, now={RuleLog.Shown(now)}, days={RuleLog.Shown(days)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)})");
             double at = RefillAt(emptiedAt, days, dayLengthSeconds);
-            { var returnedAt27 = !double.IsNaN(at) && !double.IsNaN(now) && now >= at; if (RuleLog.IsOn()) RuleLog.Verbose($"DepositRefill.IsFull: returns {returnedAt27} (line 27)"); return returnedAt27; }
+            { var isFull = !double.IsNaN(at) && !double.IsNaN(now) && now >= at; if (RuleLog.IsOn()) RuleLog.Verbose($"DepositRefill.IsFull: returns {isFull} (line 27)"); return isFull; }
         }
 
         /// <summary>Expected outcome: what a pick gives - the full amount from a full deposit, nothing from one that is not full (D-056 d: a deposit is hidden and gives nothing until its refill time).</summary>
@@ -38,7 +38,7 @@ namespace GunPowdered.Core
         {
             if (RuleLog.IsOn()) RuleLog.Verbose($"DepositRefill.SecondsLeft(emptiedAt={RuleLog.Shown(emptiedAt)}, now={RuleLog.Shown(now)}, days={RuleLog.Shown(days)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)})");
             double at = RefillAt(emptiedAt, days, dayLengthSeconds);
-            { var returnedAt41 = double.IsNaN(at) || double.IsNaN(now) ? 0d : Math.Max(0d, at - now); if (RuleLog.Due("DepositRefill.SecondsLeft:41", 2d)) RuleLog.Every("DepositRefill.SecondsLeft:41", 2d, $"DepositRefill.SecondsLeft: returns {returnedAt41} (line 41)"); return returnedAt41; }
+            { var secondsLeft = double.IsNaN(at) || double.IsNaN(now) ? 0d : Math.Max(0d, at - now); if (RuleLog.Due("DepositRefill.SecondsLeft:41", 2d)) RuleLog.Every("DepositRefill.SecondsLeft:41", 2d, $"DepositRefill.SecondsLeft: returns {secondsLeft} (line 41)"); return secondsLeft; }
         }
     }
 }

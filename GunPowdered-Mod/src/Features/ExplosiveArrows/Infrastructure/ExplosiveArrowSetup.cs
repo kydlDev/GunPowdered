@@ -82,7 +82,7 @@ namespace GunPowdered.Features.ExplosiveArrows.Infrastructure
             blast.m_hitFriendly = false;         // not tamed animals / players without PvP
             blast.m_ignorePVP = false;
             blast.m_hitAfterTtl = false;         // hit WITH the burst (the dynamite base would hit only when its 3 s life ends)
-            { var returnedAt87 = flight != null && blast.m_hitProps && Mathf.Approximately(blast.m_radius, ModSettings.ExplosiveArrowRadius.Value); if (RuleLog.Due("ExplosiveArrowSetup.Apply:87", 2d)) ModLog.Every("ExplosiveArrowSetup.Apply:87", 2d, $"ExplosiveArrowSetup.Apply: returns {returnedAt87} (line 87)"); return returnedAt87; }
+            { var apply = flight != null && blast.m_hitProps && Mathf.Approximately(blast.m_radius, ModSettings.ExplosiveArrowRadius.Value); if (RuleLog.Due("ExplosiveArrowSetup.Apply:87", 2d)) ModLog.Every("ExplosiveArrowSetup.Apply:87", 2d, $"ExplosiveArrowSetup.Apply: returns {apply} (line 87)"); return apply; }
         }
 
         // the flight shows the arrow's own model (the bundle's gp_model) instead of the iron arrow's
@@ -111,7 +111,7 @@ namespace GunPowdered.Features.ExplosiveArrows.Infrastructure
             {
                 if (KyPrefabs.Get(b) == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowSetup.CloneFirst: skips to the next item (continue) because KyPrefabs.Get(b) == null (line 114)"); continue; }
                 GameObject clone = KyPrefabs.Clone(id, b);
-                if (clone != null) { var returnedAt116 = clone; if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowSetup.CloneFirst: returns {returnedAt116} because clone != null (line 116)"); return returnedAt116; }
+                if (clone != null) { var cloneFirst = clone; if (RuleLog.IsOn()) ModLog.Verbose($"ExplosiveArrowSetup.CloneFirst: returns {cloneFirst} because clone != null (line 116)"); return cloneFirst; }
             }
             ModLog.Error("ExplosiveArrowSetup: no vanilla base for " + id);
             return null;

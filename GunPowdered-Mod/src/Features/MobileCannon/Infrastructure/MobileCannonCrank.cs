@@ -61,7 +61,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             Player p = Player.m_localPlayer;
             if (TestHover != null) { if (RuleLog.Due("MobileCannonCrank.Hovered:test", 2d)) ModLog.Every("MobileCannonCrank.Hovered:test", 2d, "MobileCannonCrank.Hovered: returns the test crank"); return TestHover; }
             GameObject go = p != null ? p.GetHoverObject() : null;
-            { var returnedAt26 = go != null ? go.GetComponent<MobileCannonCrank>() : null; if (RuleLog.Due("MobileCannonCrank.Hovered:26", 2d)) ModLog.Every("MobileCannonCrank.Hovered:26", 2d, $"MobileCannonCrank.Hovered: returns {returnedAt26} (line 26)"); return returnedAt26; }
+            { var hovered = go != null ? go.GetComponent<MobileCannonCrank>() : null; if (RuleLog.Due("MobileCannonCrank.Hovered:26", 2d)) ModLog.Every("MobileCannonCrank.Hovered:26", 2d, $"MobileCannonCrank.Hovered: returns {hovered} (line 26)"); return hovered; }
         }
     }
 }

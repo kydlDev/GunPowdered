@@ -50,7 +50,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
         {
             if (RuleLog.Due("MusketRig.AnimatorDidNotRun", 2d)) ModLog.Every("MusketRig.AnimatorDidNotRun", 2d, $"MusketRig.AnimatorDidNotRun()");
             if (!_wrote || _upperL == null || _upperR == null) return false;
-            { var returnedAt53 = _upperL.localRotation == _wroteL && _upperR.localRotation == _wroteR; if (RuleLog.Due("MusketRig.AnimatorDidNotRun:53", 2d)) ModLog.Every("MusketRig.AnimatorDidNotRun:53", 2d, $"MusketRig.AnimatorDidNotRun: returns {returnedAt53} (line 53)"); return returnedAt53; }
+            { var animatorDidNotRun = _upperL.localRotation == _wroteL && _upperR.localRotation == _wroteR; if (RuleLog.Due("MusketRig.AnimatorDidNotRun:53", 2d)) ModLog.Every("MusketRig.AnimatorDidNotRun:53", 2d, $"MusketRig.AnimatorDidNotRun: returns {animatorDidNotRun} (line 53)"); return animatorDidNotRun; }
         }
 
         void RememberWrite()
@@ -164,7 +164,7 @@ namespace GunPowdered.Features.Musket.Infrastructure
             foreach (Transform attach in hand)
             {
                 Transform m = attach.name.StartsWith("attach") ? attach.Find(ModelName) : null;
-                if (m != null && HasChild(m, BarrelName)) { var returnedAt167 = m; if (RuleLog.Due("MusketRig.Search:167", 2d)) ModLog.Every("MusketRig.Search:167", 2d, $"MusketRig.Search: returns {returnedAt167} because m != null && HasChild(m, BarrelName) (line 167)"); return returnedAt167; }
+                if (m != null && HasChild(m, BarrelName)) { var search = m; if (RuleLog.Due("MusketRig.Search:167", 2d)) ModLog.Every("MusketRig.Search:167", 2d, $"MusketRig.Search: returns {search} because m != null && HasChild(m, BarrelName) (line 167)"); return search; }
             }
             { if (RuleLog.Due("MusketRig.Search:169", 2d)) ModLog.Every("MusketRig.Search:169", 2d, $"MusketRig.Search: returns null (line 169)"); return null; }
         }

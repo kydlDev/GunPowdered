@@ -131,7 +131,7 @@ namespace GunPowdered.Features.Water.Infrastructure
             item.m_dropPrefab = to;
             item.m_shared = drop.m_itemData.m_shared;
             if (wasHeld) p.EquipItem(item, false);
-            { var returnedAt134 = PrefabOf(item) == toPrefab; if (RuleLog.Due("BucketUse.Turn:134", 2d)) ModLog.Every("BucketUse.Turn:134", 2d, $"BucketUse.Turn: returns {returnedAt134} (line 134)"); return returnedAt134; }
+            { var turn = PrefabOf(item) == toPrefab; if (RuleLog.Due("BucketUse.Turn:134", 2d)) ModLog.Every("BucketUse.Turn:134", 2d, $"BucketUse.Turn: returns {turn} (line 134)"); return turn; }
         }
     }
 }

@@ -19,7 +19,7 @@ namespace GunPowdered.Features.Example.Domain
             if (float.IsNaN(requested) || float.IsInfinity(requested)) return OperationResponse<float>.Rejected(NotANumber);
             bool clamped = requested < Min || requested > Max;   // Sonar S1244: decided by the comparison, not by float equality
             float value = System.Math.Max(Min, System.Math.Min(Max, requested));
-            { var returnedAt22 = OperationResponse<float>.Success(value, clamped ? Clamped : InRange); if (RuleLog.IsOn()) RuleLog.Verbose($"ExampleRules.Decide: returns {returnedAt22} (line 22)"); return returnedAt22; }
+            { var decide = OperationResponse<float>.Success(value, clamped ? Clamped : InRange); if (RuleLog.IsOn()) RuleLog.Verbose($"ExampleRules.Decide: returns {decide} (line 22)"); return decide; }
         }
     }
 }

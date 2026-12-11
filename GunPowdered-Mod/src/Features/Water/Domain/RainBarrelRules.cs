@@ -21,13 +21,13 @@ namespace GunPowdered.Features.Water.Domain
             if (RuleLog.Due("RainBarrelRules.Fill", 2d)) RuleLog.Every("RainBarrelRules.Fill", 2d, $"RainBarrelRules.Fill(current={RuleLog.Shown(current)}, capacity={RuleLog.Shown(capacity)}, ratePerMinute={RuleLog.Shown(ratePerMinute)}, elapsedSeconds={RuleLog.Shown(elapsedSeconds)}, isRaining={RuleLog.Shown(isRaining)}, isCovered={RuleLog.Shown(isCovered)})");
             if (!IsUsable(current) || !IsUsable(capacity) || !IsUsable(ratePerMinute) || !IsUsable(elapsedSeconds))
             {
-                { var returnedAt24 = OperationResponse<float>.Rejected(BadInput); if (RuleLog.Due("RainBarrelRules.Fill:24", 2d)) RuleLog.Every("RainBarrelRules.Fill:24", 2d, $"RainBarrelRules.Fill: returns {returnedAt24} (line 24)"); return returnedAt24; }
+                { var fill = OperationResponse<float>.Rejected(BadInput); if (RuleLog.Due("RainBarrelRules.Fill:24", 2d)) RuleLog.Every("RainBarrelRules.Fill:24", 2d, $"RainBarrelRules.Fill: returns {fill} (line 24)"); return fill; }
             }
-            if (current >= capacity) { var returnedAt26 = OperationResponse<float>.Success(capacity, Full); if (RuleLog.Due("RainBarrelRules.Fill:26", 2d)) RuleLog.Every("RainBarrelRules.Fill:26", 2d, $"RainBarrelRules.Fill: returns {returnedAt26} because current >= capacity (line 26)"); return returnedAt26; }
-            if (isCovered) { var returnedAt27 = OperationResponse<float>.Success(current, Covered); if (RuleLog.Due("RainBarrelRules.Fill:27", 2d)) RuleLog.Every("RainBarrelRules.Fill:27", 2d, $"RainBarrelRules.Fill: returns {returnedAt27} because isCovered (line 27)"); return returnedAt27; }
-            if (!isRaining) { var returnedAt28 = OperationResponse<float>.Success(current, NotRaining); if (RuleLog.Due("RainBarrelRules.Fill:28", 2d)) RuleLog.Every("RainBarrelRules.Fill:28", 2d, $"RainBarrelRules.Fill: returns {returnedAt28} because !isRaining (line 28)"); return returnedAt28; }
+            if (current >= capacity) { var fillResult = OperationResponse<float>.Success(capacity, Full); if (RuleLog.Due("RainBarrelRules.Fill:26", 2d)) RuleLog.Every("RainBarrelRules.Fill:26", 2d, $"RainBarrelRules.Fill: returns {fillResult} because current >= capacity (line 26)"); return fillResult; }
+            if (isCovered) { var fillValue = OperationResponse<float>.Success(current, Covered); if (RuleLog.Due("RainBarrelRules.Fill:27", 2d)) RuleLog.Every("RainBarrelRules.Fill:27", 2d, $"RainBarrelRules.Fill: returns {fillValue} because isCovered (line 27)"); return fillValue; }
+            if (!isRaining) { var fill2 = OperationResponse<float>.Success(current, NotRaining); if (RuleLog.Due("RainBarrelRules.Fill:28", 2d)) RuleLog.Every("RainBarrelRules.Fill:28", 2d, $"RainBarrelRules.Fill: returns {fill2} because !isRaining (line 28)"); return fill2; }
             float grown = current + ratePerMinute * elapsedSeconds / 60f;
-            { var returnedAt30 = OperationResponse<float>.Success(System.Math.Min(grown, capacity), Filled); if (RuleLog.Due("RainBarrelRules.Fill:30", 2d)) RuleLog.Every("RainBarrelRules.Fill:30", 2d, $"RainBarrelRules.Fill: returns {returnedAt30} (line 30)"); return returnedAt30; }
+            { var success = OperationResponse<float>.Success(System.Math.Min(grown, capacity), Filled); if (RuleLog.Due("RainBarrelRules.Fill:30", 2d)) RuleLog.Every("RainBarrelRules.Fill:30", 2d, $"RainBarrelRules.Fill: returns {success} (line 30)"); return success; }
         }
 
         /// <summary>
@@ -39,8 +39,8 @@ namespace GunPowdered.Features.Water.Domain
             if (RuleLog.Due("RainBarrelRules.Take", 2d)) RuleLog.Every("RainBarrelRules.Take", 2d, $"RainBarrelRules.Take(current={RuleLog.Shown(current)}, requested={RuleLog.Shown(requested)})");
             if (!IsUsable(current) || requested < 1) return OperationResponse<int>.Rejected(BadInput);
             int available = (int)current;
-            if (available < 1) { var returnedAt42 = OperationResponse<int>.Rejected(Empty); if (RuleLog.Due("RainBarrelRules.Take:42", 2d)) RuleLog.Every("RainBarrelRules.Take:42", 2d, $"RainBarrelRules.Take: returns {returnedAt42} because available < 1 (line 42)"); return returnedAt42; }
-            { var returnedAt43 = OperationResponse<int>.Success(System.Math.Min(requested, available), Taken); if (RuleLog.Due("RainBarrelRules.Take:43", 2d)) RuleLog.Every("RainBarrelRules.Take:43", 2d, $"RainBarrelRules.Take: returns {returnedAt43} (line 43)"); return returnedAt43; }
+            if (available < 1) { var rejected = OperationResponse<int>.Rejected(Empty); if (RuleLog.Due("RainBarrelRules.Take:42", 2d)) RuleLog.Every("RainBarrelRules.Take:42", 2d, $"RainBarrelRules.Take: returns {rejected} because available < 1 (line 42)"); return rejected; }
+            { var success = OperationResponse<int>.Success(System.Math.Min(requested, available), Taken); if (RuleLog.Due("RainBarrelRules.Take:43", 2d)) RuleLog.Every("RainBarrelRules.Take:43", 2d, $"RainBarrelRules.Take: returns {success} (line 43)"); return success; }
         }
 
         static bool IsUsable(float value)

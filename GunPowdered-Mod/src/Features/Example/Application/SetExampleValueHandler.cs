@@ -31,7 +31,7 @@ namespace GunPowdered.Features.Example.Application
         {
             if (RuleLog.Due("SetExampleValueHandler.Handle", 2d)) RuleLog.Every("SetExampleValueHandler.Handle", 2d, $"SetExampleValueHandler.Handle(command={RuleLog.Shown(command)})");
             var decision = _pipeline.Run(command);
-            { var returnedAt34 = decision.IsSuccess ? _executor.Apply(decision.Value) : decision; if (RuleLog.Due("SetExampleValueHandler.Handle:34", 2d)) RuleLog.Every("SetExampleValueHandler.Handle:34", 2d, $"SetExampleValueHandler.Handle: returns {returnedAt34} (line 34)"); return returnedAt34; }
+            { var handle = decision.IsSuccess ? _executor.Apply(decision.Value) : decision; if (RuleLog.Due("SetExampleValueHandler.Handle:34", 2d)) RuleLog.Every("SetExampleValueHandler.Handle:34", 2d, $"SetExampleValueHandler.Handle: returns {handle} (line 34)"); return handle; }
         }
     }
 }

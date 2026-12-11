@@ -20,7 +20,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             if (RuleLog.Due("MobileCannonPart.Interact", 2d)) ModLog.Every("MobileCannonPart.Interact", 2d, $"MobileCannonPart.Interact(user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)})");
             Player p = user as Player;
             if (hold || p == null || Gun == null) { if (RuleLog.Due("MobileCannonPart.Interact:22", 2d)) ModLog.Every("MobileCannonPart.Interact:22", 2d, $"MobileCannonPart.Interact: returns false because hold || p == null || Gun == null (line 22)"); return false; }
-            { var returnedAt23 = Use(p); if (RuleLog.Due("MobileCannonPart.Interact:23", 2d)) ModLog.Every("MobileCannonPart.Interact:23", 2d, $"MobileCannonPart.Interact: returns {returnedAt23} (line 23)"); return returnedAt23; }
+            { var interact = Use(p); if (RuleLog.Due("MobileCannonPart.Interact:23", 2d)) ModLog.Every("MobileCannonPart.Interact:23", 2d, $"MobileCannonPart.Interact: returns {interact} (line 23)"); return interact; }
         }
 
         public bool UseItem(Humanoid user, ItemDrop.ItemData item) => false;

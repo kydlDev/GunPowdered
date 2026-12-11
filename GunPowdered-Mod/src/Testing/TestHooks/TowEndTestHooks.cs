@@ -73,7 +73,7 @@ namespace GunPowdered.Testing.TestHooks
             if (j == null) { if (RuleLog.IsOn()) ModLog.Verbose($"TowEndTestHooks.BreakForce: returns \"no tow joint\" because j == null (line 73)"); return "no tow joint"; }
             j.breakForce = (float)newtons;
             if (AsksvinTowTestHooks.Animal != null) _lastAnimalPos = AsksvinTowTestHooks.Animal.transform.position;
-            { var returnedAt76 = "break force " + newtons.ToString("0"); if (RuleLog.IsOn()) ModLog.Verbose($"TowEndTestHooks.BreakForce: returns {returnedAt76} (line 76)"); return returnedAt76; }
+            { var breakForceResult = "break force " + newtons.ToString("0"); if (RuleLog.IsOn()) ModLog.Verbose($"TowEndTestHooks.BreakForce: returns {breakForceResult} (line 76)"); return breakForceResult; }
         }
 
     }

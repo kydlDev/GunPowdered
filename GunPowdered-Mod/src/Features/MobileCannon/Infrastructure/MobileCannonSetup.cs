@@ -56,7 +56,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             if (piece.GetComponent<MobileCannonTow>() == null) piece.AddComponent<MobileCannonTow>();
             ModLog.Verbose("MobileCannonSetup: cart colliders on " + colliders + ", cart looks hidden " + hidden + ", pull point "
                 + (pull ? vagon.m_attachPoint.localPosition.ToString("0.00") : "missing") + ", wheels " + (vagon.m_wheels != null ? vagon.m_wheels.Length : 0));
-            { var returnedAt58 = pull && colliders > 0; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonSetup.Configure: returns {returnedAt58} (line 58)"); return returnedAt58; }
+            { var configure = pull && colliders > 0; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonSetup.Configure: returns {configure} (line 58)"); return configure; }
         }
 
         /// <summary>
@@ -93,7 +93,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
                 c.enabled = true;
                 n++;
             }
-            { var returnedAt77 = n; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonSetup.RestoreCartColliders: returns {returnedAt77} (line 77)"); return returnedAt77; }
+            { var restoreCartColliders = n; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonSetup.RestoreCartColliders: returns {restoreCartColliders} (line 77)"); return restoreCartColliders; }
         }
 
         /// <summary>Switches off every renderer of the cart itself (body, wheels, worn / broken states); the cannon model is the only look.</summary>
@@ -107,7 +107,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
                 r.enabled = false;
                 n++;
             }
-            { var returnedAt91 = n; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonSetup.HideCartLooks: returns {returnedAt91} (line 91)"); return returnedAt91; }
+            { var hideCartLooks = n; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonSetup.HideCartLooks: returns {hideCartLooks} (line 91)"); return hideCartLooks; }
         }
 
         /// <summary>The cart's boxes-and-barrels load and its storage chest are not part of a cannon.</summary>

@@ -43,7 +43,7 @@ namespace GunPowdered.Testing.TestHooks
             Vector3 offset = Quaternion.AngleAxis(-(float)elevation, Vector3.Cross(Vector3.up, dir)) * dir;
             go.transform.position = centre + offset * (float)metres;
             go.transform.LookAt(centre);
-            { var returnedAt46 = "free camera at " + go.transform.position.ToString("0.0"); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.FreeCamOnAsksvin: returns {returnedAt46} (line 46)"); return returnedAt46; }
+            { var freeCamOnAsksvinResult = "free camera at " + go.transform.position.ToString("0.0"); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.FreeCamOnAsksvin: returns {freeCamOnAsksvinResult} (line 46)"); return freeCamOnAsksvinResult; }
         }
 
         /// <summary>Where the saddle really sits on the Asksvin, in the Asksvin's own space (x right, y up, z forward): centre, size and the pitch of its up axis, for every renderer of the saddle. T-009i fit check.</summary>
@@ -111,7 +111,7 @@ namespace GunPowdered.Testing.TestHooks
             Character c = _animal.GetComponent<Character>();
             if (c != null) c.SetTamed(true);
             _animal.AddComponent<AsksvinSpeedProbe>();
-            { var returnedAt114 = "asksvin at " + at.ToString("0.0") + ", tamed " + (c != null && c.IsTamed()) + ", harness state " + (_animal.GetComponent<AsksvinHarness>() != null); if (RuleLog.Due("AsksvinTowTestHooks.Spawn:114", 2d)) ModLog.Every("AsksvinTowTestHooks.Spawn:114", 2d, $"AsksvinTowTestHooks.Spawn: returns {returnedAt114} (line 114)"); return returnedAt114; }
+            { var spawn = "asksvin at " + at.ToString("0.0") + ", tamed " + (c != null && c.IsTamed()) + ", harness state " + (_animal.GetComponent<AsksvinHarness>() != null); if (RuleLog.Due("AsksvinTowTestHooks.Spawn:114", 2d)) ModLog.Every("AsksvinTowTestHooks.Spawn:114", 2d, $"AsksvinTowTestHooks.Spawn: returns {spawn} (line 114)"); return spawn; }
         }
 
         /// <summary>Puts the game's saddle on the spawned Asksvin (the owner's ZDO flag and the SetSaddle RPC, as Tameable.RPC_AddSaddle does). Returns "saddled True".</summary>
@@ -123,7 +123,7 @@ namespace GunPowdered.Testing.TestHooks
             if (nview == null || !nview.IsValid()) { if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Saddle: returns \"no asksvin\" because nview == null || !nview.IsValid() (line 123)"); return "no asksvin"; }
             nview.GetZDO().Set(ZDOVars.s_haveSaddleHash, true);
             nview.InvokeRPC(ZNetView.Everybody, "SetSaddle", true);
-            { var returnedAt126 = "saddled " + nview.GetZDO().GetBool(ZDOVars.s_haveSaddleHash); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Saddle: returns {returnedAt126} (line 126)"); return returnedAt126; }
+            { var saddleResult = "saddled " + nview.GetZDO().GetBool(ZDOVars.s_haveSaddleHash); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Saddle: returns {saddleResult} (line 126)"); return saddleResult; }
         }
 
         /// <summary>Uses the Asksvin Harness from the local player's inventory on the spawned Asksvin (Tameable.UseItem). Returns "harnessed H, harness items N".</summary>
@@ -139,7 +139,7 @@ namespace GunPowdered.Testing.TestHooks
                 if (i.m_dropPrefab != null && i.m_dropPrefab.name == GunPowderedPrefabs.AsksvinHarness) item = i;
             if (item == null) { if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.HarnessOn: returns \"no harness in the inventory\" because item == null (line 140)"); return "no harness in the inventory"; }
             t.UseItem(p, item);
-            { var returnedAt142 = State(); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.HarnessOn: returns {returnedAt142} (line 142)"); return returnedAt142; }
+            { var harnessOn = State(); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.HarnessOn: returns {harnessOn} (line 142)"); return harnessOn; }
         }
 
         /// <summary>"harnessed H, harness items N".</summary>
@@ -152,7 +152,7 @@ namespace GunPowdered.Testing.TestHooks
             if (Player.m_localPlayer != null)
                 foreach (ItemDrop.ItemData i in Player.m_localPlayer.GetInventory().GetAllItems())
                     if (i.m_dropPrefab != null && i.m_dropPrefab.name == GunPowderedPrefabs.AsksvinHarness) items += i.m_stack;
-            { var returnedAt155 = "harnessed " + (h != null && h.Harnessed) + ", harness items " + items; if (RuleLog.Due("AsksvinTowTestHooks.State:155", 2d)) ModLog.Every("AsksvinTowTestHooks.State:155", 2d, $"AsksvinTowTestHooks.State: returns {returnedAt155} (line 155)"); return returnedAt155; }
+            { var stateResult = "harnessed " + (h != null && h.Harnessed) + ", harness items " + items; if (RuleLog.Due("AsksvinTowTestHooks.State:155", 2d)) ModLog.Every("AsksvinTowTestHooks.State:155", 2d, $"AsksvinTowTestHooks.State: returns {stateResult} (line 155)"); return stateResult; }
         }
 
         /// <summary>Presses E on the placed cannon's tow ring as the local player. Returns "hitch True/False".</summary>
@@ -166,7 +166,7 @@ namespace GunPowdered.Testing.TestHooks
             if (p == null || tow == null) { if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Hitch: returns \"no player or no cannon\" because p == null || tow == null (line 166)"); return "no player or no cannon"; }
             _cannonStart = cannon.transform.position;
             tow.ResetTiltStats();
-            { var returnedAt169 = "hitch " + tow.Use(p); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Hitch: returns {returnedAt169} (line 169)"); return returnedAt169; }
+            { var hitchResult = "hitch " + tow.Use(p); if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Hitch: returns {hitchResult} (line 169)"); return hitchResult; }
         }
 
         /// <summary>"towed T, joint J, model M, moved D m, max speed S m/s (asksvin A), gap G m, upright U".</summary>
@@ -206,7 +206,7 @@ namespace GunPowdered.Testing.TestHooks
             }
             if (cannon != null) _cannonStart = cannon.transform.position;           // after the hitch snap: only the towing counts
             ai.SetFollowTarget(p.gameObject);
-            { var returnedAt209 = "following, player " + metres.ToString("0") + " m ahead"; if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Follow: returns {returnedAt209} (line 209)"); return returnedAt209; }
+            { var followResult = "following, player " + metres.ToString("0") + " m ahead"; if (RuleLog.IsOn()) ModLog.Verbose($"AsksvinTowTestHooks.Follow: returns {followResult} (line 209)"); return followResult; }
         }
 
         /// <summary>A sharp turn for the towing Asksvin: the player (its follow target) jumps <paramref name="metres"/> ahead of it, turned <paramref name="degrees"/> from its heading (+ right), and the animal runs there. Returns "turn D deg, player M m".</summary>

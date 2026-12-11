@@ -18,13 +18,13 @@ namespace GunPowdered.Features.Grenades.Domain
             switch (phase)
             {
                 case AimPhase.Aiming:
-                    if (blockPressed) { var returnedAt21 = new AimStep(AimPhase.Cancelled, true, false, true, AimEvent.Cancelled); if (RuleLog.Due("GrenadeAimRules.Next:21", 2d)) RuleLog.Every("GrenadeAimRules.Next:21", 2d, $"GrenadeAimRules.Next: returns {returnedAt21} because blockPressed (line 21)"); return returnedAt21; }
-                    if (attackHeld) { var returnedAt22 = new AimStep(AimPhase.Aiming, true, false, true, AimEvent.None); if (RuleLog.Due("GrenadeAimRules.Next:22", 2d)) RuleLog.Every("GrenadeAimRules.Next:22", 2d, $"GrenadeAimRules.Next: returns {returnedAt22} because attackHeld (line 22)"); return returnedAt22; }
-                    { var returnedAt23 = new AimStep(AimPhase.Idle, true, true, true, AimEvent.Thrown); if (RuleLog.Due("GrenadeAimRules.Next:23", 2d)) RuleLog.Every("GrenadeAimRules.Next:23", 2d, $"GrenadeAimRules.Next: returns {returnedAt23} (line 23)"); return returnedAt23; }
+                    if (blockPressed) { var next = new AimStep(AimPhase.Cancelled, true, false, true, AimEvent.Cancelled); if (RuleLog.Due("GrenadeAimRules.Next:21", 2d)) RuleLog.Every("GrenadeAimRules.Next:21", 2d, $"GrenadeAimRules.Next: returns {next} because blockPressed (line 21)"); return next; }
+                    if (attackHeld) { var nextResult = new AimStep(AimPhase.Aiming, true, false, true, AimEvent.None); if (RuleLog.Due("GrenadeAimRules.Next:22", 2d)) RuleLog.Every("GrenadeAimRules.Next:22", 2d, $"GrenadeAimRules.Next: returns {nextResult} because attackHeld (line 22)"); return nextResult; }
+                    { var nextValue = new AimStep(AimPhase.Idle, true, true, true, AimEvent.Thrown); if (RuleLog.Due("GrenadeAimRules.Next:23", 2d)) RuleLog.Every("GrenadeAimRules.Next:23", 2d, $"GrenadeAimRules.Next: returns {nextValue} (line 23)"); return nextValue; }
                 case AimPhase.Cancelled:
-                    { var returnedAt25 = attackHeld ? new AimStep(AimPhase.Cancelled, true, false, false, AimEvent.None) : new AimStep(AimPhase.Idle, false, false, false, AimEvent.None); if (RuleLog.Due("GrenadeAimRules.Next:25", 2d)) RuleLog.Every("GrenadeAimRules.Next:25", 2d, $"GrenadeAimRules.Next: returns {returnedAt25} (line 25)"); return returnedAt25; }
+                    { var next2 = attackHeld ? new AimStep(AimPhase.Cancelled, true, false, false, AimEvent.None) : new AimStep(AimPhase.Idle, false, false, false, AimEvent.None); if (RuleLog.Due("GrenadeAimRules.Next:25", 2d)) RuleLog.Every("GrenadeAimRules.Next:25", 2d, $"GrenadeAimRules.Next: returns {next2} (line 25)"); return next2; }
                 default:
-                    { var returnedAt27 = attackHeld ? new AimStep(AimPhase.Aiming, true, false, true, AimEvent.Started) : new AimStep(AimPhase.Idle, false, false, false, AimEvent.None); if (RuleLog.Due("GrenadeAimRules.Next:27", 2d)) RuleLog.Every("GrenadeAimRules.Next:27", 2d, $"GrenadeAimRules.Next: returns {returnedAt27} (line 27)"); return returnedAt27; }
+                    { var next3 = attackHeld ? new AimStep(AimPhase.Aiming, true, false, true, AimEvent.Started) : new AimStep(AimPhase.Idle, false, false, false, AimEvent.None); if (RuleLog.Due("GrenadeAimRules.Next:27", 2d)) RuleLog.Every("GrenadeAimRules.Next:27", 2d, $"GrenadeAimRules.Next: returns {next3} (line 27)"); return next3; }
             }
         }
     }

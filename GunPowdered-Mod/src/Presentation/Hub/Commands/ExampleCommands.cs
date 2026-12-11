@@ -14,7 +14,7 @@ namespace GunPowdered.Presentation.Hub.Commands
             var r = commands.Dispatch(new SetExampleValueCommand(requested));
             if (r.Status == ResponseStatus.Failed) ModLog.Warn("ExampleCommands: SetValue " + requested + " - " + r);
             else ModLog.Verbose("ExampleCommands: SetValue " + requested + " - " + r);
-            { var returnedAt17 = r; if (RuleLog.Due("ExampleCommands.SetValue:17", 2d)) ModLog.Every("ExampleCommands.SetValue:17", 2d, $"ExampleCommands.SetValue: returns {returnedAt17} (line 17)"); return returnedAt17; }
+            { var setValue = r; if (RuleLog.Due("ExampleCommands.SetValue:17", 2d)) ModLog.Every("ExampleCommands.SetValue:17", 2d, $"ExampleCommands.SetValue: returns {setValue} (line 17)"); return setValue; }
         }
     }
 }

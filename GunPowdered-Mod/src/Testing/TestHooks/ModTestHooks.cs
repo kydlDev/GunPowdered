@@ -133,7 +133,7 @@ namespace GunPowdered.Testing.TestHooks
             float level = KydlCore.Common.TestArena.Spot == default ? float.NaN : KydlCore.Common.TestArena.Spot.y - 0.2f;
             bool atLevel = float.IsNaN(level) || UnityEngine.Mathf.Abs(r0 - level) <= LevelTolerance;
             flat = atLevel && !float.IsNaN(r0) && !float.IsNaN(r6) && UnityEngine.Mathf.Abs(h0 - h6) <= GroundTolerance && UnityEngine.Mathf.Abs(r0 - h0) <= GroundTolerance && UnityEngine.Mathf.Abs(r6 - h6) <= GroundTolerance;
-            { var returnedAt73 = $"ground y {h0:0.00} here, {h6:0.00} 6 m ahead (ray {(float.IsNaN(r0) ? "no hit" : r0.ToString("0.00"))}, {(float.IsNaN(r6) ? "no hit" : r6.ToString("0.00"))}), arena level {(float.IsNaN(level) ? "unknown" : level.ToString("0.00"))}"; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.GroundCheck: returns {returnedAt73} (line 73)"); return returnedAt73; }
+            { var groundCheck = $"ground y {h0:0.00} here, {h6:0.00} 6 m ahead (ray {(float.IsNaN(r0) ? "no hit" : r0.ToString("0.00"))}, {(float.IsNaN(r6) ? "no hit" : r6.ToString("0.00"))}), arena level {(float.IsNaN(level) ? "unknown" : level.ToString("0.00"))}"; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.GroundCheck: returns {groundCheck} (line 73)"); return groundCheck; }
         }
 
         static float Ray(UnityEngine.Vector3 at) =>
@@ -196,7 +196,7 @@ namespace GunPowdered.Testing.TestHooks
                 nv.ClaimOwnership();
                 ZNetScene.instance.Destroy(nv.gameObject);
             }
-            { var returnedAt136 = seen.Count; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.CleanSpawners: returns {returnedAt136} (line 136)"); return returnedAt136; }
+            { var cleanSpawners = seen.Count; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.CleanSpawners: returns {cleanSpawners} (line 136)"); return cleanSpawners; }
         }
 
         static void Mark(UnityEngine.Component c, UnityEngine.Vector3 at, System.Collections.Generic.HashSet<ZNetView> seen)
@@ -228,7 +228,7 @@ namespace GunPowdered.Testing.TestHooks
             string s = "";
             if (p.InGhostMode()) { p.SetGhostMode(false); s += ", ghost mode off"; }
             if (p.InDebugFlyMode()) { p.ToggleDebugFly(); s += ", fly mode off"; }
-            { var returnedAt168 = s; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.PlainPlayer: returns {returnedAt168} (line 168)"); return returnedAt168; }
+            { var plainPlayer = s; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.PlainPlayer: returns {plainPlayer} (line 168)"); return plainPlayer; }
         }
 
         /// All Startup_* / World_* checks of InGameTests (the ones Kydl.GameProbe runs): "PASS: ..." or "FAIL: ...".
@@ -249,7 +249,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.ExampleSet(value={value})");
             if (ModInstaller.Current == null) return "Failed: mod not installed";
-            { var returnedAt189 = ExampleCommands.SetValue(ModInstaller.Current.Deps.Commands, (float)value).ToString(); if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.ExampleSet: returns {returnedAt189} (line 189)"); return returnedAt189; }
+            { var setValue = ExampleCommands.SetValue(ModInstaller.Current.Deps.Commands, (float)value).ToString(); if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.ExampleSet: returns {setValue} (line 189)"); return setValue; }
         }
 
         /// Generates a real location (e.g. Crypt2, TrollCave02, MountainCave02, FireHole) several times through the game's own ZoneSystem.SpawnLocation (SpawnMode.Full), so the
@@ -261,7 +261,7 @@ namespace GunPowdered.Testing.TestHooks
             var zs = ZoneSystem.instance;
             if (zs == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.SpawnLocations: returns \"FAIL: no ZoneSystem\" because zs == null (line 199)"); return "FAIL: no ZoneSystem"; }
             ZoneSystem.ZoneLocation loc = zs.m_locations.Find(l => l.m_prefabName == name);
-            if (loc == null) { var returnedAt201 = "FAIL: no location " + name; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.SpawnLocations: returns {returnedAt201} because loc == null (line 201)"); return returnedAt201; }
+            if (loc == null) { var spawnLocationsResult = "FAIL: no location " + name; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.SpawnLocations: returns {spawnLocationsResult} because loc == null (line 201)"); return spawnLocationsResult; }
             if (loc.m_prefab != null) loc.m_prefab.Load();
             var method = HarmonyLib.AccessTools.Method(typeof(ZoneSystem), "SpawnLocation");
             if (method == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.SpawnLocations: returns \"FAIL: ZoneSystem.SpawnLocation not found\" because method == null (line 204)"); return "FAIL: ZoneSystem.SpawnLocation not found"; }
@@ -286,7 +286,7 @@ namespace GunPowdered.Testing.TestHooks
                 if (method.Invoke(zs, args) != null) ok++;
             }
             string why = ok == 0 ? " (prefab loaded " + (loc.m_prefab != null && loc.m_prefab.IsLoaded) + ", valid " + (loc.m_prefab != null && loc.m_prefab.IsValid) + ", method returns " + method.ReturnType.Name + ", enabled " + loc.m_enable + ")" : "";
-            { var returnedAt226 = "spawned " + ok + " of " + count + why; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.SpawnLocations: returns {returnedAt226} (line 226)"); return returnedAt226; }
+            { var spawnLocationsValue = "spawned " + ok + " of " + count + why; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.SpawnLocations: returns {spawnLocationsValue} (line 226)"); return spawnLocationsValue; }
         }
 
         static int _spawnLeft;
@@ -300,7 +300,7 @@ namespace GunPowdered.Testing.TestHooks
             if (_spawnLeft > 0) return "FAIL: a spawn run is still going (" + _spawnLeft + " left)";
             _spawnLeft = count;
             Plugin.Instance.StartCoroutine(SpawnNearRun(name, count, (float)waitSeconds));
-            { var returnedAt240 = "started " + count; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.SpawnNear: returns {returnedAt240} (line 240)"); return returnedAt240; }
+            { var spawnNearResult = "started " + count; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.SpawnNear: returns {spawnNearResult} (line 240)"); return spawnNearResult; }
         }
 
         [TestHook("GunPowdered.spawnLeft")]
@@ -358,7 +358,7 @@ namespace GunPowdered.Testing.TestHooks
             int n = 0;
             foreach (var view in UnityEngine.Object.FindObjectsByType<ZNetView>(UnityEngine.FindObjectsSortMode.None))
                 if (view != null && view.gameObject.name.StartsWith(prefix)) n++;
-            { var returnedAt298 = n; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.CountObjects: returns {returnedAt298} (line 298)"); return returnedAt298; }
+            { var countObjectsResult = n; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.CountObjects: returns {countObjectsResult} (line 298)"); return countObjectsResult; }
         }
 
         /// Is the guano deposit one of the vegetation entries of an alt biome called Bat Swamp (BatSwampPatch ran)? Returns the number of entries.
@@ -370,7 +370,7 @@ namespace GunPowdered.Testing.TestHooks
             foreach (var list in ZoneSystem.instance.m_altBiomeLists)
                 foreach (var alt in list.m_alts)
                     if (alt.m_name == "Bat Swamp") foreach (var v in alt.m_addVegetation) if (v.m_name == "GP_GuanoDeposit") n++;
-            { var returnedAt310 = n; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.BatSwampEntries: returns {returnedAt310} (line 310)"); return returnedAt310; }
+            { var batSwampEntriesResult = n; if (RuleLog.IsOn()) ModLog.Verbose($"ModTestHooks.BatSwampEntries: returns {batSwampEntriesResult} (line 310)"); return batSwampEntriesResult; }
         }
 
         /// D-033: generates N real caves of one kind and goes in through each entrance like a player; poll caveRunLeft until 0, then read caveRunResult.

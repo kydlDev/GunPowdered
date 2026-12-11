@@ -89,7 +89,7 @@ namespace GunPowdered.Testing.TestHooks
             string state = float.IsNaN(_lastArmAngle) ? "first" : Mathf.Abs(Mathf.DeltaAngle(angle, _lastArmAngle)) > 1f ? "turning" : "still";
             ModLog.Verbose("CoreTestHooks: mill arm at " + angle.ToString("0.0") + " deg (before " + _lastArmAngle.ToString("0.0") + ") -> " + state);
             _lastArmAngle = angle;
-            { var returnedAt316 = state; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.MillArm: returns {returnedAt316} (line 316)"); return returnedAt316; }
+            { var millArmResult = state; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.MillArm: returns {millArmResult} (line 316)"); return millArmResult; }
         }
 
         /// Generates a real location at a world position with the game's TestSpawnLocation (e.g. a swamp ruin in the test world's lake). "spawned" or why not.
@@ -99,7 +99,7 @@ namespace GunPowdered.Testing.TestHooks
             if (ZoneSystem.instance == null) { if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.SpawnLocationAt: returns \"no ZoneSystem\" because ZoneSystem.instance == null (line 323)"); return "no ZoneSystem"; }
             var pos = new Vector3((float)x, 0f, (float)z);
             float ground;
-            if (!ZoneSystem.instance.GetGroundHeight(pos, out ground)) { var returnedAt326 = "ground at (" + x + ", " + z + ") not loaded"; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.SpawnLocationAt: returns {returnedAt326} because !ZoneSystem.instance.GetGroundHeight(pos, out ground) (line 326)"); return returnedAt326; }
+            if (!ZoneSystem.instance.GetGroundHeight(pos, out ground)) { var spawnLocationAtResult = "ground at (" + x + ", " + z + ") not loaded"; if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.SpawnLocationAt: returns {spawnLocationAtResult} because !ZoneSystem.instance.GetGroundHeight(pos, out ground) (line 326)"); return spawnLocationAtResult; }
             pos.y = ground;
             bool ok = ZoneSystem.instance.TestSpawnLocation(name, pos, true);
             ModLog.Verbose("CoreTestHooks: " + name + " at " + pos.ToString("0.0") + " -> " + ok);
@@ -149,7 +149,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.ClaimCave(target={target})");
             var claim = target != null ? target.GetComponentInParent<GunPowdered.Features.Guano.Infrastructure.CaveClaim>() : null;
-            if (claim == null) { var returnedAt376 = "no CaveClaim on " + (target != null ? target.name : "nothing"); if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.ClaimCave: returns {returnedAt376} because claim == null (line 376)"); return returnedAt376; }
+            if (claim == null) { var claimCaveResult = "no CaveClaim on " + (target != null ? target.name : "nothing"); if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.ClaimCave: returns {claimCaveResult} because claim == null (line 376)"); return claimCaveResult; }
             _claimAnswer = "pending";
             claim.Request(granted => _claimAnswer = granted ? "granted" : "refused");
             { if (RuleLog.IsOn()) ModLog.Verbose($"CoreTestHooks.ClaimCave: returns \"asked\" (line 379)"); return "asked"; }

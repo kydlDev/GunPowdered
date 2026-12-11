@@ -107,7 +107,7 @@ namespace GunPowdered.Testing.TestHooks
             if (c == null) { if (RuleLog.Due("DynamiteTestHooks.Light:107", 2d)) ModLog.Every("DynamiteTestHooks.Light:107", 2d, $"DynamiteTestHooks.Light: returns \"no stick\" because c == null (line 107)"); return "no stick"; }
             _blastsAtLight = DynamiteCharge.Blasts;
             string why = c.Light(Player.m_localPlayer);
-            { var returnedAt110 = why ?? "lit"; if (RuleLog.Due("DynamiteTestHooks.Light:110", 2d)) ModLog.Every("DynamiteTestHooks.Light:110", 2d, $"DynamiteTestHooks.Light: returns {returnedAt110} (line 110)"); return returnedAt110; }
+            { var lightResult = why ?? "lit"; if (RuleLog.Due("DynamiteTestHooks.Light:110", 2d)) ModLog.Every("DynamiteTestHooks.Light:110", 2d, $"DynamiteTestHooks.Light: returns {lightResult} (line 110)"); return lightResult; }
         }
 
         /// <summary>D-158: the light red sparkle of the stick the test set down: "sparkle shown|hidden, playing P, colour RGBA" or "no stick".</summary>
@@ -142,7 +142,7 @@ namespace GunPowdered.Testing.TestHooks
             int n = 0;
             foreach (DynamiteCharge c in Object.FindObjectsByType<DynamiteCharge>(FindObjectsSortMode.None))
                 if (!_placed.HasValue || Vector3.Distance(c.transform.position, _placed.Value) < 20f) n++;
-            { var returnedAt145 = n; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.Sticks: returns {returnedAt145} (line 145)"); return returnedAt145; }
+            { var sticks = n; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.Sticks: returns {sticks} (line 145)"); return sticks; }
         }
 
         /// <summary>Blasts since the test lit the stick.</summary>
@@ -156,7 +156,7 @@ namespace GunPowdered.Testing.TestHooks
             if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.GroundMark()");
             if (!_placed.HasValue) return "no stick";
             _ground = Ground(_placed.Value);
-            { var returnedAt160 = float.IsNaN(_ground) ? "ground not loaded" : "marked " + _ground.ToString("0.00"); if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.GroundMark: returns {returnedAt160} (line 160)"); return returnedAt160; }
+            { var groundMark = float.IsNaN(_ground) ? "ground not loaded" : "marked " + _ground.ToString("0.00"); if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.GroundMark: returns {groundMark} (line 160)"); return groundMark; }
         }
 
         /// <summary>True when the ground where the stick stood is at least <paramref name="metres"/> lower than marked (the hole).</summary>
@@ -179,7 +179,7 @@ namespace GunPowdered.Testing.TestHooks
             if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.TerrainReset()");
             if (!_placed.HasValue) { if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.TerrainReset: returns \"no stick\" because !_placed.HasValue (line 179)"); return "no stick"; }
             int restored = TestTerrainRestore.Run(ModContexts.For(typeof(DynamiteTestHooks)), _placed.Value);
-            { var returnedAt181 = "reset " + restored + " zone(s) put back to the template"; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.TerrainReset: returns {returnedAt181} (line 181)"); return returnedAt181; }
+            { var terrainReset = "reset " + restored + " zone(s) put back to the template"; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.TerrainReset: returns {terrainReset} (line 181)"); return terrainReset; }
         }
 
         /// <summary>"back" when the ground at the stick is again within 5 cm of the marked height, else how far it differs.</summary>
@@ -189,7 +189,7 @@ namespace GunPowdered.Testing.TestHooks
             if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.GroundBack()");
             if (!_placed.HasValue || float.IsNaN(_ground)) return "nothing marked";
             float now = Ground(_placed.Value);
-            { var returnedAt195 = Mathf.Abs(now - _ground) <= 0.05f ? "back" : "differs by " + (now - _ground).ToString("0.00") + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.GroundBack: returns {returnedAt195} (line 195)"); return returnedAt195; }
+            { var groundBack = Mathf.Abs(now - _ground) <= 0.05f ? "back" : "differs by " + (now - _ground).ToString("0.00") + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.GroundBack: returns {groundBack} (line 195)"); return groundBack; }
         }
 
         /// <summary>Places a piece <paramref name="metres"/> to the right of the stick. Returns "placed &lt;prefab&gt;".</summary>
@@ -199,13 +199,13 @@ namespace GunPowdered.Testing.TestHooks
             if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.PlacePieceNear(prefab={prefab}, metres={metres})");
             Player p = Player.m_localPlayer;
             GameObject source = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
-            if (!_placed.HasValue || p == null || source == null) { var returnedAt205 = "no stick or no prefab " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.PlacePieceNear: returns {returnedAt205} because !_placed.HasValue || p == null || source == null (line 205)"); return returnedAt205; }
+            if (!_placed.HasValue || p == null || source == null) { var placePieceNear = "no stick or no prefab " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.PlacePieceNear: returns {placePieceNear} because !_placed.HasValue || p == null || source == null (line 205)"); return placePieceNear; }
             Vector3 at = _placed.Value + p.transform.right * (float)metres;
             float g = Ground(at);
             if (!float.IsNaN(g)) at.y = g;
             GameObject go = Object.Instantiate(source, at, Quaternion.LookRotation(-p.transform.forward));
             if (go != null) Pieces.Add(go);
-            { var returnedAt211 = go != null ? "placed " + prefab : "could not place " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.PlacePieceNear: returns {returnedAt211} (line 211)"); return returnedAt211; }
+            { var placePieceNearResult = go != null ? "placed " + prefab : "could not place " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.PlacePieceNear: returns {placePieceNearResult} (line 211)"); return placePieceNearResult; }
         }
 
         /// <summary>True when the piece the test placed was damaged or destroyed by the blast.</summary>
@@ -237,7 +237,7 @@ namespace GunPowdered.Testing.TestHooks
                 n++;
             }
             Pieces.Clear();
-            { var returnedAt243 = "removed " + n; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.RemovePieces: returns {returnedAt243} (line 243)"); return returnedAt243; }
+            { var removePieces = "removed " + n; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.RemovePieces: returns {removePieces} (line 243)"); return removePieces; }
         }
 
         /// <summary>
@@ -276,7 +276,7 @@ namespace GunPowdered.Testing.TestHooks
                 if (v != null && v.IsValid()) { v.ClaimOwnership(); ZNetScene.instance.Destroy(c.gameObject); } else Object.Destroy(c.gameObject);
                 n++;
             }
-            { var returnedAt282 = "removed " + n; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.RemoveSticks: returns {returnedAt282} (line 282)"); return returnedAt282; }
+            { var removeSticks = "removed " + n; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.RemoveSticks: returns {removeSticks} (line 282)"); return removeSticks; }
         }
 
         /// <summary>What the local player holds in the right hand: the item's prefab name and whether its model is shown, or "none" (also no model).</summary>
@@ -290,7 +290,7 @@ namespace GunPowdered.Testing.TestHooks
             VisEquipment vis = p.GetComponent<VisEquipment>();
             GameObject inst = vis != null ? HarmonyLib.AccessTools.Field(typeof(VisEquipment), "m_rightItemInstance")?.GetValue(vis) as GameObject : null;
             string s = item == null ? "none" : (item.m_dropPrefab != null ? item.m_dropPrefab.name : item.m_shared.m_name);
-            { var returnedAt296 = s + ", model " + (inst != null); if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.RightHand: returns {returnedAt296} (line 296)"); return returnedAt296; }
+            { var rightHandResult = s + ", model " + (inst != null); if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.RightHand: returns {rightHandResult} (line 296)"); return rightHandResult; }
         }
 
         static DynamiteCharge Nearest(Vector3 at)
@@ -303,7 +303,7 @@ namespace GunPowdered.Testing.TestHooks
                 float d = Vector3.Distance(c.transform.position, at);
                 if (d < bestDist) { best = c; bestDist = d; }
             }
-            { var returnedAt309 = best; if (RuleLog.Due("DynamiteTestHooks.Nearest:309", 2d)) ModLog.Every("DynamiteTestHooks.Nearest:309", 2d, $"DynamiteTestHooks.Nearest: returns {returnedAt309} (line 309)"); return returnedAt309; }
+            { var nearestResult = best; if (RuleLog.Due("DynamiteTestHooks.Nearest:309", 2d)) ModLog.Every("DynamiteTestHooks.Nearest:309", 2d, $"DynamiteTestHooks.Nearest: returns {nearestResult} (line 309)"); return nearestResult; }
         }
 
         /// <summary>D-182: remembers <paramref name="at"/> as the blast spot and its ground height, for blasts made by other hooks (BlastDepthTestHooks). Returns "marked G" or why not.</summary>
@@ -311,14 +311,14 @@ namespace GunPowdered.Testing.TestHooks
         {
             _placed = at;
             _ground = Ground(at);
-            { var returnedAt311 = float.IsNaN(_ground) ? "ground not loaded" : "marked " + _ground.ToString("0.00"); ModLog.Verbose($"DynamiteTestHooks.MarkAt: returns {returnedAt311} (line 311)"); return returnedAt311; }
+            { var markAt = float.IsNaN(_ground) ? "ground not loaded" : "marked " + _ground.ToString("0.00"); ModLog.Verbose($"DynamiteTestHooks.MarkAt: returns {markAt} (line 311)"); return markAt; }
         }
 
         internal static float Ground(Vector3 at)
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.Ground(at={at})");
             float h;
-            { var returnedAt316 = ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h) ? h : float.NaN; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.Ground: returns {returnedAt316} (line 316)"); return returnedAt316; }
+            { var groundResult = ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h) ? h : float.NaN; if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteTestHooks.Ground: returns {groundResult} (line 316)"); return groundResult; }
         }
     }
 }

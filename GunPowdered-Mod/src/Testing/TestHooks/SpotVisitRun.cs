@@ -36,11 +36,11 @@ namespace GunPowdered.Testing.TestHooks
         {
             ModLog.Verbose("SpotVisitRun.Start(kind=" + kind + ", count=" + count + ")");
             if (_left > 0) return "FAIL: a spot visit is still going (" + _left + " left)";
-            if (!Spots.TryGetValue(kind, out var spots)) { var returnedAt39 = "FAIL: no spots for " + kind; if (RuleLog.Due("SpotVisitRun.Start:39", 2d)) ModLog.Every("SpotVisitRun.Start:39", 2d, $"SpotVisitRun.Start: returns {returnedAt39} because !Spots.TryGetValue(kind, out var spots) (line 39)"); return returnedAt39; }
+            if (!Spots.TryGetValue(kind, out var spots)) { var start = "FAIL: no spots for " + kind; if (RuleLog.Due("SpotVisitRun.Start:39", 2d)) ModLog.Every("SpotVisitRun.Start:39", 2d, $"SpotVisitRun.Start: returns {start} because !Spots.TryGetValue(kind, out var spots) (line 39)"); return start; }
             int n = Mathf.Clamp(count, 1, spots.Length);
             _kind = kind; _left = n; _seen.Clear();
             Plugin.Instance.StartCoroutine(Run(spots, n));
-            { var returnedAt43 = "started " + n; if (RuleLog.Due("SpotVisitRun.Start:43", 2d)) ModLog.Every("SpotVisitRun.Start:43", 2d, $"SpotVisitRun.Start: returns {returnedAt43} (line 43)"); return returnedAt43; }
+            { var startResult = "started " + n; if (RuleLog.Due("SpotVisitRun.Start:43", 2d)) ModLog.Every("SpotVisitRun.Start:43", 2d, $"SpotVisitRun.Start: returns {startResult} (line 43)"); return startResult; }
         }
 
         /// <summary>How many spots are left to visit (0 = done).</summary>

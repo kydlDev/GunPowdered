@@ -44,7 +44,7 @@ namespace GunPowdered.Testing.TestHooks
             if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.ApiSetLoaded(loaded={loaded})");
             ItemDrop.ItemData m = GunPowderedApi.Musket.HeldBy(Player.m_localPlayer);
             int set = GunPowderedApi.Musket.SetLoaded(m, loaded);
-            { var returnedAt263 = "set " + set + ", read " + GunPowderedApi.Musket.GetLoaded(m); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.ApiSetLoaded: returns {returnedAt263} (line 263)"); return returnedAt263; }
+            { var apiSetLoadedResult = "set " + set + ", read " + GunPowderedApi.Musket.GetLoaded(m); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.ApiSetLoaded: returns {apiSetLoadedResult} (line 263)"); return apiSetLoadedResult; }
         }
 
         /// <summary>What the load counter next to the crosshair shows ("3/5"), or "hidden".</summary>
@@ -60,7 +60,7 @@ namespace GunPowdered.Testing.TestHooks
             var texts = new System.Collections.Generic.List<string>();
             foreach (TMPro.TMP_Text t in KeyHints.instance.GetComponentsInChildren<TMPro.TMP_Text>(false))
                 if (!string.IsNullOrWhiteSpace(t.text) && !texts.Contains(t.text.Trim())) texts.Add(t.text.Trim());
-            { var returnedAt279 = string.Join(" | ", texts); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.KeyHintTexts: returns {returnedAt279} (line 279)"); return returnedAt279; }
+            { var join = string.Join(" | ", texts); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.KeyHintTexts: returns {join} (line 279)"); return join; }
         }
 
         /// <summary>
@@ -94,7 +94,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.Shake()");
             var rig = Player.m_localPlayer != null ? Player.m_localPlayer.GetComponent<MusketRig>() : null;
-            { var returnedAt299 = rig == null ? "no musket rig" : rig.ShakeReport(); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.Shake: returns {returnedAt299} (line 299)"); return returnedAt299; }
+            { var shakeResult = rig == null ? "no musket rig" : rig.ShakeReport(); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.Shake: returns {shakeResult} (line 299)"); return shakeResult; }
         }
 
         /// <summary>Test switch: off = the old behaviour (the pose is read back and written every frame) to compare. Returns the state.</summary>
@@ -103,7 +103,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.SkipGuard(on={on})");
             MusketRig.NoSkipGuard = !on;
-            { var returnedAt308 = "skip guard " + (on ? "on" : "off"); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.SkipGuard: returns {returnedAt308} (line 308)"); return returnedAt308; }
+            { var skipGuard = "skip guard " + (on ? "on" : "off"); if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.SkipGuard: returns {skipGuard} (line 308)"); return skipGuard; }
         }
 
         /// <summary>What the last shot did (muzzle, direction, flight, effects, load left).</summary>
@@ -117,7 +117,7 @@ namespace GunPowdered.Testing.TestHooks
             if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.Rig()");
             Player p = Player.m_localPlayer;
             var rig = p != null ? p.GetComponent<GunPowdered.Features.Musket.Infrastructure.MusketRig>() : null;
-            { var returnedAt322 = rig == null ? "no musket rig" : rig.LastReport; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.Rig: returns {returnedAt322} (line 322)"); return returnedAt322; }
+            { var rigResult = rig == null ? "no musket rig" : rig.LastReport; if (RuleLog.IsOn()) ModLog.Verbose($"MusketTestHooks.Rig: returns {rigResult} (line 322)"); return rigResult; }
         }
 
         // ---- D-155 aim / side carry / off-hand / reload while moving / block stats

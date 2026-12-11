@@ -18,8 +18,8 @@ namespace GunPowdered.Features.MobileCannon.Domain
         {
             if (RuleLog.Due("AsksvinTowRules.WhyNotHarness", 2d)) RuleLog.Every("AsksvinTowRules.WhyNotHarness", 2d, $"AsksvinTowRules.WhyNotHarness(tamed={RuleLog.Shown(tamed)}, saddled={RuleLog.Shown(saddled)}, harnessed={RuleLog.Shown(harnessed)})");
             if (!tamed) return NotTamed;
-            if (!saddled) { var returnedAt21 = NoSaddle; if (RuleLog.Due("AsksvinTowRules.WhyNotHarness:21", 2d)) RuleLog.Every("AsksvinTowRules.WhyNotHarness:21", 2d, $"AsksvinTowRules.WhyNotHarness: returns {returnedAt21} because !saddled (line 21)"); return returnedAt21; }
-            { var returnedAt22 = harnessed ? HasHarness : null; if (RuleLog.Due("AsksvinTowRules.WhyNotHarness:22", 2d)) RuleLog.Every("AsksvinTowRules.WhyNotHarness:22", 2d, $"AsksvinTowRules.WhyNotHarness: returns {returnedAt22} (line 22)"); return returnedAt22; }
+            if (!saddled) { var whyNotHarness = NoSaddle; if (RuleLog.Due("AsksvinTowRules.WhyNotHarness:21", 2d)) RuleLog.Every("AsksvinTowRules.WhyNotHarness:21", 2d, $"AsksvinTowRules.WhyNotHarness: returns {whyNotHarness} because !saddled (line 21)"); return whyNotHarness; }
+            { var whyNotHarnessResult = harnessed ? HasHarness : null; if (RuleLog.Due("AsksvinTowRules.WhyNotHarness:22", 2d)) RuleLog.Every("AsksvinTowRules.WhyNotHarness:22", 2d, $"AsksvinTowRules.WhyNotHarness: returns {whyNotHarnessResult} (line 22)"); return whyNotHarnessResult; }
         }
 
         /// <summary>Why the cannon cannot be hitched. Expected outcome: null when it can, else the message shown to the player.</summary>
@@ -27,8 +27,8 @@ namespace GunPowdered.Features.MobileCannon.Domain
         {
             if (RuleLog.Due("AsksvinTowRules.WhyNotHitch", 2d)) RuleLog.Every("AsksvinTowRules.WhyNotHitch", 2d, $"AsksvinTowRules.WhyNotHitch(towed={RuleLog.Shown(towed)}, heldByPlayer={RuleLog.Shown(heldByPlayer)}, animalNear={RuleLog.Shown(animalNear)}, range={RuleLog.Shown(range)})");
             if (towed) return AlreadyTowed;
-            if (heldByPlayer) { var returnedAt30 = HeldByPlayer; if (RuleLog.Due("AsksvinTowRules.WhyNotHitch:30", 2d)) RuleLog.Every("AsksvinTowRules.WhyNotHitch:30", 2d, $"AsksvinTowRules.WhyNotHitch: returns {returnedAt30} because heldByPlayer (line 30)"); return returnedAt30; }
-            { var returnedAt31 = animalNear ? null : NoAnimal(range); if (RuleLog.Due("AsksvinTowRules.WhyNotHitch:31", 2d)) RuleLog.Every("AsksvinTowRules.WhyNotHitch:31", 2d, $"AsksvinTowRules.WhyNotHitch: returns {returnedAt31} (line 31)"); return returnedAt31; }
+            if (heldByPlayer) { var whyNotHitch = HeldByPlayer; if (RuleLog.Due("AsksvinTowRules.WhyNotHitch:30", 2d)) RuleLog.Every("AsksvinTowRules.WhyNotHitch:30", 2d, $"AsksvinTowRules.WhyNotHitch: returns {whyNotHitch} because heldByPlayer (line 30)"); return whyNotHitch; }
+            { var whyNotHitchResult = animalNear ? null : NoAnimal(range); if (RuleLog.Due("AsksvinTowRules.WhyNotHitch:31", 2d)) RuleLog.Every("AsksvinTowRules.WhyNotHitch:31", 2d, $"AsksvinTowRules.WhyNotHitch: returns {whyNotHitchResult} (line 31)"); return whyNotHitchResult; }
         }
 
         /// <summary>The message when no harnessed Asksvin is near the tow ring.</summary>
@@ -49,7 +49,7 @@ namespace GunPowdered.Features.MobileCannon.Domain
             if (RuleLog.Due("AsksvinTowRules.SaddleWeight", 2d)) RuleLog.Every("AsksvinTowRules.SaddleWeight", 2d, $"AsksvinTowRules.SaddleWeight(z={RuleLog.Shown(z)}, front={RuleLog.Shown(front)}, rear={RuleLog.Shown(rear)})");
             if (front <= rear) return z >= front ? 1f : 0f;
             float t = (z - rear) / (front - rear);
-            { var returnedAt52 = t <= 0f ? 0f : t >= 1f ? 1f : t; if (RuleLog.Due("AsksvinTowRules.SaddleWeight:52", 2d)) RuleLog.Every("AsksvinTowRules.SaddleWeight:52", 2d, $"AsksvinTowRules.SaddleWeight: returns {returnedAt52} (line 52)"); return returnedAt52; }
+            { var saddleWeight = t <= 0f ? 0f : t >= 1f ? 1f : t; if (RuleLog.Due("AsksvinTowRules.SaddleWeight:52", 2d)) RuleLog.Every("AsksvinTowRules.SaddleWeight:52", 2d, $"AsksvinTowRules.SaddleWeight: returns {saddleWeight} (line 52)"); return saddleWeight; }
         }
 
         /// <summary>Roll (about the cannon's length) a towed cannon may take before it is held: side slopes still tilt it, a yank cannot tip it over (deg).</summary>
@@ -124,7 +124,7 @@ namespace GunPowdered.Features.MobileCannon.Domain
         {
             if (RuleLog.Due("AsksvinTowRules.Excess", 2d)) RuleLog.Every("AsksvinTowRules.Excess", 2d, $"AsksvinTowRules.Excess(angleDeg={RuleLog.Shown(angleDeg)}, limit={RuleLog.Shown(limit)})");
             if (angleDeg > limit) return angleDeg - limit;
-            if (angleDeg < -limit) { var returnedAt81 = angleDeg + limit; if (RuleLog.Due("AsksvinTowRules.Excess:81", 2d)) RuleLog.Every("AsksvinTowRules.Excess:81", 2d, $"AsksvinTowRules.Excess: returns {returnedAt81} because angleDeg < -limit (line 81)"); return returnedAt81; }
+            if (angleDeg < -limit) { var excessResult = angleDeg + limit; if (RuleLog.Due("AsksvinTowRules.Excess:81", 2d)) RuleLog.Every("AsksvinTowRules.Excess:81", 2d, $"AsksvinTowRules.Excess: returns {excessResult} because angleDeg < -limit (line 81)"); return excessResult; }
             { if (RuleLog.Due("AsksvinTowRules.Excess:82", 2d)) RuleLog.Every("AsksvinTowRules.Excess:82", 2d, $"AsksvinTowRules.Excess: returns 0f (line 82)"); return 0f; }
         }
 

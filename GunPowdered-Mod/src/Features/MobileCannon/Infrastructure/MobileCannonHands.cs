@@ -21,7 +21,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             bool aIsRight = Vector3.Dot(gripA.position - body.position, right) > Vector3.Dot(gripB.position - body.position, right);
             bool r = Arm(animator, true, aIsRight ? gripA.position : gripB.position, towardsCannon, body);
             bool l = Arm(animator, false, aIsRight ? gripB.position : gripA.position, towardsCannon, body);
-            { var returnedAt24 = r && l; if (RuleLog.Due("MobileCannonHands.Hold:24", 2d)) ModLog.Every("MobileCannonHands.Hold:24", 2d, $"MobileCannonHands.Hold: returns {returnedAt24} (line 24)"); return returnedAt24; }
+            { var hold = r && l; if (RuleLog.Due("MobileCannonHands.Hold:24", 2d)) ModLog.Every("MobileCannonHands.Hold:24", 2d, $"MobileCannonHands.Hold: returns {hold} (line 24)"); return hold; }
         }
 
         static bool Arm(Animator a, bool right, Vector3 grip, Vector3 forward, Transform body)

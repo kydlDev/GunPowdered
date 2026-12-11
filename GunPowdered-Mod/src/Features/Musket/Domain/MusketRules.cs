@@ -87,7 +87,7 @@ namespace GunPowdered.Features.Musket.Domain
             if (RuleLog.IsOn()) RuleLog.Verbose($"MusketRules.CartridgesToLoad(loaded={RuleLog.Shown(loaded)}, carried={RuleLog.Shown(carried)})");
             int free = Capacity - ClampLoaded(loaded);
             if (free <= 0 || carried <= 0) { if (RuleLog.IsOn()) RuleLog.Verbose($"MusketRules.CartridgesToLoad: returns 0 because free <= 0 || carried <= 0 (line 65)"); return 0; }
-            { var returnedAt66 = carried < free ? carried : free; if (RuleLog.IsOn()) RuleLog.Verbose($"MusketRules.CartridgesToLoad: returns {returnedAt66} (line 66)"); return returnedAt66; }
+            { var cartridgesToLoad = carried < free ? carried : free; if (RuleLog.IsOn()) RuleLog.Verbose($"MusketRules.CartridgesToLoad: returns {cartridgesToLoad} (line 66)"); return cartridgesToLoad; }
         }
 
         /// <summary>Why a reload is refused (null = allowed): the musket is full, or the player carries no cartridge.</summary>
@@ -109,7 +109,7 @@ namespace GunPowdered.Features.Musket.Domain
         {
             if (RuleLog.Due("MusketRules.WhyNotReload", 2d)) RuleLog.Every("MusketRules.WhyNotReload", 2d, $"MusketRules.WhyNotReload(loaded={RuleLog.Shown(loaded)}, carried={RuleLog.Shown(carried)})");
             if (ClampLoaded(loaded) >= Capacity) return Full;
-            { var returnedAt74 = carried >= 1 ? null : NoCartridges; if (RuleLog.Due("MusketRules.WhyNotReload:74", 2d)) RuleLog.Every("MusketRules.WhyNotReload:74", 2d, $"MusketRules.WhyNotReload: returns {returnedAt74} (line 74)"); return returnedAt74; }
+            { var whyNotReload = carried >= 1 ? null : NoCartridges; if (RuleLog.Due("MusketRules.WhyNotReload:74", 2d)) RuleLog.Every("MusketRules.WhyNotReload:74", 2d, $"MusketRules.WhyNotReload: returns {whyNotReload} (line 74)"); return whyNotReload; }
         }
 
         /// <summary>Why a shot is refused (null = allowed): nothing is loaded.</summary>
@@ -124,7 +124,7 @@ namespace GunPowdered.Features.Musket.Domain
         {
             if (RuleLog.Due("MusketRules.AfterShot", 2d)) RuleLog.Every("MusketRules.AfterShot", 2d, $"MusketRules.AfterShot(loaded={RuleLog.Shown(loaded)})");
             int l = ClampLoaded(loaded);
-            { var returnedAt89 = l > 0 ? l - 1 : 0; if (RuleLog.Due("MusketRules.AfterShot:89", 2d)) RuleLog.Every("MusketRules.AfterShot:89", 2d, $"MusketRules.AfterShot: returns {returnedAt89} (line 89)"); return returnedAt89; }
+            { var afterShot = l > 0 ? l - 1 : 0; if (RuleLog.Due("MusketRules.AfterShot:89", 2d)) RuleLog.Every("MusketRules.AfterShot:89", 2d, $"MusketRules.AfterShot: returns {afterShot} (line 89)"); return afterShot; }
         }
 
         /// <summary>The load after a reload from <paramref name="carried"/> cartridges: it grows by <see cref="CartridgesToLoad"/> and never passes <see cref="Capacity"/>.</summary>
@@ -160,7 +160,7 @@ namespace GunPowdered.Features.Musket.Domain
             float factor = 1f + equipmentModifier;
             if (factor > 1f) factor = 1f;
             if (metres <= 0f || mass <= 0f || factor <= 0f) { if (RuleLog.Due("MusketRules.RecoilPushForce:124", 2d)) RuleLog.Every("MusketRules.RecoilPushForce:124", 2d, $"MusketRules.RecoilPushForce: returns 0f because metres <= 0f || mass <= 0f || factor <= 0f (line 124)"); return 0f; }
-            { var returnedAt125 = 5f * metres * mass / (2.5f * factor); if (RuleLog.Due("MusketRules.RecoilPushForce:125", 2d)) RuleLog.Every("MusketRules.RecoilPushForce:125", 2d, $"MusketRules.RecoilPushForce: returns {returnedAt125} (line 125)"); return returnedAt125; }
+            { var recoilPushForce = 5f * metres * mass / (2.5f * factor); if (RuleLog.Due("MusketRules.RecoilPushForce:125", 2d)) RuleLog.Every("MusketRules.RecoilPushForce:125", 2d, $"MusketRules.RecoilPushForce: returns {recoilPushForce} (line 125)"); return recoilPushForce; }
         }
 
         /// <summary>Whether enough time has passed since the last shot (<paramref name="lastShot"/>, s) to fire again at <paramref name="now"/>.</summary>
@@ -175,7 +175,7 @@ namespace GunPowdered.Features.Musket.Domain
         {
             if (RuleLog.Due("MusketRules.CartridgesDue", 2d)) RuleLog.Every("MusketRules.CartridgesDue", 2d, $"MusketRules.CartridgesDue(started={RuleLog.Shown(started)}, now={RuleLog.Shown(now)})");
             if (now <= started) return 0;
-            { var returnedAt140 = (int)Math.Floor((now - started) / (strokeSeconds > 0.05f ? strokeSeconds : ReloadSecondsPerCartridge) + 1e-4); if (RuleLog.Due("MusketRules.CartridgesDue:140", 2d)) RuleLog.Every("MusketRules.CartridgesDue:140", 2d, $"MusketRules.CartridgesDue: returns {returnedAt140} (line 140)"); return returnedAt140; }
+            { var cartridgesDue = (int)Math.Floor((now - started) / (strokeSeconds > 0.05f ? strokeSeconds : ReloadSecondsPerCartridge) + 1e-4); if (RuleLog.Due("MusketRules.CartridgesDue:140", 2d)) RuleLog.Every("MusketRules.CartridgesDue:140", 2d, $"MusketRules.CartridgesDue: returns {cartridgesDue} (line 140)"); return cartridgesDue; }
         }
 
         /// <summary>Reads a stored load ("0".."5"); anything unreadable counts as empty, anything outside 0..Capacity as the nearest valid load.</summary>
@@ -183,7 +183,7 @@ namespace GunPowdered.Features.Musket.Domain
         {
             if (RuleLog.Due("MusketRules.ParseLoaded", 2d)) RuleLog.Every("MusketRules.ParseLoaded", 2d, $"MusketRules.ParseLoaded(stored={RuleLog.Shown(stored)})");
             int v;
-            { var returnedAt148 = int.TryParse(stored, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out v) ? ClampLoaded(v) : 0; if (RuleLog.Due("MusketRules.ParseLoaded:148", 2d)) RuleLog.Every("MusketRules.ParseLoaded:148", 2d, $"MusketRules.ParseLoaded: returns {returnedAt148} (line 148)"); return returnedAt148; }
+            { var parseLoaded = int.TryParse(stored, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out v) ? ClampLoaded(v) : 0; if (RuleLog.Due("MusketRules.ParseLoaded:148", 2d)) RuleLog.Every("MusketRules.ParseLoaded:148", 2d, $"MusketRules.ParseLoaded: returns {parseLoaded} (line 148)"); return parseLoaded; }
         }
 
         /// <summary>The load counter next to the crosshair: "3/5" (user 2026-11-19 12:32).</summary>
@@ -198,7 +198,7 @@ namespace GunPowdered.Features.Musket.Domain
         {
             if (RuleLog.Due("MusketRules.ClampLoaded", 2d)) RuleLog.Every("MusketRules.ClampLoaded", 2d, $"MusketRules.ClampLoaded(loaded={RuleLog.Shown(loaded)})");
             if (loaded < 0) return 0;
-            { var returnedAt163 = loaded > Capacity ? Capacity : loaded; if (RuleLog.Due("MusketRules.ClampLoaded:163", 2d)) RuleLog.Every("MusketRules.ClampLoaded:163", 2d, $"MusketRules.ClampLoaded: returns {returnedAt163} (line 163)"); return returnedAt163; }
+            { var clampLoaded = loaded > Capacity ? Capacity : loaded; if (RuleLog.Due("MusketRules.ClampLoaded:163", 2d)) RuleLog.Every("MusketRules.ClampLoaded:163", 2d, $"MusketRules.ClampLoaded: returns {clampLoaded} (line 163)"); return clampLoaded; }
         }
     }
 }

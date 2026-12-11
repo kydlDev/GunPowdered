@@ -133,7 +133,7 @@ namespace GunPowdered.Testing.TestHooks
         {
             if (RuleLog.Due("AsksvinBackTestHooks.Flat", 2d)) ModLog.Every("AsksvinBackTestHooks.Flat", 2d, "AsksvinBackTestHooks.Flat()");
             v.y = 0f;
-            { var returnedAt136 = v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.forward; if (RuleLog.Due("AsksvinBackTestHooks.Flat:136", 2d)) ModLog.Every("AsksvinBackTestHooks.Flat:136", 2d, $"AsksvinBackTestHooks.Flat: returns {returnedAt136} (line 136)"); return returnedAt136; }
+            { var flat = v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.forward; if (RuleLog.Due("AsksvinBackTestHooks.Flat:136", 2d)) ModLog.Every("AsksvinBackTestHooks.Flat:136", 2d, $"AsksvinBackTestHooks.Flat: returns {flat} (line 136)"); return flat; }
         }
     }
 
