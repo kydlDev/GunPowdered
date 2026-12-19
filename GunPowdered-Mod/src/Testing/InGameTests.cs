@@ -37,9 +37,9 @@ namespace GunPowdered.Testing
         /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
         static string Startup_CoreLoaded()
         {
-            bool loaded = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(KydlCore.Bootstrap.Plugin.ModGuid);
+            bool loaded = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("com.kydldev.KydlCore");
             ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
-            return loaded ? "PASS: " + KydlCore.Bootstrap.Plugin.ModGuid + " is loaded" : "FAIL: " + KydlCore.Bootstrap.Plugin.ModGuid + " is not loaded (this mod requires it)";
+            return loaded ? "PASS: com.kydldev.KydlCore is loaded" : "FAIL: com.kydldev.KydlCore is not loaded (this mod requires it)";
         }
 
         /// The AssetBundle was loaded (embedded in the DLL) and holds the prefabs and icons (D-027 / D-028).

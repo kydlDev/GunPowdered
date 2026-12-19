@@ -24,7 +24,7 @@ namespace GunPowdered.Features.Guano.Infrastructure
         }
 
         // D-036: every location proxy gets the part that decides who fills a cave with guano (always attached; it does nothing until a player asks)
-        static void AttachCaveClaim()
+        static void AttachCaveClaim(object sender, System.EventArgs e)
         {
             KydlCore.Common.KyPrefabs.VanillaPrefabsAvailable -= AttachCaveClaim;
             UnityEngine.GameObject proxy = KyPrefabs.Get("LocationProxy");

@@ -74,7 +74,7 @@ public class ArchitectureRulesTests
         string plugin = File.ReadAllText(Path.Combine(Src, "Bootstrap", "Plugin.cs"));
         string proj = File.ReadAllText(Directory.GetFiles(TestPaths.ModDir, "*.csproj").Single());
         Assert.That(proj, Does.Not.Contain("KydlUseCore"), "the shared code lives in KydlCore.dll; the old build switch is gone");
-        Assert.That(plugin, Does.Contain("[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid"));
+        Assert.That(plugin, Does.Contain("[BepInDependency(\"com.kydldev.KydlCore\""));
         // KydlCore 1.2.0 (MIGRATION_PLAN part 0): network check through KyNetwork (ServerSync in KydlCore), exact versions
         string sync = File.ReadAllText(Path.Combine(Src, "Configuration", "ModSync.cs"));
         Assert.That(plugin, Does.Not.Contain("NetworkCompatibility"), "the network check is ModSync.cs (KyNetwork)");

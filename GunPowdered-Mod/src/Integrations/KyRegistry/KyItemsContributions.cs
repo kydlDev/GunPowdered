@@ -77,7 +77,7 @@ namespace GunPowdered.Integrations.KyRegistry
             { var materialsListed = listed + "/" + wanted; if (RuleLog.IsOn()) ModLog.Verbose($"KyItemsContributions.MaterialsListed: returns {materialsListed} (line 78)"); return materialsListed; }
         }
 
-        static void OnPrefabsRegistered() => ModLog.Verbose("KyItemsContributions: prefabs registered, " + ContributeAll() + " entries listed");
+        static void OnPrefabsRegistered(object sender, System.EventArgs e) => ModLog.Verbose("KyItemsContributions: prefabs registered, " + ContributeAll() + " entries listed");
 
         static int ContributeAll()
         {

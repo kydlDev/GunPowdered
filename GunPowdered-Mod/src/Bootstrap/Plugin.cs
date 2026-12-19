@@ -17,14 +17,14 @@ namespace GunPowdered.Bootstrap
     [BepInPlugin(ModGuid, ModName, ModVersion)]
     // HARD dependency on KydlCore (T-070): BepInEx loads KydlCore first and refuses to load this mod without it (or with an older one).
     // The version here = the KydlCore version in manifest.json (a test checks it). Raise both together when the mod needs a newer KydlCore.
-    [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
+    [BepInDependency("com.kydldev.KydlCore", "1.3.0")]
     // Network check: Configuration\ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave). Reason in docs\Dependencies.md.
     public class Plugin : BaseUnityPlugin
     {
         // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).
         public const string ModGuid = "com.kydldev.GunPowdered";
         public const string ModName = "GunPowdered";
-        public const string ModVersion = "1.0.2";
+        public const string ModVersion = "1.0.3";
         public const string BundleName = "gunpowdered";
 
         internal static Plugin Instance;
@@ -53,6 +53,7 @@ namespace GunPowdered.Bootstrap
             new Harmony(ModGuid).PatchAll(Assembly.GetExecutingAssembly());
             _installer = new ModInstaller(Config);
             bool installed = _installer.Install();          // features + the mod's KY hub page (F6), started per their Enable switches
+        KyConfigText.Register(Config); // after the last Bind: F6 / F1 texts come from English.json (1.3.0)
             Config.SettingChanged += OnSettingChanged;      // a player's config change switches features at once (PROJECT_RULES 17)
             ModLog.Verbose("Plugin: Awake finished (architecture " + Core.Architecture.Tag + ", Harmony patches applied, installer " + (installed ? "ok" : "had failures") + ")");
         }

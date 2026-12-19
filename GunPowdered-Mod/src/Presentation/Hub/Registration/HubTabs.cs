@@ -22,6 +22,7 @@ namespace GunPowdered.Presentation.Hub.Registration
         internal static bool RegisterModPage(ConfigFile config)
         {
             global::KydlCore.Features.Hub.Contracts.KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
+            KyConfigText.RegisterTabs("Settings"); // the tab title is translatable through English.json (1.3.0)
             var settings = global::KydlCore.Features.Hub.Contracts.KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("gunpowdered_tab_settings"), () => global::KydlCore.Features.Hub.Contracts.KyHub.ConfigEntries(config), SettingsOrder);
             ModLog.Verbose("HubTabs: title + settings tab " + (settings != null ? "registered" : "FAILED"));
             return settings != null;

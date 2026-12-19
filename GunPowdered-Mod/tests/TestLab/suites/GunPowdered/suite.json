@@ -4,11 +4,11 @@
   "requireMods": [
     {
       "guid": "com.kydldev.GunPowdered",
-      "minVersion": "1.0.2"
+      "minVersion": "1.0.3"
     },
     {
       "guid": "com.kydldev.KydlCore",
-      "minVersion": "1.2.1"
+      "minVersion": "1.3.0"
     }
   ],
   "configOverrides": [
@@ -151,6 +151,7 @@
     "perf-gc-ab",
     "startup-clean",
     "hub-page",
+    "config-text",
     "feature-toggle",
     "example-command",
     "items-recipes-and-listing",
@@ -277,6 +278,7 @@
     "dynamite-last-no-punch",
     "mobilecannon-lava",
     "mobilecannon-ash",
-    "mobilecannon-fire-spread"
+    "mobilecannon-fire-spread",
+    "f6-shots"
   ]
 }
