@@ -38,7 +38,7 @@ namespace GunPowdered.Integrations.HarmonyPatches
                     ModLog.Decision("deposit tool check", ok ? "pick allowed" : "refused, no pickaxe", Utils.GetPrefabName(__instance.gameObject) + ", held " + (held != null ? held.m_shared.m_name + " (" + held.m_shared.m_skillType + ")" : "nothing"));
                     if (ok) return true;
 
-                    user.Message(MessageHud.MessageType.Center, "You need a pickaxe");
+                    user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_need_pickaxe"));
                     __result = false;
                     { if (RuleLog.Due("RequireTool.Prefix:43", 2d)) ModLog.Every("RequireTool.Prefix:43", 2d, $"RequireTool.Prefix: returns false (line 43)"); return false; }
                 }

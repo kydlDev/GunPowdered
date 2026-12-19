@@ -114,7 +114,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
                 if (p == null || p.IsDead() || !IsValid || _muzzle == null || Vector3.Distance(p.transform.position, _muzzle.position) > UseRange)
                 {
                     _loading = false;
-                    if (p != null) p.Message(MessageHud.MessageType.Center, "Loading stopped");
+                    if (p != null) p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_loading_stopped"));
                     ModLog.Verbose("MobileCannonGun: loading stopped (the player left)");
                     yield break;
                 }
@@ -146,7 +146,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             _nview.GetZDO().Set(KeyBall, ball);
             _nview.GetZDO().Set(KeyFuse, 0L);
             ModLog.Decision("mobile cannon", "loaded", Powder() + " gunpowder + 1 " + ball);
-            p.Message(MessageHud.MessageType.TopLeft, "Mobile Cannon loaded");
+            p.Message(MessageHud.MessageType.TopLeft, Loc.T("gunpowdered_msg_cannon_loaded"));
         }
 
         /// <summary>Lights the fuse with the torch in the player's hand. Expected outcome: null when lit, else the reason (also shown to the player).</summary>

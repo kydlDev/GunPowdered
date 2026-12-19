@@ -79,7 +79,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             if (Towed)
             {
                 _nview.InvokeRPC(RpcUnhitch);
-                p.Message(MessageHud.MessageType.Center, "Unhitched the Mobile Cannon");
+                p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_unhitched"));
                 { if (RuleLog.Due("MobileCannonTow.Use:83", 2d)) ModLog.Every("MobileCannonTow.Use:83", 2d, $"MobileCannonTow.Use: returns true (line 83)"); return true; }
             }
             AsksvinHarness near = Nearest();
@@ -91,7 +91,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
                 return false;
             }
             _nview.InvokeRPC(RpcHitch, near.View.GetZDO().m_uid);
-            p.Message(MessageHud.MessageType.Center, "Hitched the Mobile Cannon to " + near.Animal.GetHoverName());
+            p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_hitched", near.Animal.GetHoverName()));
             { if (RuleLog.Due("MobileCannonTow.Use:95", 2d)) ModLog.Every("MobileCannonTow.Use:95", 2d, $"MobileCannonTow.Use: returns true (line 95)"); return true; }
         }
 

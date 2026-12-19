@@ -111,7 +111,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             if (MobileCannonPullRules.LetsGo(p.GetStamina()))
             {
                 _vagon.Interact(p, false, false);        // a second use lets go (the cart detaches in its Update)
-                p.Message(MessageHud.MessageType.Center, "Too tired to move the cannon");
+                p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_too_tired"));
                 ModLog.Decision("mobile cannon pull", "let go", "no stamina left");
             }
         }

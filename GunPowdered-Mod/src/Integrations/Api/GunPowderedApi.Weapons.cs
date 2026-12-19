@@ -57,7 +57,10 @@ namespace GunPowdered
                 foreach (Delegate d in listeners.GetInvocationList())
                 {
                     try { ((Action<MusketShot>)d)(shot); }
-                    catch (Exception e) { ModLog.Warn("GunPowderedApi.Musket.ShotFired: a listener failed (" + d.Method.DeclaringType + "." + d.Method.Name + "): " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace); }      // foreign code: another mod's listener ran here - its exception types are not ours to know, so the catch-all is the only catch
+                    catch (Exception e)   // foreign code: another mod's listener ran here - its exception types are not ours to know, so the catch-all is the only catch
+                    {
+                        ModLog.Warn("GunPowderedApi.Musket.ShotFired: a listener failed (" + d.Method.DeclaringType + "." + d.Method.Name + "): " + e.GetType().FullName + ": " + e.Message + "\n" + e.StackTrace);
+                    }
                 }
             }
         }

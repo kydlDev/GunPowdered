@@ -1,3 +1,5 @@
+// ReturnNameRulesTests.cs - a variable that holds a returned value is named after what it holds, never returnedAt<n>.
+
 using System;
 using System.Collections.Generic;
 using System.IO;

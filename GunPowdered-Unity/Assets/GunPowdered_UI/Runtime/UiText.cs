@@ -17,6 +17,22 @@ namespace GunPowdered.Ui
             { "gunpowdered_tab_example_section", "Example" },
             { "gunpowdered_tab_example_note", "This is the starting tab of the mod in the KY hub (F6). Replace its content in ExampleTabView." },
             { "gunpowdered_tab_example_slider", "Example value" },
+            { "gunpowdered_msg_aim_hint", "Aim with the camera - attack with a torch in hand lights the fuse" },
+            { "gunpowdered_msg_loading_stopped", "Loading stopped" },
+            { "gunpowdered_msg_cannon_loaded", "Mobile Cannon loaded" },
+            { "gunpowdered_msg_too_tired", "Too tired to move the cannon" },
+            { "gunpowdered_name_mobile_cannon", "Mobile Cannon" },
+            { "gunpowdered_msg_unhitched", "Unhitched the Mobile Cannon" },
+            { "gunpowdered_msg_hitched", "Hitched the Mobile Cannon to {0}" },
+            { "gunpowdered_msg_water_off", "Water is switched off" },
+            { "gunpowdered_msg_face_water", "Face open water to fill the bucket" },
+            { "gunpowdered_msg_inventory_full", "Your inventory is full" },
+            { "gunpowdered_msg_took_water", "Took {0} Water" },
+            { "gunpowdered_msg_asksvin_only", "Only an Asksvin can wear the harness" },
+            { "gunpowdered_msg_hitched_asksvin", "The cannon is hitched to an Asksvin: unhitch it at the tow ring" },
+            { "gunpowdered_msg_need_pickaxe", "You need a pickaxe" },
+            { "gunpowdered_msg_batch_added", "Added {0} {1}, {2} {3} and {4} {5}" },
+            { "gunpowdered_msg_collected", "Collected {0} {1}" },
         };
 
 

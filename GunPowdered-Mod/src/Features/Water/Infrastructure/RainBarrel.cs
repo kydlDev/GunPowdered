@@ -94,7 +94,7 @@ namespace GunPowdered.Features.Water.Infrastructure
             if (RuleLog.Due("RainBarrel.Interact", 2d)) ModLog.Every("RainBarrel.Interact", 2d, $"RainBarrel.Interact(user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)})");
             if (hold || user == null || !_nview.IsValid()) return false;
             int fits = FreeRoom(user.GetInventory());
-            if (fits <= 0) { user.Message(MessageHud.MessageType.Center, "Your inventory is full"); { if (RuleLog.Due("RainBarrel.Interact:97", 2d)) ModLog.Every("RainBarrel.Interact:97", 2d, $"RainBarrel.Interact: returns true because fits <= 0 (line 97)"); return true; } }
+            if (fits <= 0) { user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_inventory_full")); { if (RuleLog.Due("RainBarrel.Interact:97", 2d)) ModLog.Every("RainBarrel.Interact:97", 2d, $"RainBarrel.Interact: returns true because fits <= 0 (line 97)"); return true; } }
             _nview.InvokeRPC(RpcTake, fits);
             { if (RuleLog.Due("RainBarrel.Interact:99", 2d)) ModLog.Every("RainBarrel.Interact:99", 2d, $"RainBarrel.Interact: returns true (line 99)"); return true; }
         }
@@ -120,7 +120,7 @@ namespace GunPowdered.Features.Water.Infrastructure
             GameObject water = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.Water) : null;
             if (p == null || water == null || amount <= 0) { if (RuleLog.IsOn()) ModLog.Verbose($"RainBarrel.OnTaken: returns because p == null || water == null || amount <= 0 (line 121)"); return; }
             for (int left = amount; left > 0; left -= ItemCatalog.Water.Stack) p.GetInventory().AddItem(water, Mathf.Min(left, ItemCatalog.Water.Stack));
-            p.Message(MessageHud.MessageType.TopLeft, "Took " + amount + " Water");
+            p.Message(MessageHud.MessageType.TopLeft, Loc.T("gunpowdered_msg_took_water", amount.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         }
 
         static int FreeRoom(Inventory inv)

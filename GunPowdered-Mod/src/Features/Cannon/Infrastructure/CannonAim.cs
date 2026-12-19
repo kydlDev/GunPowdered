@@ -47,7 +47,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
             _startFrame = Time.frameCount;
             _locked = false;
             mount.GetComponent<ZNetView>().ClaimOwnership();
-            p.Message(MessageHud.MessageType.Center, "Aim with the camera - attack with a torch in hand lights the fuse");
+            p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_aim_hint"));
             ModLog.Verbose("CannonAim: aiming started at " + mount.transform.position.ToString("0.0"));
             return true;
         }

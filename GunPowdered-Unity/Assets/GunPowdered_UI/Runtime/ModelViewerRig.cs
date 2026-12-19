@@ -98,7 +98,10 @@ namespace GunPowdered.Ui
             GameObject model = null;
             Log("ModelViewerRig: making the model '" + modelId + "'");
             try { model = _makeModel != null ? _makeModel(modelId) : null; }
-            catch (Exception e) { Log("ModelViewerRig: making the model '" + modelId + "' failed: " + e.GetType().Name + ": " + e.Message); }
+            catch (Exception e)
+            {
+                Log("ModelViewerRig: making the model '" + modelId + "' failed: " + e.GetType().FullName + ": " + e.Message);
+            }
             if (model == null) { Log("ModelViewerRig: no model for '" + modelId + "' (model maker gave null)"); return false; }
 
             _model = model;

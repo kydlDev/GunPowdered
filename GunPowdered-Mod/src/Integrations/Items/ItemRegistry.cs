@@ -127,7 +127,10 @@ namespace GunPowdered.Integrations.Items
                     // items first (the guano deposit points at the Bat Guano item), then pieces, then deposits
                     foreach (var s in pair.Value.Specs) if (s.Kind == ItemKind.Material || s.Kind == ItemKind.Tool || s.Kind == ItemKind.Weapon) CreateItem(s, pair.Value);
                 }
-                catch (Exception e) { ModLog.Warn("ItemRegistry: creating the items of " + pair.Key + " failed (" + e.GetType().Name + "): " + e.Message + "\n" + e.StackTrace); }      // foreign code: another mod's listener ran here - its exception types are not ours to know, so the catch-all is the only catch
+                catch (Exception e)   // foreign code: another mod's listener ran here - its exception types are not ours to know, so the catch-all is the only catch
+                {
+                    ModLog.Warn("ItemRegistry: creating the items of " + pair.Key + " failed (" + e.GetType().FullName + "): " + e.Message + "\n" + e.StackTrace);
+                }
             }
             foreach (var pair in Sets)
             {
@@ -137,7 +140,10 @@ namespace GunPowdered.Integrations.Items
                     foreach (var s in pair.Value.Specs) if (s.Kind == ItemKind.Deposit) CreateDeposit(s);
                     pair.Value.Created = true;
                 }
-                catch (Exception e) { ModLog.Warn("ItemRegistry: creating the pieces of " + pair.Key + " failed (" + e.GetType().Name + "): " + e.Message + "\n" + e.StackTrace); }      // foreign code: another mod's listener ran here - its exception types are not ours to know, so the catch-all is the only catch
+                catch (Exception e)   // foreign code: another mod's listener ran here - its exception types are not ours to know, so the catch-all is the only catch
+                {
+                    ModLog.Warn("ItemRegistry: creating the pieces of " + pair.Key + " failed (" + e.GetType().FullName + "): " + e.Message + "\n" + e.StackTrace);
+                }
             }
             foreach (var pair in Sets) SetEnabled(pair.Key, IsOn(pair.Key));
             KyItemsContributions.Start();          // the item viewer lists every item and piece of the mod

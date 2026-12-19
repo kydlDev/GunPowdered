@@ -36,7 +36,7 @@ namespace GunPowdered.Integrations.HarmonyPatches
                 ZNetView nview = __instance.GetComponent<ZNetView>();
                 if (h == null || nview == null || !nview.IsValid())
                 {
-                    user.Message(MessageHud.MessageType.Center, "Only an Asksvin can wear the harness");
+                    user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_asksvin_only"));
                     { if (RuleLog.Due("AsksvinHarnessUsePatch.Prefix:40", 2d)) ModLog.Every("AsksvinHarnessUsePatch.Prefix:40", 2d, $"AsksvinHarnessUsePatch.Prefix: returns false (line 40)"); return false; }
                 }
                 string why = AsksvinTowRules.WhyNotHarness(__instance.IsTamed(), nview.GetZDO().GetBool(ZDOVars.s_haveSaddleHash), h.Harnessed);
@@ -93,7 +93,7 @@ namespace GunPowdered.Integrations.HarmonyPatches
             if (RuleLog.Due("MobileCannonTowedGrabPatch.Prefix", 2d)) ModLog.Every("MobileCannonTowedGrabPatch.Prefix", 2d, $"MobileCannonTowedGrabPatch.Prefix(__instance={RuleLog.Shown(__instance)}, character={RuleLog.Shown(character)}, __result={RuleLog.Shown(__result)})");
             MobileCannonTow tow = __instance != null ? __instance.GetComponent<MobileCannonTow>() : null;
             if (tow == null || !tow.Towed) { if (RuleLog.Due("MobileCannonTowedGrabPatch.Prefix:94", 2d)) ModLog.Every("MobileCannonTowedGrabPatch.Prefix:94", 2d, $"MobileCannonTowedGrabPatch.Prefix: returns true because tow == null || !tow.Towed (line 94)"); return true; }
-            if (character != null) character.Message(MessageHud.MessageType.Center, "The cannon is hitched to an Asksvin: unhitch it at the tow ring");
+            if (character != null) character.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_hitched_asksvin"));
             __result = false;
             { if (RuleLog.Due("MobileCannonTowedGrabPatch.Prefix:97", 2d)) ModLog.Every("MobileCannonTowedGrabPatch.Prefix:97", 2d, $"MobileCannonTowedGrabPatch.Prefix: returns false (line 97)"); return false; }
         }

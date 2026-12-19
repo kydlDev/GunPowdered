@@ -26,7 +26,10 @@ namespace GunPowdered.Ui
 
             IModelScene scene = null;
             try { scene = makeScene != null ? makeScene() : null; }
-            catch (Exception e) { UiLog.Error("ModelViewportView: making the 3D scene failed: " + e.GetType().Name + ": " + e.Message); }
+            catch (Exception e)
+            {
+                UiLog.Error("ModelViewportView: making the 3D scene failed: " + e.GetType().FullName + ": " + e.Message);
+            }
             if (scene == null)
             {
                 frame.style.justifyContent = Justify.Center; frame.style.alignItems = Align.Center;

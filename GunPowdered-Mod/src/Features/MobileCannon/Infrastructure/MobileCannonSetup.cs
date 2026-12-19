@@ -48,7 +48,7 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure
             }
             AddTrailFoot(piece);
             MakeFireProof(piece);
-            vagon.m_name = "Mobile Cannon";
+            vagon.m_name = Loc.Token("gunpowdered_name_mobile_cannon");
             if (piece.GetComponent<MobileCannonWheels>() == null) piece.AddComponent<MobileCannonWheels>();
             if (piece.GetComponent<MobileCannonPull>() == null) piece.AddComponent<MobileCannonPull>();
             if (piece.GetComponent<MobileCannonAim>() == null) piece.AddComponent<MobileCannonAim>();

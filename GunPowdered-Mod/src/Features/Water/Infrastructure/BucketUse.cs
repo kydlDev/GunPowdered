@@ -35,12 +35,12 @@ namespace GunPowdered.Features.Water.Infrastructure
             string prefab = PrefabOf(held);
             bool isEmpty = prefab == GunPowderedPrefabs.Bucket, isFull = prefab == GunPowderedPrefabs.BucketFull;
             if (!isEmpty && !isFull) { if (RuleLog.Due("BucketUse.Use:37", 2d)) ModLog.Every("BucketUse.Use:37", 2d, $"BucketUse.Use: returns false because !isEmpty && !isFull (line 37)"); return false; }
-            if (!ModSettings.FeatureOn(ModSettings.EnableWater)) { player.Message(MessageHud.MessageType.Center, "Water is switched off"); { if (RuleLog.Due("BucketUse.Use:38", 2d)) ModLog.Every("BucketUse.Use:38", 2d, $"BucketUse.Use: returns true because !ModSettings.FeatureOn(ModSettings.EnableWater) (line 38)"); return true; } }
+            if (!ModSettings.FeatureOn(ModSettings.EnableWater)) { player.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_water_off")); { if (RuleLog.Due("BucketUse.Use:38", 2d)) ModLog.Every("BucketUse.Use:38", 2d, $"BucketUse.Use: returns true because !ModSettings.FeatureOn(ModSettings.EnableWater) (line 38)"); return true; } }
             if (_busy) { if (RuleLog.Due("BucketUse.Use:39", 2d)) ModLog.Every("BucketUse.Use:39", 2d, $"BucketUse.Use: returns true because _busy (line 39)"); return true; }
 
             if (isFull) Plugin.Instance.StartCoroutine(PourRoutine(player, held));
             else if (WaterAhead(player)) Plugin.Instance.StartCoroutine(FillThenPour(player, held));
-            else player.Message(MessageHud.MessageType.Center, "Face open water to fill the bucket");
+            else player.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_face_water"));
             { if (RuleLog.Due("BucketUse.Use:44", 2d)) ModLog.Every("BucketUse.Use:44", 2d, $"BucketUse.Use: returns true (line 44)"); return true; }
         }
 
@@ -97,12 +97,12 @@ namespace GunPowdered.Features.Water.Infrastructure
                 int amount = ModSettings.WaterPerBucket.Value;
                 if (water == null || !p.GetInventory().CanAddItem(water, amount))
                 {
-                    p.Message(MessageHud.MessageType.Center, "Your inventory is full");
+                    p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_inventory_full"));
                     { if (RuleLog.Due("BucketUse.Pour:101", 2d)) ModLog.Every("BucketUse.Pour:101", 2d, $"BucketUse.Pour: returns (line 101)"); return; }
                 }
                 p.GetInventory().AddItem(water, amount);
                 bool emptied = Turn(p, item, GunPowderedPrefabs.Bucket);
-                p.Message(MessageHud.MessageType.TopLeft, "Took " + amount + " Water");
+                p.Message(MessageHud.MessageType.TopLeft, Loc.T("gunpowdered_msg_took_water", amount.ToString(System.Globalization.CultureInfo.InvariantCulture)));
                 ModLog.State("bucket", "full", emptied ? "empty" : "empty failed", amount + " Water added to the inventory");
             }
             catch (System.NullReferenceException e)

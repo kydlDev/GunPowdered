@@ -87,7 +87,7 @@ namespace GunPowdered.Integrations.Valheim
             int third = SendItems(user, 2, take.Third);
             int sent = first + second + third;
             ModLog.Decision(c.Label + " fill", $"{first} {c.Spec.FirstName} + {second} {c.Spec.SecondName} + {third} {c.Spec.ThirdName} sent", $"step {step}, station held {BatchStationRules.Text(held)}, player had {BatchStationRules.Text(player)}");
-            if (sent > 0) user.Message(MessageHud.MessageType.Center, $"Added {first} {c.Spec.FirstName}, {second} {c.Spec.SecondName} and {third} {c.Spec.ThirdName}");
+            if (sent > 0) user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_batch_added", first.ToString(System.Globalization.CultureInfo.InvariantCulture), c.Spec.FirstName, second.ToString(System.Globalization.CultureInfo.InvariantCulture), c.Spec.SecondName, third.ToString(System.Globalization.CultureInfo.InvariantCulture), c.Spec.ThirdName));
             if (RuleLog.IsOn()) ModLog.Verbose($"BatchStation.Fill({c.Label}): returns {sent}");
             return sent;
         }
@@ -137,7 +137,7 @@ namespace GunPowdered.Integrations.Valheim
             GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(c.OutputPrefab) : null;
             int amount = Ready;
             if (prefab == null || amount < 1) { if (RuleLog.Due("BatchStation.Collect:none", 2d)) ModLog.Every("BatchStation.Collect:none", 2d, $"BatchStation.Collect({c.Label}): nothing waiting (pile {amount}) - returns 0"); return 0; }
-            if (!user.GetInventory().CanAddItem(prefab, amount)) { user.Message(MessageHud.MessageType.Center, "Your inventory is full"); ModLog.Decision(c.Label + " collect", "not asked", $"inventory has no room for {amount} {c.OutputName}"); return 0; }
+            if (!user.GetInventory().CanAddItem(prefab, amount)) { user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_inventory_full")); ModLog.Decision(c.Label + " collect", "not asked", $"inventory has no room for {amount} {c.OutputName}"); return 0; }
             _nview.InvokeRPC(c.RpcCollect);
             ModLog.Decision(c.Label + " collect", "asked the owner", $"{amount} {c.OutputName} waiting");
             return amount;
@@ -184,7 +184,7 @@ namespace GunPowdered.Integrations.Valheim
             GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(c.OutputPrefab) : null;
             if (p == null || prefab == null || amount <= 0) { if (RuleLog.IsOn()) ModLog.Verbose($"BatchStation.OnCollected({c.Label}, {amount}): no player, prefab or amount - returns"); return; }
             p.GetInventory().AddItem(prefab, amount);
-            p.Message(MessageHud.MessageType.TopLeft, "Collected " + amount + " " + c.OutputName);
+            p.Message(MessageHud.MessageType.TopLeft, Loc.T("gunpowdered_msg_collected", amount.ToString(System.Globalization.CultureInfo.InvariantCulture), c.OutputName));
             if (RuleLog.IsOn()) ModLog.Verbose($"BatchStation.OnCollected({c.Label}): {amount} {c.OutputName} added");
         }
     }

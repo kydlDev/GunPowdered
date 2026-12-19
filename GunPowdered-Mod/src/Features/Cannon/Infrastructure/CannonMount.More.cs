@@ -44,7 +44,7 @@ namespace GunPowdered.Features.Cannon.Infrastructure
                 if (p == null || p.IsDead() || !IsValid || Vector3.Distance(p.transform.position, transform.position) > UseRange)
                 {
                     _loading = false;
-                    if (p != null) p.Message(MessageHud.MessageType.Center, "Loading stopped");
+                    if (p != null) p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_loading_stopped"));
                     ModLog.Verbose("CannonMount: loading stopped (the player left)");
                     yield break;
                 }
