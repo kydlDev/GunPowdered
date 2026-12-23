@@ -78,22 +78,25 @@ internal static partial class PackTestHooks
             return -1;
         }
 
-        int n = 0;
-        foreach (object a in areas)
-        {
-            object h = a != null ? AccessTools.Field(a.GetType(), "m_health")?.GetValue(a) : null;
-            if (h is float f && f > 0f)
-            {
-                n++;
-            }
-        }
-
-        int partsResult = n;
+        int partsResult = areas.Cast<object>().Count(IsWhole);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"Target.Parts: returns {partsResult} (line 213)");
         }
 
         return partsResult;
+    }
+
+    private static bool IsWhole(object area)
+    {
+        object health = area != null ? AccessTools.Field(area.GetType(), "m_health")?.GetValue(area) : null;
+        bool whole = health is float left && left > 0f;
+        if (RuleLog.Due("PackTestHooks.IsWhole", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("PackTestHooks.IsWhole", RuleLog.StatusSeconds,
+                $"PackTestHooks.IsWhole: health {RuleLog.Shown(health)}, returns {whole}");
+        }
+
+        return whole;
     }
 }

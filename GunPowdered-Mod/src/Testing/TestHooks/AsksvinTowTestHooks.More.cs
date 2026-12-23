@@ -126,20 +126,13 @@ internal static partial class AsksvinTowTestHooks
 
         Vector3 away = Vector3.ProjectOnPlane(Animal.transform.position - cannon.transform.position, Vector3.up)
             .normalized;
-        bool run = how == "run",
-            walk = how == "walk"; // walk: D-144 tests line the cannon up behind the Asksvin before backing
+        bool run = how == "run"; // walk: D-144 tests line the cannon up behind the Asksvin before backing
         if (run)
         {
-            CannonStart = cannon.transform.position;
+            StartRun(cannon);
         }
 
-        AsksvinSpeedProbe probe = Animal.GetComponent<AsksvinSpeedProbe>();
-        if (probe != null && run)
-        {
-            probe.Top = 0f;
-        }
-
-        sadle.ApplyControlls(run || walk ? Vector3.forward : Vector3.back, away, run, false, false);
+        sadle.ApplyControlls(RideDirection(how), away, run, false, false);
         string ride = how + " sent, riding " + p.IsRiding();
         if (RuleLog.IsOn())
         {
@@ -147,6 +140,20 @@ internal static partial class AsksvinTowTestHooks
         }
 
         return ride;
+    }
+
+    private static Vector3 RideDirection(string how) => how == "run" || how == "walk" ? Vector3.forward : Vector3.back;
+
+    private static void StartRun(GameObject cannon)
+    {
+        CannonStart = cannon.transform.position;
+        AsksvinSpeedProbe probe = TestFind.On<AsksvinSpeedProbe>(Animal);
+        if (probe != null)
+        {
+            probe.Top = 0f;
+        }
+
+        ModLog.Verbose($"AsksvinTowTestHooks.StartRun: from {RuleLog.Shown(CannonStart)}, probe {probe != null}");
     }
 
     /// <summary>Gets the local player off the Asksvin. Returns "riding False".</summary>
@@ -185,7 +192,7 @@ internal static partial class AsksvinTowTestHooks
     [TestHook("GunPowdered.asksvinTopSpeed")]
     private static string TopSpeed()
     {
-        AsksvinSpeedProbe probe = Animal != null ? Animal.GetComponent<AsksvinSpeedProbe>() : null;
+        AsksvinSpeedProbe probe = TestFind.On<AsksvinSpeedProbe>(Animal);
         string s = probe == null ? "no asksvin" : "asksvin top " + probe.Top.ToString("0.0") + " m/s";
         ModLog.Info("AsksvinTowTestHooks: " + s);
         return s;
@@ -248,8 +255,8 @@ internal static partial class AsksvinTowTestHooks
     private static string Owners()
     {
         GameObject cannon = MobileCannonTestHooks.Cannon;
-        ZNetView cv = cannon != null ? cannon.GetComponent<ZNetView>() : null;
-        ZNetView av = Animal != null ? Animal.GetComponent<ZNetView>() : null;
+        ZNetView cv = TestFind.On<ZNetView>(cannon);
+        ZNetView av = TestFind.On<ZNetView>(Animal);
         long me = ZDOMan.GetSessionID();
         long c = cv != null && cv.IsValid() ? cv.GetZDO().GetOwner() : 0L;
         long a = av != null && av.IsValid() ? av.GetZDO().GetOwner() : 0L;
@@ -267,7 +274,7 @@ internal static partial class AsksvinTowTestHooks
             }
         }
 
-        AsksvinHarness h = Animal != null ? Animal.GetComponent<AsksvinHarness>() : null;
+        AsksvinHarness h = TestFind.On<AsksvinHarness>(Animal);
         if (h != null)
         {
             s += "; " + h.SkinReport();
@@ -279,52 +286,33 @@ internal static partial class AsksvinTowTestHooks
 
     private static string Who(long owner, long me)
     {
-        if (RuleLog.IsOn())
+        string who = owner == me ? "mine" : PeerName(owner);
+        who = owner == 0L ? "none" : who;
+        if (RuleLog.Due("AsksvinTowTestHooks.Who", RuleLog.StatusSeconds))
         {
-            ModLog.Verbose($"AsksvinTowTestHooks.Who(owner={owner}, me={me})");
+            ModLog.Every("AsksvinTowTestHooks.Who", RuleLog.StatusSeconds,
+                $"AsksvinTowTestHooks.Who: owner {owner}, me {me}, returns {who}");
         }
 
-        if (owner == 0L)
+        return who;
+    }
+
+    private static string PeerName(long owner)
+    {
+        ZNetPeer peer = ZNet.instance != null ? ZNet.instance.GetPeers().Find(p => p.m_uid == owner) : null;
+        string name = peer != null ? peer.m_playerName + "'s" : "other";
+        if (name.Contains("Player2") || name.Contains("Bjornita"))
         {
-            return "none";
+            name = "Bjornita's";
         }
 
-        if (owner == me)
+        if (RuleLog.Due("AsksvinTowTestHooks.PeerName", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("AsksvinTowTestHooks.Who: returns \"mine\" because owner == me (line 353)");
-            }
-
-            return "mine";
+            ModLog.Every("AsksvinTowTestHooks.PeerName", RuleLog.StatusSeconds,
+                $"AsksvinTowTestHooks.PeerName: owner {owner}, returns {name}");
         }
 
-        if (ZNet.instance != null)
-        {
-            foreach (ZNetPeer peer in ZNet.instance.GetPeers())
-            {
-                if (peer.m_uid == owner)
-                {
-                    string who = peer.m_playerName.Contains("Player2") || peer.m_playerName.Contains("Bjornita")
-                        ? "Bjornita's"
-                        : peer.m_playerName + "'s";
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"AsksvinTowTestHooks.Who: returns {who} because peer.m_uid == owner (line 356)");
-                    }
-
-                    return who;
-                }
-            }
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose("AsksvinTowTestHooks.Who: returns \"other\" (line 357)");
-        }
-
-        return "other";
+        return name;
     }
 
     /// <summary>
@@ -335,7 +323,7 @@ internal static partial class AsksvinTowTestHooks
     private static string FollowTo(double x, double z)
     {
         Player p = Player.m_localPlayer;
-        MonsterAI ai = Animal != null ? Animal.GetComponent<MonsterAI>() : null;
+        MonsterAI ai = TestFind.On<MonsterAI>(Animal);
         if (p == null || ai == null)
         {
             if (RuleLog.IsOn())
@@ -429,7 +417,7 @@ internal static partial class AsksvinTowTestHooks
             ModLog.Verbose("AsksvinTowTestHooks.Tame()");
         }
 
-        Character c = Animal != null ? Animal.GetComponent<Character>() : null;
+        Character c = TestFind.On<Character>(Animal);
         if (c == null)
         {
             if (RuleLog.IsOn())

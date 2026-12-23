@@ -212,27 +212,13 @@ internal static class MusketSetup
         }
 
         Transform parent = flight != null && flight.m_visual != null ? flight.m_visual.transform : clone.transform;
-        foreach (Renderer r in parent.GetComponentsInChildren<Renderer>(true))
-        {
-            if (!(r is ParticleSystemRenderer))
-            {
-                r.enabled = false;
-            }
-        }
+        HideOwnLook(parent);
 
         GameObject copy = Object.Instantiate(model.gameObject, parent);
         copy.name = "gp_model";
         copy.transform.localPosition = Vector3.zero;
         copy.transform.localRotation = Quaternion.identity;
-        foreach (Collider c in copy.GetComponentsInChildren<Collider>(true))
-        {
-            Object.DestroyImmediate(c);
-        }
-
-        foreach (Rigidbody rb in copy.GetComponentsInChildren<Rigidbody>(true))
-        {
-            Object.DestroyImmediate(rb);
-        }
+        StripPhysics(copy);
 
         foreach (Renderer r in copy.GetComponentsInChildren<Renderer>(true))
         {
@@ -246,6 +232,32 @@ internal static class MusketSetup
         }
 
         return true;
+    }
+
+    private static void HideOwnLook(Transform parent)
+    {
+        foreach (Renderer r in parent.GetComponentsInChildren<Renderer>(true))
+        {
+            if (!(r is ParticleSystemRenderer))
+            {
+                r.enabled = false;
+            }
+        }
+        ModLog.Verbose($"MusketSetup.HideOwnLook: renderers under {parent.name} are off");
+    }
+
+    private static void StripPhysics(GameObject copy)
+    {
+        foreach (Collider c in copy.GetComponentsInChildren<Collider>(true))
+        {
+            Object.DestroyImmediate(c);
+        }
+
+        foreach (Rigidbody rb in copy.GetComponentsInChildren<Rigidbody>(true))
+        {
+            Object.DestroyImmediate(rb);
+        }
+        ModLog.Verbose($"MusketSetup.StripPhysics: {copy.name} has no collider or body any more");
     }
 
     /// <summary>

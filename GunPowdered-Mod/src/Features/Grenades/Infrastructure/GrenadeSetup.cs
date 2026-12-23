@@ -320,9 +320,7 @@ internal static class GrenadeSetup
                        " fire " + blast.m_damage.m_fire + " pickaxe " + blast.m_damage.m_pickaxe + " tier " +
                        blast.m_toolTier + ", hole " + hole + ", recoil " + attack.m_recoilPushback
                        + (TestFlightDrag > 0f ? ", TEST flight drag " + TestFlightDrag : ""));
-        bool approximately = Mathf.Approximately(attack.m_projectileVel, speed) &&
-                             Mathf.Approximately(blast.m_radius, ModSettings.GrenadeRadius.Value) &&
-                             blast.m_hitProps;
+        bool approximately = IsApplied(attack, speed, blast);
         if (RuleLog.Due("GrenadeSetup.Apply:182", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeSetup.Apply:182", RuleLog.StatusSeconds,
@@ -331,6 +329,10 @@ internal static class GrenadeSetup
 
         return approximately;
     }
+
+    private static bool IsApplied(Attack attack, float speed, Aoe blast) =>
+        Mathf.Approximately(attack.m_projectileVel, speed) &&
+        Mathf.Approximately(blast.m_radius, ModSettings.GrenadeRadius.Value) && blast.m_hitProps;
 
     private static GameObject CloneFirst(string id, string[] bases)
     {

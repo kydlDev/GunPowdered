@@ -36,10 +36,8 @@ internal static partial class MobileCannonTestHooks
             ModLog.Every("MobileCannonTestHooks.Info", RuleLog.StatusSeconds, "MobileCannonTestHooks.Info()");
         }
 
-        GameObject prefab = ZNetScene.instance != null
-            ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.MobileCannon)
-            : null;
-        Vagon vagon = prefab != null ? prefab.GetComponent<Vagon>() : null;
+        GameObject prefab = TestFind.Prefab(GunPowderedPrefabs.MobileCannon);
+        Vagon vagon = TestFind.On<Vagon>(prefab);
         if (vagon == null)
         {
             const string info = "no cart in " + GunPowderedPrefabs.MobileCannon;
@@ -82,9 +80,7 @@ internal static partial class MobileCannonTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        GameObject prefab = ZNetScene.instance != null
-            ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.MobileCannon)
-            : null;
+        GameObject prefab = TestFind.Prefab(GunPowderedPrefabs.MobileCannon);
         if (p == null || prefab == null)
         {
             if (RuleLog.Due("MobileCannonTestHooks.Place:43", RuleLog.StatusSeconds))
@@ -126,8 +122,8 @@ internal static partial class MobileCannonTestHooks
             ModLog.Verbose($"MobileCannonTestHooks.TrackCannon(cannon={cannon})");
         }
 
-        WearNTear wear = cannon != null ? cannon.GetComponent<WearNTear>() : null;
-        Rigidbody body = cannon != null ? cannon.GetComponent<Rigidbody>() : null;
+        WearNTear wear = TestFind.On<WearNTear>(cannon);
+        Rigidbody body = TestFind.On<Rigidbody>(cannon);
         if (wear == null)
         {
             ModLog.Warn(
@@ -156,7 +152,7 @@ internal static partial class MobileCannonTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        Vagon vagon = Cannon != null ? Cannon.GetComponent<Vagon>() : null;
+        Vagon vagon = TestFind.On<Vagon>(Cannon);
         if (p == null || vagon == null)
         {
             if (RuleLog.IsOn())
@@ -225,7 +221,7 @@ internal static partial class MobileCannonTestHooks
             ModLog.Every("MobileCannonTestHooks.Attached", RuleLog.StatusSeconds, "MobileCannonTestHooks.Attached()");
         }
 
-        Vagon vagon = Cannon != null ? Cannon.GetComponent<Vagon>() : null;
+        Vagon vagon = TestFind.On<Vagon>(Cannon);
         bool attachedResult =
             vagon != null && Player.m_localPlayer != null && vagon.IsAttached(Player.m_localPlayer);
         if (RuleLog.Due("MobileCannonTestHooks.Attached:111", RuleLog.StatusSeconds))
@@ -363,7 +359,7 @@ internal static partial class MobileCannonTestHooks
     private static string PullStats()
     {
         Player p = Player.m_localPlayer;
-        MobileCannonPull pull = Cannon != null ? Cannon.GetComponent<MobileCannonPull>() : null;
+        MobileCannonPull pull = TestFind.On<MobileCannonPull>(Cannon);
         if (p == null || pull == null)
         {
             if (RuleLog.IsOn())
@@ -398,7 +394,7 @@ internal static partial class MobileCannonTestHooks
             ModLog.Verbose($"MobileCannonTestHooks.Crank(notches={notches})");
         }
 
-        MobileCannonAim aim = Cannon != null ? Cannon.GetComponent<MobileCannonAim>() : null;
+        MobileCannonAim aim = TestFind.On<MobileCannonAim>(Cannon);
         if (aim == null)
         {
             if (RuleLog.IsOn())

@@ -24,7 +24,7 @@ internal static class DynamitePlaceTestHooks
     {
         ModLog.Verbose($"DynamitePlaceTestHooks.WallAhead(prefab={prefab}, metres={metres})");
         Player p = Player.m_localPlayer;
-        GameObject piece = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
+        GameObject piece = TestFind.Prefab(prefab);
         if (p == null || piece == null)
         {
             ModLog.Verbose("DynamitePlaceTestHooks.WallAhead: no player or no " + prefab + " - returns why");

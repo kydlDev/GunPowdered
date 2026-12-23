@@ -7,7 +7,7 @@ using UnityEngine;
 namespace GunPowdered.Features.MobileCannon.Infrastructure;
 
 /// <summary>Roll and pitch (deg) of a body in one physics step, with their rates (rad/s).</summary>
-internal readonly struct Tilt
+internal readonly record struct Tilt
 {
     internal Tilt(Transform body, Vector3 ground, Vector3 spin)
     {

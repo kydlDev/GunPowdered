@@ -34,17 +34,7 @@ internal sealed partial class MusketRig
             return;
         }
 
-        if (_rUpper == null)
-        {
-            _rUpper = _animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
-            _rLower = _animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
-            _rHand = _animator.GetBoneTransform(HumanBodyBones.RightHand);
-            _rMid = _animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
-            _rThumb = _animator.GetBoneTransform(HumanBodyBones.RightThumbProximal);
-        }
-
-        bool arm = _rUpper != null && _rLower != null && _rHand != null;
-        if (!arm || _rMid == null || _rThumb == null)
+        if (!FindSideArmBones())
         {
             if (RuleLog.Due("MusketRig.SideArm:bones", RuleLog.StatusSeconds))
             {
@@ -81,6 +71,28 @@ internal sealed partial class MusketRig
                 "MusketRig.SideArm: weight " + weight.ToString("0.00") + ", palm miss " +
                 ((_rMid.position + _rHand.position) * Half - palm).magnitude.ToString("0.000") + " m");
         }
+    }
+
+    private bool FindSideArmBones()
+    {
+        if (_rUpper == null)
+        {
+            _rUpper = _animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            _rLower = _animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            _rHand = _animator.GetBoneTransform(HumanBodyBones.RightHand);
+            _rMid = _animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+            _rThumb = _animator.GetBoneTransform(HumanBodyBones.RightThumbProximal);
+        }
+
+        bool arm = _rUpper != null && _rLower != null && _rHand != null;
+        bool all = arm && _rMid != null && _rThumb != null;
+        if (RuleLog.Due("MusketRig.FindSideArmBones", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MusketRig.FindSideArmBones", RuleLog.StatusSeconds,
+                $"MusketRig.FindSideArmBones: returns {all}");
+        }
+
+        return all;
     }
 
     // turns the right hand so its fingers point along fingers and its palm faces palmNormal (the authoring script's

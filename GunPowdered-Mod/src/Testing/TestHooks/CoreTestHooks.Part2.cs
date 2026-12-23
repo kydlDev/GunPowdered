@@ -36,9 +36,8 @@ internal static partial class CoreTestHooks
         int removed = 0;
         foreach (ItemDrop d in Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None))
         {
-            ZNetView view = d != null ? d.GetComponent<ZNetView>() : null;
-            if (view == null || !view.IsValid() || Utils.GetPrefabName(d.gameObject) != prefab ||
-                Vector3.Distance(d.transform.position, p.transform.position) > NearMetres)
+            ZNetView view = TestFind.On<ZNetView>(d);
+            if (!IsNear(view, prefab, p))
             {
                 if (RuleLog.IsOn())
                 {
@@ -51,10 +50,7 @@ internal static partial class CoreTestHooks
                 continue;
             }
 
-            if (!view.IsOwner())
-            {
-                view.ClaimOwnership();
-            }
+            TestFind.Own(view);
 
             ZNetScene.instance.Destroy(d.gameObject);
             removed++;
@@ -64,6 +60,10 @@ internal static partial class CoreTestHooks
         return removed;
     }
 
+    private static bool IsNear(ZNetView view, string prefab, Player p) =>
+        view != null && view.IsValid() && Utils.GetPrefabName(view.gameObject) == prefab &&
+        Vector3.Distance(view.transform.position, p.transform.position) <= NearMetres;
+
     /// Refill test: runs the deposit's own respawn check now (the game runs it about once a minute) after the test
     /// moved world time on with the `skiptime` command. Returns "empty" or "refilled" (or why it could not check); logs
     /// the time since the pick against the respawn time. (Moving the pick time back instead fails in a young world: the
@@ -72,8 +72,8 @@ internal static partial class CoreTestHooks
     private static string DepositRespawnCheck(GameObject target)
     {
         Pickable pick = target != null ? target.GetComponentInChildren<Pickable>() : null;
-        ZNetView view = pick != null ? pick.GetComponent<ZNetView>() : null;
-        if (pick == null || view == null || !view.IsValid() || ZNet.instance == null)
+        ZNetView view = TestFind.On<ZNetView>(pick);
+        if (view == null || !view.IsValid() || ZNet.instance == null)
         {
             if (RuleLog.IsOn())
             {
@@ -85,10 +85,7 @@ internal static partial class CoreTestHooks
             return "no deposit";
         }
 
-        if (!view.IsOwner())
-        {
-            view.ClaimOwnership();
-        }
+        TestFind.Own(view);
 
         try
         {
@@ -97,18 +94,17 @@ internal static partial class CoreTestHooks
         catch (TargetInvocationException e)
         {
             ModLog.Warn("CoreTestHooks: deposit respawn check threw " + e.InnerException);
-            return "check threw " + (e.InnerException != null
-                ? e.InnerException.GetType().Name + ": " + e.InnerException.Message
-                : e.Message);
+            Exception cause = e.InnerException ?? e;
+            return "check threw " + cause.GetType().Name + ": " + cause.Message;
         }
 
         bool picked = view.GetZDO().GetBool(ZDOVars.s_picked);
+        string depositRespawnCheckResult = picked ? "empty" : "refilled";
         long pickedAt = view.GetZDO().GetLong(ZDOVars.s_pickedTime);
         double minutes = pickedAt > 1 ? TimeSpan.FromTicks(ZNet.instance.GetTime().Ticks - pickedAt).TotalMinutes : -1d;
         ModLog.Verbose("CoreTestHooks: deposit " + target.name + " picked " + minutes.ToString("0.0") +
                        " min ago, respawn after "
-                       + pick.m_respawnTimeMinutes.ToString("0") + " min -> " + (picked ? "empty" : "refilled"));
-        string depositRespawnCheckResult = picked ? "empty" : "refilled";
+                       + pick.m_respawnTimeMinutes.ToString("0") + " min -> " + depositRespawnCheckResult);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"CoreTestHooks.DepositRespawnCheck: returns {depositRespawnCheckResult} (line 228)");

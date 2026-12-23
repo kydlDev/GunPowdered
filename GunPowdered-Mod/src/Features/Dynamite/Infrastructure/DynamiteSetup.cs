@@ -261,8 +261,7 @@ internal static partial class DynamiteSetup
         props.m_hitAfterTtl = false; // with the bang (the base waits for its 3 s life to end)
         props.m_statusEffect = "";
 
-        Transform child = kind.Explosion.transform.Find(CreatureChild);
-        Aoe creatures = child != null ? child.GetComponent<Aoe>() : null;
+        Aoe creatures = CreatureBlast(kind);
         if (creatures == null)
         {
             if (RuleLog.Due("ChargeKind.ApplyKind:136", RuleLog.StatusSeconds))
@@ -311,6 +310,14 @@ internal static partial class DynamiteSetup
         }
 
         return approximately;
+    }
+
+    private static Aoe CreatureBlast(ChargeKind kind)
+    {
+        Transform child = kind.Explosion.transform.Find(CreatureChild);
+        Aoe blast = child != null ? child.GetComponent<Aoe>() : null;
+        ModLog.Verbose($"DynamiteSetup.CreatureBlast: {kind.Name}, returns {RuleLog.Shown(blast)}");
+        return blast;
     }
 
     /// <summary>
@@ -441,19 +448,5 @@ internal static partial class DynamiteSetup
         }
 
         return heldResult;
-    }
-
-    /// <summary>
-    ///     One kind of charge: the stick (D-100) or the Deep North Dynamite Pack (D-108). Each has its own item, the
-    ///     object set down, the blast and the crater; the numbers come from its Tunables at <see cref="Apply" />.
-    /// </summary>
-    internal sealed class ChargeKind
-    {
-        internal float ExplosionScale = 1f;
-        internal GameObject Item, Charge, Explosion, Crater;
-        internal string ItemId, ChargeId, ExplosionId, CraterId, Name;
-        internal Func<float> Radius, Blunt, Chop, Pickaxe, CreatureFirePerSecond, CraterRadius, CraterDepth;
-        internal bool ShowsTimer; // D-108: a burning pack shows its countdown on screen
-        internal Func<int> ToolTier;
     }
 }

@@ -39,8 +39,7 @@ internal static class MobileCannonLook
         float best = float.MaxValue, from = float.NaN;
         for (int i = 0; i < n; i++)
         {
-            if (Hits[i].collider == null || Hits[i].collider.GetComponentInParent<Vagon>() != cart ||
-                Hits[i].distance >= best)
+            if (!IsNearerHit(Hits[i], cart, best))
             {
                 if (RuleLog.Due("MobileCannonLook.MetresFromHandle:skip", RuleLog.StatusSeconds))
                 {
@@ -65,6 +64,9 @@ internal static class MobileCannonLook
 
         return from;
     }
+
+    private static bool IsNearerHit(RaycastHit hit, Vagon cart, float best) =>
+        hit.collider != null && hit.collider.GetComponentInParent<Vagon>() == cart && hit.distance < best;
 
     /// <summary>Whether the local player looks at the handle of <paramref name="cart" />.</summary>
     internal static bool AtHandle(Vagon cart)

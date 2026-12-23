@@ -76,42 +76,7 @@ internal static class AsksvinHarnessUsePatch
         __result = true;
         try
         {
-            AsksvinHarness h = __instance.GetComponent<AsksvinHarness>();
-            ZNetView nview = __instance.GetComponent<ZNetView>();
-            if (h == null || nview == null || !nview.IsValid())
-            {
-                user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_asksvin_only"));
-                if (RuleLog.Due("AsksvinHarnessUsePatch.Prefix:40", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("AsksvinHarnessUsePatch.Prefix:40", RuleLog.StatusSeconds,
-                        $"AsksvinHarnessUsePatch.Prefix: returns false (line 40) - " +
-                            $"__instance={RuleLog.Shown(__instance)}, user={RuleLog.Shown(user)}, " +
-                            $"item={RuleLog.Shown(item)}, __result={RuleLog.Shown(__result)}");
-                }
-
-                return false;
-            }
-
-            string why = AsksvinTowRules.WhyNotHarness(__instance.IsTamed(),
-                nview.GetZDO().GetBool(ZDOVars.s_haveSaddleHash), h.Harnessed);
-            ModLog.Decision("asksvin harness", why == null ? "put on" : "refused", why ?? __instance.GetHoverName());
-            if (why != null)
-            {
-                user.Message(MessageHud.MessageType.Center, why);
-                if (RuleLog.Due("AsksvinHarnessUsePatch.Prefix:47", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("AsksvinHarnessUsePatch.Prefix:47", RuleLog.StatusSeconds,
-                        $"AsksvinHarnessUsePatch.Prefix: returns false (line 47) - " +
-                            $"__instance={RuleLog.Shown(__instance)}, user={RuleLog.Shown(user)}, " +
-                            $"item={RuleLog.Shown(item)}, __result={RuleLog.Shown(__result)}");
-                }
-
-                return false;
-            }
-
-            h.PutOn();
-            user.GetInventory().RemoveOneItem(item);
-            user.Message(MessageHud.MessageType.Center, __instance.GetHoverName() + " wears the cannon harness");
+            PutHarnessOn(__instance, user, item);
         }
         catch (MissingReferenceException e)
         {
@@ -132,6 +97,44 @@ internal static class AsksvinHarnessUsePatch
         }
 
         return false;
+    }
+
+    private static void PutHarnessOn(Tameable animal, Humanoid user, ItemDrop.ItemData item)
+    {
+        AsksvinHarness h = animal.GetComponent<AsksvinHarness>();
+        ZNetView nview = animal.GetComponent<ZNetView>();
+        if (h == null || nview == null || !nview.IsValid())
+        {
+            user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_asksvin_only"));
+            if (RuleLog.Due("AsksvinHarnessUsePatch.Prefix:40", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("AsksvinHarnessUsePatch.Prefix:40", RuleLog.StatusSeconds,
+                    $"AsksvinHarnessUsePatch.Prefix: returns false (line 40) - animal={RuleLog.Shown(animal)}, " +
+                        $"user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}, handled");
+            }
+
+            return;
+        }
+
+        string why = AsksvinTowRules.WhyNotHarness(animal.IsTamed(),
+            nview.GetZDO().GetBool(ZDOVars.s_haveSaddleHash), h.Harnessed);
+        ModLog.Decision("asksvin harness", why == null ? "put on" : "refused", why ?? animal.GetHoverName());
+        if (why != null)
+        {
+            user.Message(MessageHud.MessageType.Center, why);
+            if (RuleLog.Due("AsksvinHarnessUsePatch.Prefix:47", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("AsksvinHarnessUsePatch.Prefix:47", RuleLog.StatusSeconds,
+                    $"AsksvinHarnessUsePatch.Prefix: returns false (line 47) - animal={RuleLog.Shown(animal)}, " +
+                        $"user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}, handled");
+            }
+
+            return;
+        }
+
+        h.PutOn();
+        user.GetInventory().RemoveOneItem(item);
+        user.Message(MessageHud.MessageType.Center, animal.GetHoverName() + " wears the cannon harness");
     }
 }
 

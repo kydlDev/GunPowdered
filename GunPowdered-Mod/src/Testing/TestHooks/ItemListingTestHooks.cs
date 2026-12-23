@@ -49,19 +49,9 @@ internal static class ItemListingTestHooks
                 continue;
             }
 
-            var sb = new StringBuilder();
-            sb.Append(r.m_craftingStation != null ? r.m_craftingStation.name : "no station").Append(" level ")
-                .Append(r.m_minStationLevel.ToString(CultureInfo.InvariantCulture));
-            sb.Append(", makes ").Append(r.m_amount.ToString(CultureInfo.InvariantCulture)).Append(", enabled ")
-                .Append(r.m_enabled).Append(':');
-            for (int i = 0; i < r.m_resources.Length; i++)
-            {
-                sb.Append(i == 0 ? " " : ", ").Append(r.m_resources[i].m_resItem.name).Append(" x")
-                    .Append(r.m_resources[i].m_amount.ToString(CultureInfo.InvariantCulture));
-            }
-
-            ModLog.Verbose("ItemListingTestHooks: recipe of " + prefab + " = " + sb);
-            return sb.ToString();
+            string shown = Describe(r);
+            ModLog.Verbose("ItemListingTestHooks: recipe of " + prefab + " = " + shown);
+            return shown;
         }
 
         string recipeOfResult = "no recipe for " + prefab;
@@ -74,13 +64,30 @@ internal static class ItemListingTestHooks
         return recipeOfResult;
     }
 
+    private static string Describe(Recipe r)
+    {
+        var sb = new StringBuilder();
+        sb.Append(r.m_craftingStation != null ? r.m_craftingStation.name : "no station").Append(" level ")
+            .Append(r.m_minStationLevel.ToString(CultureInfo.InvariantCulture));
+        sb.Append(", makes ").Append(r.m_amount.ToString(CultureInfo.InvariantCulture)).Append(", enabled ")
+            .Append(r.m_enabled).Append(':');
+        for (int i = 0; i < r.m_resources.Length; i++)
+        {
+            sb.Append(i == 0 ? " " : ", ").Append(r.m_resources[i].m_resItem.name).Append(" x")
+                .Append(r.m_resources[i].m_amount.ToString(CultureInfo.InvariantCulture));
+        }
+
+        ModLog.Verbose("ItemListingTestHooks.Describe: returns " + sb);
+        return sb.ToString();
+    }
+
     /// The game's build piece of a prefab: "category Misc, station piece_workbench: Wood x10, Resin x4, in KY-Items
     /// True" or why there is none.
     [TestHook("GunPowdered.pieceOf")]
     private static string PieceOf(string prefab)
     {
         GameObject go = KyPrefabs.Get(prefab);
-        Piece p = go != null ? go.GetComponent<Piece>() : null;
+        Piece p = TestFind.On<Piece>(go);
         if (p == null)
         {
             string pieceOfResult = "no piece " + prefab;
@@ -117,7 +124,7 @@ internal static class ItemListingTestHooks
         }
 
         GameObject go = KyPrefabs.Get(prefab);
-        ItemDrop drop = go != null ? go.GetComponent<ItemDrop>() : null;
+        ItemDrop drop = TestFind.On<ItemDrop>(go);
         if (drop == null)
         {
             string itemOfResult = "no item " + prefab;

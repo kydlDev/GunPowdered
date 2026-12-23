@@ -1,5 +1,7 @@
 // MobileCannonTestHooks.Part2.cs - more members of MobileCannonTestHooks (class split: no class over 500 lines)
 
+using System.Collections.Generic;
+using System.Linq;
 using System.Collections;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Infrastructure;
@@ -23,7 +25,7 @@ internal static partial class MobileCannonTestHooks
     [TestHook("GunPowdered.mobileCannonPitch")]
     private static string PitchInfo()
     {
-        MobileCannonAim aim = Cannon != null ? Cannon.GetComponent<MobileCannonAim>() : null;
+        MobileCannonAim aim = TestFind.On<MobileCannonAim>(Cannon);
         if (aim == null || aim.BarrelPart == null)
         {
             if (RuleLog.IsOn())
@@ -65,7 +67,7 @@ internal static partial class MobileCannonTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        MobileCannonGun gun = Cannon != null ? Cannon.GetComponent<MobileCannonGun>() : null;
+        MobileCannonGun gun = TestFind.On<MobileCannonGun>(Cannon);
         if (p == null || gun == null || gun.MuzzlePoint == null)
         {
             if (RuleLog.Due("MobileCannonTestHooks.Load:212", RuleLog.StatusSeconds))
@@ -99,7 +101,7 @@ internal static partial class MobileCannonTestHooks
             ModLog.Verbose("MobileCannonTestHooks.GunState()");
         }
 
-        MobileCannonGun gun = Cannon != null ? Cannon.GetComponent<MobileCannonGun>() : null;
+        MobileCannonGun gun = TestFind.On<MobileCannonGun>(Cannon);
         string gunState = gun == null
             ? "no cannon"
             : "loaded " + gun.Loaded + ", lit " + gun.Lit + ", loading " + gun.Loading;
@@ -124,7 +126,7 @@ internal static partial class MobileCannonTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        MobileCannonGun gun = Cannon != null ? Cannon.GetComponent<MobileCannonGun>() : null;
+        MobileCannonGun gun = TestFind.On<MobileCannonGun>(Cannon);
         if (p == null || gun == null || gun.TouchHolePoint == null)
         {
             if (RuleLog.Due("MobileCannonTestHooks.Light:234", RuleLog.StatusSeconds))
@@ -162,8 +164,8 @@ internal static partial class MobileCannonTestHooks
             ModLog.Verbose($"MobileCannonTestHooks.TargetAhead(prefab={prefab}, metres={metres})");
         }
 
-        MobileCannonGun gun = Cannon != null ? Cannon.GetComponent<MobileCannonGun>() : null;
-        GameObject source = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
+        MobileCannonGun gun = TestFind.On<MobileCannonGun>(Cannon);
+        GameObject source = TestFind.Prefab(prefab);
         if (gun == null || gun.MuzzlePoint == null || source == null)
         {
             string targetAhead = "no cannon or no prefab " + prefab;
@@ -180,11 +182,7 @@ internal static partial class MobileCannonTestHooks
         Vector3 dir = Vector3.ProjectOnPlane(-Cannon.transform.forward, Vector3.up)
             .normalized; // the muzzle points to the cart's back
         Vector3 at = gun.MuzzlePoint.position + dir * (float)metres;
-        float h;
-        if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h))
-        {
-            at.y = h;
-        }
+        TestFind.PutOnGround(ref at);
 
         _target = Object.Instantiate(source, at, Quaternion.LookRotation(-dir));
         string targetAheadResult =
@@ -257,31 +255,7 @@ internal static partial class MobileCannonTestHooks
     [TestHook("GunPowdered.burningOn")]
     private static string BurningOn(string prefab)
     {
-        Player p = Player.m_localPlayer;
-        Character best = null;
-        float bestDist = 40f;
-        foreach (Character c in Character.GetAllCharacters())
-        {
-            if (c == null || c == p || Utils.GetPrefabName(c.gameObject) != prefab)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "MobileCannonTestHooks.BurningOn: skips to the next item (continue) because c == null || c " +
-                            "== p || Utils.GetPrefabName(c.gameObject) != prefab (line 294)");
-                }
-
-                continue;
-            }
-
-            float d = p != null ? Vector3.Distance(c.transform.position, p.transform.position) : 0f;
-            if (d < bestDist)
-            {
-                best = c;
-                bestDist = d;
-            }
-        }
-
+        Character best = NearestOf(prefab);
         if (best == null)
         {
             string burningOnResult = "no " + prefab;
@@ -314,6 +288,16 @@ internal static partial class MobileCannonTestHooks
         return s;
     }
 
+    private static Character NearestOf(string prefab)
+    {
+        Player p = Player.m_localPlayer;
+        IEnumerable<Character> all = Character.GetAllCharacters().Where(c => c != null && c != p &&
+            Utils.GetPrefabName(c.gameObject) == prefab);
+        Character nearest = p != null ? TestFind.Nearest(all, p.transform.position, 40f) : null;
+        ModLog.Verbose($"MobileCannonTestHooks.NearestOf: {prefab}, returns {RuleLog.Shown(nearest)}");
+        return nearest;
+    }
+
     /// <summary>The last cannon ball's flight report (CannonBallFlight): "flew D m, stopped at ...".</summary>
     [TestHook("GunPowdered.mobileCannonLastShot")]
     private static string LastShot()
@@ -331,11 +315,7 @@ internal static partial class MobileCannonTestHooks
                 $"MobileCannonTestHooks.StandAt(p={p}, at={at}, facing={facing})");
         }
 
-        float h;
-        if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h))
-        {
-            at.y = h;
-        }
+        TestFind.PutOnGround(ref at);
 
         Rigidbody body = p.GetComponent<Rigidbody>();
         p.transform.position = at;

@@ -28,7 +28,7 @@ internal static class TowSlopeTestHooks
     {
         ModLog.Verbose($"AsksvinTowTestHooks.FreeCamOnHitch(azimuth={azimuth}, metres={metres})");
         GameObject cannon = MobileCannonTestHooks.Cannon;
-        MobileCannonTow tow = cannon != null ? cannon.GetComponent<MobileCannonTow>() : null;
+        MobileCannonTow tow = TestFind.On<MobileCannonTow>(cannon);
         if (AsksvinTowTestHooks.Animal == null || tow == null || tow.Ring == null)
         {
             ModLog.Verbose("AsksvinTowTestHooks.FreeCamOnHitch: no Asksvin, cannon or ring - returns why");
@@ -75,7 +75,7 @@ internal static class TowSlopeTestHooks
     {
         ModLog.Verbose($"AsksvinTowTestHooks.RingAboveGround(max={max})");
         GameObject cannon = MobileCannonTestHooks.Cannon;
-        MobileCannonTow tow = cannon != null ? cannon.GetComponent<MobileCannonTow>() : null;
+        MobileCannonTow tow = TestFind.On<MobileCannonTow>(cannon);
         if (tow == null || tow.Ring == null || ZoneSystem.instance == null)
         {
             ModLog.Verbose("AsksvinTowTestHooks.RingAboveGround: no cannon or ring - returns why");

@@ -62,14 +62,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
     private void Update()
     {
         Character c = Hitched;
-        GameObject now = c != null ? c.gameObject : null;
-        if (now != _lastHitched)
-        {
-            ModLog.Verbose("MobileCannonPull: " + name + " " + (c != null ? "hitched to " + c.name : "let go"));
-            _lastHitched = now;
-            MaxSpeedSeen = 0f;
-            StaminaUsed = 0f;
-        }
+        NoticeHitch(c);
 
         var p = c as Player;
         if (p == null || p != Player.m_localPlayer)
@@ -111,6 +104,23 @@ internal sealed class MobileCannonPull : MonoBehaviour
             _vagon.Interact(p, false, false); // a second use lets go (the cart detaches in its Update)
             p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_too_tired"));
             ModLog.Decision("mobile cannon pull", "let go", "no stamina left");
+        }
+    }
+
+    private void NoticeHitch(Character c)
+    {
+        GameObject now = c != null ? c.gameObject : null;
+        if (now != _lastHitched)
+        {
+            ModLog.Verbose("MobileCannonPull: " + name + " " + (c != null ? "hitched to " + c.name : "let go"));
+            _lastHitched = now;
+            MaxSpeedSeen = 0f;
+            StaminaUsed = 0f;
+        }
+        if (RuleLog.Due("MobileCannonPull.NoticeHitch", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonPull.NoticeHitch", RuleLog.StatusSeconds,
+                $"MobileCannonPull.NoticeHitch: hitched to {RuleLog.Shown(c)}");
         }
     }
 

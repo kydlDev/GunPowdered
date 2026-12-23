@@ -26,7 +26,7 @@ internal static class TestCamera
     internal static bool Place(Vector3 at, Vector3 target, string why)
     {
         GameCamera game = GameCamera.instance;
-        Camera cam = game != null ? game.GetComponent<Camera>() : null;
+        Camera cam = TestFind.On<Camera>(game);
         if (cam == null)
         {
             ModLog.Verbose("TestCamera.Place(" + why + "): no game camera - returns false");

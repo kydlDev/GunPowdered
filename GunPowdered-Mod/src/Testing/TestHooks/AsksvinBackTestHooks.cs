@@ -71,7 +71,7 @@ internal static class AsksvinBackTestHooks
         float top = probe != null ? probe.TopBack : 0f;
         float turned = Vector3.SignedAngle(_startFwd, Flat(Animal.transform.forward), Vector3.up);
         GameObject cannon = MobileCannonTestHooks.Cannon;
-        MobileCannonTow tow = cannon != null ? cannon.GetComponent<MobileCannonTow>() : null;
+        MobileCannonTow tow = TestFind.On<MobileCannonTow>(cannon);
         string cannonPart = "no cannon";
         if (tow != null && tow.Ring != null && tow.Towed)
         {
@@ -100,7 +100,7 @@ internal static class AsksvinBackTestHooks
         ModLog.Verbose("AsksvinBackTestHooks.Lead()");
         Player p = Player.m_localPlayer;
         Transform rope = Animal != null ? Animal.transform.Find("gp_lead_rope") : null;
-        AsksvinLeadRope r = rope != null ? rope.GetComponent<AsksvinLeadRope>() : null;
+        AsksvinLeadRope r = TestFind.On<AsksvinLeadRope>(rope);
         if (p == null || r == null)
         {
             ModLog.Verbose("AsksvinBackTestHooks.Lead: no player or no chest rope - returns why");
@@ -125,7 +125,7 @@ internal static class AsksvinBackTestHooks
     private static string RopeFirstHit(double metres)
     {
         ModLog.Verbose($"AsksvinBackTestHooks.RopeFirstHit(metres={metres})");
-        AsksvinReverse rev = Animal != null ? Animal.GetComponent<AsksvinReverse>() : null;
+        AsksvinReverse rev = TestFind.On<AsksvinReverse>(Animal);
         Player p = Player.m_localPlayer;
         if (rev == null)
         {
@@ -171,7 +171,7 @@ internal static class AsksvinBackTestHooks
     {
         ModLog.Verbose("AsksvinBackTestHooks.Leader()");
         Player p = Player.m_localPlayer;
-        AsksvinReverse rev = Animal != null ? Animal.GetComponent<AsksvinReverse>() : null;
+        AsksvinReverse rev = TestFind.On<AsksvinReverse>(Animal);
         string s = "leader me " + (p != null && rev != null && rev.Leader == p.GetZDOID());
         ModLog.Verbose("AsksvinBackTestHooks.Leader: returns " + s);
         return s;
@@ -186,7 +186,7 @@ internal static class AsksvinBackTestHooks
     {
         ModLog.Verbose($"AsksvinBackTestHooks.BeforeRope(metres={metres})");
         Player p = Player.m_localPlayer;
-        AsksvinReverse rev = Animal != null ? Animal.GetComponent<AsksvinReverse>() : null;
+        AsksvinReverse rev = TestFind.On<AsksvinReverse>(Animal);
         if (p == null || rev == null)
         {
             ModLog.Verbose("AsksvinBackTestHooks.BeforeRope: no player or Asksvin - returns why");
@@ -255,7 +255,7 @@ internal sealed class AsksvinBackProbe : MonoBehaviour
         }
 
         GameObject cannon = MobileCannonTestHooks.Cannon;
-        MobileCannonTow tow = cannon != null ? cannon.GetComponent<MobileCannonTow>() : null;
+        MobileCannonTow tow = TestFind.On<MobileCannonTow>(cannon);
         if (backing && tow != null && tow.Towed && tow.Ring != null)
         {
             var line = Vector3.ProjectOnPlane(tow.Ring.position - cannon.transform.position, Vector3.up);

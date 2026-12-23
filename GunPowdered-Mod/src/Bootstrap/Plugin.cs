@@ -164,6 +164,11 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
             }
         }
 
+        return LoadBundleFile(asm);
+    }
+
+    private static AssetBundle LoadBundleFile(System.Reflection.Assembly asm)
+    {
         string path = Path.Combine(Path.GetDirectoryName(asm.Location) ?? "", BundleName);
         if (!File.Exists(path))
         {

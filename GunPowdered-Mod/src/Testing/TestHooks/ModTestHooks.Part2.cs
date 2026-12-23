@@ -220,36 +220,11 @@ internal static partial class ModTestHooks
     [TestHook("GunPowdered.batSwampEntries")]
     private static int BatSwampEntries()
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose("ModTestHooks.BatSwampEntries()");
-        }
-
-        int n = 0;
-        foreach (AltBiomeList list in ZoneSystem.instance.m_altBiomeLists)
-        {
-            foreach (AltBiome alt in list.m_alts)
-            {
-                if (alt.m_name == "Bat Swamp")
-                {
-                    foreach (ZoneSystem.ZoneVegetation v in alt.m_addVegetation)
-                    {
-                        if (v.m_name == "GP_GuanoDeposit")
-                        {
-                            n++;
-                        }
-                    }
-                }
-            }
-        }
-
-        int batSwampEntriesResult = n;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModTestHooks.BatSwampEntries: returns {batSwampEntriesResult} (line 310)");
-        }
-
-        return batSwampEntriesResult;
+        int entries = ZoneSystem.instance.m_altBiomeLists.SelectMany(list => list.m_alts)
+            .Where(alt => alt.m_name == "Bat Swamp").SelectMany(alt => alt.m_addVegetation)
+            .Count(v => v.m_name == "GP_GuanoDeposit");
+        ModLog.Verbose($"ModTestHooks.BatSwampEntries: returns {entries}");
+        return entries;
     }
 
     /// D-033: generates N real caves of one kind and goes in through each entrance like a player; poll caveRunLeft

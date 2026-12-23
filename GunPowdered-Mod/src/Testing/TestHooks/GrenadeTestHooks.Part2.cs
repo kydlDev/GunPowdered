@@ -1,5 +1,6 @@
 // GrenadeTestHooks.Part2.cs - more members of GrenadeTestHooks (class split: no class over 500 lines)
 
+using System.Linq;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -93,21 +94,11 @@ internal static partial class GrenadeTestHooks
         float until = Time.time + WaitBlast;
         while (Time.time < until && !_blast.HasValue)
         {
-            foreach (Aoe a in Object.FindObjectsByType<Aoe>(FindObjectsSortMode.None))
+            Aoe seen = Object.FindObjectsByType<Aoe>(FindObjectsSortMode.None).FirstOrDefault(a =>
+                a.name.StartsWith(GrenadeSetup.ExplosionId) && !OldBlasts.Contains(a.GetInstanceID()));
+            if (seen != null)
             {
-                if (a.name.StartsWith(GrenadeSetup.ExplosionId) && !OldBlasts.Contains(a.GetInstanceID()))
-                {
-                    _blast = a.transform.position;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            "GrenadeTestHooks.WatchBlast: leaves the loop / case (break) because " +
-                                "a.name.StartsWith(GrenadeSetup.ExplosionId) && " +
-                                "!OldBlasts.Contains(a.GetInstanceID()) (line 250)");
-                    }
-
-                    break;
-                }
+                _blast = seen.transform.position;
             }
 
             yield return null;

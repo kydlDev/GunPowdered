@@ -36,9 +36,7 @@ internal static partial class CannonTestHooks
     private static string SpawnStock(double dz)
     {
         Player p = Player.m_localPlayer;
-        GameObject prefab = ZNetScene.instance != null
-            ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.CannonStock)
-            : null;
+        GameObject prefab = TestFind.Prefab(GunPowderedPrefabs.CannonStock);
         if (p == null || prefab == null)
         {
             if (RuleLog.IsOn())
@@ -195,7 +193,7 @@ internal static partial class CannonTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        ZNetView nv = p != null ? p.GetComponent<ZNetView>() : null;
+        ZNetView nv = TestFind.On<ZNetView>(p);
         bool ballInHand = nv != null && nv.IsValid() && nv.GetZDO().GetInt(ZDOVars.s_rightItem) ==
             GunPowderedPrefabs.CannonBall.GetStableHashCode();
         if (RuleLog.IsOn())

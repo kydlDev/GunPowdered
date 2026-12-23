@@ -197,8 +197,7 @@ internal sealed partial class MusketRig
             return 0f;
         }
 
-        Transform chest = _animator.GetBoneTransform(HumanBodyBones.UpperChest) ??
-                          _animator.GetBoneTransform(HumanBodyBones.Chest);
+        Transform chest = ChestBone();
         if (chest == null)
         {
             if (RuleLog.Due("MusketRig.AimChest:342", RuleLog.StatusSeconds))
@@ -237,4 +236,7 @@ internal sealed partial class MusketRig
 
         return aimChest;
     }
+
+    private Transform ChestBone() =>
+        _animator.GetBoneTransform(HumanBodyBones.UpperChest) ?? _animator.GetBoneTransform(HumanBodyBones.Chest);
 }

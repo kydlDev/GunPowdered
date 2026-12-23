@@ -105,7 +105,7 @@ internal static partial class MusketTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        VisEquipment vis = p != null ? p.GetComponent<VisEquipment>() : null;
+        VisEquipment vis = TestFind.On<VisEquipment>(p);
         if (vis == null || vis.m_rightHand == null)
         {
             if (RuleLog.IsOn())
@@ -356,7 +356,7 @@ internal static partial class MusketTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        MusketRig rig = p != null ? p.GetComponent<MusketRig>() : null;
+        MusketRig rig = TestFind.On<MusketRig>(p);
         if (rig == null)
         {
             if (RuleLog.IsOn())

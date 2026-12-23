@@ -32,32 +32,39 @@ public class StationPlacementRulesTests
     [Test]
     public void OnTopOfTheStation_IsOnStation()
     {
-        Assert.That(StationPlacementRules.IsOnStation(0.3f, Top, 0.1f, MinX, MaxX, MinZ, MaxZ, Top), Is.True);
-        Assert.That(StationPlacementRules.IsOnStation(0.3f, 0.4f, 0.1f, MinX, MaxX, MinZ, MaxZ, Top), Is.True,
+        Assert.That(StationPlacementRules.IsOnStation(0.3f, Top, 0.1f, new StationBox(MinX, MaxX, MinZ, MaxZ, Top)),
+            Is.True);
+        Assert.That(StationPlacementRules.IsOnStation(0.3f, 0.4f, 0.1f, new StationBox(MinX, MaxX, MinZ, MaxZ, Top)),
+            Is.True,
             "on the mill's low base inside the footprint");
     }
 
     [Test]
     public void GluedToASide_IsNotOnStation()
     {
-        Assert.That(StationPlacementRules.IsOnStation(MaxX + 0.5f, 0f, 0f, MinX, MaxX, MinZ, MaxZ, Top), Is.False);
-        Assert.That(StationPlacementRules.IsOnStation(MaxX, 0.6f, 0f, MinX, MaxX, MinZ, MaxZ, Top), Is.False,
+        Assert.That(StationPlacementRules.IsOnStation(MaxX + 0.5f, 0f, 0f, new StationBox(MinX, MaxX, MinZ, MaxZ, Top)),
+            Is.False);
+        Assert.That(StationPlacementRules.IsOnStation(MaxX, 0.6f, 0f, new StationBox(MinX, MaxX, MinZ, MaxZ, Top)),
+            Is.False,
             "the edge itself is outside (margin)");
     }
 
     [Test]
     public void InsideTheFootprintAtGroundLevel_IsNoOnTopCase_TheClippingTestRefusesIt()
     {
-        Assert.That(StationPlacementRules.IsOnStation(0f, 0.05f, 0f, MinX, MaxX, MinZ, MaxZ, Top), Is.False);
+        Assert.That(StationPlacementRules.IsOnStation(0f, 0.05f, 0f, new StationBox(MinX, MaxX, MinZ, MaxZ, Top)),
+            Is.False);
     }
 
     [Test]
     public void OnAFloorHighAboveTheStation_IsNotOnStation()
     {
-        Assert.That(StationPlacementRules.IsOnStation(0f, Top + 2f, 0f, MinX, MaxX, MinZ, MaxZ, Top), Is.False);
+        Assert.That(StationPlacementRules.IsOnStation(0f, Top + 2f, 0f, new StationBox(MinX, MaxX, MinZ, MaxZ, Top)),
+            Is.False);
         Assert.That(
-            StationPlacementRules.IsOnStation(0f, Top + StationPlacementRules.AboveTopTolerance, 0f, MinX, MaxX, MinZ,
-                MaxZ, Top), Is.True, "resting on the top still counts");
+            StationPlacementRules.IsOnStation(0f, Top + StationPlacementRules.AboveTopTolerance, 0f,
+                new StationBox(MinX, MaxX, MinZ,
+                MaxZ, Top)), Is.True, "resting on the top still counts");
     }
 
     [Test]

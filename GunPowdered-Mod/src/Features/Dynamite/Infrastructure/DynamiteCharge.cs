@@ -30,8 +30,8 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     private static readonly string[] SparkEffects = { "vfx_torch_hit", DynamiteSetup.QuietFuseSound };
 
     /// <summary>
-    ///     The charge prefab this one was made from (DynamiteSetup.ChargeKind): the stick or the Deep North Dynamite
-    ///     Pack. Serialized, so clones keep it.
+    ///     The charge prefab this one was made from (ChargeKind): the stick or the Deep North Dynamite Pack.
+    ///     Serialized, so clones keep it.
     /// </summary>
     internal string m_kindId = DynamiteSetup.StickId;
 
@@ -49,7 +49,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     // quieter) on every third spark
     private int _sparks;
 
-    private DynamiteSetup.ChargeKind Kind => DynamiteSetup.KindOfCharge(m_kindId);
+    private ChargeKind Kind => DynamiteSetup.KindOfCharge(m_kindId);
 
     /// <summary>How many blasts this client set off, and where the last one was (test hooks).</summary>
     internal static int Blasts { get; private set; }
@@ -339,7 +339,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     // a second.
     private void Countdown()
     {
-        DynamiteSetup.ChargeKind kind = Kind;
+        ChargeKind kind = Kind;
         Player me = Player.m_localPlayer;
         bool screen = me != null && MessageHud.instance != null;
         bool due = screen && kind.ShowsTimer && IsLit && Time.time >= _nextTimer;

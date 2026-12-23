@@ -1,5 +1,6 @@
 // PlayTestFixHooks.cs - D-183 / D-192 test hooks: the punch after the last stick was set down, and the ...
 
+using System.Linq;
 using System;
 using System.Text;
 using GunPowdered.Core;
@@ -46,7 +47,7 @@ internal static class PlayTestFixHooks
     [TestHook("GunPowdered.flametalLook")]
     private static string FlametalLook(string prefab)
     {
-        GameObject go = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
+        GameObject go = TestFind.Prefab(prefab);
         if (go == null)
         {
             ModLog.Verbose(
@@ -72,12 +73,9 @@ internal static class PlayTestFixHooks
 
             foreach (Material m in r.sharedMaterials)
             {
-                string n = m != null ? m.name.Replace(" (Instance)", "") : "<none>";
+                string n = NameOf(m);
                 slots++;
-                if (Array.IndexOf(OwnFlametal, n) >= 0)
-                {
-                    flametal++;
-                }
+                flametal += OwnFlametal.Contains(n) ? 1 : 0;
 
                 seen.Append(r.name).Append('=').Append(n).Append("; ");
             }
@@ -87,4 +85,7 @@ internal static class PlayTestFixHooks
         ModLog.Info($"PlayTestFixHooks: {prefab} {s}");
         return s;
     }
+
+    private static string NameOf(Material material) =>
+        material != null ? material.name.Replace(" (Instance)", "") : "<none>";
 }

@@ -56,7 +56,8 @@ public class ThrowArcRulesTests
     {
         var points = new List<ArcVector>();
         var start = new ArcVector(0f, 1.5f, 0f);
-        ArcResult r = ThrowArcRules.Simulate(start, ThrowArcRules.LaunchVelocity(Aim(45f), Speed), Gravity, 0f, Dt, 6f,
+        ArcResult r = ThrowArcRules.Simulate(start, ThrowArcRules.LaunchVelocity(Aim(45f), Speed),
+            new FlightStep(Gravity, 0f, Dt, 6f),
             Floor, points);
         Assert.That(r.Landed, Is.True);
         Assert.That(start.FlatDistanceTo(r.Landing), Is.InRange(14.5f, 16.5f));
@@ -71,9 +72,10 @@ public class ThrowArcRulesTests
         var points = new List<ArcVector>();
         var start = new ArcVector(0f, 1.5f, 0f);
         float best = start.FlatDistanceTo(ThrowArcRules.Simulate(start, ThrowArcRules.LaunchVelocity(Aim(42f), Speed),
-            Gravity, 0f, Dt, 6f, Floor, points).Landing);
+            new FlightStep(Gravity, 0f, Dt, 6f), Floor, points).Landing);
         float other = start.FlatDistanceTo(ThrowArcRules.Simulate(start,
-            ThrowArcRules.LaunchVelocity(Aim(degrees), Speed), Gravity, 0f, Dt, 6f, Floor, points).Landing);
+            ThrowArcRules.LaunchVelocity(Aim(degrees), Speed), new FlightStep(Gravity, 0f, Dt, 6f), Floor,
+                points).Landing);
         Assert.That(other, Is.LessThan(best));
     }
 
@@ -82,7 +84,8 @@ public class ThrowArcRulesTests
     {
         var points = new List<ArcVector>();
         var start = new ArcVector(0f, 1.5f, 0f);
-        ArcResult r = ThrowArcRules.Simulate(start, ThrowArcRules.LaunchVelocity(Aim(30f), Speed), Gravity, 0f, Dt, 6f,
+        ArcResult r = ThrowArcRules.Simulate(start, ThrowArcRules.LaunchVelocity(Aim(30f), Speed),
+            new FlightStep(Gravity, 0f, Dt, 6f),
             Floor, points);
         double vx = Speed * Math.Cos(Math.PI / 6d), vy = Speed * Math.Sin(Math.PI / 6d);
         double t = (vy + Math.Sqrt(vy * vy + 2d * Gravity * 1.5d)) / Gravity;
@@ -94,7 +97,8 @@ public class ThrowArcRulesTests
     public void Simulate_RecordsEveryStep_AndEndsAtTheLanding()
     {
         var points = new List<ArcVector> { new(9f, 9f, 9f) };
-        ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 1f, 0f), new ArcVector(5f, 0f, 0f), Gravity, 0f, Dt, 6f,
+        ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 1f, 0f), new ArcVector(5f, 0f, 0f),
+            new FlightStep(Gravity, 0f, Dt, 6f),
             Floor, points);
         Assert.That(points[0].X, Is.EqualTo(0f));
         Assert.That(points.Count, Is.EqualTo(r.Steps + 1));
@@ -105,8 +109,9 @@ public class ThrowArcRulesTests
     public void Simulate_WithNothingToHit_EndsInTheAirAfterTheTimeLimit()
     {
         var points = new List<ArcVector>();
-        ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 1f, 0f), new ArcVector(5f, 0f, 0f), Gravity, 0f, 0.1f,
-            1f, (a, b) => null, points);
+        ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 1f, 0f), new ArcVector(5f, 0f, 0f),
+            new FlightStep(Gravity, 0f, 0.1f,
+            1f), (a, b) => null, points);
         Assert.That(r.Landed, Is.False);
         Assert.That(r.Steps, Is.EqualTo(10));
         Assert.That(r.Seconds, Is.EqualTo(1f).Within(1e-5));
@@ -119,7 +124,8 @@ public class ThrowArcRulesTests
     public void Simulate_PlacesTheLandingAlongTheHitSegment(float fraction, float expectedAlong)
     {
         var points = new List<ArcVector>();
-        ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 0f, 0f), new ArcVector(10f, 0f, 0f), 0f, 0f, 0.1f, 1f,
+        ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 0f, 0f), new ArcVector(10f, 0f, 0f), new FlightStep(0f,
+            0f, 0.1f, 1f),
             (a, b) => fraction, points);
         Assert.That(r.Landed, Is.True);
         Assert.That(r.Landing.X, Is.EqualTo(expectedAlong).Within(1e-5));
@@ -132,7 +138,8 @@ public class ThrowArcRulesTests
     {
         var points = new List<ArcVector>();
         int calls = 0;
-        ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 0f, 0f), new ArcVector(10f, 0f, 0f), 0f, 0f, 0.1f, 1f,
+        ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 0f, 0f), new ArcVector(10f, 0f, 0f), new FlightStep(0f,
+            0f, 0.1f, 1f),
             (a, b) => ++calls == 2 ? 0.5f : null, points);
         Assert.That(r.Seconds, Is.EqualTo(0.15f).Within(1e-5));
         Assert.That(r.Landing.X, Is.EqualTo(1.5f).Within(1e-5));
@@ -143,7 +150,8 @@ public class ThrowArcRulesTests
     public void Simulate_AStepOfZeroOrLess_Throws(float dt)
     {
         Assert.That(
-            () => ThrowArcRules.Simulate(new ArcVector(0f, 0f, 0f), new ArcVector(1f, 0f, 0f), 10f, 0f, dt, 1f, Floor,
+            () => ThrowArcRules.Simulate(new ArcVector(0f, 0f, 0f), new ArcVector(1f, 0f, 0f),
+                new FlightStep(10f, 0f, dt, 1f), Floor,
                 new List<ArcVector>()),
             Throws.TypeOf<ArgumentOutOfRangeException>());
     }

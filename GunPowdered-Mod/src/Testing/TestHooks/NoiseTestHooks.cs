@@ -3,6 +3,7 @@
 // kydl:read-only-observer - test-only: reads what the gunpowder noise did to creatures (D-149); GunNoise does the
 // alerting
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -193,45 +194,23 @@ internal static class NoiseTestHooks
     /// <summary>The nearest living <paramref name="prefab" /> to the local player, or null. Reads only.</summary>
     private static MonsterAI Nearest(string prefab)
     {
-        if (RuleLog.Due("NoiseTestHooks.Nearest", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("NoiseTestHooks.Nearest", RuleLog.StatusSeconds, $"NoiseTestHooks.Nearest(prefab={prefab})");
-        }
-
         Player p = Player.m_localPlayer;
-        MonsterAI best = null;
-        float bestDist = float.MaxValue;
-        foreach (BaseAI ai in BaseAI.BaseAIInstances)
+        IEnumerable<MonsterAI> all = BaseAI.BaseAIInstances.OfType<MonsterAI>().Where(m => IsLiving(m, prefab));
+        MonsterAI nearest = p != null ? TestFind.Nearest(all, p.transform.position) : null;
+        ModLog.Verbose($"NoiseTestHooks.Nearest: {prefab}, returns {RuleLog.Shown(nearest)}");
+        return nearest;
+    }
+
+    private static bool IsLiving(MonsterAI ai, string prefab)
+    {
+        Character c = TestFind.On<Character>(ai);
+        bool living = c != null && !c.IsDead() && Utils.GetPrefabName(c.gameObject) == prefab;
+        if (RuleLog.Due("NoiseTestHooks.IsLiving", RuleLog.StatusSeconds))
         {
-            var m = ai as MonsterAI;
-            Character c = m != null ? m.GetComponent<Character>() : null;
-            if (c == null || c.IsDead() || Utils.GetPrefabName(c.gameObject) != prefab || p == null)
-            {
-                if (RuleLog.Due("NoiseTestHooks.Nearest:131", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("NoiseTestHooks.Nearest:131", RuleLog.StatusSeconds,
-                        "NoiseTestHooks.Nearest: skips to the next item (continue) because c == null || c.IsDead() " +
-                            "|| Utils.GetPrefabName(c.gameObject) != prefab || p == null (line 131)");
-                }
-
-                continue;
-            }
-
-            float d = Vector3.Distance(c.transform.position, p.transform.position);
-            if (d < bestDist)
-            {
-                best = m;
-                bestDist = d;
-            }
+            ModLog.Every("NoiseTestHooks.IsLiving", RuleLog.StatusSeconds,
+                $"NoiseTestHooks.IsLiving: {RuleLog.Shown(ai)}, returns {living}");
         }
 
-        MonsterAI nearestResult = best;
-        if (RuleLog.Due("NoiseTestHooks.Nearest:135", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("NoiseTestHooks.Nearest:135", RuleLog.StatusSeconds,
-                $"NoiseTestHooks.Nearest: returns {nearestResult} (line 135)");
-        }
-
-        return nearestResult;
+        return living;
     }
 }

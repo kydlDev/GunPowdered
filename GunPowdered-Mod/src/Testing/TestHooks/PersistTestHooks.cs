@@ -3,6 +3,7 @@
 // kydl:read-only-observer - test-only: remembers where an object stands and counts its saved records (ZDOs) there
 // later; changes nothing
 
+using System.Linq;
 using System.Collections;
 using GunPowdered.Core;
 using HarmonyLib;
@@ -34,33 +35,10 @@ internal static class PersistTestHooks
     {
         ModLog.Verbose("PersistTestHooks.RememberSpotOf(prefab=" + prefab + ")");
         Player p = Player.m_localPlayer;
-        ZNetView best = null;
-        float bestD = float.MaxValue;
-        if (p != null)
-        {
-            foreach (ZNetView nv in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
-            {
-                if (nv == null || !nv.IsValid() || Utils.GetPrefabName(nv.gameObject) != prefab)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            "PersistTestHooks.RememberSpotOf: skips to the next item (continue) because nv == null " +
-                                "|| !nv.IsValid() || Utils.GetPrefabName(nv.gameObject) != prefab (line 30)");
-                    }
-
-                    continue;
-                }
-
-                float d = Vector3.Distance(nv.transform.position, p.transform.position);
-                if (d < bestD)
-                {
-                    bestD = d;
-                    best = nv;
-                }
-            }
-        }
-
+        ZNetView best = p != null
+            ? TestFind.Nearest(Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None).Where(nv =>
+                nv.IsValid() && Utils.GetPrefabName(nv.gameObject) == prefab), p.transform.position)
+            : null;
         if (best == null)
         {
             ModLog.Verbose("PersistTestHooks.RememberSpotOf: returns no " + prefab);
@@ -139,8 +117,8 @@ internal static class PersistTestHooks
         }
 
         _health = z.GetFloat(ZDOVars.s_health, float.NaN);
-        GameObject p = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
-        WearNTear w = p != null ? p.GetComponent<WearNTear>() : null;
+        GameObject p = TestFind.Prefab(prefab);
+        WearNTear w = TestFind.On<WearNTear>(p);
         string s = "health " + _health.ToString("0.0") + (w != null && !float.IsNaN(_health) && _health < w.m_health
             ? " (damaged, full " + w.m_health.ToString("0") + ")"
             : " (not damaged)");

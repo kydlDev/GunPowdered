@@ -38,6 +38,7 @@ public class ThrowArcBenchmarks
     [Benchmark]
     public int Simulate()
     {
-        return ThrowArcRules.Simulate(_start, _velocity, _gravity, 0f, _step, _maxSeconds, _hit, _points).Steps;
+        return ThrowArcRules.Simulate(_start, _velocity, new FlightStep(_gravity, 0f, _step, _maxSeconds), _hit,
+            _points).Steps;
     }
 }

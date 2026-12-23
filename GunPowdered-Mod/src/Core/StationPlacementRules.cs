@@ -54,9 +54,9 @@ internal static class StationPlacementRules
     ///     beside the station, false inside the footprint at ground level (that is an overlap, the game's clipping test
     ///     refuses it), false on a floor high above.
     /// </summary>
-    internal static bool IsOnStation(float x, float y, float z, float minX, float maxX, float minZ, float maxZ,
-        float topY)
+    internal static bool IsOnStation(float x, float y, float z, StationBox box)
     {
+        (float minX, float maxX, float minZ, float maxZ, float topY) = box;
         bool inside = x > minX + EdgeMargin && x < maxX - EdgeMargin && z > minZ + EdgeMargin && z < maxZ - EdgeMargin;
         bool on = inside && y > GroundTolerance && y <= topY + AboveTopTolerance;
         if (RuleLog.Due("StationPlacementRules.IsOnStation", RuleLog.StatusSeconds))
@@ -121,3 +121,6 @@ internal static class StationPlacementRules
         return points;
     }
 }
+
+/// <summary>The space a station takes, in its own coordinates (m).</summary>
+internal record struct StationBox(float MinX, float MaxX, float MinZ, float MaxZ, float TopY);

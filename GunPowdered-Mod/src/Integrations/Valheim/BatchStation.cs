@@ -215,16 +215,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
                 continue;
             }
 
-            if (!s._measured)
-            {
-                s._footprint = StationSnapPoints.Footprint(s.gameObject);
-                s._measured = true;
-            }
-
-            Vector3 local = s.transform.InverseTransformPoint(point);
-            Bounds f = s._footprint;
-            if (StationPlacementRules.IsOnStation(local.x, local.y, local.z, f.min.x, f.max.x, f.min.z, f.max.z,
-                    f.max.y))
+            if (s.Carries(point))
             {
                 if (RuleLog.Due("BatchStation.StandsOn:yes", RuleLog.StatusSeconds))
                 {
@@ -243,6 +234,28 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
         }
 
         return null;
+    }
+
+    private bool Carries(Vector3 point)
+    {
+        if (!_measured)
+        {
+            _footprint = StationSnapPoints.Footprint(gameObject);
+            _measured = true;
+        }
+
+        Vector3 local = transform.InverseTransformPoint(point);
+        Bounds f = _footprint;
+        bool on = StationPlacementRules.IsOnStation(local.x, local.y, local.z, new StationBox(f.min.x, f.max.x, f.min.z,
+            f.max.z,
+                f.max.y));
+        if (RuleLog.Due("BatchStation.Carries", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("BatchStation.Carries", RuleLog.StatusSeconds,
+                $"BatchStation.Carries: {name}, point {RuleLog.Shown(point)}, returns {on}");
+        }
+
+        return on;
     }
 
     /// <summary>A child of the model by name, searched at every depth; null when the model has no such part.</summary>

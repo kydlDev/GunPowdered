@@ -57,7 +57,7 @@ internal static class TowGroundTestHooks
     {
         Player p = Player.m_localPlayer;
         GameObject animal = AsksvinTowTestHooks.Animal;
-        MonsterAI ai = animal != null ? animal.GetComponent<MonsterAI>() : null;
+        MonsterAI ai = TestFind.On<MonsterAI>(animal);
         string answer = "no player or no asksvin";
         if (p != null && ai != null && ZoneSystem.instance != null)
         {
@@ -365,7 +365,7 @@ internal static class TowGroundTestHooks
     private static string TreesOnPath(double count)
     {
         Player p = Player.m_localPlayer;
-        GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab("Beech1") : null;
+        GameObject prefab = TestFind.Prefab("Beech1");
         if (p == null || AsksvinTowTestHooks.Animal == null || prefab == null)
         {
             if (RuleLog.IsOn())

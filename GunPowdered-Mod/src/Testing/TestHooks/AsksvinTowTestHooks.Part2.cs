@@ -24,7 +24,7 @@ internal static partial class AsksvinTowTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        MonsterAI ai = Animal != null ? Animal.GetComponent<MonsterAI>() : null;
+        MonsterAI ai = TestFind.On<MonsterAI>(Animal);
         if (p == null || ai == null)
         {
             if (RuleLog.IsOn())
@@ -44,11 +44,7 @@ internal static partial class AsksvinTowTestHooks
         Vector3
             at = Animal.transform.position +
                  away * (float)metres; // straight away from the cannon, so the animal pulls it, not runs through it
-        float h;
-        if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h))
-        {
-            at.y = h;
-        }
+        TestFind.PutOnGround(ref at);
 
         Rigidbody body = p.GetComponent<Rigidbody>();
         p.transform.position = at;
@@ -82,7 +78,7 @@ internal static partial class AsksvinTowTestHooks
     private static string Turn(double degrees, double metres)
     {
         Player p = Player.m_localPlayer;
-        MonsterAI ai = Animal != null ? Animal.GetComponent<MonsterAI>() : null;
+        MonsterAI ai = TestFind.On<MonsterAI>(Animal);
         if (p == null || ai == null)
         {
             if (RuleLog.Due("AsksvinTowTestHooks.Turn:218", RuleLog.StatusSeconds))
@@ -98,11 +94,7 @@ internal static partial class AsksvinTowTestHooks
         Vector3 dir = Quaternion.Euler(0f, (float)degrees, 0f) *
                       Vector3.ProjectOnPlane(Animal.transform.forward, Vector3.up).normalized;
         Vector3 at = Animal.transform.position + dir * (float)metres;
-        float h;
-        if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h))
-        {
-            at.y = h;
-        }
+        TestFind.PutOnGround(ref at);
 
         Rigidbody body = p.GetComponent<Rigidbody>();
         p.transform.position = at;

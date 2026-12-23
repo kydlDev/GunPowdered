@@ -31,7 +31,7 @@ internal static class MobileCannonHands
                     $"gripB={RuleLog.Shown(gripB)}, towardsCannon={RuleLog.Shown(towardsCannon)})");
         }
 
-        if (animator == null || !animator.isHuman || gripA == null || gripB == null)
+        if (!CanHold(animator, gripA, gripB))
         {
             if (RuleLog.Due("MobileCannonHands.Hold:1", RuleLog.StatusSeconds))
             {
@@ -62,6 +62,9 @@ internal static class MobileCannonHands
         return hold;
     }
 
+    private static bool CanHold(Animator animator, Transform gripA, Transform gripB) =>
+        animator != null && animator.isHuman && gripA != null && gripB != null;
+
     private static bool Arm(Animator a, bool right, Vector3 grip, Vector3 forward, Transform body)
     {
         if (RuleLog.Due("MobileCannonHands.Arm", RuleLog.StatusSeconds))
@@ -71,14 +74,9 @@ internal static class MobileCannonHands
                     $"grip={RuleLog.Shown(grip)}, forward={RuleLog.Shown(forward)}, body={RuleLog.Shown(body)})");
         }
 
-        Transform upper = a.GetBoneTransform(right ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
-        Transform lower = a.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
-        Transform hand = a.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
-        Transform mid =
-            a.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
-        Transform thumb =
-            a.GetBoneTransform(right ? HumanBodyBones.RightThumbProximal : HumanBodyBones.LeftThumbProximal);
-        if (new[] { upper, lower, hand, mid, thumb }.Any(bone => bone == null))
+        Transform[] bones = ArmBones(a, right);
+        Transform upper = bones[0], lower = bones[1], hand = bones[2], mid = bones[3], thumb = bones[4];
+        if (bones.Any(bone => bone == null))
         {
             if (RuleLog.Due("MobileCannonHands.Arm:35", RuleLog.StatusSeconds))
             {
@@ -112,6 +110,30 @@ internal static class MobileCannonHands
         }
 
         return true;
+    }
+
+    private static Transform[] ArmBones(Animator a, bool right)
+    {
+        Transform[] bones = right
+            ? new[]
+            {
+                a.GetBoneTransform(HumanBodyBones.RightUpperArm), a.GetBoneTransform(HumanBodyBones.RightLowerArm),
+                a.GetBoneTransform(HumanBodyBones.RightHand), a.GetBoneTransform(HumanBodyBones.RightMiddleProximal),
+                a.GetBoneTransform(HumanBodyBones.RightThumbProximal)
+            }
+            : new[]
+            {
+                a.GetBoneTransform(HumanBodyBones.LeftUpperArm), a.GetBoneTransform(HumanBodyBones.LeftLowerArm),
+                a.GetBoneTransform(HumanBodyBones.LeftHand), a.GetBoneTransform(HumanBodyBones.LeftMiddleProximal),
+                a.GetBoneTransform(HumanBodyBones.LeftThumbProximal)
+            };
+        if (RuleLog.Due("MobileCannonHands.ArmBones", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonHands.ArmBones", RuleLog.StatusSeconds,
+                $"MobileCannonHands.ArmBones: right {right}, returns {bones.Length} bones");
+        }
+
+        return bones;
     }
 
     /// <summary>

@@ -149,7 +149,7 @@ internal static partial class MusketTestHooks
             ModLog.Verbose("MusketTestHooks.ShakeReset()");
         }
 
-        MusketRig rig = Player.m_localPlayer != null ? Player.m_localPlayer.GetComponent<MusketRig>() : null;
+        MusketRig rig = TestFind.On<MusketRig>(Player.m_localPlayer);
         if (rig == null)
         {
             if (RuleLog.IsOn())
@@ -181,7 +181,7 @@ internal static partial class MusketTestHooks
             ModLog.Verbose("MusketTestHooks.Shake()");
         }
 
-        MusketRig rig = Player.m_localPlayer != null ? Player.m_localPlayer.GetComponent<MusketRig>() : null;
+        MusketRig rig = TestFind.On<MusketRig>(Player.m_localPlayer);
         string shakeResult = rig == null ? "no musket rig" : rig.ShakeReport();
         if (RuleLog.IsOn())
         {
@@ -230,7 +230,7 @@ internal static partial class MusketTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        MusketRig rig = p != null ? p.GetComponent<MusketRig>() : null;
+        MusketRig rig = TestFind.On<MusketRig>(p);
         string rigResult = rig == null ? "no musket rig" : rig.LastReport;
         if (RuleLog.IsOn())
         {
@@ -260,7 +260,7 @@ internal static partial class MusketTestHooks
     private static string RaisedState()
     {
         ModLog.Verbose("MusketTestHooks.RaisedState()");
-        MusketRig rig = Player.m_localPlayer != null ? Player.m_localPlayer.GetComponent<MusketRig>() : null;
+        MusketRig rig = TestFind.On<MusketRig>(Player.m_localPlayer);
         string s = rig == null
             ? "no musket rig"
             : "raised " + rig.Raised + ", ready " + rig.ReadyToFire + "; " + rig.LastReport;
@@ -302,7 +302,7 @@ internal static partial class MusketTestHooks
     {
         ModLog.Verbose("MusketTestHooks.Stats()");
         GameObject item = MusketSetup.Item;
-        ItemDrop drop = item != null ? item.GetComponent<ItemDrop>() : null;
+        ItemDrop drop = TestFind.On<ItemDrop>(item);
         if (drop == null)
         {
             ModLog.Verbose("MusketTestHooks.Stats: no musket item - returns why");
@@ -466,7 +466,7 @@ internal sealed class MusketZdoSync : MonoBehaviour
 
     private static ZDO ZdoOf(Player p)
     {
-        ZNetView view = p != null ? p.GetComponent<ZNetView>() : null;
+        ZNetView view = TestFind.On<ZNetView>(p);
         ZDO zdo = view != null && view.IsValid() ? view.GetZDO() : null;
         if (RuleLog.Due("MusketPeerCopy.ZdoOf", RuleLog.StatusSeconds))
         {

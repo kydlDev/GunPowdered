@@ -45,7 +45,7 @@ internal static class StationPlacementTestHooks
     {
         Player p = Player.m_localPlayer;
         PieceTable table = p != null ? BuildPieces(p) : null;
-        GameObject source = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
+        GameObject source = TestFind.Prefab(prefab);
         if (table == null || source == null)
         {
             string buildSelectResult = "no hammer in hand or no prefab " + prefab;
@@ -109,37 +109,7 @@ internal static class StationPlacementTestHooks
 
         ghost.SetActive(true);
         Bounds st = StationSnapPoints.Footprint(target), gh = StationSnapPoints.Footprint(ghost);
-        Vector3 local;
-        switch (where)
-        {
-            case "side":
-                local = new Vector3(st.max.x - gh.min.x + SideGap, 0f, st.center.z - gh.center.z);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("StationPlacementTestHooks.GhostAt: leaves the loop / case (break) (line 60)");
-            }
-
-            break;
-
-            case "top":
-                local = new Vector3(st.center.x, st.max.y, st.center.z);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("StationPlacementTestHooks.GhostAt: leaves the loop / case (break) (line 61)");
-            }
-
-            break;
-
-            default:
-                local = new Vector3(st.center.x, 0f, st.center.z);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("StationPlacementTestHooks.GhostAt: leaves the loop / case (break) (line 62)");
-            }
-
-            break;
-        }
-
+        Vector3 local = SpotOn(st, gh, where);
         ghost.transform.rotation = target.transform.rotation;
         ghost.transform.position = target.transform.TransformPoint(local);
         Physics.SyncTransforms();
@@ -168,12 +138,24 @@ internal static class StationPlacementTestHooks
         return answer;
     }
 
+    private static Vector3 SpotOn(Bounds station, Bounds ghost, string where)
+    {
+        var spot = new Vector3(station.center.x, where == "top" ? station.max.y : 0f, station.center.z);
+        if (where == "side")
+        {
+            spot = new Vector3(station.max.x - ghost.min.x + SideGap, 0f, station.center.z - ghost.center.z);
+        }
+
+        ModLog.Verbose($"StationPlacementTestHooks.SpotOn: {where}, returns {RuleLog.Shown(spot)}");
+        return spot;
+    }
+
     /// Moves a tagged piece by (dx, dy, dz) metres as its owner (the 5 m bubble above / below a station). Returns
     /// "moved" or why not.
     [TestHook("GunPowdered.movePiece")]
     private static string MovePiece(GameObject target, double dx, double dy, double dz)
     {
-        ZNetView nview = target != null ? target.GetComponent<ZNetView>() : null;
+        ZNetView nview = TestFind.On<ZNetView>(target);
         if (nview == null || !nview.IsValid())
         {
             if (RuleLog.IsOn())

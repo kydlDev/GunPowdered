@@ -31,7 +31,7 @@ internal static class BlastDepthTestHooks
     private static string BlastAbove(string kind, double up, double dz)
     {
         Player p = Player.m_localPlayer;
-        DynamiteSetup.ChargeKind k = kind == "pack" ? DynamiteSetup.PackKind : DynamiteSetup.StickKind;
+        ChargeKind k = kind == "pack" ? DynamiteSetup.PackKind : DynamiteSetup.StickKind;
         if (p == null || k.Explosion == null)
         {
             ModLog.Verbose(
@@ -93,8 +93,8 @@ internal static class BlastDepthTestHooks
     [TestHook("GunPowdered.grenadeBlastStats")]
     private static string GrenadeBlastStats()
     {
-        Aoe blast = GrenadeSetup.Explosion != null ? GrenadeSetup.Explosion.GetComponent<Aoe>() : null;
-        TerrainOp dig = GrenadeSetup.Crater != null ? GrenadeSetup.Crater.GetComponent<TerrainOp>() : null;
+        Aoe blast = TestFind.On<Aoe>(GrenadeSetup.Explosion);
+        TerrainOp dig = TestFind.On<TerrainOp>(GrenadeSetup.Crater);
         if (blast == null || dig == null)
         {
             ModLog.Verbose(

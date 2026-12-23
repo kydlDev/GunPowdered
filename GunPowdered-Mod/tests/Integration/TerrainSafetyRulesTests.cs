@@ -91,34 +91,39 @@ public class TerrainSafetyRulesTests
         {
             foreach (string file in TestFiles(suite))
             {
-                string text = Expanded(suite, File.ReadAllText(file));
-                int dig = First(text, DigHooks);
-                if (dig < 0)
-                {
-                    continue;
-                }
-
-                string name = Path.GetFileName(suite) + "/" + Path.GetFileNameWithoutExtension(file);
-                int mark = First(text, MarkHooks), reset = Last(text, ResetHooks), back = Last(text, BackHooks);
-                if (mark < 0 || mark > dig)
-                {
-                    problems.Add(name + ": no ground mark before it digs (" + string.Join(" / ", MarkHooks) + ")");
-                }
-
-                if (reset < 0 || reset < dig)
-                {
-                    problems.Add(name + ": no terrain reset after it digs (" + string.Join(" / ", ResetHooks) + ")");
-                }
-
-                if (back < 0 || back < reset)
-                {
-                    problems.Add(name + ": no check that the ground is back after the reset (" +
-                                 string.Join(" / ", BackHooks) + ")");
-                }
+                CheckDigging(suite, file, problems);
             }
         }
 
         Assert.That(problems, Is.Empty, "a test that digs must leave the arena ground as it found it, and prove it");
+    }
+
+    private static void CheckDigging(string suite, string file, List<string> problems)
+    {
+        string text = Expanded(suite, File.ReadAllText(file));
+        int dig = First(text, DigHooks);
+        if (dig < 0)
+        {
+            return;
+        }
+
+        string name = Path.GetFileName(suite) + "/" + Path.GetFileNameWithoutExtension(file);
+        int mark = First(text, MarkHooks), reset = Last(text, ResetHooks), back = Last(text, BackHooks);
+        if (mark < 0 || mark > dig)
+        {
+            problems.Add(name + ": no ground mark before it digs (" + string.Join(" / ", MarkHooks) + ")");
+        }
+
+        if (reset < 0 || reset < dig)
+        {
+            problems.Add(name + ": no terrain reset after it digs (" + string.Join(" / ", ResetHooks) + ")");
+        }
+
+        if (back < 0 || back < reset)
+        {
+            problems.Add(name + ": no check that the ground is back after the reset (" +
+                         string.Join(" / ", BackHooks) + ")");
+        }
     }
 
     [Test]

@@ -163,26 +163,9 @@ internal static partial class CoreTestHooks
     [TestHook("GunPowdered.millArm")]
     private static string MillArm(GameObject target)
     {
-        Transform arm = null;
-        if (target != null)
-        {
-            foreach (Transform t in target.GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name == "mill_arm")
-                {
-                    arm = t;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            "CoreTestHooks.MillArm: leaves the loop / case (break) because t.name == \"mill_arm\" " +
-                                "(line 310)");
-                    }
-
-                    break;
-                }
-            }
-        }
-
+        Transform arm = target != null
+            ? target.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "mill_arm")
+            : null;
         if (arm == null)
         {
             if (RuleLog.IsOn())
@@ -392,8 +375,8 @@ internal static partial class CoreTestHooks
             return -1;
         }
 
-        GameObject go = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
-        ItemDrop drop = go != null ? go.GetComponent<ItemDrop>() : null;
+        GameObject go = TestFind.Prefab(prefab);
+        ItemDrop drop = TestFind.On<ItemDrop>(go);
         int carried = drop != null ? p.GetInventory().CountItems(drop.m_itemData.m_shared.m_name) : 0;
         int loose = 0;
         foreach (ItemDrop d in Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None))

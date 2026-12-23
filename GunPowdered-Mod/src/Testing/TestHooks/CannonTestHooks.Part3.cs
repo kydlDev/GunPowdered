@@ -29,7 +29,7 @@ internal static partial class CannonTestHooks
             ModLog.Verbose("CannonTestHooks.Dismantle()");
         }
 
-        WearNTear w = _stock != null ? _stock.GetComponent<WearNTear>() : null;
+        WearNTear w = TestFind.On<WearNTear>(_stock);
         if (w == null)
         {
             if (RuleLog.IsOn())
@@ -63,7 +63,7 @@ internal static partial class CannonTestHooks
     [TestHook("GunPowdered.cannonPlaceOnLine")]
     private static string PlaceOnLine(string prefab, double distance)
     {
-        GameObject go = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
+        GameObject go = TestFind.Prefab(prefab);
         if (go == null || _stock == null)
         {
             string placeOnLine = "no prefab " + prefab + " or no stock";

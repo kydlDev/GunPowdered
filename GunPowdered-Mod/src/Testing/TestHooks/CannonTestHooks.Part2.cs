@@ -77,7 +77,7 @@ internal static partial class CannonTestHooks
         int n = 0;
         foreach (GameObject g in Placed)
         {
-            Character c = g != null ? g.GetComponent<Character>() : null;
+            Character c = TestFind.On<Character>(g);
             if (c != null && Utils.GetPrefabName(g) == prefab &&
                 (c.IsDead() || c.GetHealth() < c.GetMaxHealth() - HurtHealth))
             {
@@ -100,7 +100,7 @@ internal static partial class CannonTestHooks
     private static string RightHandInfo()
     {
         Player p = Player.m_localPlayer;
-        VisEquipment vis = p != null ? p.GetComponent<VisEquipment>() : null;
+        VisEquipment vis = TestFind.On<VisEquipment>(p);
         if (vis == null || vis.m_rightHand == null)
         {
             if (RuleLog.IsOn())
@@ -268,7 +268,7 @@ internal static partial class CannonTestHooks
         int removed = 0;
         foreach (GameObject g in Placed)
         {
-            ZNetView nv = g != null ? g.GetComponent<ZNetView>() : null;
+            ZNetView nv = TestFind.On<ZNetView>(g);
             if (nv != null && nv.IsValid())
             {
                 nv.ClaimOwnership();

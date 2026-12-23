@@ -47,11 +47,9 @@ internal static class ExplosiveArrowTestHooks
         }
 
         ItemDrop.ItemData.SharedData s = item.GetComponent<ItemDrop>().m_itemData.m_shared;
-        Aoe blast = ExplosiveArrowSetup.Explosion != null ? ExplosiveArrowSetup.Explosion.GetComponent<Aoe>() : null;
-        Projectile flight = ExplosiveArrowSetup.Projectile != null
-            ? ExplosiveArrowSetup.Projectile.GetComponent<Projectile>()
-            : null;
-        string projectile = s.m_attack.m_attackProjectile != null ? s.m_attack.m_attackProjectile.name : "none";
+        Aoe blast = TestFind.On<Aoe>(ExplosiveArrowSetup.Explosion);
+        Projectile flight = TestFind.On<Projectile>(ExplosiveArrowSetup.Projectile);
+        string projectile = NameOf(s.m_attack.m_attackProjectile);
         string burst = flight != null && flight.m_spawnOnHit != null ? flight.m_spawnOnHit.name : "none";
         string radius = blast != null ? blast.m_radius.ToString("0.#") : "-";
         bool props = blast != null && blast.m_hitProps;
@@ -60,6 +58,8 @@ internal static class ExplosiveArrowTestHooks
         return $"ammo {s.m_ammoType}, item {s.m_itemType}, pierce {s.m_damages.m_pierce}, flight {projectile}, burst " +
                $"{burst}, radius {radius}, props {props}, after life {late}, respawn item {again}";
     }
+
+    private static string NameOf(GameObject go) => go != null ? go.name : "none";
 
     /// <summary>
     ///     Shoots one Explosive Arrow from the local player's eyes straight at the nearest object of this prefab within
@@ -153,7 +153,7 @@ internal static class ExplosiveArrowTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        GameObject source = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
+        GameObject source = TestFind.Prefab(prefab);
         if (p == null || source == null)
         {
             string placePieceAheadResult = "no player or no prefab " + prefab;
@@ -168,11 +168,7 @@ internal static class ExplosiveArrowTestHooks
         }
 
         Vector3 at = p.transform.position + p.transform.forward * (float)metres;
-        float ground;
-        if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out ground))
-        {
-            at.y = ground;
-        }
+        TestFind.PutOnGround(ref at);
 
         GameObject go = Object.Instantiate(source, at, Quaternion.LookRotation(-p.transform.forward));
         if (go != null)

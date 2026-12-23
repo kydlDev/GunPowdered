@@ -133,34 +133,13 @@ internal static class SpawnBlock
         int n = 0;
         foreach (ZNetView nv in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
         {
-            if (nv == null || !nv.IsValid() || Utils.GetPrefabName(nv.gameObject) != LavaRockPrefab)
+            if (IsLavaRockNear(nv, player.transform.position, radius))
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "SpawnBlock.RemoveLavaRocks: skips to the next object (continue) because nv == null || " +
-                            "!nv.IsValid() || Utils.GetPrefabName(nv.gameObject) != LavaRockPrefab (line 75)");
-                }
-
-                continue;
+                ModLog.Verbose("SpawnBlock: removes a falling lava rock at " + nv.transform.position.ToString("0"));
+                nv.ClaimOwnership();
+                ZNetScene.instance.Destroy(nv.gameObject);
+                n++;
             }
-
-            if (Flat(nv.transform.position - player.transform.position) > radius)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "SpawnBlock.RemoveLavaRocks: skips to the next object (continue) because " +
-                            "Flat(nv.transform.position - player.transform.position) > radius (line 76)");
-                }
-
-                continue;
-            }
-
-            ModLog.Verbose("SpawnBlock: removes a falling lava rock at " + nv.transform.position.ToString("0"));
-            nv.ClaimOwnership();
-            ZNetScene.instance.Destroy(nv.gameObject);
-            n++;
         }
 
         int removeLavaRocks = n;
@@ -170,6 +149,19 @@ internal static class SpawnBlock
         }
 
         return removeLavaRocks;
+    }
+
+    private static bool IsLavaRockNear(ZNetView nv, Vector3 to, float radius)
+    {
+        bool near = nv != null && nv.IsValid() && Utils.GetPrefabName(nv.gameObject) == LavaRockPrefab &&
+                    Flat(nv.transform.position - to) <= radius;
+        if (RuleLog.Due("SpawnBlock.IsLavaRockNear", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("SpawnBlock.IsLavaRockNear", RuleLog.StatusSeconds,
+                $"SpawnBlock.IsLavaRockNear: {RuleLog.Shown(nv)}, returns {near}");
+        }
+
+        return near;
     }
 
     private static float Flat(Vector3 d)

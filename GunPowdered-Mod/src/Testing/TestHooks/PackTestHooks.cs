@@ -36,7 +36,7 @@ internal static partial class PackTestHooks
             ModLog.Every("Target.Info", RuleLog.StatusSeconds, "Target.Info()");
         }
 
-        DynamiteSetup.ChargeKind k = DynamiteSetup.PackKind;
+        ChargeKind k = DynamiteSetup.PackKind;
         if (k.Explosion == null)
         {
             if (RuleLog.Due("Target.Info:27", RuleLog.StatusSeconds))
@@ -50,8 +50,8 @@ internal static partial class PackTestHooks
 
         Aoe props = k.Explosion.GetComponent<Aoe>();
         Transform child = k.Explosion.transform.Find("gp_creature_blast");
-        Aoe creatures = child != null ? child.GetComponent<Aoe>() : null;
-        TerrainOp dig = k.Crater != null ? k.Crater.GetComponent<TerrainOp>() : null;
+        Aoe creatures = TestFind.On<Aoe>(child);
+        TerrainOp dig = TestFind.On<TerrainOp>(k.Crater);
         return "pack " + (k.Charge != null) + ", radius " + props.m_radius.ToString("0.#") + ", pickaxe " +
                props.m_damage.m_pickaxe.ToString("0") + ", blunt " + props.m_damage.m_blunt.ToString("0")
                + " chop " + props.m_damage.m_chop.ToString("0") + " tier " + props.m_toolTier + ", props " +
@@ -76,7 +76,7 @@ internal static partial class PackTestHooks
     {
         Player p = Player.m_localPlayer;
         DynamiteCharge c = NearestCharge();
-        GameObject pf = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
+        GameObject pf = TestFind.Prefab(prefab);
         if (p == null || c == null)
         {
             if (RuleLog.IsOn())
@@ -292,8 +292,7 @@ internal static partial class PackTestHooks
 
         var list = new List<Recipe>();
         p.GetAvailableRecipes(ref list);
-        Recipe r = ObjectDB.instance.m_recipes.FirstOrDefault(x =>
-            x != null && x.m_item != null && x.m_item.name == GunPowderedPrefabs.DeepNorthPack);
+        Recipe r = ObjectDB.instance.m_recipes.FirstOrDefault(IsPackRecipe);
         if (r == null)
         {
             if (RuleLog.IsOn())
@@ -311,6 +310,9 @@ internal static partial class PackTestHooks
                        .ToArray());
     }
 
+    private static bool IsPackRecipe(Recipe recipe) =>
+        recipe != null && recipe.m_item != null && recipe.m_item.name == GunPowderedPrefabs.DeepNorthPack;
+
     /// <summary>
     ///     Uses up the game's backstab on the nearest creature of this prefab: an explosion hitting a creature that is
     ///     not alerted is multiplied by Aoe.m_backstabBonus (4, vanilla bombs too), once per creature per 300 s
@@ -321,31 +323,7 @@ internal static partial class PackTestHooks
     [TestHook("GunPowdered.creatureBackstabUsed")]
     private static string BackstabUsed(string prefab)
     {
-        Player p = Player.m_localPlayer;
-        Character best = null;
-        float bestDist = 60f;
-        foreach (Character c in Character.GetAllCharacters())
-        {
-            if (c == null || c == p || c.IsDead() || Utils.GetPrefabName(c.gameObject) != prefab)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "Target.BackstabUsed: skips to the next item (continue) because c == null || c == p || " +
-                            "c.IsDead() || Utils.GetPrefabName(c.gameObject) != prefab (line 149)");
-                }
-
-                continue;
-            }
-
-            float d = p != null ? Vector3.Distance(c.transform.position, p.transform.position) : 0f;
-            if (d < bestDist)
-            {
-                best = c;
-                bestDist = d;
-            }
-        }
-
+        Character best = NearestOf(prefab);
         if (best == null)
         {
             string backstabUsed = "no " + prefab;
@@ -363,6 +341,16 @@ internal static partial class PackTestHooks
         return "backstab used on " + prefab;
     }
 
+    private static Character NearestOf(string prefab)
+    {
+        Player p = Player.m_localPlayer;
+        IEnumerable<Character> all = Character.GetAllCharacters().Where(c => c != null && c != p && !c.IsDead() &&
+            Utils.GetPrefabName(c.gameObject) == prefab);
+        Character nearest = p != null ? TestFind.Nearest(all, p.transform.position, 60f) : null;
+        ModLog.Verbose($"PackTestHooks.NearestOf: {prefab}, returns {RuleLog.Shown(nearest)}");
+        return nearest;
+    }
+
     /// <summary>
     ///     T-009l diagnostic: logs every hit the nearest creature of this prefab takes from now on
     ///     (DamageWatchTestPatch). Returns "watching P".
@@ -375,31 +363,7 @@ internal static partial class PackTestHooks
             ModLog.Verbose($"Target.DamageWatch(prefab={prefab})");
         }
 
-        Player p = Player.m_localPlayer;
-        _watched = null;
-        float bestDist = 60f;
-        foreach (Character c in Character.GetAllCharacters())
-        {
-            if (c == null || c == p || c.IsDead() || Utils.GetPrefabName(c.gameObject) != prefab)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "Target.DamageWatch: skips to the next item (continue) because c == null || c == p || " +
-                            "c.IsDead() || Utils.GetPrefabName(c.gameObject) != prefab (line 171)");
-                }
-
-                continue;
-            }
-
-            float d = p != null ? Vector3.Distance(c.transform.position, p.transform.position) : 0f;
-            if (d < bestDist)
-            {
-                _watched = c;
-                bestDist = d;
-            }
-        }
-
+        _watched = NearestOf(prefab);
         if (_watched == null)
         {
             string damageWatch = "no " + prefab;

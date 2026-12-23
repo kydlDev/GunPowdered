@@ -91,55 +91,41 @@ internal static partial class CoreTestHooks
             return "no object";
         }
 
-        if (!view.IsOwner())
+        TestFind.Own(view);
+
+        if (!WriteZdo(view.GetZDO(), key, type, value))
         {
-            view.ClaimOwnership();
-        }
-
-        ZDO zdo = view.GetZDO();
-        switch (type)
-        {
-            case "int":
-                zdo.Set(key, (int)value);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("CoreTestHooks.SetZdo: leaves the loop / case (break) (line 42)");
-            }
-
-            break;
-
-            case "float":
-                zdo.Set(key, (float)value);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("CoreTestHooks.SetZdo: leaves the loop / case (break) (line 43)");
-            }
-
-            break;
-
-            case "long":
-                zdo.Set(key, (long)value);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("CoreTestHooks.SetZdo: leaves the loop / case (break) (line 44)");
-            }
-
-            break;
-
-            default:
-            {
-                string setZdoResult = "unknown type " + type;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"CoreTestHooks.SetZdo: returns {setZdoResult} (line 45)");
-                }
-
-                return setZdoResult;
-            }
+            string unknown = "unknown type " + type;
+            ModLog.Verbose($"CoreTestHooks.SetZdo: returns {unknown}");
+            return unknown;
         }
 
         ModLog.Verbose("CoreTestHooks: set " + key + " (" + type + ") of " + target.name + " to " + value);
         return view.IsOwner() ? "set" : "not owner";
+    }
+
+    private static bool WriteZdo(ZDO zdo, string key, string type, double value)
+    {
+        bool known = true;
+        if (type == "int")
+        {
+            zdo.Set(key, (int)value);
+        }
+        else if (type == "float")
+        {
+            zdo.Set(key, (float)value);
+        }
+        else if (type == "long")
+        {
+            zdo.Set(key, (long)value);
+        }
+        else
+        {
+            known = false;
+        }
+
+        ModLog.Verbose($"CoreTestHooks.WriteZdo: {key} ({type}) = {value}, returns {known}");
+        return known;
     }
 
     /// Uses the held item through the mod's real bucket code (BucketUse.Use). Returns "handled &lt;prefab before&gt;"

@@ -225,7 +225,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             Back(dt, _rideTurn);
             driven = true;
         }
-        else if (ours && !ridden && Saddled && Leader != ZDOID.None)
+        else if (ours && !ridden && HasLeader)
         {
             driven = FollowLeader(Leader, dt);
         }
@@ -243,6 +243,8 @@ internal sealed class AsksvinReverse : MonoBehaviour
 
         return driven;
     }
+
+    private bool HasLeader => Saddled && Leader != ZDOID.None;
 
     /// <summary>True for a living animal that this client moves.</summary>
     private bool IsMoved()
@@ -297,12 +299,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
         Vector3 toPlayer = player - rope;
         toPlayer.y = 0f;
         float ahead = Vector3.Dot(toPlayer, fwd);
-        if (leader != _ledBy)
-        {
-            _ledBy = leader;
-            _grabAhead = ahead;
-            ModLog.Info($"AsksvinReverse: {name} rope taken, player {ahead:0.00} m ahead of the rope");
-        }
+        TakeRope(leader, ahead);
 
         string what = AsksvinReverseRules.Lead(ahead, _grabAhead, toPlayer.magnitude);
         if (RuleLog.IsOn() && ModLog.IsDue("asksvin-lead-" + GetInstanceID(), RuleLog.StatusSeconds))
@@ -365,6 +362,21 @@ internal sealed class AsksvinReverse : MonoBehaviour
         }
 
         return true;
+    }
+
+    private void TakeRope(ZDOID leader, float ahead)
+    {
+        if (leader != _ledBy)
+        {
+            _ledBy = leader;
+            _grabAhead = ahead;
+            ModLog.Info($"AsksvinReverse: {name} rope taken, player {ahead:0.00} m ahead of the rope");
+        }
+        if (RuleLog.Due("AsksvinReverse.TakeRope", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AsksvinReverse.TakeRope", RuleLog.StatusSeconds,
+                $"AsksvinReverse.TakeRope: led by {_ledBy}, first {_grabAhead:0.00} m ahead");
+        }
     }
 
     // a led Asksvin walks (not jogs) after the player; the game's AI gets its own pace back afterwards

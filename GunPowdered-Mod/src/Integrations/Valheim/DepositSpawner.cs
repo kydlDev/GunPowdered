@@ -76,9 +76,17 @@ internal static class DepositSpawner
             return true;
         }
 
+        bool terrain = TerrainFloor(around, out floor);
+        ModLog.Verbose($"DepositSpawner.Floor: no collider, returns {terrain} from the terrain height");
+        return terrain;
+    }
+
+    private static bool TerrainFloor(Vector3 around, out Vector3 floor)
+    {
         // no collider hit: right after a location's terrain changes are applied the ground collider is rebuilt and a
         // ray finds nothing (lake ruin, run extra2b), so the terrain height itself is used when it lies in the same
         // window
+        floor = around;
         float ground = float.NaN;
         bool loaded = ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(around, out ground);
         bool inWindow = loaded && ground <= around.y + 3f && ground >= around.y - 6f;

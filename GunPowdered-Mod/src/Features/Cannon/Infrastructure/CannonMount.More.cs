@@ -116,6 +116,11 @@ internal partial class CannonMount
         }
 
         Loading = false;
+        FinishLoad(p);
+    }
+
+    private void FinishLoad(Player p)
+    {
         Inventory inv = p.GetInventory();
         string why = CannonStateRules.WhyNotLoad(Status(), CannonInventory.Count(inv, GunPowderedPrefabs.Gunpowder),
             PowderPerShot(),
@@ -130,7 +135,7 @@ internal partial class CannonMount
                         $"p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)}");
             }
 
-            yield break;
+            return;
         }
 
         CannonInventory.Take(inv, GunPowderedPrefabs.Gunpowder, PowderPerShot());

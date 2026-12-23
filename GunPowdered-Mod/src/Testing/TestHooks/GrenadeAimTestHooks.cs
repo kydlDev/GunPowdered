@@ -23,61 +23,19 @@ internal static class GrenadeAimTestHooks
     [TestHook("GunPowdered.aimInput")]
     private static string AimInput(string value)
     {
-        switch (value)
+        bool hold = value == "hold" || value == "hold+block", block = value == "block" || value == "hold+block";
+        bool release = value == "release", active = hold || block || release;
+        if (release && GrenadeAim.Aiming)
         {
-            case "hold":
-                GrenadeAim.SetTestInput(true, true, false);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("GrenadeAimTestHooks.AimInput: leaves the loop / case (break) (line 22)");
-            }
+            // the letting go is the throw: follow it so grenadeFollowedArc can compare the blast with the chosen spot
+            GrenadeTestHooks.BeginWatch(GrenadeAim.Target);
+            GrenadeTestHooks.WatchBlastOnce();
+        }
 
-            break;
-
-            case "hold+block":
-                GrenadeAim.SetTestInput(true, true, true);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("GrenadeAimTestHooks.AimInput: leaves the loop / case (break) (line 23)");
-            }
-
-            break;
-
-            case "block":
-                GrenadeAim.SetTestInput(true, false, true);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("GrenadeAimTestHooks.AimInput: leaves the loop / case (break) (line 24)");
-            }
-
-            break;
-
-            case "release":
-                // the letting go is the throw: follow it so grenadeFollowedArc can compare the blast with the chosen
-                // spot
-                if (GrenadeAim.Aiming)
-                {
-                    GrenadeTestHooks.BeginWatch(GrenadeAim.Target);
-                    GrenadeTestHooks.WatchBlastOnce();
-                }
-
-                GrenadeAim.SetTestInput(true, false, false);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("GrenadeAimTestHooks.AimInput: leaves the loop / case (break) (line 32)");
-            }
-
-            break;
-
-            default:
-                GrenadeAim.SetTestInput(false, false, false);
-                GrenadeAim.Reset("test input off");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("GrenadeAimTestHooks.AimInput: leaves the loop / case (break) (line 33)");
-            }
-
-            break;
+        GrenadeAim.SetTestInput(active, hold, block);
+        if (!active)
+        {
+            GrenadeAim.Reset("test input off");
         }
 
         ModLog.Verbose("GrenadeAimTestHooks: input '" + value + "'");

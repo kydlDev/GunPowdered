@@ -157,13 +157,7 @@ internal static class GrenadeAim
         }
 
         // TestLab: the buttons are the test's, the real ones would override a synthetic press every physics step
-        if (_testActive)
-        {
-            attack = false;
-            attackHold = _testHold;
-            block = _testBlock;
-            blockHold = _testBlock;
-        }
+        UseTestButtons(ref attack, ref attackHold, ref block, ref blockHold);
 
         AimStep step = GrenadeAimRules.Next(_phase, attack || attackHold, block);
         if (step.Happened != AimEvent.None)
@@ -192,6 +186,23 @@ internal static class GrenadeAim
         {
             block = false;
             blockHold = false;
+        }
+    }
+
+    private static void UseTestButtons(ref bool attack, ref bool attackHold, ref bool block, ref bool blockHold)
+    {
+        if (_testActive)
+        {
+            attack = false;
+            attackHold = _testHold;
+            block = _testBlock;
+            blockHold = _testBlock;
+        }
+        if (RuleLog.Due("GrenadeAim.UseTestButtons", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("GrenadeAim.UseTestButtons", RuleLog.StatusSeconds,
+                $"GrenadeAim.UseTestButtons: test buttons {_testActive}, attack {attack}, hold {attackHold}, block " +
+                    $"{block}");
         }
     }
 
@@ -331,7 +342,7 @@ internal static class GrenadeAim
                 $"GrenadeAim.Applies(player={RuleLog.Shown(player)})");
         }
 
-        if (player == null || player != Player.m_localPlayer || player.IsDead())
+        if (!IsLivingLocal(player))
         {
             if (RuleLog.Due("GrenadeAim.Applies:2", RuleLog.StatusSeconds))
             {
@@ -376,6 +387,9 @@ internal static class GrenadeAim
 
         return isGrenade;
     }
+
+    private static bool IsLivingLocal(Player player) =>
+        player != null && player == Player.m_localPlayer && !player.IsDead();
 
     // the landing spot dropped onto the ground below it, so the solver aims at the floor and not at the air
     private static Vector3 TargetPoint(Player player, AimSpot spot)

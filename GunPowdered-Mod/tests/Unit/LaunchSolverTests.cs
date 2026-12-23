@@ -39,7 +39,8 @@ public class LaunchSolverTests
     private static ArcVector Fly(ArcVector spawn, LaunchSolution s)
     {
         ArcVector v = ThrowArcRules.LaunchVelocity(s.Direction, Speed);
-        ArcResult r = ThrowArcRules.Simulate(spawn, v, Gravity, 0f, ThrowArcRules.DefaultStep, 6f, Floor,
+        ArcResult r = ThrowArcRules.Simulate(spawn, v, new FlightStep(Gravity, 0f, ThrowArcRules.DefaultStep, 6f),
+            Floor,
             new List<ArcVector>());
         Assert.That(r.Landed, Is.True);
         return r.Landing;
@@ -73,8 +74,9 @@ public class LaunchSolverTests
         var target = new ArcVector(8f, 4f, 0f); // a 2.5 m rise
         LaunchSolution s = LaunchSolver.Solve(spawn, target, Speed, Gravity, ThrowArcRules.DefaultStep);
         Assert.That(s.Reachable, Is.True);
-        ArcResult r = ThrowArcRules.Simulate(spawn, ThrowArcRules.LaunchVelocity(s.Direction, Speed), Gravity, 0f,
-            ThrowArcRules.DefaultStep, 6f, Plane(4f), new List<ArcVector>());
+        ArcResult r = ThrowArcRules.Simulate(spawn, ThrowArcRules.LaunchVelocity(s.Direction, Speed),
+            new FlightStep(Gravity, 0f,
+            ThrowArcRules.DefaultStep, 6f), Plane(4f), new List<ArcVector>());
         Assert.That(r.Landed, Is.True);
         Assert.That(r.Landing.FlatDistanceTo(target), Is.LessThan(StepTolerance));
     }
@@ -86,8 +88,9 @@ public class LaunchSolverTests
         var target = new ArcVector(10f, -3f, 0f);
         LaunchSolution s = LaunchSolver.Solve(spawn, target, Speed, Gravity, ThrowArcRules.DefaultStep);
         Assert.That(s.Reachable, Is.True);
-        ArcResult r = ThrowArcRules.Simulate(spawn, ThrowArcRules.LaunchVelocity(s.Direction, Speed), Gravity, 0f,
-            ThrowArcRules.DefaultStep, 6f, Plane(-3f), new List<ArcVector>());
+        ArcResult r = ThrowArcRules.Simulate(spawn, ThrowArcRules.LaunchVelocity(s.Direction, Speed),
+            new FlightStep(Gravity, 0f,
+            ThrowArcRules.DefaultStep, 6f), Plane(-3f), new List<ArcVector>());
         Assert.That(r.Landing.FlatDistanceTo(target), Is.LessThan(StepTolerance));
     }
 
@@ -163,8 +166,9 @@ public class LaunchSolverTests
         var spawn = new ArcVector(0f, 1.5f, 0f);
         var target = new ArcVector(8f, 4f, 0f);
         LaunchSolution exact = LaunchSolver.Solve(spawn, target, Speed, Gravity);
-        ArcResult r = ThrowArcRules.Simulate(spawn, ThrowArcRules.LaunchVelocity(exact.Direction, Speed), Gravity, 0f,
-            ThrowArcRules.DefaultStep, 6f, Plane(4f), new List<ArcVector>());
+        ArcResult r = ThrowArcRules.Simulate(spawn, ThrowArcRules.LaunchVelocity(exact.Direction, Speed),
+            new FlightStep(Gravity, 0f,
+            ThrowArcRules.DefaultStep, 6f), Plane(4f), new List<ArcVector>());
         Assert.That(r.Landing.FlatDistanceTo(target), Is.GreaterThan(0.5f));
     }
 

@@ -165,7 +165,8 @@ internal sealed class ThrowArcView : MonoBehaviour
         SpawnAndAim(player, attack, out Vector3 spawn, out Vector3 aim);
         ArcResult r = ThrowArcRules.Simulate(ToArc(spawn),
             ThrowArcRules.LaunchVelocity(ToArc(aim), ModSettings.GrenadeSpeed.Value),
-            ModSettings.GrenadeGravity.Value, 0f, Time.fixedDeltaTime, ModSettings.GrenadeFuseSeconds.Value,
+                new FlightStep(ModSettings.GrenadeGravity.Value, 0f, Time.fixedDeltaTime,
+                ModSettings.GrenadeFuseSeconds.Value),
             HitFraction, _points);
         DrawLine();
         float radius = ModSettings.GrenadeRadius.Value;

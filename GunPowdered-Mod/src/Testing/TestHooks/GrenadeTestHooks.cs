@@ -341,7 +341,7 @@ internal static partial class GrenadeTestHooks
     private static string SpawnAtLanding(string prefab)
     {
         Vector3? l = ThrowArcView.LastLanding;
-        GameObject source = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
+        GameObject source = TestFind.Prefab(prefab);
         if (!l.HasValue)
         {
             if (RuleLog.IsOn())

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using BepInEx.Bootstrap;
+using GunPowdered.Testing.TestHooks;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -211,9 +212,7 @@ internal static class InGameTests
     /// no crafting station any more (no Craft menu; D-040 "works in the open" holds because nothing asks for a roof).
     internal static string World_PowderMillAutomatic()
     {
-        GameObject go = ZNetScene.instance != null
-            ? ZNetScene.instance.GetPrefab(GunPowderedApi.Prefabs.PowderMill)
-            : null;
+        GameObject go = TestFind.Prefab(GunPowderedApi.Prefabs.PowderMill);
         if (go == null)
         {
             ModLog.Verbose("InGameTests: World_PowderMillAutomatic prefab missing");
@@ -247,9 +246,9 @@ internal static class InGameTests
     internal static string World_GrenadeReady()
     {
         ZNetScene scene = ZNetScene.instance;
-        GameObject item = scene != null ? scene.GetPrefab(GunPowderedPrefabs.SpikedGrenade) : null;
-        GameObject flight = scene != null ? scene.GetPrefab(GrenadeSetup.ProjectileId) : null;
-        GameObject blast = scene != null ? scene.GetPrefab(GrenadeSetup.ExplosionId) : null;
+        GameObject item = TestFind.Prefab(GunPowderedPrefabs.SpikedGrenade);
+        GameObject flight = TestFind.Prefab(GrenadeSetup.ProjectileId);
+        GameObject blast = TestFind.Prefab(GrenadeSetup.ExplosionId);
         string fault = item == null || flight == null || blast == null
             ? "missing prefab - item " + (item != null) + ", flight " + (flight != null) + ", blast " + (blast != null)
             : ThrowFault(item.GetComponent<ItemDrop>().m_itemData.m_shared.m_attack, flight) ??

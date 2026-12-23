@@ -139,7 +139,7 @@ public class StationRulesBenchmarks
     [Benchmark]
     public bool IsOnStation()
     {
-        return StationPlacementRules.IsOnStation(1f, 2f, 1f, -2f, 2f, -2f, 2f, 3f);
+        return StationPlacementRules.IsOnStation(1f, 2f, 1f, new StationBox(-2f, 2f, -2f, 2f, 3f));
     }
 
     [Benchmark]

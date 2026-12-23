@@ -184,30 +184,23 @@ internal static partial class AshlandsTestHooks
 
     private static bool DryAround(WorldGenerator g, float x, float z, float r)
     {
-        for (float dx = -r; dx <= r; dx += LavaStep)
+        bool dry = true;
+        for (float dx = -r; dry && dx <= r; dx += LavaStep)
         {
-            for (float dz = -r; dz <= r; dz += LavaStep)
+            for (float dz = -r; dry && dz <= r; dz += LavaStep)
             {
-                if (MaskLava(g, x + dx, z + dz) > LeastLava)
-                {
-                    if (RuleLog.Due("AshlandsTestHooks.DryAround:no", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("AshlandsTestHooks.DryAround:no", RuleLog.StatusSeconds,
-                            "AshlandsTestHooks.DryAround: returns false because there is lava nearby (line 95)");
-                    }
-
-                    return false;
-                }
+                bool lava = MaskLava(g, x + dx, z + dz) > LeastLava;
+                dry = !lava;
             }
         }
 
-        if (RuleLog.Due("AshlandsTestHooks.DryAround:yes", RuleLog.StatusSeconds))
+        if (RuleLog.Due("AshlandsTestHooks.DryAround", RuleLog.StatusSeconds))
         {
-            ModLog.Every("AshlandsTestHooks.DryAround:yes", RuleLog.StatusSeconds,
-                $"AshlandsTestHooks.DryAround: returns true - no lava within {r} m (line 96)");
+            ModLog.Every("AshlandsTestHooks.DryAround", RuleLog.StatusSeconds,
+                $"AshlandsTestHooks.DryAround: ({x:0}, {z:0}) within {r:0} m, returns {dry}");
         }
 
-        return true;
+        return dry;
     }
 
     /// <summary>
@@ -355,32 +348,23 @@ internal static partial class AshlandsTestHooks
 
     private static bool Dry(Vector3 at, float radius)
     {
-        for (float x = -radius; x <= radius; x += LavaStep)
+        bool dry = true;
+        for (float x = -radius; dry && x <= radius; x += LavaStep)
         {
-            for (float z = -radius; z <= radius; z += LavaStep)
+            for (float z = -radius; dry && z <= radius; z += LavaStep)
             {
                 float l = Lava(at + new Vector3(x, 0f, z));
-                if (float.IsNaN(l) || l > LavaLimit)
-                {
-                    if (RuleLog.Due("AshlandsTestHooks.Dry:no", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("AshlandsTestHooks.Dry:no", RuleLog.StatusSeconds,
-                            "AshlandsTestHooks.Dry: returns false because there is lava (or no ground) nearby (line " +
-                                "167)");
-                    }
-
-                    return false;
-                }
+                dry = !float.IsNaN(l) && l <= LavaLimit;
             }
         }
 
-        if (RuleLog.Due("AshlandsTestHooks.Dry:yes", RuleLog.StatusSeconds))
+        if (RuleLog.Due("AshlandsTestHooks.Dry", RuleLog.StatusSeconds))
         {
-            ModLog.Every("AshlandsTestHooks.Dry:yes", RuleLog.StatusSeconds,
-                $"AshlandsTestHooks.Dry: returns true - no lava within {radius} m of {at:F0}");
+            ModLog.Every("AshlandsTestHooks.Dry", RuleLog.StatusSeconds,
+                $"AshlandsTestHooks.Dry: {RuleLog.Shown(at)} within {radius:0} m, returns {dry}");
         }
 
-        return true;
+        return dry;
     }
 
     /// <summary>

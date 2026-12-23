@@ -210,12 +210,7 @@ internal static class MusketInput
     /// </summary>
     internal static string PadPressed(Player local, bool reload)
     {
-        string blocked = local == null || MusketGun.Held(local) == null ? "no musket in hand" : Blocker();
-        if (blocked == null && reload &&
-            !MusketRules.PadReloadAllowed(ModSettings.MusketReloadPad?.Value, local.GetHoverObject() != null))
-        {
-            blocked = "the thing under the crosshair (the game uses the button)";
-        }
+        string blocked = PadBlocker(local, reload);
 
         string result = null;
         if (blocked == null)
@@ -226,6 +221,18 @@ internal static class MusketInput
         ModLog.Verbose($"MusketInput.PadPressed: reload {reload}, blocked by {blocked ?? "nothing"}, returns " +
                        (result ?? "null"));
         return result;
+    }
+
+    private static string PadBlocker(Player local, bool reload)
+    {
+        string blocked = local == null || MusketGun.Held(local) == null ? "no musket in hand" : Blocker();
+        if (blocked == null && reload &&
+            !MusketRules.PadReloadAllowed(ModSettings.MusketReloadPad?.Value, local.GetHoverObject() != null))
+        {
+            blocked = "the thing under the crosshair (the game uses the button)";
+        }
+        ModLog.Verbose($"MusketInput.PadBlocker: reload {reload}, returns {blocked ?? "null"}");
+        return blocked;
     }
 
     /// <summary>

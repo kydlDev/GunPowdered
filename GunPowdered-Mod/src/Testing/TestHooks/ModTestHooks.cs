@@ -232,8 +232,8 @@ internal static partial class ModTestHooks
             // wall and pushed the player through the ground. Flat is not enough: the ground must also be at the level
             // the arena spot was chosen at (TestArena.Spot.y is that ground + 0.2 m).
             Vector3 here = p.transform.position, ahead = here + Vector3.forward * 6f;
-            float h0 = Heightmap.GetHeight(here, out float a) ? a : float.NaN;
-            float h6 = Heightmap.GetHeight(ahead, out float b) ? b : float.NaN;
+            float h0 = HeightAt(here);
+            float h6 = HeightAt(ahead);
             float r0 = Ray(here), r6 = Ray(ahead);
             float level = TestArena.Spot == default ? r0 : TestArena.Spot.y - 0.2f;
             flat = Near(r0, level, LevelTolerance) && Near(h0, h6, GroundTolerance) && Near(r0, h0, GroundTolerance) &&
@@ -250,6 +250,8 @@ internal static partial class ModTestHooks
 
         return answer;
     }
+
+    private static float HeightAt(Vector3 at) => Heightmap.GetHeight(at, out float height) ? height : float.NaN;
 
     /// <summary>False also when one of the two was not found (NaN).</summary>
     private static bool Near(float one, float other, float tolerance)

@@ -28,7 +28,7 @@ internal static class TowEndTestHooks
     [TestHook("GunPowdered.asksvinDropSaddle")]
     private static string DropSaddle()
     {
-        Tameable t = AsksvinTowTestHooks.Animal != null ? AsksvinTowTestHooks.Animal.GetComponent<Tameable>() : null;
+        Tameable t = TestFind.On<Tameable>(AsksvinTowTestHooks.Animal);
         if (t == null || Player.m_localPlayer == null)
         {
             if (RuleLog.IsOn())
@@ -55,7 +55,7 @@ internal static class TowEndTestHooks
     [TestHook("GunPowdered.asksvinKill")]
     private static string Kill()
     {
-        Character c = AsksvinTowTestHooks.Animal != null ? AsksvinTowTestHooks.Animal.GetComponent<Character>() : null;
+        Character c = TestFind.On<Character>(AsksvinTowTestHooks.Animal);
         if (c == null)
         {
             if (RuleLog.IsOn())
@@ -143,7 +143,7 @@ internal static class TowEndTestHooks
         }
 
         GameObject cannon = MobileCannonTestHooks.Cannon;
-        ConfigurableJoint j = cannon != null ? cannon.GetComponent<ConfigurableJoint>() : null;
+        ConfigurableJoint j = TestFind.On<ConfigurableJoint>(cannon);
         if (j == null)
         {
             if (RuleLog.IsOn())

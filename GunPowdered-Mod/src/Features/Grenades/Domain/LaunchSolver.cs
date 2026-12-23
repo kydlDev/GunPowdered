@@ -47,24 +47,7 @@ internal static class LaunchSolver
                     $"speed={RuleLog.Shown(speed)}, gravity={RuleLog.Shown(gravity)}, step={RuleLog.Shown(step)})");
         }
 
-        if (speed <= 0f)
-        {
-            RuleLog.Verbose($"LaunchSolver: refuses speed {RuleLog.Shown(speed)}");
-            throw new ArgumentOutOfRangeException(nameof(speed), speed, "the speed must be above 0");
-        }
-
-        if (gravity <= 0f)
-        {
-            RuleLog.Verbose($"LaunchSolver: refuses gravity {RuleLog.Shown(gravity)}");
-            throw new ArgumentOutOfRangeException(nameof(gravity), gravity, "the gravity must be above 0");
-        }
-
-        if (step < 0f)
-        {
-            RuleLog.Verbose($"LaunchSolver: refuses step {RuleLog.Shown(step)}");
-            throw new ArgumentOutOfRangeException(nameof(step), step, "the step must not be negative");
-        }
-
+        RefuseBadInput(speed, gravity, step);
         float flat = spawn.FlatDistanceTo(target);
         if (flat < MinFlatDistance)
         {
@@ -99,6 +82,27 @@ internal static class LaunchSolver
         }
 
         return solveResult;
+    }
+
+    private static void RefuseBadInput(float speed, float gravity, float step)
+    {
+        if (speed <= 0f)
+        {
+            RuleLog.Verbose($"LaunchSolver: refuses speed {RuleLog.Shown(speed)}");
+            throw new ArgumentOutOfRangeException(nameof(speed), speed, "the speed must be above 0");
+        }
+
+        if (gravity <= 0f)
+        {
+            RuleLog.Verbose($"LaunchSolver: refuses gravity {RuleLog.Shown(gravity)}");
+            throw new ArgumentOutOfRangeException(nameof(gravity), gravity, "the gravity must be above 0");
+        }
+
+        if (step < 0f)
+        {
+            RuleLog.Verbose($"LaunchSolver: refuses step {RuleLog.Shown(step)}");
+            throw new ArgumentOutOfRangeException(nameof(step), step, "the step must not be negative");
+        }
     }
 
     // the low-arc angle for a spot d metres away and dy metres higher; out of reach: the angle that goes farthest

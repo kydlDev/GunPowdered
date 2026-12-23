@@ -228,8 +228,11 @@ internal static class MusketGun
         else
         {
             MusketReloader.Stop(player, "a shot");
-            told = MusketRules.ShotIntervalOver(Time.time, _lastShot) ? MusketRules.WhyNotFire(Loaded(musket)) : null;
-            why = MusketRules.ShotIntervalOver(Time.time, _lastShot) ? told : "too soon";
+            why = "too soon";
+            if (MusketRules.ShotIntervalOver(Time.time, _lastShot))
+            {
+                told = why = MusketRules.WhyNotFire(Loaded(musket));
+            }
         }
 
         if (why == null && MusketSetup.Bullet == null)

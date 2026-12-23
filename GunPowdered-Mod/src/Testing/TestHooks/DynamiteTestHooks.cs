@@ -42,8 +42,8 @@ internal static partial class DynamiteTestHooks
 
         Aoe props = DynamiteSetup.Explosion.GetComponent<Aoe>();
         Transform child = DynamiteSetup.Explosion.transform.Find("gp_creature_blast");
-        Aoe creatures = child != null ? child.GetComponent<Aoe>() : null;
-        TerrainOp dig = DynamiteSetup.Crater != null ? DynamiteSetup.Crater.GetComponent<TerrainOp>() : null;
+        Aoe creatures = TestFind.On<Aoe>(child);
+        TerrainOp dig = TestFind.On<TerrainOp>(DynamiteSetup.Crater);
         return "stick " + (DynamiteSetup.Stick != null) + ", radius " + props.m_radius.ToString("0.#") + ", damage " +
                props.m_damage.m_blunt.ToString("0") + " tier " + props.m_toolTier
                + ", props " + props.m_hitProps + " chars " + props.m_hitCharacters
@@ -65,7 +65,7 @@ internal static partial class DynamiteTestHooks
     private static string HandState()
     {
         Player p = Player.m_localPlayer;
-        VisEquipment vis = p != null ? p.GetComponent<VisEquipment>() : null;
+        VisEquipment vis = TestFind.On<VisEquipment>(p);
         GameObject inst = vis != null ? HandItem(vis, "m_rightItemInstance") : null;
         if (inst == null && vis != null)
         {
@@ -231,7 +231,7 @@ internal static partial class DynamiteTestHooks
     {
         ModLog.Verbose("DynamiteTestHooks.Emote()");
         Player p = Player.m_localPlayer;
-        ZNetView nv = p != null ? p.GetComponent<ZNetView>() : null;
+        ZNetView nv = TestFind.On<ZNetView>(p);
         string e = nv != null && nv.IsValid() ? nv.GetZDO().GetString(ZDOVars.s_emote) : "";
         string s = "emote " + (string.IsNullOrEmpty(e) ? "none" : e);
         ModLog.Info("DynamiteTestHooks.Emote: returns " + s);

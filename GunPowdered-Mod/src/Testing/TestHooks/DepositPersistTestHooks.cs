@@ -119,21 +119,7 @@ internal static class DepositPersistTestHooks
     {
         List<(string prefab, Vector3 pos)> now = Records();
         var left = new List<(string prefab, Vector3 pos)>(now);
-        string why = _snap.Count == 0 ? "no snapshot (or nothing was placed)" : "";
-        for (int i = 0; why.Length == 0 && i < _snap.Count; i++)
-        {
-            int at = left.FindIndex(r => r.prefab == _snap[i].prefab && Vector3.Distance(r.pos, _snap[i].pos) <= 0.01f);
-            if (at >= 0)
-            {
-                left.RemoveAt(at);
-            }
-            else
-            {
-                why = _snap[i].prefab + " at " + _snap[i].pos.ToString("0.00") + " is gone or moved (count " +
-                      Count(now) + ", was " + Count(_snap) + ")";
-            }
-        }
-
+        string why = WhyNotAllThere(now, left);
         int fresh = 0;
         for (int i = 0; why.Length == 0 && i < left.Count; i++)
         {
@@ -153,6 +139,28 @@ internal static class DepositPersistTestHooks
         string s = why.Length == 0 ? $"same {Count(_snap)}{added}" : $"bad: {why}";
         ModLog.Info("DepositPersistTestHooks: compare -> " + s);
         return s;
+    }
+
+    private static string WhyNotAllThere(List<(string prefab, Vector3 pos)> now,
+        List<(string prefab, Vector3 pos)> left)
+    {
+        string why = _snap.Count == 0 ? "no snapshot (or nothing was placed)" : "";
+        for (int i = 0; why.Length == 0 && i < _snap.Count; i++)
+        {
+            int at = left.FindIndex(r => r.prefab == _snap[i].prefab && Vector3.Distance(r.pos, _snap[i].pos) <= 0.01f);
+            if (at >= 0)
+            {
+                left.RemoveAt(at);
+            }
+            else
+            {
+                why = _snap[i].prefab + " at " + _snap[i].pos.ToString("0.00") + " is gone or moved (count " +
+                      Count(now) + ", was " + Count(_snap) + ")";
+            }
+        }
+
+        ModLog.Verbose($"DepositPersistTestHooks.WhyNotAllThere: returns '{why}'");
+        return why;
     }
 
     /// <summary>

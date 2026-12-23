@@ -344,8 +344,9 @@ internal static class CannonAim
 
         ArcVector start = ToArc(mount.Muzzle.position);
         float len = 0f;
-        ThrowArcRules.Simulate(start, ToArc(_velocity), ModSettings.CannonGravity.Value, 0f, Time.fixedDeltaTime,
-            LongestFlightSeconds,
+        ThrowArcRules.Simulate(start, ToArc(_velocity), new FlightStep(ModSettings.CannonGravity.Value, 0f,
+            Time.fixedDeltaTime,
+            LongestFlightSeconds),
             (a, b) =>
             {
                 len += a.DistanceTo(b);
@@ -469,17 +470,5 @@ internal static class CannonAim
         }
 
         return toArcResult;
-    }
-
-    private static string Fmt(float f)
-    {
-        string fmtResult = f.ToString("0.0", CultureInfo.InvariantCulture);
-        if (RuleLog.Due("CannonAim.Fmt:9", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonAim.Fmt:9", RuleLog.StatusSeconds,
-                $"CannonAim.Fmt: returns {RuleLog.Shown(fmtResult)}");
-        }
-
-        return fmtResult;
     }
 }

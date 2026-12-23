@@ -81,7 +81,7 @@ internal static class BallModelTestHooks
     private static string HandBallShown()
     {
         ModLog.Verbose("BallModelTestHooks.HandBallShown()");
-        VisEquipment vis = Player.m_localPlayer != null ? Player.m_localPlayer.GetComponent<VisEquipment>() : null;
+        VisEquipment vis = TestFind.On<VisEquipment>(Player.m_localPlayer);
         GameObject held = vis != null ? RightItem(vis) : null;
         if (held == null)
         {

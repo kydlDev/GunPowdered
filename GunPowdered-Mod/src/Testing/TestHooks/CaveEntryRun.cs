@@ -212,8 +212,7 @@ internal static class CaveEntryRun
     private static IEnumerator UseEntrance(string tag, Teleport entrance, Location loc)
     {
         int filledBefore = CaveEntryPlacer.Stats.Filled;
-        ZNetView proxy = loc != null ? loc.GetComponentInParent<ZNetView>() : null;
-        CaveClaim claim = proxy != null ? proxy.GetComponent<CaveClaim>() : null;
+        CaveClaim claim = TestFind.On<CaveClaim>(ProxyOf(loc));
         bool earlier = claim != null && claim.Placed;
         _filledBefore += earlier ? 1 : 0;
         yield return TravelTo(tag + " entrance", entrance.transform.position
@@ -236,6 +235,8 @@ internal static class CaveEntryRun
                        $"{CaveEntryPlacer.Stats.Filled > filledBefore} after {waited:0.0} s, player at " +
                        $"{PlayerPlace()}");
     }
+
+    private static ZNetView ProxyOf(Location loc) => loc != null ? loc.GetComponentInParent<ZNetView>() : null;
 
     private static string PlayerPlace()
     {

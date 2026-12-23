@@ -26,7 +26,7 @@ internal static partial class DynamiteTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        GameObject source = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
+        GameObject source = TestFind.Prefab(prefab);
         if (!_placed.HasValue || p == null || source == null)
         {
             string placePieceNear = "no stick or no prefab " + prefab;

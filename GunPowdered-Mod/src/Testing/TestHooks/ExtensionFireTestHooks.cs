@@ -48,7 +48,7 @@ internal static class ExtensionFireTestHooks
     [TestHook("GunPowdered.fireState")]
     private static string FireState(GameObject target)
     {
-        ExtensionFire fire = target != null ? target.GetComponent<ExtensionFire>() : null;
+        ExtensionFire fire = TestFind.On<ExtensionFire>(target);
         if (fire == null)
         {
             string fireStateResult = "no oven fire on " + (target != null ? target.name : "null");

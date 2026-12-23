@@ -252,23 +252,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         bool there = p != null && IsAtMuzzle(p);
         CannonLoadStep step = CannonLoadRules.Step(there && Loaded, Time.time, nextAnim, end, AnimTail);
         bool goesOn = there && step != CannonLoadStep.StopFilled;
-        if (!there && p != null)
-        {
-            p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_loading_stopped"));
-        }
-        else if (there && !goesOn)
-        {
-            Tell(p, MobileCannonFireRules.AlreadyLoaded);
-        }
-        else if (goesOn && step == CannonLoadStep.Animate)
-        {
-            p.GetZAnim().SetTrigger("interact");
-            nextAnim += AnimEvery;
-        }
-        else
-        {
-            // nothing to show this frame
-        }
+        ShowLoadStep(p, there, step, ref nextAnim);
 
         if (!goesOn)
         {
@@ -283,6 +267,32 @@ internal sealed class MobileCannonGun : MonoBehaviour
         }
 
         return goesOn;
+    }
+
+    private void ShowLoadStep(Player p, bool there, CannonLoadStep step, ref float nextAnim)
+    {
+        if (!there && p != null)
+        {
+            p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_loading_stopped"));
+        }
+        else if (there && step == CannonLoadStep.StopFilled)
+        {
+            Tell(p, MobileCannonFireRules.AlreadyLoaded);
+        }
+        else if (there && step == CannonLoadStep.Animate)
+        {
+            p.GetZAnim().SetTrigger("interact");
+            nextAnim += AnimEvery;
+        }
+        else
+        {
+            // nothing to show this frame
+        }
+        if (RuleLog.Due("MobileCannonGun.ShowLoadStep", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonGun.ShowLoadStep", RuleLog.StatusSeconds,
+                $"MobileCannonGun.ShowLoadStep: player at the muzzle {there}, step {step}");
+        }
     }
 
     private bool IsAtMuzzle(Player p)

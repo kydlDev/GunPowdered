@@ -39,7 +39,7 @@ internal static class RainBarrelRules
                     $"isRaining={RuleLog.Shown(isRaining)}, isCovered={RuleLog.Shown(isCovered)})");
         }
 
-        if (!IsUsable(current) || !IsUsable(capacity) || !IsUsable(ratePerMinute) || !IsUsable(elapsedSeconds))
+        if (!AreUsable(current, capacity, ratePerMinute, elapsedSeconds))
         {
             var fill = OperationResponse<float>.Rejected(BadInput);
             if (RuleLog.Due("RainBarrelRules.Fill:24", RuleLog.StatusSeconds))
@@ -63,28 +63,17 @@ internal static class RainBarrelRules
             return fillResult;
         }
 
-        if (isCovered)
+        string dry = WhyDry(isRaining, isCovered);
+        if (dry != null)
         {
-            var fillValue = OperationResponse<float>.Success(current, Covered);
-            if (RuleLog.Due("RainBarrelRules.Fill:27", RuleLog.StatusSeconds))
+            var unchanged = OperationResponse<float>.Success(current, dry);
+            if (RuleLog.Due("RainBarrelRules.Fill:dry", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("RainBarrelRules.Fill:27", RuleLog.StatusSeconds,
-                    $"RainBarrelRules.Fill: returns {fillValue} because isCovered (line 27)");
+                RuleLog.Every("RainBarrelRules.Fill:dry", RuleLog.StatusSeconds,
+                    $"RainBarrelRules.Fill: returns {unchanged} (no rain gets in)");
             }
 
-            return fillValue;
-        }
-
-        if (!isRaining)
-        {
-            var fill2 = OperationResponse<float>.Success(current, NotRaining);
-            if (RuleLog.Due("RainBarrelRules.Fill:28", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("RainBarrelRules.Fill:28", RuleLog.StatusSeconds,
-                    $"RainBarrelRules.Fill: returns {fill2} because !isRaining (line 28)");
-            }
-
-            return fill2;
+            return unchanged;
         }
 
         float grown = current + ratePerMinute * elapsedSeconds / 60f;
@@ -96,6 +85,22 @@ internal static class RainBarrelRules
         }
 
         return success;
+    }
+
+    private static bool AreUsable(float current, float capacity, float ratePerMinute, float elapsedSeconds) =>
+        IsUsable(current) && IsUsable(capacity) && IsUsable(ratePerMinute) && IsUsable(elapsedSeconds);
+
+    private static string WhyDry(bool isRaining, bool isCovered)
+    {
+        string raining = isRaining ? null : NotRaining;
+        string why = isCovered ? Covered : raining;
+        if (RuleLog.Due("RainBarrelRules.WhyDry", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("RainBarrelRules.WhyDry", RuleLog.StatusSeconds,
+                $"RainBarrelRules.WhyDry: raining {isRaining}, covered {isCovered}, returns {why ?? "null"}");
+        }
+
+        return why;
     }
 
     /// <summary>

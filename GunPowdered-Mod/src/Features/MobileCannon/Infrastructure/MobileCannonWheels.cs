@@ -62,14 +62,7 @@ internal sealed class MobileCannonWheels : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             Rigidbody body = vagon.m_wheels[i];
-            Transform nearest = shown[0];
-            foreach (Transform s in shown)
-            {
-                if ((s.position - body.position).sqrMagnitude < (nearest.position - body.position).sqrMagnitude)
-                {
-                    nearest = s;
-                }
-            }
+            Transform nearest = Nearest(shown, body.position);
 
             shown.Remove(nearest);
             _shown[i] = nearest;
@@ -79,6 +72,20 @@ internal sealed class MobileCannonWheels : MonoBehaviour
         }
 
         ModLog.Verbose("MobileCannonWheels: " + n + " wheel(s) linked on " + name);
+    }
+
+    private static Transform Nearest(List<Transform> shown, Vector3 to)
+    {
+        Transform nearest = shown[0];
+        foreach (Transform s in shown)
+        {
+            if ((s.position - to).sqrMagnitude < (nearest.position - to).sqrMagnitude)
+            {
+                nearest = s;
+            }
+        }
+        ModLog.Verbose($"MobileCannonWheels.Nearest: returns {nearest.name}");
+        return nearest;
     }
 
     private void LateUpdate()

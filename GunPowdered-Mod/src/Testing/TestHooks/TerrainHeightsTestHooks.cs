@@ -2,6 +2,7 @@
 
 // kydl:read-only-observer - test-only: reads ground heights around the player; changes nothing in the world
 
+using System.Linq;
 using System.Collections.Generic;
 using GunPowdered.Core;
 using KydlCore.Common;
@@ -51,15 +52,7 @@ internal static class TerrainHeightsTestHooks
             {
                 if (dx * dx + dz * dz <= Radius * Radius)
                 {
-                    var key = new Vector2Int(Mathf.RoundToInt(c.x + dx), Mathf.RoundToInt(c.z + dz));
-                    if (Heightmap.GetHeight(new Vector3(key.x, 0f, key.y), out float h))
-                    {
-                        Marked[key] = h;
-                    }
-                    else
-                    {
-                        notLoaded++;
-                    }
+                    notLoaded += MarkPoint(c.x + dx, c.z + dz) ? 0 : 1;
                 }
             }
         }
@@ -73,6 +66,24 @@ internal static class TerrainHeightsTestHooks
         }
 
         return r;
+    }
+
+    private static bool MarkPoint(float x, float z)
+    {
+        var key = new Vector2Int(Mathf.RoundToInt(x), Mathf.RoundToInt(z));
+        bool loaded = Heightmap.GetHeight(new Vector3(key.x, 0f, key.y), out float h);
+        if (loaded)
+        {
+            Marked[key] = h;
+        }
+
+        if (RuleLog.Due("TerrainHeightsTestHooks.MarkPoint", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("TerrainHeightsTestHooks.MarkPoint", RuleLog.StatusSeconds,
+                $"TerrainHeightsTestHooks.MarkPoint: ({key.x}, {key.y}), height {h:0.00}, returns {loaded}");
+        }
+
+        return loaded;
     }
 
     /// <summary>
@@ -99,32 +110,11 @@ internal static class TerrainHeightsTestHooks
             return "nothing marked";
         }
 
-        int moved = 0, notLoaded = 0;
-        float largest = 0f, was = 0f, now = 0f;
-        Vector2Int where = default;
-        foreach (KeyValuePair<Vector2Int, float> kv in Marked)
-        {
-            bool loaded = Heightmap.GetHeight(new Vector3(kv.Key.x, 0f, kv.Key.y), out float h);
-            float d = loaded ? Mathf.Abs(h - kv.Value) : 0f;
-            if (!loaded)
-            {
-                notLoaded++;
-            }
-
-            if (d > Tolerance)
-            {
-                moved++;
-            }
-
-            if (d > largest)
-            {
-                largest = d;
-                where = kv.Key;
-                was = kv.Value;
-                now = h;
-            }
-        }
-
+        List<HeightChange> points = Marked.Select(kv => ChangeAt(kv.Key, kv.Value)).ToList();
+        int notLoaded = points.Count(c => !c.Loaded), moved = points.Count(c => c.Metres > Tolerance);
+        HeightChange most = points.OrderByDescending(c => c.Metres).First();
+        float largest = most.Metres, was = most.Was, now = most.Now;
+        Vector2Int where = most.Where;
         string r = moved == 0 && notLoaded == 0
             ? "same as marked (" + Marked.Count + " points, largest change " + largest.ToString("0.000") + " m)"
             : "DIFFERS: " + moved + " of " + Marked.Count + " points moved more than " + Tolerance + " m (largest " +
@@ -138,4 +128,19 @@ internal static class TerrainHeightsTestHooks
 
         return r;
     }
+
+    private static HeightChange ChangeAt(Vector2Int where, float was)
+    {
+        bool loaded = Heightmap.GetHeight(new Vector3(where.x, 0f, where.y), out float now);
+        var change = new HeightChange(where, was, now, loaded, loaded ? Mathf.Abs(now - was) : 0f);
+        if (RuleLog.Due("TerrainHeightsTestHooks.ChangeAt", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("TerrainHeightsTestHooks.ChangeAt", RuleLog.StatusSeconds,
+                $"TerrainHeightsTestHooks.ChangeAt: returns {change}");
+        }
+
+        return change;
+    }
+
+    private record struct HeightChange(Vector2Int Where, float Was, float Now, bool Loaded, float Metres);
 }

@@ -74,14 +74,14 @@ internal static class ThrowArcRules
     ///     drawn line; the last point is the landing point. Expected outcome: Landed with the hit point, or not Landed
     ///     after maxSeconds.
     /// </summary>
-    internal static ArcResult Simulate(ArcVector start, ArcVector velocity, float gravity, float drag, float dt,
-        float maxSeconds,
+    internal static ArcResult Simulate(ArcVector start, ArcVector velocity, FlightStep flight,
         Func<ArcVector, ArcVector, float?> hit, List<ArcVector> points)
     {
+        (float gravity, float drag, float dt, float maxSeconds) = flight;
         if (dt <= 0f)
         {
             RuleLog.Verbose($"ThrowArcRules: refuses dt {RuleLog.Shown(dt)}");
-            throw new ArgumentOutOfRangeException(nameof(dt), dt, "the step must be above 0");
+            throw new ArgumentOutOfRangeException(nameof(flight), dt, "the step must be above 0");
         }
 
         points.Clear();
@@ -185,3 +185,6 @@ internal static class ThrowArcRules
         return clamp01Result;
     }
 }
+
+/// <summary>What a simulated flight feels: gravity, drag, the length of one step and of the whole flight (s).</summary>
+internal record struct FlightStep(float Gravity, float Drag, float Dt, float MaxSeconds);

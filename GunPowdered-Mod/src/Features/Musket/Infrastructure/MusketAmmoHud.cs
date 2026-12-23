@@ -42,7 +42,7 @@ internal static class MusketAmmoHud
             return;
         }
 
-        bool show = musket != null && !InventoryGui.IsVisible() && !Menu.IsVisible();
+        bool show = musket != null && !AnyWindowOpen();
         if (_text.gameObject.activeSelf != show)
         {
             _text.gameObject.SetActive(show);
@@ -78,6 +78,8 @@ internal static class MusketAmmoHud
         _shown = loaded;
         ModLog.Verbose("MusketAmmoHud: " + _text.text);
     }
+
+    private static bool AnyWindowOpen() => InventoryGui.IsVisible() || Menu.IsVisible();
 
     private static bool Make()
     {

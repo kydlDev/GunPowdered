@@ -471,56 +471,20 @@ public static class AsksvinTowRules
     /// </summary>
     public static string OwnerMove(long me, long cannonOwner, long animalOwner)
     {
+        bool cannonIsMine = cannonOwner == me, animalIsMine = animalOwner == me;
+        string move = null;
+        if (animalOwner != 0L && cannonIsMine != animalIsMine)
+        {
+            move = cannonIsMine ? "push" : "pull";
+        }
+
         if (RuleLog.Due("AsksvinTowRules.OwnerMove", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.OwnerMove", RuleLog.StatusSeconds,
-                $"AsksvinTowRules.OwnerMove(me={RuleLog.Shown(me)}, cannonOwner={RuleLog.Shown(cannonOwner)}, " +
-                    $"animalOwner={RuleLog.Shown(animalOwner)})");
+                $"AsksvinTowRules.OwnerMove: me {me}, cannon {cannonOwner}, animal {animalOwner}, returns " +
+                    $"{move ?? "null"}");
         }
 
-        if (animalOwner == 0L)
-        {
-            if (RuleLog.Due("AsksvinTowRules.OwnerMove:17", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("AsksvinTowRules.OwnerMove:17", RuleLog.StatusSeconds,
-                    $"AsksvinTowRules.OwnerMove: returns null because animalOwner == 0L - me={RuleLog.Shown(me)}, " +
-                        $"cannonOwner={RuleLog.Shown(cannonOwner)}, animalOwner={RuleLog.Shown(animalOwner)}");
-            }
-
-            return null;
-        }
-
-        if (cannonOwner == me && animalOwner != me)
-        {
-            if (RuleLog.Due("AsksvinTowRules.OwnerMove:116", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("AsksvinTowRules.OwnerMove:116", RuleLog.StatusSeconds,
-                    $"AsksvinTowRules.OwnerMove: returns push - me={me}, cannonOwner={cannonOwner}, " +
-                        $"animalOwner={animalOwner} (line 116)");
-            }
-
-            return "push";
-        }
-
-        if (cannonOwner != me && animalOwner == me)
-        {
-            if (RuleLog.Due("AsksvinTowRules.OwnerMove:117", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("AsksvinTowRules.OwnerMove:117", RuleLog.StatusSeconds,
-                    $"AsksvinTowRules.OwnerMove: returns pull - me={me}, cannonOwner={cannonOwner}, " +
-                        $"animalOwner={animalOwner} (line 117)");
-            }
-
-            return "pull";
-        }
-
-        if (RuleLog.Due("AsksvinTowRules.OwnerMove:118", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("AsksvinTowRules.OwnerMove:118", RuleLog.StatusSeconds,
-                $"AsksvinTowRules.OwnerMove: returns null (line 118) - me={RuleLog.Shown(me)}, " +
-                    $"cannonOwner={RuleLog.Shown(cannonOwner)}, animalOwner={RuleLog.Shown(animalOwner)}");
-        }
-
-        return null;
+        return move;
     }
 }

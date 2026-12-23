@@ -26,7 +26,7 @@ internal static partial class AshlandsTestHooks
     private static string TestWallPlace()
     {
         Player p = Player.m_localPlayer;
-        GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(WallPrefab) : null;
+        GameObject prefab = TestFind.Prefab(WallPrefab);
         if (p == null || prefab == null)
         {
             ModLog.Verbose(
@@ -86,7 +86,7 @@ internal static partial class AshlandsTestHooks
     /// </summary>
     private static string WearState(GameObject piece)
     {
-        WearNTear w = piece != null ? piece.GetComponent<WearNTear>() : null;
+        WearNTear w = TestFind.On<WearNTear>(piece);
         if (w == null)
         {
             if (RuleLog.Due("AshlandsTestHooks.WearState:none", RuleLog.StatusSeconds))
@@ -188,10 +188,8 @@ internal static partial class AshlandsTestHooks
     [TestHook("GunPowdered.coverCheckNow")]
     private static string CoverCheckNow()
     {
-        WearNTear wall = _wall != null ? _wall.GetComponent<WearNTear>() : null;
-        WearNTear cannon = MobileCannonTestHooks.Cannon != null
-            ? MobileCannonTestHooks.Cannon.GetComponent<WearNTear>()
-            : null;
+        WearNTear wall = TestFind.On<WearNTear>(_wall);
+        WearNTear cannon = TestFind.On<WearNTear>(MobileCannonTestHooks.Cannon);
         if (wall == null || cannon == null)
         {
             ModLog.Verbose("AshlandsTestHooks.CoverCheckNow: returns why not because wall == null || cannon == null");

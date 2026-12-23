@@ -164,10 +164,8 @@ internal static partial class AsksvinTowTestHooks
         }
 
         GameObject cannon = MobileCannonTestHooks.Cannon;
-        MobileCannonTow tow = cannon != null ? cannon.GetComponent<MobileCannonTow>() : null;
-        GameObject prefab = ZNetScene.instance != null
-            ? ZNetScene.instance.GetPrefab(AsksvinHarness.AnimalPrefab)
-            : null;
+        MobileCannonTow tow = TestFind.On<MobileCannonTow>(cannon);
+        GameObject prefab = TestFind.Prefab(AsksvinHarness.AnimalPrefab);
         if (tow == null || tow.Ring == null || prefab == null)
         {
             if (RuleLog.Due("AsksvinTowTestHooks.Spawn:104", RuleLog.StatusSeconds))
@@ -187,11 +185,7 @@ internal static partial class AsksvinTowTestHooks
                         // hook 1.5 m from the ring (body 5 m, inside the 6 m hitch range; 2.5 put the body at 6.0 m:
                         // refused, a9dmg2)
                         1.5f);
-        float h;
-        if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h))
-        {
-            at.y = h + StandHeight;
-        }
+        TestFind.PutOnGround(ref at, StandHeight);
 
         _driveTo = null; // a failed slope test must not steer the next Asksvin
         Animal = Object.Instantiate(prefab, at, Quaternion.LookRotation(dir));
@@ -225,7 +219,7 @@ internal static partial class AsksvinTowTestHooks
             ModLog.Verbose("AsksvinTowTestHooks.Saddle()");
         }
 
-        ZNetView nview = Animal != null ? Animal.GetComponent<ZNetView>() : null;
+        ZNetView nview = TestFind.On<ZNetView>(Animal);
         if (nview == null || !nview.IsValid())
         {
             if (RuleLog.IsOn())
@@ -262,7 +256,7 @@ internal static partial class AsksvinTowTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        Tameable t = Animal != null ? Animal.GetComponent<Tameable>() : null;
+        Tameable t = TestFind.On<Tameable>(Animal);
         if (p == null || t == null)
         {
             if (RuleLog.IsOn())
@@ -275,15 +269,8 @@ internal static partial class AsksvinTowTestHooks
             return "no player or no asksvin";
         }
 
-        ItemDrop.ItemData item = null;
-        foreach (ItemDrop.ItemData i in p.GetInventory().GetAllItems())
-        {
-            if (i.m_dropPrefab != null && i.m_dropPrefab.name == GunPowderedPrefabs.AsksvinHarness)
-            {
-                item = i;
-            }
-        }
-
+        ItemDrop.ItemData item = p.GetInventory().GetAllItems().LastOrDefault(i =>
+            i.m_dropPrefab != null && i.m_dropPrefab.name == GunPowderedPrefabs.AsksvinHarness);
         if (item == null)
         {
             if (RuleLog.IsOn())
@@ -315,7 +302,7 @@ internal static partial class AsksvinTowTestHooks
             ModLog.Every("AsksvinTowTestHooks.State", RuleLog.StatusSeconds, "AsksvinTowTestHooks.State()");
         }
 
-        AsksvinHarness h = Animal != null ? Animal.GetComponent<AsksvinHarness>() : null;
+        AsksvinHarness h = TestFind.On<AsksvinHarness>(Animal);
         int items = 0;
         if (Player.m_localPlayer != null)
         {
@@ -349,7 +336,7 @@ internal static partial class AsksvinTowTestHooks
 
         Player p = Player.m_localPlayer;
         GameObject cannon = MobileCannonTestHooks.Cannon;
-        MobileCannonTow tow = cannon != null ? cannon.GetComponent<MobileCannonTow>() : null;
+        MobileCannonTow tow = TestFind.On<MobileCannonTow>(cannon);
         if (p == null || tow == null)
         {
             if (RuleLog.IsOn())
@@ -378,7 +365,7 @@ internal static partial class AsksvinTowTestHooks
     private static string TowState()
     {
         GameObject cannon = MobileCannonTestHooks.Cannon;
-        MobileCannonTow tow = cannon != null ? cannon.GetComponent<MobileCannonTow>() : null;
+        MobileCannonTow tow = TestFind.On<MobileCannonTow>(cannon);
         if (tow == null)
         {
             if (RuleLog.IsOn())
@@ -389,7 +376,7 @@ internal static partial class AsksvinTowTestHooks
             return "no cannon";
         }
 
-        AsksvinHarness h = Animal != null ? Animal.GetComponent<AsksvinHarness>() : null;
+        AsksvinHarness h = TestFind.On<AsksvinHarness>(Animal);
         float moved = Vector3.Distance(Flat(cannon.transform.position), Flat(CannonStart));
         string gap = h != null && tow.Ring != null
             ? Vector3.Distance(tow.Ring.position, h.transform.TransformPoint(tow.HookNow)).ToString("0.00")

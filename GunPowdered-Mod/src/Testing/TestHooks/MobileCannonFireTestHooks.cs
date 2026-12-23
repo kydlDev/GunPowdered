@@ -24,7 +24,7 @@ internal static class MobileCannonFireTestHooks
                            (cannon != null ? cannon.name : "<none>"));
         }
 
-        return cannon != null ? cannon.GetComponent<WearNTear>() : null;
+        return TestFind.On<WearNTear>(cannon);
     }
 
     /// <summary>Expected outcome: "fire Immune, burnable False, lava / ash immune True". "no cannon" before

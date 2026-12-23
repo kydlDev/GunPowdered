@@ -29,7 +29,8 @@ public class CannonRulesTests
         float v = CannonRules.SpeedForRange(Range, Gravity, Pitch);
         double rad = Pitch * Math.PI / 180d;
         var velocity = new ArcVector((float)(v * Math.Cos(rad)), (float)(v * Math.Sin(rad)), 0f);
-        ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 0f, 0f), velocity, Gravity, 0f, Step, 6f, Floor,
+        ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 0f, 0f), velocity, new FlightStep(Gravity, 0f, Step, 6f),
+            Floor,
             new List<ArcVector>());
         Assert.That(r.Landed, Is.True);
         Assert.That(r.Landing.X, Is.EqualTo(Range).Within(0.7f),

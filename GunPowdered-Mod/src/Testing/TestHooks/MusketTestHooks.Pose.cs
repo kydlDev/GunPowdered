@@ -49,7 +49,7 @@ internal static partial class MusketTestHooks
     {
         ModLog.Verbose("MusketTestHooks.HandModels()");
         Player p = Player.m_localPlayer;
-        VisEquipment vis = p != null ? p.GetComponent<VisEquipment>() : null;
+        VisEquipment vis = TestFind.On<VisEquipment>(p);
         if (vis == null)
         {
             ModLog.Verbose("MusketTestHooks.HandModels: no player - returns why");
@@ -154,7 +154,7 @@ internal static partial class MusketTestHooks
     private static string Grip()
     {
         Player p = Player.m_localPlayer;
-        VisEquipment vis = p != null ? p.GetComponent<VisEquipment>() : null;
+        VisEquipment vis = TestFind.On<VisEquipment>(p);
         string answer = "no player";
         if (vis != null)
         {

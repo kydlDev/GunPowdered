@@ -89,6 +89,19 @@ internal static class BucketUse
             return true;
         }
 
+        PourOrFill(player, held, isFull);
+
+        if (RuleLog.Due("BucketUse.Use:44", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("BucketUse.Use:44", RuleLog.StatusSeconds,
+                $"BucketUse.Use: returns true (line 44) - player={RuleLog.Shown(player)}, held={RuleLog.Shown(held)}");
+        }
+
+        return true;
+    }
+
+    private static void PourOrFill(Player player, ItemDrop.ItemData held, bool isFull)
+    {
         if (isFull)
         {
             Plugin.Instance.StartCoroutine(PourRoutine(player, held));
@@ -101,14 +114,7 @@ internal static class BucketUse
         {
             player.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_face_water"));
         }
-
-        if (RuleLog.Due("BucketUse.Use:44", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("BucketUse.Use:44", RuleLog.StatusSeconds,
-                $"BucketUse.Use: returns true (line 44) - player={RuleLog.Shown(player)}, held={RuleLog.Shown(held)}");
-        }
-
-        return true;
+        ModLog.Verbose($"BucketUse.PourOrFill: {player.GetPlayerName()}, full bucket {isFull}");
     }
 
     // water within reach in front of the player: the surface lies above the ground there. The surface is the local
