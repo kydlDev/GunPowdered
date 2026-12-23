@@ -37,7 +37,7 @@ public class GuanoSpreadRulesTests
         var heights = new List<double> { 10, 11, 12, 30, 31, 50 };
         int[] order = GuanoSpreadRules.FloorOrder(heights, Zero);
         Assert.That(order.OrderBy(i => i), Is.EqualTo(Enumerable.Range(0, 6)), "every spot once");
-        var floorOf = new Func<int, int>(i => heights[i] < 20 ? 0 : heights[i] < 40 ? 1 : 2);
+        var floorOf = new Func<int, int>(i => new[] { 20d, 40d }.Count(top => heights[i] >= top));
         Assert.That(order.Take(3).Select(floorOf), Is.EquivalentTo(new[] { 0, 1, 2 }),
             "the first round has one spot of each floor");
         Assert.That(order.Skip(3).Take(2).Select(floorOf), Is.EquivalentTo(new[] { 0, 1 }),

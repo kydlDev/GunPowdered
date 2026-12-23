@@ -221,7 +221,7 @@ internal static partial class DynamiteSetup
     /// <summary>Why nothing can lie below this point, or null when it can (the ground is where).</summary>
     private static string WrongSpot(Vector3 from, Vector3 feet, out RaycastHit ground)
     {
-        string wrong = null;
+        string wrong;
         if (!Physics.Raycast(from, Vector3.down, out ground,
                 DynamiteRules.ChestHeight + DynamiteRules.SurfaceBelow + ExtraRayLength, PlaceMask,
                 QueryTriggerInteraction.Ignore))
@@ -236,6 +236,10 @@ internal static partial class DynamiteSetup
                      QueryTriggerInteraction.Ignore))
         {
             wrong = $"space taken at {ground.point:0.00}"; // something sticks into the stick's space
+        }
+        else
+        {
+            wrong = null; // free ground
         }
 
         if (RuleLog.IsOn())

@@ -323,45 +323,16 @@ internal sealed partial class MusketRig : MonoBehaviour
 
     private static Transform Search(Transform hand)
     {
+        Transform[] held = hand != null ? hand.Cast<Transform>().ToArray() : new Transform[0];
+        Transform found = held.Where(attach => attach.name.StartsWith("attach"))
+            .Select(attach => attach.Find(ModelName)).FirstOrDefault(m => m != null && HasChild(m, BarrelName));
         if (RuleLog.Due("MusketRig.Search", RuleLog.StatusSeconds))
         {
-            ModLog.Every("MusketRig.Search", RuleLog.StatusSeconds, $"MusketRig.Search(hand={RuleLog.Shown(hand)})");
+            ModLog.Every("MusketRig.Search", RuleLog.StatusSeconds,
+                $"MusketRig.Search: {held.Length} things in the hand, musket found {found != null}");
         }
 
-        if (hand == null)
-        {
-            if (RuleLog.Due("MusketRig.Search:2", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketRig.Search:2", RuleLog.StatusSeconds,
-                    $"MusketRig.Search: returns null because hand == null - hand={RuleLog.Shown(hand)}");
-            }
-
-            return null;
-        }
-
-        foreach (Transform attach in hand)
-        {
-            Transform m = attach.name.StartsWith("attach") ? attach.Find(ModelName) : null;
-            if (m != null && HasChild(m, BarrelName))
-            {
-                Transform search = m;
-                if (RuleLog.Due("MusketRig.Search:167", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("MusketRig.Search:167", RuleLog.StatusSeconds,
-                        $"MusketRig.Search: returns {search} because m != null && HasChild(m, BarrelName) (line 167)");
-                }
-
-                return search;
-            }
-        }
-
-        if (RuleLog.Due("MusketRig.Search:169", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MusketRig.Search:169", RuleLog.StatusSeconds,
-                $"MusketRig.Search: returns null (line 169) - hand={RuleLog.Shown(hand)}");
-        }
-
-        return null;
+        return found;
     }
 
     private static bool HasChild(Transform root, string name)

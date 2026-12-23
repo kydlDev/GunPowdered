@@ -30,7 +30,10 @@ public class LaunchSolverTests
     private static Func<ArcVector, ArcVector, float?> Plane(float h)
     {
         return (from, to) =>
-            to.Y < from.Y && to.Y <= h ? from.Y <= h ? 0f : (from.Y - h) / (from.Y - to.Y) : null;
+        {
+            bool lands = to.Y < from.Y && to.Y <= h;
+            return lands ? Math.Max(0f, (from.Y - h) / (from.Y - to.Y)) : null;
+        };
     }
 
     private static ArcVector Fly(ArcVector spawn, LaunchSolution s)

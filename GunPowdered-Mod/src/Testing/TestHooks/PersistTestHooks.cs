@@ -19,6 +19,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class PersistTestHooks
 {
+    private const float SameHealth = 0.1f;
+
     private static Vector3? _spot;
 
     private static float _health = float.NaN;
@@ -162,7 +164,7 @@ internal static class PersistTestHooks
         {
             s = "bad: no record any more";
         }
-        else if (Mathf.Abs(now - _health) <= 0.1f)
+        else if (Mathf.Abs(now - _health) <= SameHealth)
         {
             s = "same health " + now.ToString("0.0");
         }

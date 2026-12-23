@@ -41,7 +41,7 @@ internal static class CaveSpots
     /// <summary>The known places of this kind of cave; none for a name the run does not know.</summary>
     internal static Vector3[] For(string name)
     {
-        Vector3[] spots = Array.Empty<Vector3>();
+        Vector3[] spots;
         if (name.StartsWith("TrollCave", StringComparison.Ordinal))
         {
             spots = TrollCaves;
@@ -53,6 +53,10 @@ internal static class CaveSpots
         else if (name.StartsWith("MountainCave", StringComparison.Ordinal))
         {
             spots = MountainCaves;
+        }
+        else
+        {
+            spots = Array.Empty<Vector3>();
         }
 
         ModLog.Verbose($"CaveSpots.For: {name}, returns {spots.Length} places");

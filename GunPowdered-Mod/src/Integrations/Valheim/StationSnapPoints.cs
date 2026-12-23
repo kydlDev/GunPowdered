@@ -18,7 +18,6 @@ namespace GunPowdered.Integrations.Valheim;
 internal static class StationSnapPoints
 {
     private const int Coordinates = 2;
-    private const int BoxCorners = 8;
 
     internal const string SnapTag = "snappoint", NamePrefix = "gp_snap_";
     private const string BundleModelChild = "gp_model"; // BundleVisuals' name for the bundle model
@@ -104,7 +103,7 @@ internal static class StationSnapPoints
         Bounds b = mf.sharedMesh.bounds;
         Matrix4x4 m = toRoot * mf.transform.localToWorldMatrix;
         ModLog.Verbose($"StationSnapPoints.Corners: {mf.name}, box {b}");
-        return Enumerable.Range(0, BoxCorners).Select(c => m.MultiplyPoint3x4(new Vector3(
-            (c & 1) == 0 ? b.min.x : b.max.x, (c & 2) == 0 ? b.min.y : b.max.y, (c & 4) == 0 ? b.min.z : b.max.z)));
+        float[] xs = { b.min.x, b.max.x }, ys = { b.min.y, b.max.y }, zs = { b.min.z, b.max.z };
+        return xs.SelectMany(x => ys.SelectMany(y => zs.Select(z => m.MultiplyPoint3x4(new Vector3(x, y, z)))));
     }
 }

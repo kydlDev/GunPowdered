@@ -12,6 +12,8 @@ namespace GunPowdered.Features.MobileCannon.Domain;
 /// </summary>
 internal static class MobileCannonAimRules
 {
+    private const float SmallestScroll = 0.001f;
+
     /// <summary>How far the crank turns per degree of barrel elevation (a screw: many crank turns for little
     /// elevation).</summary>
     internal const float CrankDegreesPerPitch = 30f;
@@ -62,11 +64,11 @@ internal static class MobileCannonAimRules
     internal static int Notches(float scroll)
     {
         int notchesResult;
-        if (scroll > 0.001f)
+        if (scroll > SmallestScroll)
         {
             notchesResult = 1;
         }
-        else if (scroll < -0.001f)
+        else if (scroll < -SmallestScroll)
         {
             notchesResult = -1;
         }

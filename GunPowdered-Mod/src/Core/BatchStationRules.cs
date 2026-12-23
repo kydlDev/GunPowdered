@@ -16,6 +16,8 @@ namespace GunPowdered.Core;
 /// </summary>
 internal static class BatchStationRules
 {
+    private const int LastSlot = 2;
+
     /// <summary>A run never gets shorter than this, whatever the settings say.</summary>
     internal const double MinMinutes = 1d;
 
@@ -259,7 +261,7 @@ internal static class BatchStationRules
         }
         else
         {
-            room = slot == 2 && have.Third < full.Third;
+            room = slot == LastSlot && have.Third < full.Third;
         }
 
         if (RuleLog.IsOn())

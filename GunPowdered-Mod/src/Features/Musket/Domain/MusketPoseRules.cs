@@ -121,7 +121,8 @@ internal static class MusketPoseRules
             float k = 1f - Clamp01(t / FireSeconds);
             BlendOnto(MusketPoses.Recoil, k * k, into);
         }
-        else if (action == MusketAction.Reload)
+
+        if (action == MusketAction.Reload)
         {
             AddReload(t, strokeSeconds, into);
         }

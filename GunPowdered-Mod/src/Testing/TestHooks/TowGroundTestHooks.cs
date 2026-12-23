@@ -15,6 +15,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class TowGroundTestHooks
 {
+    private const float RiseWay = 12f;
+
     private const float SlopeProbe = 4f;
     private const float ProbeSpan = 8f;
     private const float TowLength = 12f;
@@ -74,7 +76,7 @@ internal static class TowGroundTestHooks
             ai.SetFollowTarget(p.gameObject);
             float way = Vector3.Distance(AsksvinTowTestHooks.Flat(at), AsksvinTowTestHooks.Flat(from));
             answer = $"slope {mode}, rise {at.y - GroundY(from):0.0} m over {way:0} m, gradient as rise per 12 m " +
-                     $"{rise:0.0} m ({Mathf.Atan2(rise, 12f) * Mathf.Rad2Deg:0} deg), asksvin {from:0.0} facing " +
+                     $"{rise:0.0} m ({Mathf.Atan2(rise, RiseWay) * Mathf.Rad2Deg:0} deg), asksvin {from:0.0} facing " +
                      $"{animal.transform.forward:0.0} -> player {at:0.0}";
         }
 

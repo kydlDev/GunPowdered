@@ -119,33 +119,16 @@ internal sealed class MobileCannonGun : MonoBehaviour
 
     private Transform Point(Transform empty, string name)
     {
-        if (RuleLog.IsOn())
+        Transform point = null;
+        if (empty != null)
         {
-            ModLog.Verbose($"MobileCannonGun.Point(empty={RuleLog.Shown(empty)}, name={RuleLog.Shown(name)})");
+            point = new GameObject(name).transform;
+            point.SetParent(_barrel, false);
+            point.position = empty.position;
+            point.rotation = _barrel.rotation;
         }
 
-        if (empty == null)
-        {
-            if (RuleLog.Due("MobileCannonGun.Point:3", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonGun.Point:3", RuleLog.StatusSeconds,
-                    $"MobileCannonGun.Point: returns null because empty == null - empty={RuleLog.Shown(empty)}, " +
-                        $"name={RuleLog.Shown(name)}");
-            }
-
-            return null;
-        }
-
-        var go = new GameObject(name);
-        go.transform.SetParent(_barrel, false);
-        go.transform.position = empty.position;
-        go.transform.rotation = _barrel.rotation;
-        Transform point = go.transform;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"MobileCannonGun.Point: returns {point} (line 72)");
-        }
-
+        ModLog.Verbose($"MobileCannonGun.Point: {name}, the model has it {empty != null}");
         return point;
     }
 

@@ -8,6 +8,8 @@ namespace GunPowdered.Core;
 /// </summary>
 internal static class Roll
 {
+    private const double JustBelowOne = 0.9999999999d;
+
     /// <summary>True when the drawn number falls inside the probability. Expected outcome: 0 never hits, 1 always
     /// hits.</summary>
     internal static bool Chance(double probability, double roll01)
@@ -57,7 +59,7 @@ internal static class Roll
         }
         else if (roll01 >= 1d)
         {
-            clamped = 0.9999999999d;
+            clamped = JustBelowOne;
         }
         else
         {

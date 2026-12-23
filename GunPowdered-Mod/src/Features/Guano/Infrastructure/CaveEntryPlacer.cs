@@ -26,6 +26,9 @@ namespace GunPowdered.Features.Guano.Infrastructure;
 /// </summary>
 internal static class CaveEntryPlacer
 {
+    private const float SmallestInterior = 32f;
+    private const float InteriorMargin = 16f;
+
     private const float ArriveDistance = 25f, MaxWaitSeconds = 20f, SettleSeconds = 0.5f;
 
     /// <summary>
@@ -178,7 +181,7 @@ internal static class CaveEntryPlacer
 
         if (spots.Count == 0)
         {
-            spots = RoomsNear(target, Mathf.Max(loc.m_interiorRadius, 32f) + 16f);
+            spots = RoomsNear(target, Mathf.Max(loc.m_interiorRadius, SmallestInterior) + InteriorMargin);
         }
 
         ModLog.Verbose($"CaveEntryPlacer.Spots: returns {spots.Count} spot(s)");

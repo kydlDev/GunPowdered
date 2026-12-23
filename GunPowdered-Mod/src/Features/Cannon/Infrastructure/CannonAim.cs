@@ -142,7 +142,7 @@ internal static class CannonAim
     /// <summary>Why aiming ends in this frame, or null while it goes on.</summary>
     private static string WhyEnd(Player p, CannonMount mount)
     {
-        string why = null;
+        string why;
         if (HasLeft(p, mount))
         {
             why = "the player left the stock";
@@ -154,6 +154,10 @@ internal static class CannonAim
         else if (!mount.Status().Loaded)
         {
             why = "the cannon is not loaded";
+        }
+        else
+        {
+            why = null; // aiming goes on
         }
 
         if (RuleLog.Due("CannonAim.WhyEnd", RuleLog.StatusSeconds))

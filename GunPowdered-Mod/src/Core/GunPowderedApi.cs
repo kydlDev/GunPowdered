@@ -162,7 +162,7 @@ public static partial class GunPowderedApi
         internal const string FlametalCannonBall = GunPowderedPrefabs.FlametalCannonBall;
         internal const string Cannon = GunPowderedPrefabs.Cannon;
         internal const string CannonStock = GunPowderedPrefabs.CannonStock;
-        internal const string Musket = GunPowderedPrefabs.Musket;
+        internal const string IronMusket = GunPowderedPrefabs.Musket;
         internal const string ExplosiveArrow = GunPowderedPrefabs.ExplosiveArrow;
         internal const string Dynamite = GunPowderedPrefabs.Dynamite;
         internal const string MobileCannon = GunPowderedPrefabs.MobileCannon;

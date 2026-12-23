@@ -180,46 +180,10 @@ internal static class InGameTests
     // copy under "attach" does not count as the world model.
     private static Transform WorldModel(Transform root)
     {
-        Transform direct = root.Find("gp_model");
-        if (direct != null)
-        {
-            Transform worldModel = direct;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"InGameTests.WorldModel: returns {worldModel} because direct != null (line 87)");
-            }
-
-            return worldModel;
-        }
-
-        foreach (Transform child in root)
-        {
-            if (child.name == "attach")
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "InGameTests.WorldModel: skips to the next item (continue) because child.name == \"attach\" " +
-                            "(line 90)");
-                }
-
-                continue;
-            }
-
-            Transform nested = child.Find("gp_model");
-            if (nested != null)
-            {
-                ModLog.Verbose("InGameTests: " + root.name + " carries its model under " + child.name);
-                return nested;
-            }
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose("InGameTests.WorldModel: returns null (line 98)");
-        }
-
-        return null;
+        Transform model = root.Find("gp_model") ?? root.Cast<Transform>().Where(child => child.name != "attach")
+            .Select(child => child.Find("gp_model")).FirstOrDefault(nested => nested != null);
+        ModLog.Verbose($"InGameTests.WorldModel: {root.name}, found {model != null}");
+        return model;
     }
 
     /// The public API (GunPowderedApi) names prefabs that exist in the game: what another mod gets from it can be

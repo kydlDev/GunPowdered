@@ -14,6 +14,8 @@ namespace GunPowdered.Features.MobileCannon.Domain;
 /// </summary>
 public static class AsksvinReverseRules
 {
+    private const float InputDeadZone = 0.5f;
+
     /// <summary>Backwards speed as a share of the Asksvin's walk speed (user, D-144: half its walk speed).</summary>
     internal const float BackSpeedFactor = 0.5f;
 
@@ -51,11 +53,11 @@ public static class AsksvinReverseRules
     public static int TurnInput(float moveX)
     {
         int turnInputResult;
-        if (moveX > 0.5f)
+        if (moveX > InputDeadZone)
         {
             turnInputResult = 1;
         }
-        else if (moveX < -0.5f)
+        else if (moveX < -InputDeadZone)
         {
             turnInputResult = -1;
         }
