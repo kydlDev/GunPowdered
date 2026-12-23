@@ -48,6 +48,11 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
             return;
         }
 
+        ClaimPad();
+    }
+
+    private static void ClaimPad()
+    {
         // D-200 (user 2026-11-28 21:55): while the player looks at a crank, D-pad up / down turn it and the game gets
         // no D-pad press (hotbar use, forsaken power, sit)
         bool up = KyPadMask.Add(PadUp, () => Hovered() != null, "the player looks at a Mobile Cannon crank");

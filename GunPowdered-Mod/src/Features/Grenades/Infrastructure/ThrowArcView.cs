@@ -1,5 +1,6 @@
 // ThrowArcView.cs - While the local player holds a Spiked Grenade: a dashed line along the flight and a ...
 
+using HarmonyLib;
 using System.Collections.Generic;
 using System.Reflection;
 using GunPowdered.Configuration;
@@ -359,8 +360,7 @@ internal sealed class ThrowArcView : MonoBehaviour
 
     private static int ReadSolidsMask()
     {
-        FieldInfo f = typeof(Projectile).GetField("s_rayMaskSolids",
-            BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+        FieldInfo f = AccessTools.Field(typeof(Projectile), "s_rayMaskSolids");
         int game = f != null ? (int)f.GetValue(null) : 0;
         int mask = game != 0
             ? game

@@ -142,36 +142,4 @@ internal sealed partial class AsksvinHarness
 
         return modelResult;
     }
-
-    private static Transform Find(Transform root, string name)
-    {
-        if (RuleLog.Due("AsksvinHarness.Find", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("AsksvinHarness.Find", RuleLog.StatusSeconds,
-                $"AsksvinHarness.Find(root={RuleLog.Shown(root)}, name={RuleLog.Shown(name)})");
-        }
-
-        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
-        {
-            if (t.name == name)
-            {
-                if (RuleLog.Due("AsksvinHarness.Find:1", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("AsksvinHarness.Find:1", RuleLog.StatusSeconds,
-                        $"AsksvinHarness.Find: returns {RuleLog.Shown(t)} because t.name == name");
-                }
-
-                return t;
-            }
-        }
-
-        if (RuleLog.Due("AsksvinHarness.Find:387", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("AsksvinHarness.Find:387", RuleLog.StatusSeconds,
-                $"AsksvinHarness.Find: returns null (line 387) - root={RuleLog.Shown(root)}, " +
-                    $"name={RuleLog.Shown(name)}");
-        }
-
-        return null;
-    }
 }

@@ -17,7 +17,7 @@ namespace GunPowdered.Features.Musket.Infrastructure;
 ///     animation, so walking, running and turning still work, and the chest follows where the player looks (up / down).
 ///     Runs on every client for every player, so all players with the mod see it.
 /// </summary>
-internal sealed partial class MusketRig : MonoBehaviour
+internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
 {
     /// <summary>The bones whose positions the game sets; the hips come first.</summary>
     private static readonly HumanBodyBones[] KeptBones =
@@ -348,7 +348,16 @@ internal sealed partial class MusketRig : MonoBehaviour
                 $"MusketRig.OnDestroy: tick {System.Environment.TickCount}");
         }
 
+        Dispose();
+    }
+
+    /// <summary>Frees the pose handler (called when the rig is destroyed; a second call does nothing).</summary>
+    public void Dispose()
+    {
+        bool held = _handler != null;
         _handler?.Dispose();
+        _handler = null;
+        ModLog.Verbose($"MusketRig.Dispose: pose handler freed {held}");
     }
 
     /// <summary>Puts the rig on a player (once). Expected outcome: the player has exactly one rig.</summary>

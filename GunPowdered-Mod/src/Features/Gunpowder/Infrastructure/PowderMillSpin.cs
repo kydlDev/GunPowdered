@@ -1,5 +1,6 @@
 // PowderMillSpin.cs - The Powder Mill turns by itself (D-024, D-026): nobody cranks it. Since D-137 the mill ...
 
+using GunPowdered.Integrations.Valheim;
 using System;
 using GunPowdered.Core;
 using GunPowdered.Features.Gunpowder.Domain;
@@ -25,8 +26,8 @@ internal sealed class PowderMillSpin : MonoBehaviour
     private void Awake()
     {
         _mill = GetComponent<PowderMill>();
-        _arm = FindDeep(transform, ArmName);
-        _runners = FindDeep(transform, RunnersName);
+        _arm = PrefabParts.FindChild(transform, ArmName);
+        _runners = PrefabParts.FindChild(transform, RunnersName);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose(
@@ -79,39 +80,5 @@ internal sealed class PowderMillSpin : MonoBehaviour
                 $"PowderMillSpin.Update: {e.GetType().FullName}: {e.Message} - the arm does not turn this " +
                 $"frame\n" + e.StackTrace);
         }
-    }
-
-    private static Transform FindDeep(Transform root, string name)
-    {
-        foreach (Transform c in root)
-        {
-            if (c.name == name)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"PowderMillSpin.FindDeep: returns {name}");
-                }
-
-                return c;
-            }
-
-            Transform f = FindDeep(c, name);
-            if (f != null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"PowderMillSpin.FindDeep: returns {name} (deeper)");
-                }
-
-                return f;
-            }
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"PowderMillSpin.FindDeep: returns null for {name}");
-        }
-
-        return null;
     }
 }

@@ -1,5 +1,6 @@
 // AsksvinHarness.cs - The harness state of one Asksvin (D-063, D-116): whether it wears the harness (ZDO, ...
 
+using GunPowdered.Integrations.Valheim;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -96,7 +97,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             if (_hook == null)
             {
                 Transform model = Model();
-                Transform hook = model != null ? Find(model, HookName) : null;
+                Transform hook = PrefabParts.FindChild(model, HookName);
                 _hook = hook != null ? model.InverseTransformPoint(hook.position) : HookFallback;
                 ModLog.Verbose("AsksvinHarness: tow hook at " + _hook.Value.ToString("0.000") +
                                (hook != null ? " (CannonHook of the bundle model)" : " (fallback)"));
@@ -432,7 +433,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
         }
 
         Vector3 hook = transform.TransformPoint(HookLocal);
-        Transform spreader = _visual != null ? Find(_visual.transform, "SpreaderCentre") : null;
+        Transform spreader = _visual != null ? PrefabParts.FindChild(_visual.transform, "SpreaderCentre") : null;
         if (_saddle == null || _saddleBone < 0 || spreader == null)
         {
             string early =

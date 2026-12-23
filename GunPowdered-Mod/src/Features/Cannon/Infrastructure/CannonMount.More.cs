@@ -384,48 +384,6 @@ internal partial class CannonMount
         return powderPerShotResult;
     }
 
-    private static Transform Deep(Transform root, string name)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"CannonMount.Deep(root={RuleLog.Shown(root)}, name={RuleLog.Shown(name)})");
-        }
-
-        if (root == null)
-        {
-            if (RuleLog.Due("CannonMount.Deep:3", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonMount.Deep:3", RuleLog.StatusSeconds,
-                    $"CannonMount.Deep: returns null because root == null - root={RuleLog.Shown(root)}, " +
-                        $"name={RuleLog.Shown(name)}");
-            }
-
-            return null;
-        }
-
-        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
-        {
-            if (t.name == name)
-            {
-                Transform deep = t;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"CannonMount.Deep: returns {deep} because t.name == name (line 406)");
-                }
-
-                return deep;
-            }
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"CannonMount.Deep: returns null (line 407) - root={RuleLog.Shown(root)}, " +
-                $"name={RuleLog.Shown(name)}");
-        }
-
-        return null;
-    }
-
     private static ArcVector ToArc(Vector3 v)
     {
         ArcVector toArcResult = new ArcVector(v.x, v.y, v.z);

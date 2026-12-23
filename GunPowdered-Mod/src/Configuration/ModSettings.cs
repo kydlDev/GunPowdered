@@ -1,5 +1,6 @@
 // ModSettings.cs - All settings in one place (user rule, every mod):
 
+using HarmonyLib;
 using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
@@ -98,8 +99,7 @@ internal static partial class ModSettings
 
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
         // way)
-        PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
         for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += PairSize)
         {

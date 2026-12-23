@@ -248,50 +248,13 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
     /// <summary>A child of the model by name, searched at every depth; null when the model has no such part.</summary>
     protected GameObject Part(string name)
     {
-        Transform t = FindDeep(transform, name);
+        Transform t = PrefabParts.FindChild(transform, name);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"BatchStation.Part({Config.Label}, {name}): returns {(t != null ? "found" : "null")}");
         }
 
         return t != null ? t.gameObject : null;
-    }
-
-    private static Transform FindDeep(Transform root, string name)
-    {
-        foreach (Transform c in root)
-        {
-            if (c.name == name)
-            {
-                if (RuleLog.Due("BatchStation.FindDeep:hit", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("BatchStation.FindDeep:hit", RuleLog.StatusSeconds,
-                        $"BatchStation.FindDeep: returns {name}");
-                }
-
-                return c;
-            }
-
-            Transform f = FindDeep(c, name);
-            if (f != null)
-            {
-                if (RuleLog.Due("BatchStation.FindDeep:child", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("BatchStation.FindDeep:child", RuleLog.StatusSeconds,
-                        $"BatchStation.FindDeep: returns {name} (deeper)");
-                }
-
-                return f;
-            }
-        }
-
-        if (RuleLog.Due("BatchStation.FindDeep:none", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("BatchStation.FindDeep:none", RuleLog.StatusSeconds,
-                $"BatchStation.FindDeep: returns null for {name}");
-        }
-
-        return null;
     }
 
     /// <summary>Shows a model part or hides it (no change when it already is).</summary>

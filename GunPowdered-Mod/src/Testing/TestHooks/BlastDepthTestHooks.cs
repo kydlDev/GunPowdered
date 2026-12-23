@@ -1,5 +1,6 @@
 // BlastDepthTestHooks.cs - D-182 (user play test 2026-11-24) test hooks: blasts above the ground (the pack on a ...
 
+using HarmonyLib;
 using System.Reflection;
 using GunPowdered.Configuration;
 using GunPowdered.Features.Dynamite.Infrastructure;
@@ -19,8 +20,7 @@ internal static class BlastDepthTestHooks
 {
     private const float ChargeHeight = 0.05f;
 
-    private static readonly MethodInfo AlwaysRotate = typeof(Player).GetMethod("AlwaysRotateCamera",
-        BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+    private static readonly MethodInfo AlwaysRotate = AccessTools.Method(typeof(Player), "AlwaysRotateCamera");
 
     /// <summary>
     ///     Sets off a "stick" or "pack" blast <paramref name="up" /> m above the ground <paramref name="dz" /> m in

@@ -30,19 +30,16 @@ internal static class MusketAmmoHud
     internal static void Refresh(Player local)
     {
         ItemDrop.ItemData musket = MusketGun.Held(local);
-        if (_text == null)
+        if (_text == null && (musket == null || !Make()))
         {
-            if (musket == null || !Make())
+            if (RuleLog.Due("MusketAmmoHud.Refresh:29", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("MusketAmmoHud.Refresh:29", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("MusketAmmoHud.Refresh:29", RuleLog.StatusSeconds,
-                        $"MusketAmmoHud.Refresh: returns because musket == null || !Make() (line 29) - " +
-                            $"local={RuleLog.Shown(local)}, musket={RuleLog.Shown(musket)}");
-                }
-
-                return;
+                ModLog.Every("MusketAmmoHud.Refresh:29", RuleLog.StatusSeconds,
+                    $"MusketAmmoHud.Refresh: returns, no text yet - local={RuleLog.Shown(local)}, " +
+                        $"musket={RuleLog.Shown(musket)}");
             }
+
+            return;
         }
 
         bool show = musket != null && !InventoryGui.IsVisible() && !Menu.IsVisible();

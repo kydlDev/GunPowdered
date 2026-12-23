@@ -1,6 +1,7 @@
 // SulfurDropPatch.cs - Blob (prefab Blob) and Oozer (prefab BlobElite) can drop 1-2 extra sulfur (D-016: 10 % ...
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -26,7 +27,7 @@ internal static class SulfurDropPatch
     private const string WrithanPrefab = "Writhan"; // D-146: Ashlands, 20 % chance of 3-5 sulfur
 
     [HarmonyPostfix]
-    private static void Postfix(CharacterDrop __instance, ref List<KeyValuePair<GameObject, int>> __result)
+    private static void Postfix(CharacterDrop __instance, IList __result)
     {
         try
         {

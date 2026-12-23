@@ -116,42 +116,14 @@ internal static class MusketPoseRules
 
         float t = seconds > 0f ? seconds : 0f;
         Blend(MusketPoses.Hold, MusketPoses.Side, Clamp01(carry), into);
-        switch (action)
+        if (action == MusketAction.Fire)
         {
-            case MusketAction.Fire:
-                float k = 1f - Clamp01(t / FireSeconds);
-                BlendOnto(MusketPoses.Recoil, k * k, into);
-            if (RuleLog.Due("MusketPoseRules.Evaluate:67", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("MusketPoseRules.Evaluate:67", RuleLog.StatusSeconds,
-                    $"MusketPoseRules.Evaluate: leaves the loop / case (break) (line 67) - " +
-                        $"action={RuleLog.Shown(action)}, seconds={RuleLog.Shown(seconds)}, " +
-                        $"carry={RuleLog.Shown(carry)}, into={RuleLog.Shown(into)}, " +
-                        $"strokeSeconds={RuleLog.Shown(strokeSeconds)}");
-            }
-
-            break;
-
-            case MusketAction.Reload:
-                float w = Clamp01(t / BlendSeconds);
-                float s = Stroke(t, strokeSeconds);
-                for (int i = 0; i < MusketPoses.Count; i++)
-                {
-                    float reload = MusketPoses.ReloadLow[i] +
-                                   (MusketPoses.ReloadHigh[i] - MusketPoses.ReloadLow[i]) * s;
-                    into[i] += (reload - into[i]) * w;
-                }
-
-            if (RuleLog.Due("MusketPoseRules.Evaluate:76", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("MusketPoseRules.Evaluate:76", RuleLog.StatusSeconds,
-                    $"MusketPoseRules.Evaluate: leaves the loop / case (break) (line 76) - " +
-                        $"action={RuleLog.Shown(action)}, seconds={RuleLog.Shown(seconds)}, " +
-                        $"carry={RuleLog.Shown(carry)}, into={RuleLog.Shown(into)}, " +
-                        $"strokeSeconds={RuleLog.Shown(strokeSeconds)}");
-            }
-
-            break;
+            float k = 1f - Clamp01(t / FireSeconds);
+            BlendOnto(MusketPoses.Recoil, k * k, into);
+        }
+        else if (action == MusketAction.Reload)
+        {
+            AddReload(t, strokeSeconds, into);
         }
 
         bool evaluate = into.Length >= MusketPoses.Count;
@@ -162,6 +134,23 @@ internal static class MusketPoseRules
         }
 
         return evaluate;
+    }
+
+    private static void AddReload(float t, float strokeSeconds, float[] into)
+    {
+        float w = Clamp01(t / BlendSeconds);
+        float s = Stroke(t, strokeSeconds);
+        for (int i = 0; i < MusketPoses.Count; i++)
+        {
+            float reload = MusketPoses.ReloadLow[i] + (MusketPoses.ReloadHigh[i] - MusketPoses.ReloadLow[i]) * s;
+            into[i] += (reload - into[i]) * w;
+        }
+
+        if (RuleLog.Due("MusketPoseRules.AddReload", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("MusketPoseRules.AddReload", RuleLog.StatusSeconds,
+                $"MusketPoseRules.AddReload: stroke {s:0.00}, weight {w:0.00}");
+        }
     }
 
     /// <summary>

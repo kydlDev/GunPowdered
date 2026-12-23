@@ -1,5 +1,6 @@
 // AsksvinHarness.Skin.cs - skins the harness model to the animal, so the straps bend with the saddle and the hide
 
+using GunPowdered.Integrations.Valheim;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -109,8 +110,8 @@ internal sealed partial class AsksvinHarness
     /// <summary>Where the straps leave the saddle (front) and reach the spreader (rear), along the animal.</summary>
     private void MeasureStraps()
     {
-        Transform anchor = Find(_visual.transform, "TraceAnchorL"),
-            spreader = Find(_visual.transform, "SpreaderCentre");
+        Transform anchor = PrefabParts.FindChild(_visual.transform, "TraceAnchorL"),
+            spreader = PrefabParts.FindChild(_visual.transform, "SpreaderCentre");
         _front = anchor != null ? transform.InverseTransformPoint(anchor.position).z : FrontFallback;
         _rear = spreader != null ? transform.InverseTransformPoint(spreader.position).z : RearFallback;
         if (_front - _rear < ShortestSpan)

@@ -1,5 +1,6 @@
 // Plugin.cs - GunPowdered: TBD - ask the user and update this line. Entry point. Order in Awake ...
 
+using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -24,7 +25,7 @@ namespace GunPowdered.Bootstrap;
 // mod needs a newer KydlCore.
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 // Network check: Configuration\ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave). Reason in docs\Dependencies.md.
-public class Plugin : BaseUnityPlugin
+public sealed class Plugin : BaseUnityPlugin, IDisposable
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
@@ -96,13 +97,18 @@ public class Plugin : BaseUnityPlugin
             _installer = null;
         }
 
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Dispose();
-            _cfgWatcher = null;
-        }
-
+        Dispose();
         ModLog.Verbose($"Plugin: destroyed - tick {System.Environment.TickCount}");
+    }
+
+    /// <summary>Stops watching the config file (called when the plugin is destroyed; a second call does
+    /// nothing).</summary>
+    public void Dispose()
+    {
+        bool watched = _cfgWatcher != null;
+        _cfgWatcher?.Dispose();
+        _cfgWatcher = null;
+        ModLog.Verbose($"Plugin.Dispose: config watcher stopped {watched}");
     }
 
     private void OnSettingChanged(object sender, SettingChangedEventArgs e)

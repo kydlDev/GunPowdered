@@ -3,6 +3,7 @@
 // kydl:read-only-observer - Humanoid / Player here is only the player who uses the stock; no creature is moved,
 // commanded or spawned
 
+using GunPowdered.Integrations.Valheim;
 using System;
 using System.Reflection;
 using GunPowdered.Configuration;
@@ -60,8 +61,8 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         _nview = GetComponent<ZNetView>();
         _pivot = transform.Find(PivotName);
         Barrel = _pivot != null ? _pivot.Find(BarrelName) : null;
-        Muzzle = Deep(Barrel, "Muzzle");
-        TouchHole = Deep(Barrel, "TouchHole");
+        Muzzle = PrefabParts.FindChild(Barrel, "Muzzle");
+        TouchHole = PrefabParts.FindChild(Barrel, "TouchHole");
         WearNTear wnt = GetComponent<WearNTear>();
         if (wnt != null)
         {
