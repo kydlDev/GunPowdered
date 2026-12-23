@@ -1,5 +1,7 @@
 // StationSnapPoints.cs - Builds the placement shape of a batch station or an extension piece (D-140, user ...
 
+using System.Collections.Generic;
+using System.Linq;
 using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -73,51 +75,36 @@ internal static class StationSnapPoints
     /// </summary>
     internal static Bounds Footprint(GameObject root)
     {
-        var bounds = new Bounds(Vector3.zero, Vector3.zero);
-        bool first = true;
         Matrix4x4 toRoot = root.transform.worldToLocalMatrix;
         Transform model = root.transform.Find(BundleModelChild);
-        foreach (MeshFilter mf in (model != null ? model : root.transform).GetComponentsInChildren<MeshFilter>(true))
+        MeshFilter[] shown = (model != null ? model : root.transform).GetComponentsInChildren<MeshFilter>(true)
+            .Where(IsShown).ToArray();
+        Vector3[] corners = shown.SelectMany(mf => Corners(mf, toRoot)).ToArray();
+        var bounds = new Bounds(corners.FirstOrDefault(), Vector3.zero);
+        foreach (Vector3 corner in corners)
         {
-            Renderer r = mf.GetComponent<Renderer>();
-            if (mf.sharedMesh == null || r == null || !r.enabled || mf.name == "fire")
-            {
-                if (RuleLog.Due("StationSnapPoints.Footprint:56", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("StationSnapPoints.Footprint:56", RuleLog.StatusSeconds,
-                        "StationSnapPoints.Footprint: skips to the next item (continue) because mf.sharedMesh == " +
-                            "null || r == null || !r.enabled || mf.name == \"fire\" (line 56)");
-                }
-
-                continue;
-            }
-
-            Bounds b = mf.sharedMesh.bounds;
-            Matrix4x4 m = toRoot * mf.transform.localToWorldMatrix;
-            for (int c = 0; c < BoxCorners; c++)
-            {
-                var corner = new Vector3((c & 1) == 0 ? b.min.x : b.max.x, (c & 2) == 0 ? b.min.y : b.max.y,
-                    (c & 4) == 0 ? b.min.z : b.max.z);
-                Vector3 local = m.MultiplyPoint3x4(corner);
-                if (first)
-                {
-                    bounds = new Bounds(local, Vector3.zero);
-                    first = false;
-                }
-                else
-                {
-                    bounds.Encapsulate(local);
-                }
-            }
+            bounds.Encapsulate(corner);
         }
 
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose(
-                $"StationSnapPoints.Footprint({root.name}): returns {bounds.min:0.00} .. " +
-                    $"{bounds.max:0.00}{(first ? " (no mesh)" : "")}");
-        }
-
+        ModLog.Verbose($"StationSnapPoints.Footprint: {root.name}, {shown.Length} meshes, returns {bounds}");
         return bounds;
+    }
+
+    private static bool IsShown(MeshFilter mf)
+    {
+        Renderer r = mf.GetComponent<Renderer>();
+        bool shown = mf.sharedMesh != null && r != null && r.enabled && mf.name != "fire";
+        ModLog.Verbose($"StationSnapPoints.IsShown: {mf.name}, returns {shown}");
+        return shown;
+    }
+
+    // the eight corners of the mesh's box, seen from the station
+    private static IEnumerable<Vector3> Corners(MeshFilter mf, Matrix4x4 toRoot)
+    {
+        Bounds b = mf.sharedMesh.bounds;
+        Matrix4x4 m = toRoot * mf.transform.localToWorldMatrix;
+        ModLog.Verbose($"StationSnapPoints.Corners: {mf.name}, box {b}");
+        return Enumerable.Range(0, BoxCorners).Select(c => m.MultiplyPoint3x4(new Vector3(
+            (c & 1) == 0 ? b.min.x : b.max.x, (c & 2) == 0 ? b.min.y : b.max.y, (c & 4) == 0 ? b.min.z : b.max.z)));
     }
 }

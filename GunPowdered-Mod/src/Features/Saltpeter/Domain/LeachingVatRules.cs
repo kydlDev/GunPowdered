@@ -48,66 +48,32 @@ internal static class LeachingVatRules
     /// </summary>
     internal static Feed Accept(string prefab, VatAmounts have, VatAmounts need)
     {
-        if (RuleLog.IsOn())
+        Feed accept = prefab switch
         {
-            RuleLog.Verbose(
-                $"VatAmounts.Accept(prefab={RuleLog.Shown(prefab)}, have={RuleLog.Shown(have)}, " +
-                    $"need={RuleLog.Shown(need)})");
+            "GP_BatGuano" => Wanted(have.Guano, need.Guano, Feed.Guano),
+            "GP_Water" => Wanted(have.Water, need.Water, Feed.Water),
+            "Wood" => Wanted(have.Fuel, need.Fuel, Feed.Wood),
+            _ => Feed.Refused
+        };
+        if (RuleLog.Due("LeachingVatRules.Accept", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("LeachingVatRules.Accept", RuleLog.StatusSeconds,
+                $"LeachingVatRules.Accept: {RuleLog.Shown(prefab)}, returns {accept}");
         }
 
-        if (string.IsNullOrEmpty(prefab))
-        {
-            const Feed acceptResult2 = Feed.Refused;
-            if (RuleLog.Due("LeachingVatRules.Accept:1", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("LeachingVatRules.Accept:1", RuleLog.StatusSeconds,
-                    $"LeachingVatRules.Accept: returns {RuleLog.Shown(acceptResult2)} because " +
-                        $"string.IsNullOrEmpty(prefab)");
-            }
+        return accept;
+    }
 
-            return acceptResult2;
+    private static Feed Wanted(int have, int need, Feed feed)
+    {
+        Feed wanted = have < need ? feed : Feed.Refused;
+        if (RuleLog.Due("LeachingVatRules.Wanted", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("LeachingVatRules.Wanted", RuleLog.StatusSeconds,
+                $"LeachingVatRules.Wanted: {feed}, have {have} of {need}, returns {wanted}");
         }
 
-        if (prefab == "GP_BatGuano")
-        {
-            Feed accept = have.Guano < need.Guano ? Feed.Guano : Feed.Refused;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"VatAmounts.Accept: returns {accept} because prefab == \"GP_BatGuano\" (line 48)");
-            }
-
-            return accept;
-        }
-
-        if (prefab == "GP_Water")
-        {
-            Feed acceptResult = have.Water < need.Water ? Feed.Water : Feed.Refused;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"VatAmounts.Accept: returns {acceptResult} because prefab == \"GP_Water\" (line 49)");
-            }
-
-            return acceptResult;
-        }
-
-        if (prefab == "Wood")
-        {
-            Feed acceptValue = have.Fuel < need.Fuel ? Feed.Wood : Feed.Refused;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"VatAmounts.Accept: returns {acceptValue} because prefab == \"Wood\" (line 50)");
-            }
-
-            return acceptValue;
-        }
-
-        const Feed accept2 = Feed.Refused;
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"VatAmounts.Accept: returns {accept2} (line 51)");
-        }
-
-        return accept2;
+        return wanted;
     }
 
     /// <summary>

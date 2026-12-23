@@ -52,41 +52,56 @@ internal static class BundleVisuals
             return true;
         } // already swapped
 
-        foreach (Renderer r in target.GetComponentsInChildren<Renderer>(true))
-        {
-            r.enabled = false;
-        }
-
-        foreach (Collider c in target.GetComponentsInChildren<Collider>(true))
-        {
-            if (!c.isTrigger)
-            {
-                c.enabled = false;
-            }
-        }
-
-        GameObject inst = Object.Instantiate(model.gameObject, target.transform);
-        inst.name = ModelChild;
-        inst.transform.localPosition =
-            // a model that is not at the root's origin (the Hand Cannon lies on its barrel) keeps its offset
-            model.localPosition;
-        inst.transform.localRotation = model.localRotation;
-        inst.transform.localScale = Vector3.one;
-        SetLayer(inst,
-            target.layer); // D-192: the flametal parts carry the bundle's own Flametal look (no runtime swap any more)
+        HideOwnLook(target);
+        CopyPart(model, target, ModelChild).localScale = Vector3.one;
 
         // a bundle prefab may carry its solid shapes as a child "colliders" (the Cannon Stock: a base and two trestles
         // instead of one box)
         Transform shapes = source.transform.Find(CollidersChild);
         if (shapes != null)
         {
-            GameObject solid = Object.Instantiate(shapes.gameObject, target.transform);
-            solid.name = "gp_colliders";
-            solid.transform.localPosition = shapes.localPosition;
-            solid.transform.localRotation = shapes.localRotation;
-            SetLayer(solid, target.layer);
+            CopyPart(shapes, target, "gp_colliders");
         }
 
+        CopyShape(source, target);
+        ModLog.Verbose("BundleVisuals: " + id + " now uses the bundle model, layer " +
+                       LayerMask.LayerToName(target.layer));
+        return true;
+    }
+
+    private static void HideOwnLook(GameObject target)
+    {
+        Renderer[] looks = target.GetComponentsInChildren<Renderer>(true);
+        foreach (Renderer r in looks)
+        {
+            r.enabled = false;
+        }
+
+        foreach (Collider c in target.GetComponentsInChildren<Collider>(true))
+        {
+            c.enabled = c.enabled && c.isTrigger;
+        }
+
+        ModLog.Verbose($"BundleVisuals.HideOwnLook: {looks.Length} renderers of {target.name} off");
+    }
+
+    // a model that is not at the root's origin (the Hand Cannon lies on its barrel) keeps its offset; the copy gets the
+    // target's layer
+    private static Transform CopyPart(Transform part, GameObject target, string newName)
+    {
+        GameObject copy = Object.Instantiate(part.gameObject, target.transform);
+        copy.name = newName;
+        copy.transform.localPosition = part.localPosition;
+        copy.transform.localRotation = part.localRotation;
+        SetLayer(copy, target.layer);
+        ModLog.Verbose($"BundleVisuals.CopyPart: {newName} on {target.name}");
+        return copy.transform;
+    }
+
+    // a round item (the Cannon Ball) carries a sphere instead of a box; without it the dropped item would fall through
+    // the ground
+    private static void CopyShape(GameObject source, GameObject target)
+    {
         BoxCollider box = source.GetComponent<BoxCollider>();
         if (box != null)
         {
@@ -95,8 +110,6 @@ internal static class BundleVisuals
             mine.size = box.size;
         }
 
-        // a round item (the Cannon Ball) carries a sphere instead of a box; without it the dropped item would fall
-        // through the ground
         SphereCollider sphere = source.GetComponent<SphereCollider>();
         if (sphere != null)
         {
@@ -105,9 +118,7 @@ internal static class BundleVisuals
             mine.radius = sphere.radius;
         }
 
-        ModLog.Verbose("BundleVisuals: " + id + " now uses the bundle model, layer " +
-                       LayerMask.LayerToName(target.layer));
-        return true;
+        ModLog.Verbose($"BundleVisuals.CopyShape: {target.name}, box {box != null}, sphere {sphere != null}");
     }
 
     /// <summary>

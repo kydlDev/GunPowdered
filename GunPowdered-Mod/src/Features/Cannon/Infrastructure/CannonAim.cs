@@ -115,61 +115,65 @@ internal static class CannonAim
     internal static void Tick(CannonMount mount)
     {
         Player p = Player.m_localPlayer;
-        if (p == null || p.IsDead() || Vector3.Distance(p.transform.position, mount.transform.position) > LeaveRange)
+        string why = WhyEnd(p, mount);
+        if (why != null)
         {
-            End("the player left the stock");
-            if (RuleLog.Due("CannonAim.Tick:71", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonAim.Tick:71", RuleLog.StatusSeconds,
-                    $"CannonAim.Tick: returns because p == null || p.IsDead() || " +
-                        $"Vector3.Distance(p.transform.position, mount.transform.position) > LeaveRange (line 71) - " +
-                        $"mount={RuleLog.Shown(mount)}");
-            }
-
-            return;
-        }
-
-        if (Time.frameCount > _startFrame && (ZInput.GetButtonDown("Use") || ZInput.GetButtonDown("JoyUse")))
-        {
-            End("the player stopped aiming");
-            if (RuleLog.Due("CannonAim.Tick:72", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonAim.Tick:72", RuleLog.StatusSeconds,
-                    "CannonAim.Tick: returns because Time.frameCount > _startFrame && (ZInput.GetButtonDown(\"Use\") " +
-                        "|| ZInput.GetButtonDown(\"JoyUse\")) (line 72)");
-            }
-
-            return;
-        }
-
-        if (!mount.Status().Loaded)
-        {
-            End("the cannon is not loaded");
-            if (RuleLog.Due("CannonAim.Tick:73", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonAim.Tick:73", RuleLog.StatusSeconds,
-                    $"CannonAim.Tick: returns because !mount.Status().Loaded (line 73) - mount={RuleLog.Shown(mount)}");
-            }
-
+            End(why);
+            ModLog.Verbose($"CannonAim.Tick: aiming ends - {why}");
             return;
         }
 
         if (!_locked)
         {
             Vector3 spot = Spot(mount, p);
-            bool reachable;
-            _velocity = mount.AimAt(spot, out reachable);
+            _velocity = mount.AimAt(spot, out _);
             Target = spot;
             TargetDistance = Flat(mount.transform.position, spot);
         }
 
         DrawLine(mount);
-        if (RuleLog.Due("cannon-aim", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CannonAim.Tick", RuleLog.StatusSeconds))
         {
-            ModLog.Every("cannon-aim", RuleLog.StatusSeconds,
-                "CannonAim: aiming at " + Fmt(TargetDistance) + " m, velocity " + _velocity.ToString("0.0") +
-                ", locked " + _locked);
+            ModLog.Every("CannonAim.Tick", RuleLog.StatusSeconds,
+                $"CannonAim.Tick: locked {_locked}, target {Target:0.0}, {TargetDistance:0.0} m");
         }
+    }
+
+    /// <summary>Why aiming ends in this frame, or null while it goes on.</summary>
+    private static string WhyEnd(Player p, CannonMount mount)
+    {
+        string why = null;
+        if (HasLeft(p, mount))
+        {
+            why = "the player left the stock";
+        }
+        else if (Time.frameCount > _startFrame && (ZInput.GetButtonDown("Use") || ZInput.GetButtonDown("JoyUse")))
+        {
+            why = "the player stopped aiming";
+        }
+        else if (!mount.Status().Loaded)
+        {
+            why = "the cannon is not loaded";
+        }
+
+        if (RuleLog.Due("CannonAim.WhyEnd", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonAim.WhyEnd", RuleLog.StatusSeconds, $"CannonAim.WhyEnd: returns {RuleLog.Shown(why)}");
+        }
+
+        return why;
+    }
+
+    private static bool HasLeft(Player p, CannonMount mount)
+    {
+        bool left = p == null || p.IsDead() ||
+                    Vector3.Distance(p.transform.position, mount.transform.position) > LeaveRange;
+        if (RuleLog.Due("CannonAim.HasLeft", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonAim.HasLeft", RuleLog.StatusSeconds, $"CannonAim.HasLeft: returns {left}");
+        }
+
+        return left;
     }
 
     /// <summary>
@@ -271,12 +275,6 @@ internal static class CannonAim
 
     private static Vector3 LookPoint(CannonMount mount, Player p)
     {
-        if (RuleLog.Due("CannonAim.LookPoint", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonAim.LookPoint", RuleLog.StatusSeconds,
-                $"CannonAim.LookPoint(mount={RuleLog.Shown(mount)}, p={RuleLog.Shown(p)})");
-        }
-
         Transform cam = GameCamera.instance != null ? GameCamera.instance.transform : p.transform;
         int n = Physics.RaycastNonAlloc(cam.position, cam.forward, Hits, RayLength, CannonBallFlight.Mask(),
             QueryTriggerInteraction.Ignore);
@@ -284,32 +282,33 @@ internal static class CannonAim
         Vector3 point = cam.position + cam.forward * RayLength;
         for (int i = 0; i < n; i++)
         {
-            Transform t = Hits[i].collider != null ? Hits[i].collider.transform : null;
-            if (t == null || t.IsChildOf(p.transform) || t.IsChildOf(mount.transform) || Hits[i].distance >= best)
+            if (Hits[i].distance < best && IsTarget(Hits[i].collider, mount, p))
             {
-                if (RuleLog.Due("CannonAim.LookPoint:138", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("CannonAim.LookPoint:138", RuleLog.StatusSeconds,
-                        "CannonAim.LookPoint: skips to the next item (continue) because t == null || " +
-                            "t.IsChildOf(p.transform) || t.IsChildOf(mount.transform) || Hits[i].distance >= best " +
-                            "(line 138)");
-                }
-
-                continue;
+                best = Hits[i].distance;
+                point = Hits[i].point;
             }
-
-            best = Hits[i].distance;
-            point = Hits[i].point;
         }
 
-        Vector3 lookPoint = point;
-        if (RuleLog.Due("CannonAim.LookPoint:142", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CannonAim.LookPoint", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CannonAim.LookPoint:142", RuleLog.StatusSeconds,
-                $"CannonAim.LookPoint: returns {lookPoint} (line 142)");
+            ModLog.Every("CannonAim.LookPoint", RuleLog.StatusSeconds,
+                $"CannonAim.LookPoint: {n} hits, returns {point:0.0}");
         }
 
-        return lookPoint;
+        return point;
+    }
+
+    // not the player, not the cannon
+    private static bool IsTarget(Collider hit, CannonMount mount, Player p)
+    {
+        Transform t = hit != null ? hit.transform : null;
+        bool target = t != null && !t.IsChildOf(p.transform) && !t.IsChildOf(mount.transform);
+        if (RuleLog.Due("CannonAim.IsTarget", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonAim.IsTarget", RuleLog.StatusSeconds, $"CannonAim.IsTarget: returns {target}");
+        }
+
+        return target;
     }
 
     private static void DrawLine(CannonMount mount)

@@ -1,5 +1,6 @@
 // GuanoPlacer.cs - Rolls and places Bat Guano deposits in one cave (D-016): GuanoDepositRules decides how ...
 
+using System.Linq;
 using System.Collections.Generic;
 using GunPowdered.Core;
 using GunPowdered.Features.Guano.Domain;
@@ -39,66 +40,26 @@ internal static class GuanoPlacer
         var rng = new SeededRandom(seed ^ 0x6A09E667);
         int[] plan = GuanoDepositRules.Plan(kind, () => rng.NextDouble());
         planned = plan.Length;
-        if (plan.Length == 0 || spots.Count == 0)
-        {
-            if (RuleLog.Due("GuanoPlacer.Place:27", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("GuanoPlacer.Place:27", RuleLog.StatusSeconds,
-                    $"GuanoPlacer.Place: returns 0 because plan.Length == 0 || spots.Count == 0 (line 27) - " +
-                        $"kind={RuleLog.Shown(kind)}, spots={RuleLog.Shown(spots)}, seed={RuleLog.Shown(seed)}");
-            }
-
-            return 0;
-        }
-
-        // every spot, dealt evenly over the cave's floors (D-151: lowest floor first, one per floor per round, random
-        // within a floor); a spot without a floor under it (a wall piece, a gap) is skipped and the next one is tried
-        // (seen in game: 2 of 3 missed)
         int placed = 0, noFloor = 0;
-        var heights = new List<double>(spots.Count);
-        foreach (Vector3 p in spots)
+        if (plan.Length > 0 && spots.Count > 0)
         {
-            heights.Add(p.y);
-        }
-
-        var order = new List<Vector3>(spots.Count);
-        foreach (int i in GuanoSpreadRules.FloorOrder(heights, () => rng.NextDouble()))
-        {
-            order.Add(spots[i]);
-        }
-
-        for (int s = 0; s < order.Count && placed < plan.Length; s++)
-        {
-            Vector3 floor;
-            if (!DepositSpawner.Floor(order[s], out floor))
+            // every spot, dealt evenly over the cave's floors (D-151: lowest floor first, one per floor per round,
+            // random within a floor); a spot without a floor under it (a wall piece, a gap) is skipped and the next one
+            // is tried (seen in game: 2 of 3 missed)
+            List<double> heights = spots.Select(p => (double)p.y).ToList();
+            int[] order = GuanoSpreadRules.FloorOrder(heights, () => rng.NextDouble()).ToArray();
+            for (int s = 0; s < order.Length && placed < plan.Length; s++)
             {
-                noFloor++;
-                if (RuleLog.Due("GuanoPlacer.Place:39", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("GuanoPlacer.Place:39", RuleLog.StatusSeconds,
-                        $"GuanoPlacer.Place: skips to the next item (continue) because " +
-                            $"!DepositSpawner.Floor(order[s], out floor) (line 39) - kind={RuleLog.Shown(kind)}, " +
-                            $"spots={RuleLog.Shown(spots)}, seed={RuleLog.Shown(seed)}");
-                }
-
-                continue;
-            }
-
-            if (DepositSpawner.Spawn(GunPowderedPrefabs.GuanoDeposit, floor, plan[placed], seed + placed) != null)
-            {
-                placed++;
+                bool floored = DepositSpawner.Floor(spots[order[s]], out Vector3 floor);
+                noFloor += floored ? 0 : 1;
+                bool stands = floored && DepositSpawner.Spawn(GunPowderedPrefabs.GuanoDeposit, floor, plan[placed],
+                    seed + placed) != null;
+                placed += stands ? 1 : 0;
             }
         }
 
-        ModLog.Verbose("GuanoPlacer: " + kind + " planned " + plan.Length + ", placed " + placed + ", no floor at " +
-                       noFloor + " spot(s)");
-        int place = placed;
-        if (RuleLog.Due("GuanoPlacer.Place:43", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("GuanoPlacer.Place:43", RuleLog.StatusSeconds,
-                $"GuanoPlacer.Place: returns {place} (line 43)");
-        }
-
-        return place;
+        ModLog.Verbose($"GuanoPlacer.Place: {kind}, {spots.Count} spots, planned {planned}, no floor at {noFloor}, " +
+                       $"returns {placed}");
+        return placed;
     }
 }

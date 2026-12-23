@@ -187,86 +187,63 @@ internal static partial class DynamiteSetup
     /// </summary>
     private static bool FindSpot(Player player, float metres, out Vector3 spot)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ChargeKind.FindSpot(player={RuleLog.Shown(player)}, metres={metres})");
-        }
-
         spot = Vector3.zero;
         Vector3 feet = player.transform.position;
         Vector3 fwd = Vector3.ProjectOnPlane(player.transform.forward, Vector3.up).normalized;
         Vector3 chest = feet + Vector3.up * DynamiteRules.ChestHeight;
-        float blockedAt = Physics.SphereCast(chest, 0.1f, fwd, out RaycastHit block, metres + DynamiteRules.BlockMargin,
-            PlaceMask, QueryTriggerInteraction.Ignore)
-            ? block.distance
-            : -1f;
+        bool blocked = Physics.SphereCast(chest, 0.1f, fwd, out RaycastHit block, metres + DynamiteRules.BlockMargin,
+            PlaceMask, QueryTriggerInteraction.Ignore);
+        float blockedAt = blocked ? block.distance : -1f;
         float d = DynamiteRules.ClearDistance(metres, blockedAt);
         var why = new StringBuilder();
-        for (int tries = 0; tries < PlaceTries; tries++, d = Mathf.Max(DynamiteRules.NearestPlace, d - CloserStep))
+        bool found = false;
+        for (int tries = 0; tries < PlaceTries && !found; tries++)
         {
-            Vector3 from = chest + fwd * d;
-            if (!Physics.Raycast(from, Vector3.down, out RaycastHit ground,
-                    DynamiteRules.ChestHeight + DynamiteRules.SurfaceBelow + ExtraRayLength, PlaceMask,
-                    QueryTriggerInteraction.Ignore))
+            string wrong = WrongSpot(chest + fwd * d, feet, out RaycastHit ground);
+            found = wrong == null;
+            if (found)
             {
-                why.Append($"; {d:0.00} m: no surface below {from:0.00}{DeepBelow(from)}");
-                if (RuleLog.Due("ChargeKind.FindSpot:296", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("ChargeKind.FindSpot:296", RuleLog.StatusSeconds,
-                        $"ChargeKind.FindSpot: skips to the next item (continue) because !Physics.Raycast(from, " +
-                            $"Vector3.down, out RaycastHit ground, DynamiteRules.ChestHeight + " +
-                            $"DynamiteRules.SurfaceBelow + 0.5f, PlaceMask, QueryTriggerInteraction.Ignore) (line " +
-                            $"296) - player={RuleLog.Shown(player)}, metres={RuleLog.Shown(metres)}");
-                }
-
-                continue;
+                spot = ground.point;
             }
-
-            if (!DynamiteRules.SurfaceOk(feet.y, ground.point.y))
+            else
             {
-                why.Append(
-                    $"; {d:0.00} m: {ground.collider.name} at {ground.point.y - feet.y:+0.00;-0.00} m from the feet");
-                if (RuleLog.Due("ChargeKind.FindSpot:297", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("ChargeKind.FindSpot:297", RuleLog.StatusSeconds,
-                        $"ChargeKind.FindSpot: skips to the next item (continue) because " +
-                            $"!DynamiteRules.SurfaceOk(feet.y, ground.point.y) (line 297) - " +
-                            $"player={RuleLog.Shown(player)}, metres={RuleLog.Shown(metres)}");
-                }
-
-                continue;
+                why.Append($"; {d:0.00} m: {wrong}");
+                d = Mathf.Max(DynamiteRules.NearestPlace, d - CloserStep);
             }
-
-            if (Physics.CheckSphere(ground.point + Vector3.up * ProbeHeight, ProbeRadius, PlaceMask,
-                    QueryTriggerInteraction.Ignore))
-            {
-                why.Append($"; {d:0.00} m: space taken at {ground.point:0.00}");
-                if (RuleLog.Due("ChargeKind.FindSpot:298", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("ChargeKind.FindSpot:298", RuleLog.StatusSeconds,
-                        $"ChargeKind.FindSpot: skips to the next item (continue) because " +
-                            $"Physics.CheckSphere(ground.point + Vector3.up * 0.18f, 0.06f, PlaceMask, " +
-                            $"QueryTriggerInteraction.Ignore) (line 298) - player={RuleLog.Shown(player)}, " +
-                            $"metres={RuleLog.Shown(metres)}");
-                }
-
-                continue;
-
-            } // something sticks into the stick's space
-
-            spot = ground.point;
-            ModLog.Verbose(
-                $"ChargeKind.FindSpot: wanted {metres:0.00} m, blocked at {blockedAt:0.00} m " +
-                    $"({(blockedAt >= 0f ? block.collider.name : "nothing")}), set {d:0.00} m ahead on " +
-                    $"{ground.collider.name} at {spot:0.00}, {ground.point.y - feet.y:+0.00;-0.00} m from the feet - " +
-                    $"returns true");
-            return true;
         }
 
-        ModLog.Verbose(
-            $"ChargeKind.FindSpot: no free ground within reach (blocked at {blockedAt:0.00} m, feet {feet:0.00}, " +
-                $"facing {fwd:0.00}{why}) - returns false");
-        return false;
+        string by = blocked ? block.collider.name : "nothing";
+        ModLog.Verbose($"ChargeKind.FindSpot: wanted {metres:0.00} m, blocked at {blockedAt:0.00} m by {by}, feet " +
+                       $"{feet:0.00}, facing {fwd:0.00}{why} - spot {spot:0.00} at {d:0.00} m, returns {found}");
+        return found;
+    }
+
+    /// <summary>Why nothing can lie below this point, or null when it can (the ground is where).</summary>
+    private static string WrongSpot(Vector3 from, Vector3 feet, out RaycastHit ground)
+    {
+        string wrong = null;
+        if (!Physics.Raycast(from, Vector3.down, out ground,
+                DynamiteRules.ChestHeight + DynamiteRules.SurfaceBelow + ExtraRayLength, PlaceMask,
+                QueryTriggerInteraction.Ignore))
+        {
+            wrong = $"no surface below {from:0.00}{DeepBelow(from)}";
+        }
+        else if (!DynamiteRules.SurfaceOk(feet.y, ground.point.y))
+        {
+            wrong = $"{ground.collider.name} at {ground.point.y - feet.y:+0.00;-0.00} m from the feet";
+        }
+        else if (Physics.CheckSphere(ground.point + Vector3.up * ProbeHeight, ProbeRadius, PlaceMask,
+                     QueryTriggerInteraction.Ignore))
+        {
+            wrong = $"space taken at {ground.point:0.00}"; // something sticks into the stick's space
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ChargeKind.WrongSpot: below {from:0.00}, returns {RuleLog.Shown(wrong)}");
+        }
+
+        return wrong;
     }
 
     // Diagnostics for a failed spot (a18g16b / a18g16d-2 visual-dynamite-kneel: "no surface below" on flat arena

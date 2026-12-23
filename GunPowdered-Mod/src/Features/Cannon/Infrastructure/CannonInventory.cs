@@ -1,5 +1,6 @@
 // CannonInventory.cs - The items the Hand Cannon takes from and gives back to an inventory, found by prefab ...
 
+using System.Linq;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
 using KydlCore.Common;
@@ -89,79 +90,29 @@ internal static class CannonInventory
     /// </summary>
     internal static bool Take(Inventory inv, string prefab, int amount)
     {
+        bool enough = amount <= 0 || Count(inv, prefab) >= amount;
+        int left = enough ? amount : 0;
+        ItemDrop.ItemData[] stacks = left > 0
+            ? inv.GetAllItems().Where(i => Is(i, prefab)).ToArray()
+            : new ItemDrop.ItemData[0];
+        foreach (ItemDrop.ItemData i in stacks)
+        {
+            int take = Mathf.Min(left, i.m_stack);
+            if (take > 0)
+            {
+                inv.RemoveItem(i, take);
+                left -= take;
+            }
+        }
+
+        bool taken = enough && left <= 0;
         if (RuleLog.Due("CannonInventory.Take", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonInventory.Take", RuleLog.StatusSeconds,
-                $"CannonInventory.Take(inv={RuleLog.Shown(inv)}, prefab={RuleLog.Shown(prefab)}, " +
-                    $"amount={RuleLog.Shown(amount)})");
+                $"CannonInventory.Take: {amount} {prefab}, enough {enough}, returns {taken}");
         }
 
-        if (amount <= 0)
-        {
-            if (RuleLog.Due("CannonInventory.Take:2", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonInventory.Take:2", RuleLog.StatusSeconds,
-                    $"CannonInventory.Take: returns true because amount <= 0 - inv={RuleLog.Shown(inv)}, " +
-                        $"prefab={RuleLog.Shown(prefab)}, amount={RuleLog.Shown(amount)}");
-            }
-
-            return true;
-        }
-
-        if (Count(inv, prefab) < amount)
-        {
-            if (RuleLog.Due("CannonInventory.Take:35", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonInventory.Take:35", RuleLog.StatusSeconds,
-                    $"CannonInventory.Take: returns false because Count(inv, prefab) < amount (line 35) - " +
-                        $"inv={RuleLog.Shown(inv)}, prefab={RuleLog.Shown(prefab)}, amount={RuleLog.Shown(amount)}");
-            }
-
-            return false;
-        }
-
-        int left = amount;
-        foreach (ItemDrop.ItemData i in inv.GetAllItems().ToArray())
-        {
-            if (left <= 0)
-            {
-                if (RuleLog.Due("CannonInventory.Take:39", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("CannonInventory.Take:39", RuleLog.StatusSeconds,
-                        $"CannonInventory.Take: leaves the loop / case (break) because left <= 0 (line 39) - " +
-                            $"inv={RuleLog.Shown(inv)}, prefab={RuleLog.Shown(prefab)}, " +
-                            $"amount={RuleLog.Shown(amount)}");
-                }
-
-                break;
-            }
-
-            if (!Is(i, prefab))
-            {
-                if (RuleLog.Due("CannonInventory.Take:40", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("CannonInventory.Take:40", RuleLog.StatusSeconds,
-                        $"CannonInventory.Take: skips to the next item (continue) because !Is(i, prefab) (line 40) - " +
-                            $"inv={RuleLog.Shown(inv)}, prefab={RuleLog.Shown(prefab)}, " +
-                            $"amount={RuleLog.Shown(amount)}, i={RuleLog.Shown(i)}");
-                }
-
-                continue;
-            }
-
-            int take = Mathf.Min(left, i.m_stack);
-            inv.RemoveItem(i, take);
-            left -= take;
-        }
-
-        bool takeResult = left <= 0;
-        if (RuleLog.Due("CannonInventory.Take:45", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonInventory.Take:45", RuleLog.StatusSeconds,
-                $"CannonInventory.Take: returns {takeResult} (line 45)");
-        }
-
-        return takeResult;
+        return taken;
     }
 
     /// <summary>
