@@ -5,6 +5,7 @@ using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
 using KydlCore.Common;
+using KydlCore.Core;
 using UnityEngine;
 
 namespace GunPowdered.Configuration;
@@ -75,7 +76,7 @@ internal static partial class ModSettings
     /// mod with one feature: Enable Mod only). Read at call time, never cached, so a config change applies at once.
     internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
-        bool featureOnResult = On && (ownEnable == null || ownEnable.Value);
+        bool featureOnResult = FeatureRules.IsOn(On, ownEnable == null || ownEnable.Value);
         if (RuleLog.Take("ModSettings.FeatureOn:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("ModSettings.FeatureOn:1", RuleLog.StatusSeconds,
