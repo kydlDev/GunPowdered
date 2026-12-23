@@ -9,7 +9,15 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    { "do": "wait", "until": { "check": "hook", "name": "GunPowdered.arenaGround", "contains": "ground flat" }, "timeout": 45 },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "GunPowdered.arenaGround",
+        "contains": "ground flat"
+      },
+      "timeout": 45
+    },
     {
       "do": "hook",
       "name": "kc.hubOpen",
@@ -38,23 +46,14 @@
       "args": {
         "mod": "com.kydldev.GunPowdered"
       },
-      "contains": "example",
-      "label": "example tab"
-    },
-    {
-      "do": "hook",
-      "name": "kc.hubTabs",
-      "args": {
-        "mod": "com.kydldev.GunPowdered"
-      },
       "contains": "settings",
       "label": "settings tab"
     },
     {
       "do": "check",
       "check": "uiVisible",
-      "text": "Example",
-      "label": "the example page is drawn"
+      "text": "Enable Mod",
+      "label": "the settings page is drawn"
     },
     {
       "do": "hook",
@@ -69,10 +68,16 @@
       },
       "timeout": 5
     },
-    { "do": "cleanArena" }
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
     {
       "check": "noErrors",
       "source": "GunPowdered"

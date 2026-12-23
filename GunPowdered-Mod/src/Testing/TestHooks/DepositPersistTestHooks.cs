@@ -149,9 +149,8 @@ internal static class DepositPersistTestHooks
             }
         }
 
-        string s = why.Length == 0
-            ? "same " + Count(_snap) + (fresh > 0 ? ", " + fresh + " new in zones generated since the snapshot" : "")
-            : "bad: " + why;
+        string added = fresh > 0 ? $", {fresh} new in zones generated since the snapshot" : "";
+        string s = why.Length == 0 ? $"same {Count(_snap)}{added}" : $"bad: {why}";
         ModLog.Info("DepositPersistTestHooks: compare -> " + s);
         return s;
     }

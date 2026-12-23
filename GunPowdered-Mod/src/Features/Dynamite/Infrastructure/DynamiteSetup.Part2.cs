@@ -287,8 +287,13 @@ internal static partial class DynamiteSetup
         string terrain = Heightmap.GetHeight(from, out h) ? $"heightmap ground y {h:0.00}" : "no heightmap here";
         var hm = Heightmap.FindHeightmap(from);
         Collider col = hm != null ? hm.GetComponent<Collider>() : null;
-        string deepBelow =
-            $" ({hit}, {terrain}, heightmap collider {(col == null ? "none" : col.enabled ? "on" : "off")})";
+        string state = "none";
+        if (col != null)
+        {
+            state = col.enabled ? "on" : "off";
+        }
+
+        string deepBelow = $" ({hit}, {terrain}, heightmap collider {state})";
         if (RuleLog.Due("ChargeKind.DeepBelow:318", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.DeepBelow:318", RuleLog.StatusSeconds,

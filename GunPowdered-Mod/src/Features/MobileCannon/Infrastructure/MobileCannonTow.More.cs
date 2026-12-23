@@ -121,7 +121,7 @@ internal partial class MobileCannonTow
         MaxSpinSeen = Mathf.Max(MaxSpinSeen, tilt.Spin.magnitude);
         Flips += tilt.Up.y < TippedOverUp ? 1 : 0;
         _body.AddTorque(tilt.Forward * AsksvinTowRules.UprightAccel(tilt.Roll, tilt.RollRate), ForceMode.Acceleration);
-        float band = AsksvinTowRules.MaxPitch * PitchShare;
+        const float band = AsksvinTowRules.MaxPitch * PitchShare;
         if (Mathf.Abs(tilt.Pitch) > band)
         {
             float beyond = tilt.Pitch - Mathf.Sign(tilt.Pitch) * band;

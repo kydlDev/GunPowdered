@@ -73,7 +73,7 @@ public static partial class GunPowderedApi
             return heldByResult;
         }
 
-        private static event Action<MusketShot> _shotFired;
+        private static Action<MusketShot> _shotFired;
 
         /// <summary>
         ///     Raised after every musket shot, on the client of the player who fired (other clients see the bullet, not

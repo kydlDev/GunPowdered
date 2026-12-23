@@ -29,7 +29,7 @@ internal static class InGameTests
     private const int WantedPrefabs = 22;
 
     /// The player config is bound and the mod is switched on.
-    private static string Startup_ConfigBound()
+    internal static string Startup_ConfigBound()
     {
         if (RuleLog.IsOn())
         {
@@ -51,7 +51,7 @@ internal static class InGameTests
     }
 
     /// The installer ran and the feature registry holds the mod's features (each started per its Enable switch).
-    private static string Startup_FeaturesInstalled()
+    internal static string Startup_FeaturesInstalled()
     {
         ModInstaller inst = ModInstaller.Current;
         if (inst == null)
@@ -83,7 +83,7 @@ internal static class InGameTests
     }
 
     /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
-    private static string Startup_CoreLoaded()
+    internal static string Startup_CoreLoaded()
     {
         bool loaded = Chainloader.PluginInfos.ContainsKey("com.kydldev.KydlCore");
         ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
@@ -93,7 +93,7 @@ internal static class InGameTests
     }
 
     /// The AssetBundle was loaded (embedded in the DLL) and holds the prefabs and icons (D-027 / D-028).
-    private static string Startup_BundleLoaded()
+    internal static string Startup_BundleLoaded()
     {
         AssetBundle b = Plugin.Bundle;
         if (b == null)
@@ -117,7 +117,7 @@ internal static class InGameTests
 
     /// Every item, piece and deposit prefab carries the bundle model (child gp_model with a renderer and a real
     /// shader), and items an icon.
-    private static string World_BundleModels()
+    internal static string World_BundleModels()
     {
         List<string> bad = ItemCatalog.All.SelectMany(s => ModelFaults(KyPrefabs.Get(s.Id)).Select(why => s.Id + why))
             .ToList();
@@ -224,7 +224,7 @@ internal static class InGameTests
 
     /// The public API (GunPowderedApi) names prefabs that exist in the game: what another mod gets from it can be
     /// spawned and used.
-    private static string World_ApiPrefabs()
+    internal static string World_ApiPrefabs()
     {
         var missing = new StringBuilder();
         foreach (string id in GunPowderedApi.AllPrefabs)
@@ -245,7 +245,7 @@ internal static class InGameTests
 
     /// The Powder Mill is automatic (D-137): its prefab carries the PowderMill batch station and the turning arm, and
     /// no crafting station any more (no Craft menu; D-040 "works in the open" holds because nothing asks for a roof).
-    private static string World_PowderMillAutomatic()
+    internal static string World_PowderMillAutomatic()
     {
         GameObject go = ZNetScene.instance != null
             ? ZNetScene.instance.GetPrefab(GunPowderedApi.Prefabs.PowderMill)
@@ -280,7 +280,7 @@ internal static class InGameTests
     /// The Spiked Grenade (D-047) is wired as approved: its own flight and blast prefabs are registered, the throw has
     /// no random spread, the blast damages buildings, trees and rocks normally (D-100) but not the terrain, and the
     /// hand shows the clay pot.
-    private static string World_GrenadeReady()
+    internal static string World_GrenadeReady()
     {
         ZNetScene scene = ZNetScene.instance;
         GameObject item = scene != null ? scene.GetPrefab(GunPowderedPrefabs.SpikedGrenade) : null;
@@ -340,7 +340,7 @@ internal static class InGameTests
     }
 
     /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
-    private static string World_PlayerPresent()
+    internal static string World_PlayerPresent()
     {
         Player p = Player.m_localPlayer;
         ModLog.Verbose("InGameTests: World_PlayerPresent player " + (p != null ? p.GetPlayerName() : "null"));

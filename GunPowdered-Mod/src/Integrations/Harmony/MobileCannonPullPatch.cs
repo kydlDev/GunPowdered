@@ -44,9 +44,15 @@ internal static class MobileCannonSpeedPatch
 
             speed = MobileCannonPullRules.CapSpeed(speed, ModSettings.MobileCannonPullSpeed.Value);
         }
-        catch (NullReferenceException e)
+        catch (MissingReferenceException e)
         {
-            ModLog.Warn("MobileCannonSpeedPatch: " + e.Message + " - speed unchanged");
+            ModLog.Warn("MobileCannonSpeedPatch: a destroyed Unity object was used - " + e.Message
+                + " - speed unchanged\n" + e.StackTrace);
+        }
+        catch (Exception e)
+        {
+            ModLog.Warn("MobileCannonSpeedPatch: " + e.GetType().Name + ": " + e.Message + " - speed unchanged\n"
+                + e.StackTrace);
         }
     }
 }

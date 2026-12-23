@@ -61,7 +61,8 @@ internal static class PickablePatch
         int amount = AmountOf(zdo, guano);
         bool full = !zdo.GetBool(ZDOVars.s_picked);
         deposit.m_amount = DepositRefill.Gives(full, amount);
-        ModLog.Decision("deposit picked", full ? amount + " " + (guano ? "Bat Guano" : "Sulfur") : "nothing, not full",
+        string what = guano ? "Bat Guano" : "Sulfur";
+        ModLog.Decision("deposit picked", full ? $"{amount} {what}" : "nothing, not full",
             Utils.GetPrefabName(deposit.gameObject) + " at " + deposit.transform.position.ToString("0"));
     }
 

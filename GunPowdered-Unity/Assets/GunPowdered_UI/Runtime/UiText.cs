@@ -15,14 +15,7 @@ internal static class UiText
     {
         { "gunpowdered_menu_title", "GunPowdered" },
         { "gunpowdered_menu_footer", "Esc to close" },
-        { "gunpowdered_tab_example", "Example" },
         { "gunpowdered_tab_settings", "Settings" },
-        { "gunpowdered_tab_example_section", "Example" },
-        {
-            "gunpowdered_tab_example_note",
-            "This is the starting tab of the mod in the KY hub (F6). Replace its content in ExampleTabView."
-        },
-        { "gunpowdered_tab_example_slider", "Example value" },
         { "gunpowdered_msg_aim_hint", "Aim with the camera - attack with a torch in hand lights the fuse" },
         { "gunpowdered_msg_loading_stopped", "Loading stopped" },
         { "gunpowdered_msg_cannon_loaded", "Mobile Cannon loaded" },

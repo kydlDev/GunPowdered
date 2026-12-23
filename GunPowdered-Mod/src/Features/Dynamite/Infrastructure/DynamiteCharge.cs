@@ -249,10 +249,13 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     {
         Transform s = transform.Find(DynamiteSetup.SparkleName);
         ParticleSystem ps = s != null ? s.GetComponent<ParticleSystem>() : null;
-        string r = ps == null
-            ? "sparkle none"
-            : "sparkle " + (s.gameObject.activeInHierarchy ? "shown" : "hidden") + ", playing " + ps.isPlaying +
-              ", colour " + ps.main.startColor.color.ToString("0.00");
+        string r = "sparkle none";
+        if (ps != null)
+        {
+            string seen = s.gameObject.activeInHierarchy ? "shown" : "hidden";
+            r = $"sparkle {seen}, playing {ps.isPlaying}, colour {ps.main.startColor.color.ToString("0.00")}";
+        }
+
         ModLog.Verbose("DynamiteCharge.SparkleReport: returns " + r);
         return r;
     }

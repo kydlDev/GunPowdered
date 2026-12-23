@@ -68,7 +68,7 @@ internal sealed partial class MusketRig : MonoBehaviour
     ///     Test switch (hook GunPowdered.musketTestSpeed): a ground speed (m/s) used instead of the player's real one;
     ///     below 0 = off.
     /// </summary>
-    internal static float TestSpeed = -1f;
+    internal static float TestSpeed { get; set; } = -1f;
 
     private static readonly AccessTools.FieldRef<VisEquipment, GameObject> RightInstance =
         AccessTools.FieldRefAccess<VisEquipment, GameObject>("m_rightItemInstance");
@@ -222,9 +222,12 @@ internal sealed partial class MusketRig : MonoBehaviour
             // getting up after joining / spawning (about 1 s), a cutscene or a dodge roll: the game's own animation
             // keeps the arms; the musket stays in the right hand where it was (its grip is under the hand), so it turns
             // with the hand through the roll
-            LastReport = dodging
-                ? $"game pose (dodge), {(Raised ? "raised" : "lowered")}, carry {_carry:0.00}"
-                : LastReport;
+            if (dodging)
+            {
+                string held = Raised ? "raised" : "lowered";
+                LastReport = $"game pose (dodge), {held}, carry {_carry:0.00}";
+            }
+
             ForgetPose("game pose (wakeup / cutscene)");
         }
         else if (skip)

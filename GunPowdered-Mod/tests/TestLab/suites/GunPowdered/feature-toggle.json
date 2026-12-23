@@ -1,6 +1,6 @@
 {
   "name": "feature-toggle",
-  "description": "Enable Mod off stops every feature and removes its hub tab (no stale UI registration); on starts them again (PROJECT_RULES 11, spec 4)",
+  "description": "Enable Mod off stops every feature, the settings tab stays; on starts them again (PROJECT_RULES 11, spec 4)",
   "timeout": 60,
   "steps": [
     {
@@ -9,21 +9,23 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    { "do": "wait", "until": { "check": "hook", "name": "GunPowdered.arenaGround", "contains": "ground flat" }, "timeout": 45 },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "GunPowdered.arenaGround",
+        "contains": "ground flat"
+      },
+      "timeout": 45
+    },
     {
       "do": "hook",
       "name": "GunPowdered.featureRunning",
       "args": {
-        "id": "example"
+        "id": "guano"
       },
       "expect": true,
       "label": "running at start"
-    },
-    {
-      "do": "hook",
-      "name": "GunPowdered.exampleTab",
-      "expect": true,
-      "label": "tab registered"
     },
     {
       "do": "setConfig",
@@ -37,7 +39,7 @@
         "check": "hook",
         "name": "GunPowdered.featureRunning",
         "args": {
-          "id": "example"
+          "id": "guano"
         },
         "expect": false
       },
@@ -45,18 +47,12 @@
     },
     {
       "do": "hook",
-      "name": "GunPowdered.exampleTab",
-      "expect": false,
-      "label": "tab removed while off"
-    },
-    {
-      "do": "hook",
       "name": "kc.hubTabs",
       "args": {
         "mod": "com.kydldev.GunPowdered"
       },
-      "notContains": "example",
-      "label": "hub lists no example tab"
+      "label": "the settings tab stays while the mod is off",
+      "contains": "settings"
     },
     {
       "do": "setConfig",
@@ -70,22 +66,22 @@
         "check": "hook",
         "name": "GunPowdered.featureRunning",
         "args": {
-          "id": "example"
+          "id": "guano"
         },
         "expect": true
       },
       "timeout": 5
     },
     {
-      "do": "hook",
-      "name": "GunPowdered.exampleTab",
-      "expect": true,
-      "label": "tab back"
-    },
-    { "do": "cleanArena" }
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
     {
       "check": "noErrors",
       "source": "GunPowdered"

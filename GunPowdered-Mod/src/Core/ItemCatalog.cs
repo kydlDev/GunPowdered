@@ -150,7 +150,7 @@ public static class ItemCatalog
     internal const string Workbench = "piece_workbench";
     internal const string Forge = "forge";
 
-    public const string
+    internal const string
         BlackForge = "blackforge"; // D-145: the Mistlands Black Forge (prefab name in the ripped game assets)
 
     /// <summary>

@@ -4,7 +4,6 @@ using BepInEx.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Infrastructure;
 using GunPowdered.Features.Dynamite.Infrastructure;
-using GunPowdered.Features.Example.Infrastructure;
 using GunPowdered.Features.ExplosiveArrows.Infrastructure;
 using GunPowdered.Features.Grenades.Infrastructure;
 using GunPowdered.Features.Guano.Infrastructure;
@@ -55,7 +54,6 @@ internal sealed class ModInstaller
     {
         Current = this;
         bool page = HubTabs.RegisterModPage(_config);
-        Add(new ExampleFeature(Deps));
         Add(new GuanoFeature());
         Add(new WaterFeature());
         Add(new SaltpeterFeature());

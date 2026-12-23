@@ -104,7 +104,7 @@ internal static partial class CoreTestHooks
 
         bool picked = view.GetZDO().GetBool(ZDOVars.s_picked);
         long pickedAt = view.GetZDO().GetLong(ZDOVars.s_pickedTime);
-        double minutes = pickedAt > 1 ? (ZNet.instance.GetTime() - new DateTime(pickedAt)).TotalMinutes : -1d;
+        double minutes = pickedAt > 1 ? TimeSpan.FromTicks(ZNet.instance.GetTime().Ticks - pickedAt).TotalMinutes : -1d;
         ModLog.Verbose("CoreTestHooks: deposit " + target.name + " picked " + minutes.ToString("0.0") +
                        " min ago, respawn after "
                        + pick.m_respawnTimeMinutes.ToString("0") + " min -> " + (picked ? "empty" : "refilled"));

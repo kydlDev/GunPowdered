@@ -342,7 +342,8 @@ internal static class MusketPoseRules
         }
 
         float target = raised ? 0f : 1f;
-        float step = deltaSeconds > 0f ? deltaSeconds / (raised ? RaiseSeconds : BlendSeconds) : 0f;
+        float wholeWay = raised ? RaiseSeconds : BlendSeconds;
+        float step = deltaSeconds > 0f ? deltaSeconds / wholeWay : 0f;
         float c = Clamp01(carry);
         float nextCarry = c < target ? Math.Min(target, c + step) : Math.Max(target, c - step);
         if (RuleLog.Due("MusketPoseRules.NextCarry:172", RuleLog.StatusSeconds))

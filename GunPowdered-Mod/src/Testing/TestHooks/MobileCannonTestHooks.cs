@@ -42,7 +42,7 @@ internal static partial class MobileCannonTestHooks
         Vagon vagon = prefab != null ? prefab.GetComponent<Vagon>() : null;
         if (vagon == null)
         {
-            string info = "no cart in " + GunPowderedPrefabs.MobileCannon;
+            const string info = "no cart in " + GunPowderedPrefabs.MobileCannon;
             if (RuleLog.Due("MobileCannonTestHooks.Info:28", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTestHooks.Info:28", RuleLog.StatusSeconds,

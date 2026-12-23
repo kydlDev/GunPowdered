@@ -7,9 +7,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using GunPowdered.Bootstrap;
 using GunPowdered.Core;
-using GunPowdered.Features.Example.Infrastructure;
 using GunPowdered.Features.Musket.Infrastructure;
-using GunPowdered.Presentation.Hub.Commands;
 using GunPowdered.Presentation.Hub.Registration;
 using HarmonyLib;
 using KydlCore.Common;
@@ -28,30 +26,6 @@ internal static partial class ModTestHooks
     private const float RowHeight = 5000f;
     private const float RowDepth = 3000f;
     private const float ArriveHeight = 3f;
-
-    /// EXAMPLE: the same path as the hub slider (dispatcher -> handler -> rules -> executor). Returns the response,
-    /// e.g. "Success: clamped into range".
-    [TestHook("GunPowdered.example.set")]
-    private static string ExampleSet(double value)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModTestHooks.ExampleSet(value={value})");
-        }
-
-        if (ModInstaller.Current == null)
-        {
-            return "Failed: mod not installed";
-        }
-
-        string setValue = ExampleCommands.SetValue(ModInstaller.Current.Deps.Commands, (float)value).ToString();
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModTestHooks.ExampleSet: returns {setValue} (line 189)");
-        }
-
-        return setValue;
-    }
 
     /// Generates a real location (e.g. Crypt2, TrollCave02, MountainCave02, FireHole) several times through the game's
     /// own ZoneSystem.SpawnLocation (SpawnMode.Full), so the mod's placement patches run as in a real world. Returns
@@ -306,12 +280,5 @@ internal static partial class ModTestHooks
     private static string CaveRunVerdict()
     {
         return CaveEntryRun.Verdict();
-    }
-
-    /// EXAMPLE: the current value.
-    [TestHook("GunPowdered.example.value")]
-    private static double ExampleValue()
-    {
-        return ExampleFeature.Instance != null ? ExampleFeature.Instance.Value : double.NaN;
     }
 }

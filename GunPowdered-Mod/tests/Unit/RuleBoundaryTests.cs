@@ -2,7 +2,6 @@
 
 using System;
 using GunPowdered.Core;
-using GunPowdered.Features.Example.Domain;
 using GunPowdered.Features.Guano.Domain;
 using GunPowdered.Features.Gunpowder.Domain;
 using GunPowdered.Features.Saltpeter.Domain;
@@ -134,16 +133,6 @@ public class RuleBoundaryTests
     public void Refill_AnUnknownNow_IsNeverFull()
     {
         Assert.That(DepositRefill.IsFull(0d, double.NaN, 3d, 1800d), Is.False);
-    }
-
-    // ---- Example rule (template slice)
-    // ------------------------------------------------------------------------------------------
-    [Test]
-    public void Example_TheLowestValue_IsInRange()
-    {
-        OperationResponse<float> r = ExampleRules.Decide(ExampleRules.Min);
-        Assert.That(r.Value, Is.EqualTo(ExampleRules.Min));
-        Assert.That(r.Reason, Is.EqualTo(ExampleRules.InRange));
     }
 
     // ---- Cave kinds

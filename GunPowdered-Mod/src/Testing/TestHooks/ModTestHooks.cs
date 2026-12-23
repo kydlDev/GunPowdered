@@ -6,9 +6,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using GunPowdered.Bootstrap;
 using GunPowdered.Core;
-using GunPowdered.Features.Example.Infrastructure;
 using GunPowdered.Features.Musket.Infrastructure;
-using GunPowdered.Presentation.Hub.Commands;
 using GunPowdered.Presentation.Hub.Registration;
 using HarmonyLib;
 using KydlCore.Common;
@@ -449,12 +447,5 @@ internal static partial class ModTestHooks
     private static bool FeatureRunning(string id)
     {
         return ModInstaller.Current != null && ModInstaller.Current.Features.IsRunning(id);
-    }
-
-    /// Is the example tab registered in the KY hub right now (no stale tab after the feature stops)?
-    [TestHook("GunPowdered.exampleTab")]
-    private static bool ExampleTab()
-    {
-        return KyHub.HasTab(Plugin.ModGuid, HubTabs.ExampleId);
     }
 }

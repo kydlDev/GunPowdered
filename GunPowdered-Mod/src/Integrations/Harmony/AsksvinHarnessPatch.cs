@@ -3,6 +3,7 @@
 // kydl:read-only-observer - adds the harness state to Asksvins and handles the harness item; vanilla saddle, taming and
 // cart behaviour are unchanged
 
+using UnityEngine;
 using System;
 using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
@@ -112,9 +113,15 @@ internal static class AsksvinHarnessUsePatch
             user.GetInventory().RemoveOneItem(item);
             user.Message(MessageHud.MessageType.Center, __instance.GetHoverName() + " wears the cannon harness");
         }
-        catch (NullReferenceException e)
+        catch (MissingReferenceException e)
         {
-            ModLog.Warn("AsksvinHarnessUsePatch: " + e.Message + " - harness not put on");
+            ModLog.Warn("AsksvinHarnessUsePatch: a destroyed Unity object was used - " + e.Message
+                + " - harness not put on\n" + e.StackTrace);
+        }
+        catch (Exception e)
+        {
+            ModLog.Warn("AsksvinHarnessUsePatch: " + e.GetType().Name + ": " + e.Message + " - harness not put on\n"
+                + e.StackTrace);
         }
 
         if (RuleLog.Due("AsksvinHarnessUsePatch.Prefix:57", RuleLog.StatusSeconds))

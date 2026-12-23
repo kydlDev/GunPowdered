@@ -70,12 +70,6 @@ internal static partial class ModSettings
     // [DebugLog]
     internal static ConfigEntry<bool> DebugLog { get; set; }
 
-    // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
-    // -----------------------------------
-    internal static readonly Tunable<float> ExampleSpeed = new("Example", "ExampleSpeed", 1f, 0f, 10f,
-        "Example dev-only value (0-10, with a range as PROJECT_RULES 11 asks): replace or remove. Read it with " +
-            "ModSettings.ExampleSpeed.Value.");
-
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
     internal static bool On => EnableMod == null || EnableMod.Value;
 

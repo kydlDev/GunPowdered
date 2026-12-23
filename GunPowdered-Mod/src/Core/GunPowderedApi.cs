@@ -24,11 +24,10 @@ public static partial class GunPowderedApi
     /// <summary>Bumped when a member is removed or changes meaning; adding members does not change it.</summary>
     internal const int ApiVersion = 1;
 
+    private static readonly IReadOnlyList<string> PrefabNames = ItemCatalog.All.Select(i => i.Id).ToList();
+
     /// <summary>Every prefab name the mod adds.</summary>
-    public static IReadOnlyList<string> AllPrefabs
-    {
-        get { return ItemCatalog.All.Select(i => i.Id).ToList(); }
-    }
+    public static IReadOnlyList<string> AllPrefabs => PrefabNames;
 
     /// <summary>The name the player sees for a prefab of this mod, or null when the prefab is not one of
     /// ours.</summary>

@@ -47,7 +47,23 @@ internal sealed class MobileCannonGun : MonoBehaviour
     internal bool Loading { get; private set; }
 
     /// <summary>"loading...", "fuse burning!", "loaded" or "empty".</summary>
-    internal string StateText => Loading ? "loading..." : Lit ? "fuse burning!" : Loaded ? "loaded" : "empty";
+    internal string StateText
+    {
+        get
+        {
+            if (Loading)
+            {
+                return "loading...";
+            }
+
+            if (Lit)
+            {
+                return "fuse burning!";
+            }
+
+            return Loaded ? "loaded" : "empty";
+        }
+    }
 
     internal bool IsValid => _nview != null && _nview.IsValid();
 
@@ -462,9 +478,14 @@ internal sealed class MobileCannonGun : MonoBehaviour
             ModLog.Verbose($"MobileCannonGun: destroyed while loaded - the load dropped - tick " +
                 $"{System.Environment.TickCount}");
         }
-        catch (NullReferenceException e)
+        catch (MissingReferenceException e)
         {
-            ModLog.Warn("MobileCannonGun.OnDestroyed: " + e.Message);
+            ModLog.Warn("MobileCannonGun.OnDestroyed: a destroyed Unity object was used - " + e.Message + "\n"
+                + e.StackTrace);
+        }
+        catch (Exception e)
+        {
+            ModLog.Warn("MobileCannonGun.OnDestroyed: " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
         }
     }
 

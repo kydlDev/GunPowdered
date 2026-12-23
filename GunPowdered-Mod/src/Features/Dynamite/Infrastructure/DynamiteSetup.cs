@@ -93,7 +93,7 @@ internal static partial class DynamiteSetup
     ///     What the last <see cref="Place" /> returned (read by the TestLab hook that presses the attack button like a
     ///     player).
     /// </summary>
-    internal static string LastPlace = "";
+    internal static string LastPlace { get; set; } = "";
 
     private static readonly Action<Player> StopEmote =
         AccessTools.MethodDelegate<Action<Player>>(AccessTools.Method(typeof(Player), "StopEmote"));

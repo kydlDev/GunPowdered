@@ -25,7 +25,7 @@ internal static class MobileCannonScrollPatch
 {
     private static int _lastFrame = -1;
 
-    private static IEnumerable<MethodBase> TargetMethods()
+    internal static IEnumerable<MethodBase> TargetMethods()
     {
         if (RuleLog.IsOn())
         {
@@ -82,9 +82,15 @@ internal static class MobileCannonScrollPatch
 
             __result = 0f;
         }
-        catch (NullReferenceException e)
+        catch (MissingReferenceException e)
         {
-            ModLog.Warn("MobileCannonScrollPatch: " + e.Message + " - the wheel goes to the game");
+            ModLog.Warn("MobileCannonScrollPatch: a destroyed Unity object was used - " + e.Message
+                + " - the wheel goes to the game\n" + e.StackTrace);
+        }
+        catch (Exception e)
+        {
+            ModLog.Warn("MobileCannonScrollPatch: " + e.GetType().Name + ": " + e.Message
+                + " - the wheel goes to the game\n" + e.StackTrace);
         }
     }
 }
