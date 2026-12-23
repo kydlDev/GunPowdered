@@ -39,7 +39,6 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
     internal const string PivotName = "gp_pivot", BarrelName = "gp_barrel";
     private const float UseRange = 3.5f, AnimEvery = 1.2f, AnimTail = 0.9f, FuseSparkEvery = 0.12f, SyncEvery = 0.1f;
-    private static readonly MethodInfo UseHandVisual = AccessTools.Method(typeof(Humanoid), "SetUseHandVisual");
     private float _lastSync, _localYaw, _localPitch;
     private bool _fireQueued;
 
@@ -168,7 +167,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
     public string GetHoverText()
     {
         string text = IsValid ? HoverTextOf(Status()) : "";
-        string shown = Localization.instance != null ? Localization.instance.Localize(text) : text;
+        string shown = Localization.instance != null ? Localization.instance.Localize(PlayerText.Shown(text)) : text;
         if (RuleLog.Due("CannonMount.GetHoverText", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.GetHoverText", RuleLog.StatusSeconds,

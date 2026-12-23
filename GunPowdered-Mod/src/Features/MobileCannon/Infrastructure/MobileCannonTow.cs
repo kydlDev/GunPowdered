@@ -1,5 +1,6 @@
 // MobileCannonTow.cs - Towing one Mobile Cannon behind a harnessed Asksvin (D-063, D-116). The towing animal ...
 
+using GunPowdered.Integrations.Valheim;
 using System.Text;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -258,7 +259,7 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
         }
         else
         {
-            p.Message(MessageHud.MessageType.Center, why);
+            p.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
             ModLog.Decision("mobile cannon hitch", "refused", why + "; " + Candidates());
         }
 
@@ -484,7 +485,7 @@ internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactab
                     $"{System.Environment.TickCount}");
         }
 
-        return "Mobile Cannon tow ring";
+        return PlayerText.Shown("Mobile Cannon tow ring");
     }
 
     public string GetHoverText()
@@ -497,7 +498,7 @@ internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactab
         string what = Tow != null && Tow.Towed ? "Unhitch from the Asksvin" : "Hitch to a harnessed Asksvin";
         string getHoverText =
             Localization.instance.Localize(
-                "Mobile Cannon tow ring\n[<color=yellow><b>$KEY_Use</b></color>] " + what);
+                PlayerText.Shown("Mobile Cannon tow ring\n[<color=yellow><b>$KEY_Use</b></color>] " + what));
         if (RuleLog.Due("MobileCannonTowRing.GetHoverText:420", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowRing.GetHoverText:420", RuleLog.StatusSeconds,

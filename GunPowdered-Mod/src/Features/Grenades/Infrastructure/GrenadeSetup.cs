@@ -19,9 +19,6 @@ namespace GunPowdered.Features.Grenades.Infrastructure;
 /// </summary>
 internal static class GrenadeSetup
 {
-    private const float BallRadius = 0.12f;
-    private const float BallMass = 2f;
-    private const float BallAngularDamping = 5f;
     private const int FuseIndex = 2;
     private const int RadiusIndex = 3;
     private const int BluntIndex = 4;
@@ -45,9 +42,6 @@ internal static class GrenadeSetup
 
     /// <summary>D-157: the landed grenade whose fuse burns before the blast.</summary>
     internal const string LandedId = "GP_SpikedGrenade_landed";
-
-    /// The pot's centre above its bottom (the model's origin), so the hand copy sits where the vanilla bomb's ball was.
-    private const float PotCentreHeight = 0.065f;
 
     // the vanilla bases: the Ooze Bomb's flight (gravity 10, no bounce) and the Deep North dynamite's fiery blast (not
     // the ooze's green poison cloud)
@@ -100,8 +94,8 @@ internal static class GrenadeSetup
             PrefabParts.RemoveAll<Collider>(landed);
             PrefabParts.RemoveAll<Renderer>(landed);
             PrefabParts.RemoveAll<MeshFilter>(landed);
-            AddLandedLook(landed, item != null ? item.transform.Find("gp_model") : null);
-            AddLandedBody(landed);
+            GrenadeLanded.AddLandedLook(landed, item != null ? item.transform.Find("gp_model") : null);
+            GrenadeLanded.AddLandedBody(landed);
             PrefabParts.SetLayer(landed, LayerMask.NameToLayer("item"));
             landed.AddComponent<GrenadeFuse>();
             KyPrefabs.Add(landed);
@@ -113,42 +107,6 @@ internal static class GrenadeSetup
 
         ModLog.Verbose($"GrenadeSetup.MakeLanded: {LandedId}, made {landed != null}");
         return landed;
-    }
-
-    private static void AddLandedLook(GameObject landed, Transform model)
-    {
-        if (model != null)
-        {
-            GameObject look = Object.Instantiate(model.gameObject, landed.transform);
-            look.name = "gp_model";
-            look.transform.localPosition = Vector3.up * PotCentreHeight;
-            look.transform.localRotation = Quaternion.identity;
-            PrefabParts.RemoveAll<Collider>(look);
-            foreach (Renderer r in look.GetComponentsInChildren<Renderer>(true))
-            {
-                r.enabled = true;
-            }
-        }
-
-        ModLog.Verbose($"GrenadeSetup.AddLandedLook: model there {model != null}");
-    }
-
-    /// <summary>It drops and lies where it landed, it does not roll off down a slope.</summary>
-    private static void AddLandedBody(GameObject landed)
-    {
-        SphereCollider ball = landed.AddComponent<SphereCollider>();
-        ball.radius = BallRadius;
-        ball.center = Vector3.up * BallRadius;
-        Rigidbody body = landed.AddComponent<Rigidbody>();
-        body.mass = BallMass;
-        body.linearDamping = 1f;
-        body.angularDamping = BallAngularDamping;
-        body.interpolation = RigidbodyInterpolation.Interpolate;
-        body.constraints = RigidbodyConstraints.FreezeRotation;
-        ZSyncTransform sync = landed.AddComponent<ZSyncTransform>();
-        sync.m_syncPosition = true;
-        sync.m_syncRotation = true;
-        ModLog.Verbose($"GrenadeSetup.AddLandedBody: {BallMass} kg, radius {BallRadius} m");
     }
 
     /// <summary>
@@ -396,7 +354,7 @@ internal static class GrenadeSetup
         copy.name = "gp_model";
         copy.transform.localRotation = Quaternion.identity;
         copy.transform.localScale = Vector3.one;
-        copy.transform.localPosition = centre - Vector3.up * PotCentreHeight;
+        copy.transform.localPosition = centre - Vector3.up * GrenadeLanded.PotCentreHeight;
         foreach (Transform t in copy.GetComponentsInChildren<Transform>(true))
         {
             t.gameObject.layer = attach.gameObject.layer;

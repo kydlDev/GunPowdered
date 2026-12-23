@@ -34,12 +34,12 @@ internal static partial class MusketTestHooks
         _apiLastLeft = -1;
         if (!_apiListening)
         {
-            GunPowderedApi.Musket.ShotFired += s =>
+            GunPowderedApi.Musket.ShotFired += (_, s) =>
             {
                 _apiShots++;
                 _apiLastLeft = s.CartridgesLeft;
             };
-            GunPowderedApi.Musket.ShotFired += s =>
+            GunPowderedApi.Musket.ShotFired += (_, s) =>
             {
                 ModLog.Verbose($"MusketTestHooks: the listener fails on purpose, {s.CartridgesLeft} left");
                 throw new InvalidOperationException("test listener that fails on purpose");

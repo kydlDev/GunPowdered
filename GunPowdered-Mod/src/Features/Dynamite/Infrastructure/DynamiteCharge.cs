@@ -40,7 +40,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
 
     private ZNetView _nview;
 
-    // D-158: the light red sparkle of a placed, unlit stick (DynamiteSetup.AddSparkle) - every client hides it once the
+    // D-158: the light red sparkle of a placed, unlit stick (DynamiteLook.AddSparkle) - every client hides it once the
     // fuse burns
     private Transform _sparkle;
     private bool _sparkleChecked;
@@ -162,8 +162,8 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
 
         if (IsLit)
         {
-            string getHoverTextResult = Kind.Name + "\n" + DynamiteRules.Burning + " (" +
-                   DynamiteRules.FuseLeft(LitAt, Now(), Fuse).ToString("0.0") + " s)";
+            string getHoverTextResult = PlayerText.Shown(Kind.Name + "\n" + DynamiteRules.Burning + " (" +
+                   DynamiteRules.FuseLeft(LitAt, Now(), Fuse).ToString("0.0") + " s)");
             if (RuleLog.Due("DynamiteCharge.GetHoverText:4", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteCharge.GetHoverText:4", RuleLog.StatusSeconds,
@@ -174,8 +174,8 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         }
 
         string localize =
-            Localization.instance.Localize(Kind.Name +
-                                           "\n[<color=yellow><b>$KEY_Use</b></color>] Light the fuse (hold a Torch)");
+            Localization.instance.Localize(PlayerText.Shown(Kind.Name +
+                                           "\n[<color=yellow><b>$KEY_Use</b></color>] Light the fuse (hold a Torch)"));
         if (RuleLog.Due("DynamiteCharge.GetHoverText:82", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteCharge.GetHoverText:82", RuleLog.StatusSeconds,
@@ -278,10 +278,10 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
             return "no stick";
         }
 
-        string why = DynamiteRules.WhyNotLight(IsLit, TorchInHand(user));
+        string why = DynamiteRules.WhyNotLight(IsLit, DynamiteTorch.TorchInHand(user));
         if (why != null)
         {
-            user.Message(MessageHud.MessageType.Center, why);
+            user.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
             string lightResult = why;
             if (RuleLog.Due("DynamiteCharge.Light:101", RuleLog.StatusSeconds))
             {
@@ -298,7 +298,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         float fuse = SkillRules.DynamiteFuseSeconds(GunSkills.Level(user, GunSkills.Explosives));
         _nview.InvokeRPC(LightRpc, p != null ? p.GetPlayerID() : 0L, fuse);
         GunSkills.Raise(user, GunSkills.Explosives, SkillRules.GainLight);
-        user.Message(MessageHud.MessageType.Center, DynamiteRules.Burning);
+        user.Message(MessageHud.MessageType.Center, PlayerText.Shown(DynamiteRules.Burning));
         ModLog.Info("DynamiteCharge: " + Kind.Name + " lit at " + transform.position.ToString("0.0") + ", fuse " +
                     fuse.ToString("0.00") + " s (Explosives skill)");
         return null;
@@ -401,16 +401,6 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
             ModLog.Every("DynamiteCharge.Sparks", RuleLog.StatusSeconds,
                 $"DynamiteCharge.Sparks: spark {_sparks}, {made} effect(s) made");
         }
-    }
-
-    // a Torch type item equipped in either hand (the hand cannon's rule, CannonInventory.HoldsTorch)
-    internal static bool TorchInHand(Humanoid user)
-    {
-        Inventory inv = user != null ? user.GetInventory() : null;
-        bool torch = inv != null && inv.GetAllItems()
-            .Exists(i => i.m_equipped && i.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Torch);
-        ModLog.Verbose($"DynamiteCharge.TorchInHand: inventory {inv != null}, returns {torch}");
-        return torch;
     }
 
     private static double Now()

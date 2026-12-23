@@ -1,5 +1,6 @@
 // MusketReloader.cs - The musket's reload (D-087, D-095): the reload key ([Musket] Reload Key, MusketInput; ...
 
+using GunPowdered.Integrations.Valheim;
 using System.Collections;
 using GunPowdered.Bootstrap;
 using GunPowdered.Core;
@@ -49,7 +50,7 @@ internal sealed class MusketReloader : MonoBehaviour
             else if (moving != null)
             {
                 // D-155: a jump or a swim stops the reload (running does not); what is in stays in
-                _player.Message(MessageHud.MessageType.Center, moving);
+                _player.Message(MessageHud.MessageType.Center, PlayerText.Shown(moving));
                 End(moving);
             }
             else
@@ -214,7 +215,7 @@ internal sealed class MusketReloader : MonoBehaviour
                      MusketRules.WhyNotReload(loaded, carried);
         if (why != null)
         {
-            player.Message(MessageHud.MessageType.Center, why);
+            player.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
         }
 
         ModLog.Decision("musket reload", why == null ? "start" : "refused",

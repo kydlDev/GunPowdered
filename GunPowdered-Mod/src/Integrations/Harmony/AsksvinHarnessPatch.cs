@@ -3,6 +3,7 @@
 // kydl:read-only-observer - adds the harness state to Asksvins and handles the harness item; vanilla saddle, taming and
 // cart behaviour are unchanged
 
+using GunPowdered.Integrations.Valheim;
 using UnityEngine;
 using System;
 using GunPowdered.Core;
@@ -121,7 +122,7 @@ internal static class AsksvinHarnessUsePatch
         ModLog.Decision("asksvin harness", why == null ? "put on" : "refused", why ?? animal.GetHoverName());
         if (why != null)
         {
-            user.Message(MessageHud.MessageType.Center, why);
+            user.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
             if (RuleLog.Due("AsksvinHarnessUsePatch.Prefix:47", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarnessUsePatch.Prefix:47", RuleLog.StatusSeconds,
@@ -134,7 +135,8 @@ internal static class AsksvinHarnessUsePatch
 
         h.PutOn();
         user.GetInventory().RemoveOneItem(item);
-        user.Message(MessageHud.MessageType.Center, animal.GetHoverName() + " wears the cannon harness");
+        user.Message(MessageHud.MessageType.Center, PlayerText.Shown(animal.GetHoverName()
+            + " wears the cannon harness"));
     }
 }
 

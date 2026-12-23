@@ -1,5 +1,6 @@
 // DynamiteSetup.Part2.cs - more members of DynamiteSetup (class split: no class over 500 lines)
 
+using GunPowdered.Integrations.Valheim;
 using System;
 using System.Collections;
 using System.Text;
@@ -127,7 +128,7 @@ internal static partial class DynamiteSetup
 
         if (!FindSpot(player, metres, out Vector3 spot))
         {
-            player.Message(MessageHud.MessageType.Center, DynamiteRules.NoGround);
+            player.Message(MessageHud.MessageType.Center, PlayerText.Shown(DynamiteRules.NoGround));
             const string placeStickResult = DynamiteRules.NoGround;
             if (RuleLog.Due("ChargeKind.PlaceStick:247", RuleLog.StatusSeconds))
             {

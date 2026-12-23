@@ -79,13 +79,13 @@ internal static partial class DynamiteSetup
     ///     Valheim-Unity-AssetRipper (scene _GunPowderedPreview/DynamiteGrip, vanilla Player with "Standing Torch Idle
     ///     right" sampled, Club attach as reference).
     /// </summary>
-    private static readonly Vector3 HandGripPosition = new(0.016f, 0f, -0.132f), HandGripEuler = new(90f, 0f, 0f);
+    internal static readonly Vector3 HandGripPosition = new(0.016f, 0f, -0.132f), HandGripEuler = new(90f, 0f, 0f);
 
     /// <summary>
     ///     D-108: the pack hangs below the fist, upright, held by its top strap (model origin = bottom centre, about
     ///     0.3 m tall). First fit, to be checked in game.
     /// </summary>
-    private static readonly Vector3 PackGripPosition = new(0f, -0.27f, 0.04f), PackGripEuler = new(0f, 0f, 0f);
+    internal static readonly Vector3 PackGripPosition = new(0f, -0.27f, 0.04f), PackGripEuler = new(0f, 0f, 0f);
 
     private static float _lastPlaced = -99f;
 
@@ -176,7 +176,7 @@ internal static partial class DynamiteSetup
         ItemDrop.ItemData.SharedData shared = itemPrefab.GetComponent<ItemDrop>().m_itemData.m_shared;
         shared.m_damages = new HitData.DamageTypes(); // held, it is not a club: the attack button sets it down
         shared.m_attack.m_attackStamina = 0f;
-        bool hand = AttachHandModel(itemPrefab, kind == StickKind);
+        bool hand = DynamiteLook.AttachHandModel(itemPrefab, kind == StickKind);
         if (kind.Charge == null)
         {
             kind.Charge = MakeCharge(kind, itemPrefab);

@@ -2,6 +2,7 @@
 
 // kydl:read-only-observer - Player here is only the local player who aims; no creature is moved, commanded or spawned
 
+using GunPowdered.Integrations.Valheim;
 using System.Collections.Generic;
 using System.Globalization;
 using GunPowdered.Configuration;
@@ -23,14 +24,9 @@ namespace GunPowdered.Features.Cannon.Infrastructure;
 internal static class CannonAim
 {
     private const float LongestFlightSeconds = 2f;
-    private const float LineEndShare = 0.4f;
-    private const int RoundCapVertices = 2;
-    private const float RayStartHeight = 60f;
-    private const float GroundRayLength = 200f;
 
-    private const float LeaveRange = 4f, RayLength = 200f, LineWidth = 0.035f;
+    private const float LeaveRange = 4f;
     private static readonly List<ArcVector> Points = new();
-    private static readonly RaycastHit[] Hits = new RaycastHit[24];
     private static int _startFrame;
     private static LineRenderer _line;
     private static Vector3 _velocity;
@@ -128,7 +124,7 @@ internal static class CannonAim
             Vector3 spot = Spot(mount, p);
             _velocity = mount.AimAt(spot, out _);
             Target = spot;
-            TargetDistance = Flat(mount.transform.position, spot);
+            TargetDistance = CannonSight.Flat(mount.transform.position, spot);
         }
 
         DrawLine(mount);
@@ -215,7 +211,7 @@ internal static class CannonAim
         LastLight = why ?? "lit";
         if (why != null)
         {
-            p.Message(MessageHud.MessageType.Center, why);
+            p.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
         }
         else
         {
@@ -230,7 +226,7 @@ internal static class CannonAim
     private static float MuzzleTargetFlat()
     {
         float muzzleTargetFlatResult = Current != null && Current.Muzzle != null && Target.HasValue
-            ? Flat(Current.Muzzle.position, Target.Value)
+            ? CannonSight.Flat(Current.Muzzle.position, Target.Value)
             : TargetDistance;
         if (RuleLog.Due("CannonAim.MuzzleTargetFlat:1", RuleLog.StatusSeconds))
         {
@@ -254,19 +250,19 @@ internal static class CannonAim
         float wanted;
         if (TestAim.HasValue)
         {
-            dir = Quaternion.Euler(0f, TestAim.Value.y, 0f) * Flatten(mount.transform.forward);
+            dir = Quaternion.Euler(0f, TestAim.Value.y, 0f) * CannonSight.Flatten(mount.transform.forward);
             wanted = TestAim.Value.x;
         }
         else
         {
-            Vector3 look = LookPoint(mount, p);
-            dir = Flatten(look - origin);
-            wanted = Flat(origin, look);
+            Vector3 look = CannonSight.LookPoint(mount, p);
+            dir = CannonSight.Flatten(look - origin);
+            wanted = CannonSight.Flat(origin, look);
         }
 
         float d = CannonRules.ClampAim(wanted, ModSettings.CannonMinRange.Value, ModSettings.CannonRange.Value);
         Vector3 spot = origin + dir * d;
-        spot.y = GroundY(spot);
+        spot.y = CannonSight.GroundY(spot);
         Vector3 spotResult = spot;
         if (RuleLog.Due("CannonAim.Spot:125", RuleLog.StatusSeconds))
         {
@@ -275,44 +271,6 @@ internal static class CannonAim
         }
 
         return spotResult;
-    }
-
-    private static Vector3 LookPoint(CannonMount mount, Player p)
-    {
-        Transform cam = GameCamera.instance != null ? GameCamera.instance.transform : p.transform;
-        int n = Physics.RaycastNonAlloc(cam.position, cam.forward, Hits, RayLength, CannonBallFlight.Mask(),
-            QueryTriggerInteraction.Ignore);
-        float best = float.MaxValue;
-        Vector3 point = cam.position + cam.forward * RayLength;
-        for (int i = 0; i < n; i++)
-        {
-            if (Hits[i].distance < best && IsTarget(Hits[i].collider, mount, p))
-            {
-                best = Hits[i].distance;
-                point = Hits[i].point;
-            }
-        }
-
-        if (RuleLog.Due("CannonAim.LookPoint", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonAim.LookPoint", RuleLog.StatusSeconds,
-                $"CannonAim.LookPoint: {n} hits, returns {point:0.0}");
-        }
-
-        return point;
-    }
-
-    // not the player, not the cannon
-    private static bool IsTarget(Collider hit, CannonMount mount, Player p)
-    {
-        Transform t = hit != null ? hit.transform : null;
-        bool target = t != null && !t.IsChildOf(p.transform) && !t.IsChildOf(mount.transform);
-        if (RuleLog.Due("CannonAim.IsTarget", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonAim.IsTarget", RuleLog.StatusSeconds, $"CannonAim.IsTarget: returns {target}");
-        }
-
-        return target;
     }
 
     private static void DrawLine(CannonMount mount)
@@ -326,7 +284,7 @@ internal static class CannonAim
         float meters = ModSettings.CannonPreviewMeters.Value;
         if (_line == null)
         {
-            _line = MakeLine();
+            _line = CannonAimLine.MakeLine();
         }
 
         if (meters <= 0f || mount.Muzzle == null || _velocity.sqrMagnitude <= 0f)
@@ -366,98 +324,6 @@ internal static class CannonAim
         }
 
         _line.enabled = true;
-    }
-
-    private static LineRenderer MakeLine()
-    {
-        if (RuleLog.Due("CannonAim.MakeLine", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonAim.MakeLine", RuleLog.StatusSeconds,
-                $"CannonAim.MakeLine - tick {System.Environment.TickCount}");
-        }
-
-        var go = new GameObject("GP_CannonAimLine");
-        Object.DontDestroyOnLoad(go);
-        LineRenderer lr = go.AddComponent<LineRenderer>();
-        lr.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
-        lr.startWidth = LineWidth;
-        lr.endWidth = LineWidth * LineEndShare;
-        lr.startColor = new Color(1f, 0.75f, 0.3f, 0.9f);
-        lr.endColor = new Color(1f, 0.55f, 0.2f, 0.2f);
-        lr.useWorldSpace = true;
-        lr.numCapVertices = RoundCapVertices;
-        lr.enabled = false;
-        LineRenderer makeLine = lr;
-        if (RuleLog.Due("CannonAim.MakeLine:174", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonAim.MakeLine:174", RuleLog.StatusSeconds,
-                $"CannonAim.MakeLine: returns {makeLine} (line 174)");
-        }
-
-        return makeLine;
-    }
-
-    private static float GroundY(Vector3 spot)
-    {
-        if (RuleLog.Due("CannonAim.GroundY", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonAim.GroundY", RuleLog.StatusSeconds, $"CannonAim.GroundY(spot={RuleLog.Shown(spot)})");
-        }
-
-        RaycastHit h;
-        int ground = LayerMask.GetMask("Default", "static_solid", "terrain", "piece");
-        if (Physics.Raycast(spot + Vector3.up * RayStartHeight, Vector3.down, out h, GroundRayLength, ground,
-            QueryTriggerInteraction.Ignore))
-        {
-            float groundY = h.point.y;
-            if (RuleLog.Due("CannonAim.GroundY:182", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonAim.GroundY:182", RuleLog.StatusSeconds,
-                    $"CannonAim.GroundY: returns {groundY} because Physics.Raycast(spot + (Vector3.up * 60f), " +
-                        $"Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore) (line 182)");
-            }
-
-            return groundY;
-        }
-
-        float groundYResult = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(spot) : spot.y;
-        if (RuleLog.Due("CannonAim.GroundY:183", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonAim.GroundY:183", RuleLog.StatusSeconds,
-                $"CannonAim.GroundY: returns {groundYResult} (line 183)");
-        }
-
-        return groundYResult;
-    }
-
-    private static Vector3 Flatten(Vector3 v)
-    {
-        if (RuleLog.Due("CannonAim.Flatten", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonAim.Flatten", RuleLog.StatusSeconds, $"CannonAim.Flatten(v={RuleLog.Shown(v)})");
-        }
-
-        v.y = 0f;
-        Vector3 flatten = v.sqrMagnitude > 0.0001f ? v.normalized : Vector3.forward;
-        if (RuleLog.Due("CannonAim.Flatten:190", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonAim.Flatten:190", RuleLog.StatusSeconds,
-                $"CannonAim.Flatten: returns {flatten} (line 190)");
-        }
-
-        return flatten;
-    }
-
-    private static float Flat(Vector3 a, Vector3 b)
-    {
-        float flatResult = new Vector2(b.x - a.x, b.z - a.z).magnitude;
-        if (RuleLog.Due("CannonAim.Flat:5", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonAim.Flat:5", RuleLog.StatusSeconds,
-                $"CannonAim.Flat: returns {RuleLog.Shown(flatResult)}");
-        }
-
-        return flatResult;
     }
 
     private static ArcVector ToArc(Vector3 v)

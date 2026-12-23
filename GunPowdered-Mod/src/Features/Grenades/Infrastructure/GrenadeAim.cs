@@ -404,7 +404,7 @@ internal static class GrenadeAim
         Vector3 p = player.transform.position + dir * spot.Distance;
         RaycastHit hit;
         if (Physics.Raycast(p + Vector3.up * RayStartHeight, Vector3.down, out hit, RayLength,
-            ThrowArcView.SolidsMask(),
+            ThrowSolids.SolidsMask(),
                 QueryTriggerInteraction.Ignore))
         {
             p.y = hit.point.y;

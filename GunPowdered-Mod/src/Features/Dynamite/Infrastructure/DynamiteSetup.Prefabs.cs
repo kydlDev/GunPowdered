@@ -44,8 +44,8 @@ internal static partial class DynamiteSetup
             PrefabParts.RemoveAll<Collider>(stick);
             PrefabParts.RemoveAll<Renderer>(stick);
             PrefabParts.RemoveAll<MeshFilter>(stick);
-            Bounds b = AddLook(stick, item.transform.Find("gp_model"));
-            AddSparkle(stick, b);
+            Bounds b = DynamiteLook.AddLook(stick, item.transform.Find("gp_model"));
+            DynamiteLook.AddSparkle(stick, b);
             BoxCollider box = stick.AddComponent<BoxCollider>(); // for the hover and the use key
             box.center = b.center;
             box.size = Vector3.Max(b.size, new Vector3(0.12f, 0.12f, 0.12f));
@@ -56,96 +56,6 @@ internal static partial class DynamiteSetup
 
         ModLog.Verbose($"DynamiteSetup.MakeCharge: {kind.ChargeId}, made {stick != null}");
         return stick;
-    }
-
-    /// <summary>Puts a copy of the item's model on the stick; returns its size in the stick's space.</summary>
-    private static Bounds AddLook(GameObject stick, Transform model)
-    {
-        var b = new Bounds(Vector3.up * 0.15f, new Vector3(0.1f, 0.3f, 0.1f));
-        if (model != null)
-        {
-            GameObject look = Object.Instantiate(model.gameObject, stick.transform);
-            look.name = "gp_model";
-            look.transform.localPosition = Vector3.zero;
-            look.transform.localRotation = Quaternion.identity;
-            PrefabParts.RemoveAll<Collider>(look);
-            PrefabParts.RemoveAll<Rigidbody>(look);
-            if (ShowAll(look, out Bounds shown))
-            {
-                b = new Bounds(stick.transform.InverseTransformPoint(shown.center), shown.size);
-            }
-        }
-
-        ModLog.Verbose($"DynamiteSetup.AddLook: {stick.name}, model there {model != null}, size {b.size:0.00}");
-        return b;
-    }
-
-    /// <summary>Switches every renderer on; true with their bounds in the world when there is one.</summary>
-    private static bool ShowAll(GameObject look, out Bounds bounds)
-    {
-        Renderer[] renderers = look.GetComponentsInChildren<Renderer>(true);
-        bounds = renderers.Length > 0 ? renderers[0].bounds : default;
-        foreach (Renderer r in renderers)
-        {
-            r.enabled = true;
-            bounds.Encapsulate(r.bounds);
-        }
-
-        ModLog.Verbose($"DynamiteSetup.ShowAll: {look.name}, {renderers.Length} renderer(s)");
-        return renderers.Length > 0;
-    }
-
-    /// <summary>
-    ///     D-158 (user 2026-11-23: "add the sparkling effect, that dropped items have, to the placed dynamite ... so
-    ///     the player can better identify where the dynamite has been placed"): the game's dropped-item sparkle is a
-    ///     particle system on every item prefab's root (Wood.prefab, Coins.prefab ...). A copy of the Wood one, without
-    ///     anything else of the item, goes on the placed stick, light red. Expected outcome: true when the sparkle was
-    ///     added.
-    /// </summary>
-    private static bool AddSparkle(GameObject stick, Bounds bounds)
-    {
-        GameObject wood = KyPrefabs.Asset<GameObject>("Wood");
-        bool there = wood != null && wood.GetComponent<ParticleSystem>() != null;
-        if (there)
-        {
-            // the charge prefab lies under the inactive prefab root (KyPrefabs), so the copy's game scripts (ItemDrop,
-            // ZNetView ...) never wake up before they go
-            GameObject sparkle = Object.Instantiate(wood, stick.transform);
-            sparkle.name = SparkleName;
-            KeepOnlyParticles(sparkle);
-            sparkle.transform.localPosition = bounds.center;
-            sparkle.transform.localRotation = Quaternion.identity;
-            sparkle.transform.localScale = Vector3.one;
-            ParticleSystem.MainModule main = sparkle.GetComponent<ParticleSystem>().main;
-            main.startColor = SparkleColor;
-            ModLog.Info("DynamiteSetup: light red sparkle added to " + stick.name + " (copied from the Wood item)");
-        }
-        else
-        {
-            ModLog.Warn("DynamiteSetup: no Wood item sparkle found - the placed " + stick.name + " shows none");
-        }
-
-        ModLog.Verbose($"DynamiteSetup.AddSparkle: {stick.name}, returns {there}");
-        return there;
-    }
-
-    /// <summary>
-    ///     Scripts first (they need the rest), then physics, then everything but the transform and the particles.
-    /// </summary>
-    private static void KeepOnlyParticles(GameObject sparkle)
-    {
-        foreach (Transform child in sparkle.transform.Cast<Transform>().ToList())
-        {
-            Object.DestroyImmediate(child.gameObject);
-        }
-
-        PrefabParts.RemoveAll<MonoBehaviour>(sparkle);
-        PrefabParts.RemoveAll<Collider>(sparkle);
-        PrefabParts.RemoveAll<Rigidbody>(sparkle);
-        List<Component> others = sparkle.GetComponents<Component>()
-            .Where(c => c is not Transform && c is not ParticleSystem && c is not ParticleSystemRenderer).ToList();
-        others.ForEach(Object.DestroyImmediate);
-        ModLog.Verbose($"DynamiteSetup.KeepOnlyParticles: {others.Count} other part(s) removed");
     }
 
     private static GameObject MakeExplosion(ChargeKind kind)
@@ -291,49 +201,4 @@ internal static partial class DynamiteSetup
         return makeCrater;
     }
 
-    private static bool AttachHandModel(GameObject item, bool stickGrip)
-    {
-        Transform attach = item.transform.Find("attach");
-        Transform model = item.transform.Find("gp_model");
-        bool possible = attach != null && model != null;
-        if (!possible)
-        {
-            ModLog.Warn("DynamiteSetup: no hand model - attach " + (attach != null) + ", bundle model " +
-                        (model != null));
-        }
-        else if (attach.Find("gp_model") == null)
-        {
-            PutInHand(attach, model, stickGrip);
-        }
-        else
-        {
-            // the hand model is there already
-        }
-
-        ModLog.Verbose($"DynamiteSetup.AttachHandModel: {item.name}, returns {possible}");
-        return possible;
-    }
-
-    /// <summary>The grip values are fitted on the vanilla Player + Club attach in the AssetRipper project
-    /// (T-009j).</summary>
-    private static void PutInHand(Transform attach, Transform model, bool stickGrip)
-    {
-        foreach (Renderer old in attach.GetComponentsInChildren<Renderer>(true))
-        {
-            old.enabled = false;
-        }
-
-        GameObject copy = Object.Instantiate(model.gameObject, attach);
-        copy.name = "gp_model";
-        copy.transform.localPosition = stickGrip ? HandGripPosition : PackGripPosition;
-        copy.transform.localRotation = Quaternion.Euler(stickGrip ? HandGripEuler : PackGripEuler);
-        copy.transform.localScale = Vector3.one;
-        PrefabParts.RemoveAll<Collider>(copy);
-        PrefabParts.SetLayer(copy, attach.gameObject.layer);
-        bool shown = ShowAll(copy, out Bounds b);
-        ModLog.Info($"DynamiteSetup: hand model on the attach point, local position " +
-                    $"{copy.transform.localPosition:0.000}, stick grip {stickGrip} (expected: centre near (0, 0, " +
-                    $"0.02), long axis along +Z), shown {shown}, bounds centre in attach space " +
-                    $"{attach.InverseTransformPoint(b.center):0.000}, size {b.size:0.000}");
-    }
 }

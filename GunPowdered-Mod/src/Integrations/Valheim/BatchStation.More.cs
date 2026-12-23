@@ -58,7 +58,7 @@ internal partial class BatchStation
             text += "\n" + UseKey + "Collect " + ready + " " + c.OutputName;
         }
 
-        text = Localization.instance.Localize(text);
+        text = Localization.instance.Localize(PlayerText.Shown(text));
         if (RuleLog.IsOn())
         {
             ModLog.Every("BatchStation.GetHoverText:" + c.Label, RuleLog.StatusSeconds,
@@ -157,7 +157,7 @@ internal partial class BatchStation
             text = c.HoverName + " starts";
         }
 
-        user.Message(MessageHud.MessageType.Center, text);
+        user.Message(MessageHud.MessageType.Center, PlayerText.Shown(text));
         ModLog.Decision(c.Label + " use", "nothing to take or add",
             $"told '{text}', state {State}, holds {BatchStationRules.Text(held)}");
     }

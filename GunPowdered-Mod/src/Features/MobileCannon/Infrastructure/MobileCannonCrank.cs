@@ -1,5 +1,6 @@
 // MobileCannonCrank.cs - The look-at handle of the Mobile Cannon's crank (D-104): its hover text shows the ...
 
+using GunPowdered.Integrations.Valheim;
 using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
@@ -104,7 +105,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
                 $"MobileCannonCrank.GetHoverName: returns 'Elevation crank' - tick {System.Environment.TickCount}");
         }
 
-        return "Elevation crank";
+        return PlayerText.Shown("Elevation crank");
     }
 
     public float GetHoverOffset()
@@ -120,9 +121,9 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
 
     public string GetHoverText()
     {
-        string getHoverTextResult = "Elevation crank: " + (Aim != null ? Aim.Pitch.ToString("0") : "?")
+        string getHoverTextResult = PlayerText.Shown("Elevation crank: " + (Aim != null ? Aim.Pitch.ToString("0") : "?")
             + " deg\n[<color=yellow><b>" +
-               TurnKeys() + "</b></color>] Raise / lower the barrel";
+               TurnKeys() + "</b></color>] Raise / lower the barrel");
         if (RuleLog.Due("MobileCannonCrank.GetHoverText:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.GetHoverText:3", RuleLog.StatusSeconds,
@@ -142,7 +143,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
         string keys = pad
             ? Localization.instance.GetBoundKeyString(PadUp, true) + " " +
               Localization.instance.GetBoundKeyString(PadDown, true)
-            : "Mouse wheel";
+            : PlayerText.Shown("Mouse wheel");
         if (RuleLog.Due("MobileCannonCrank.TurnKeys", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.TurnKeys", RuleLog.StatusSeconds,

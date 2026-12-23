@@ -76,7 +76,7 @@ internal partial class CannonMount
                     GunSkills.Level(p, GunSkills.Cannons)),
             end = Time.time + seconds,
             nextAnim = Time.time + AnimEvery;
-        bool shown = ShowBallInHand(p, seconds,
+        bool shown = CannonBallInHand.ShowBallInHand(p, seconds,
             CannonAmmoRules.Choose(CannonAmmoRules.HandCannonMinTier, CannonInventory.BallsCarried(p.GetInventory())));
         ModLog.Verbose("CannonMount: loading for " + Fmt(seconds) + " s, ball in hand " + shown);
         while (Time.time < end)
@@ -146,54 +146,7 @@ internal partial class CannonMount
         _nview.GetZDO().Set(KeyBall, ball);
         _nview.GetZDO().Set(KeyFuse, 0L);
         ModLog.Verbose("CannonMount: loaded with " + ball);
-        p.Message(MessageHud.MessageType.TopLeft, ItemCatalog.Cannon.Name + " loaded");
-    }
-
-    // the cast ball shows in the right hand for the loading time, for everybody (the game's own "use item" hand visual,
-    // as for a feast)
-    private static bool ShowBallInHand(Player p, float seconds, string ballPrefab)
-    {
-        GameObject ball = ObjectDB.instance != null
-            ? ObjectDB.instance.GetItemPrefab(CannonAmmoRules.LoadedOrOld(ballPrefab))
-            : null;
-        if (UseHandVisual == null || ball == null)
-        {
-            if (RuleLog.Due("CannonMount.ShowBallInHand:284", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonMount.ShowBallInHand:284", RuleLog.StatusSeconds,
-                    "CannonMount.ShowBallInHand: returns false because UseHandVisual == null || ball == null (line " +
-                        "284)");
-            }
-
-            return false;
-        }
-
-        try
-        {
-            UseHandVisual.Invoke(p, new object[] { ball, seconds });
-            if (RuleLog.Due("CannonMount.ShowBallInHand:288", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonMount.ShowBallInHand:288", RuleLog.StatusSeconds,
-                    $"CannonMount.ShowBallInHand: returns true (line 288) - p={RuleLog.Shown(p)}, " +
-                        $"seconds={RuleLog.Shown(seconds)}, ballPrefab={RuleLog.Shown(ballPrefab)}");
-            }
-
-            return true;
-        }
-        catch (MissingReferenceException e)
-        {
-            ModLog.Warn(
-                "CannonMount: the ball could not be shown in the hand: MissingReferenceException - a destroyed Unity " +
-                    "object was used - " +
-                (e.InnerException ?? e).Message + "\n" + e.StackTrace);
-            return false;
-        }
-        catch (Exception e)
-        {
-            ModLog.Warn("CannonMount: the ball could not be shown in the hand: " + (e.InnerException ?? e).Message +
-                        "\n" + e.StackTrace);
-            return false;
-        }
+        p.Message(MessageHud.MessageType.TopLeft, PlayerText.Shown(ItemCatalog.Cannon.Name + " loaded"));
     }
 
     /// <summary>
@@ -272,23 +225,15 @@ internal partial class CannonMount
         Claim();
         string ball = LoadedBall();
         _nview.GetZDO().Set(KeyLoaded, false);
-        GameObject flightPrefab = CannonSetup.ProjectileFor(ball);
-        if (flightPrefab == null || Muzzle == null)
+        if (!CannonShot.CanFly(ball) || Muzzle == null)
         {
             ModLog.Warn($"CannonMount: no ball flight prefab, the shot is lost - p={RuleLog.Shown(p)}, " +
                 $"velocity={RuleLog.Shown(velocity)}, targetFlat={RuleLog.Shown(targetFlat)}");
             return;
         }
 
-        GameObject shot = Instantiate(flightPrefab, Muzzle.position, Quaternion.LookRotation(velocity));
-        CannonBallFlight flight = shot.GetComponent<CannonBallFlight>();
-        if (flight != null)
-        {
-            flight.Arm(false, ball);
-        }
-
-        bool flies = flight != null && flight.Launch(p, transform, velocity, targetFlat);
-        GunNoise.Alert(Muzzle.position, NoiseRules.CannonShotRadius, p, "hand cannon shot"); // D-149: mobs hear it
+        bool flies = CannonShot.Fly(new CannonShotData(ball, false, Muzzle.position, velocity, targetFlat), p,
+            transform);
         if (p != null && ModSettings.CannonRecoil.Value > 0f)
         {
             p.ApplyPushback(-new Vector3(velocity.x, 0f, velocity.z).normalized, ModSettings.CannonRecoil.Value);
@@ -367,7 +312,7 @@ internal partial class CannonMount
                 $"CannonMount.Tell(p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)})");
         }
 
-        p.Message(MessageHud.MessageType.Center, why);
+        p.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
         if (RuleLog.Due("CannonMount.Tell:397", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Tell:397", RuleLog.StatusSeconds,

@@ -22,7 +22,6 @@ internal static partial class PackTestHooks
     private const float Diameter = 2f;
 
     private static readonly List<Target> Targets = new();
-    private static readonly Dictionary<string, bool> KeysAtStart = new();
 
     private static Character _watched;
 
@@ -179,91 +178,6 @@ internal static partial class PackTestHooks
     private static string Timer()
     {
         return "shows " + DynamiteCharge.TimerShows + ", last '" + (DynamiteCharge.LastTimerText ?? "") + "'";
-    }
-
-    /// <summary>
-    ///     Sets or clears a world key; the first call per key remembers how it was (globalKeysRestore). Returns "key K
-    ///     was X, now Y".
-    /// </summary>
-    [TestHook("GunPowdered.globalKey")]
-    private static string GlobalKey(string key, bool on)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Target.GlobalKey(key={key}, on={on})");
-        }
-
-        ZoneSystem zs = ZoneSystem.instance;
-        if (zs == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("Target.GlobalKey: returns \"no zone system\" because zs == null (line 97)");
-            }
-
-            return "no zone system";
-        }
-
-        bool was = zs.GetGlobalKey(key);
-        if (!KeysAtStart.ContainsKey(key))
-        {
-            KeysAtStart[key] = was;
-        }
-
-        if (on)
-        {
-            zs.SetGlobalKey(key);
-        }
-        else
-        {
-            zs.RemoveGlobalKey(key);
-        }
-
-        string globalKeyResult = "key " + key + " was " + was + ", now " + zs.GetGlobalKey(key);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Target.GlobalKey: returns {globalKeyResult} (line 101)");
-        }
-
-        return globalKeyResult;
-    }
-
-    /// <summary>Puts every key globalKey touched back the way it was. Returns "restored N".</summary>
-    [TestHook("GunPowdered.globalKeysRestore")]
-    private static string GlobalKeysRestore()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose("Target.GlobalKeysRestore()");
-        }
-
-        ZoneSystem zs = ZoneSystem.instance;
-        int n = 0;
-        if (zs != null)
-        {
-            foreach (KeyValuePair<string, bool> kv in KeysAtStart)
-            {
-                if (kv.Value)
-                {
-                    zs.SetGlobalKey(kv.Key);
-                }
-                else
-                {
-                    zs.RemoveGlobalKey(kv.Key);
-                }
-
-                n++;
-            }
-        }
-
-        KeysAtStart.Clear();
-        string globalKeysRestoreResult = "restored " + n;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Target.GlobalKeysRestore: returns {globalKeysRestoreResult} (line 114)");
-        }
-
-        return globalKeysRestoreResult;
     }
 
     /// <summary>

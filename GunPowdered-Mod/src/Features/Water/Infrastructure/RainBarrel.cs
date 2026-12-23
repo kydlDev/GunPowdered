@@ -3,6 +3,7 @@
 // kydl:read-only-observer - Humanoid here is only the player who uses the item; no creature is moved, commanded or
 // spawned
 
+using GunPowdered.Integrations.Valheim;
 using System;
 using System.Globalization;
 using GunPowdered.Configuration;
@@ -32,10 +33,6 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
 
     private const string KeyWater = "gp_water", KeyTime = "gp_time", RpcTake = "GP_RainTake", RpcTaken = "GP_RainTaken";
     private const float TickSeconds = 2f;
-
-    private const int
-        // sanity cap; the player takes ALL the water that fits in the inventory in one go (user, 2026-11-18)
-        MaxTake = 1000;
 
     private ZNetView _nview;
 
@@ -72,7 +69,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
             ModLog.Verbose($"RainBarrel.GetHoverText - tick {System.Environment.TickCount}");
         }
 
-        string line = Localization.instance.Localize(UseKey + Loc.T("gunpowdered_use_take_water"));
+        string line = Localization.instance.Localize(PlayerText.Shown(UseKey + Loc.T("gunpowdered_use_take_water")));
         string getHoverText = ItemCatalog.RainBarrel.Name + " (" + Mathf.FloorToInt(Water) + "/" +
                               Mathf.FloorToInt(ModSettings.RainBarrelCapacity.Value) + ")\n" + line;
         if (RuleLog.Due("RainBarrel.GetHoverText:85", RuleLog.StatusSeconds))
@@ -128,7 +125,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
             return false;
         }
 
-        int fits = FreeRoom(user.GetInventory());
+        int fits = WaterRoom.FreeRoom(user.GetInventory());
         if (fits <= 0)
         {
             user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_inventory_full"));
@@ -267,7 +264,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
             return;
         }
 
-        OperationResponse<int> r = RainBarrelRules.Take(Water, Mathf.Clamp(requested, 0, MaxTake));
+        OperationResponse<int> r = RainBarrelRules.Take(Water, Mathf.Clamp(requested, 0, WaterRoom.MaxTake));
         if (r.Status != ResponseStatus.Success)
         {
             if (RuleLog.IsOn())
@@ -315,48 +312,4 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
             Loc.T("gunpowdered_msg_took_water", amount.ToString(CultureInfo.InvariantCulture)));
     }
 
-    private static int FreeRoom(Inventory inv)
-    {
-        if (RuleLog.Due("RainBarrel.FreeRoom", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("RainBarrel.FreeRoom", RuleLog.StatusSeconds,
-                $"RainBarrel.FreeRoom(inv={RuleLog.Shown(inv)})");
-        }
-
-        GameObject water = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.Water) : null;
-        if (inv == null || water == null)
-        {
-            if (RuleLog.Due("RainBarrel.FreeRoom:130", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("RainBarrel.FreeRoom:130", RuleLog.StatusSeconds,
-                    $"RainBarrel.FreeRoom: returns 0 because inv == null || water == null (line 130) - " +
-                        $"inv={RuleLog.Shown(inv)}, water={RuleLog.Shown(water)}");
-            }
-
-            return 0;
-        }
-
-        for (int n = Mathf.Min(MaxTake, Mathf.FloorToInt(ModSettings.RainBarrelCapacity.Value)); n > 0; n--)
-        {
-            if (inv.CanAddItem(water, n))
-            {
-                int freeRoom = n;
-                if (RuleLog.Due("RainBarrel.FreeRoom:131", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("RainBarrel.FreeRoom:131", RuleLog.StatusSeconds,
-                        $"RainBarrel.FreeRoom: returns {freeRoom} because inv.CanAddItem(water, n) (line 131)");
-                }
-
-                return freeRoom;
-            }
-        }
-
-        if (RuleLog.Due("RainBarrel.FreeRoom:132", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("RainBarrel.FreeRoom:132", RuleLog.StatusSeconds,
-                $"RainBarrel.FreeRoom: returns 0 (line 132) - inv={RuleLog.Shown(inv)}");
-        }
-
-        return 0;
-    }
 }

@@ -30,7 +30,7 @@ internal static class MusketAmmoHud
     internal static void Refresh(Player local)
     {
         ItemDrop.ItemData musket = MusketGun.Held(local);
-        if (_text == null && (musket == null || !Make()))
+        if (!HasText(musket))
         {
             if (RuleLog.Due("MusketAmmoHud.Refresh:29", RuleLog.StatusSeconds))
             {
@@ -77,6 +77,18 @@ internal static class MusketAmmoHud
         _text.text = MusketRules.LoadText(loaded);
         _shown = loaded;
         ModLog.Verbose("MusketAmmoHud: " + _text.text);
+    }
+
+    private static bool HasText(ItemDrop.ItemData musket)
+    {
+        bool has = _text != null || (musket != null && Make());
+        if (RuleLog.Due("MusketAmmoHud.HasText", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MusketAmmoHud.HasText", RuleLog.StatusSeconds,
+                $"MusketAmmoHud.HasText: musket {RuleLog.Shown(musket)}, returns {has}");
+        }
+
+        return has;
     }
 
     private static bool AnyWindowOpen() => InventoryGui.IsVisible() || Menu.IsVisible();

@@ -1,5 +1,6 @@
 // MobileCannonPart.cs - A part of the Mobile Cannon the player looks at and uses (muzzle: load, touch hole: ...
 
+using GunPowdered.Integrations.Valheim;
 using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -100,12 +101,12 @@ internal sealed class MobileCannonMuzzle : MobileCannonPart
                     $"{System.Environment.TickCount}");
         }
 
-        return "Mobile Cannon muzzle";
+        return PlayerText.Shown("Mobile Cannon muzzle");
     }
 
     public override string GetHoverText()
     {
-        string getHoverTextResult = Gun != null ? Gun.LoadHoverText() : "Mobile Cannon muzzle";
+        string getHoverTextResult = Gun != null ? Gun.LoadHoverText() : PlayerText.Shown("Mobile Cannon muzzle");
         if (RuleLog.Due("MobileCannonMuzzle.GetHoverText:6", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonMuzzle.GetHoverText:6", RuleLog.StatusSeconds,
@@ -140,14 +141,14 @@ internal sealed class MobileCannonTouchHole : MobileCannonPart
                     $"{System.Environment.TickCount}");
         }
 
-        return "Mobile Cannon touch hole";
+        return PlayerText.Shown("Mobile Cannon touch hole");
     }
 
     public override string GetHoverText()
     {
-        string getHoverTextResult2 = Localization.instance.Localize("Mobile Cannon (" + LoadState() +
+        string getHoverTextResult2 = Localization.instance.Localize(PlayerText.Shown("Mobile Cannon (" + LoadState() +
                                               ")\n[<color=yellow><b>$KEY_Use</b></color>] Light the fuse (torch in " +
-                                                  "hand)");
+                                                  "hand)"));
         if (RuleLog.Due("MobileCannonTouchHole.GetHoverText:11", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTouchHole.GetHoverText:11", RuleLog.StatusSeconds,

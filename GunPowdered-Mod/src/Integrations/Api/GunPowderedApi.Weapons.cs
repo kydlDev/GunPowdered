@@ -73,13 +73,13 @@ public static partial class GunPowderedApi
             return heldByResult;
         }
 
-        private static Action<MusketShot> _shotFired;
+        private static EventHandler<MusketShotEventArgs> _shotFired;
 
         /// <summary>
         ///     Raised after every musket shot, on the client of the player who fired (other clients see the bullet, not
         ///     the event). A listener that throws is logged and does not stop the shot or other listeners.
         /// </summary>
-        public static event Action<MusketShot> ShotFired
+        public static event EventHandler<MusketShotEventArgs> ShotFired
         {
             add
             {
@@ -111,29 +111,15 @@ public static partial class GunPowderedApi
             MusketGun.Fired += Pass;
         }
 
-        private static void Pass(Player shooter, ItemDrop.ItemData musket, Vector3 muzzle, Vector3 direction, int left,
-            GameObject bullet)
+        private static void Pass(object sender, MusketShotEventArgs shot)
         {
-            Action<MusketShot> listeners = _shotFired;
-            if (listeners == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"Musket.Pass: returns because listeners == null (line 55) - " +
-                        $"shooter={RuleLog.Shown(shooter)}, musket={RuleLog.Shown(musket)}, " +
-                        $"muzzle={RuleLog.Shown(muzzle)}, direction={RuleLog.Shown(direction)}, " +
-                        $"left={RuleLog.Shown(left)}, bullet={RuleLog.Shown(bullet)}");
-                }
-
-                return;
-            }
-
-            var shot = new MusketShot(shooter, musket, muzzle, direction, left, bullet);
-            foreach (Delegate d in listeners.GetInvocationList())
+            Delegate[] listeners = _shotFired?.GetInvocationList() ?? new Delegate[0];
+            ModLog.Verbose($"Musket.Pass: {listeners.Length} listener(s)");
+            foreach (Delegate d in listeners)
             {
                 try
                 {
-                    ((Action<MusketShot>)d)(shot);
+                    ((EventHandler<MusketShotEventArgs>)d)(sender, shot);
                 }
                 catch (Exception e)
                 {
@@ -147,17 +133,18 @@ public static partial class GunPowderedApi
     }
 
     /// <summary>One musket shot, as <see cref="Musket.ShotFired" /> reports it.</summary>
-    public sealed class MusketShot
+    public sealed class MusketShotEventArgs : EventArgs
     {
-        internal MusketShot(Player shooter, ItemDrop.ItemData musket, Vector3 muzzle, Vector3 direction,
+        internal MusketShotEventArgs(Player shooter, ItemDrop.ItemData musket, Vector3 muzzle, Vector3 direction,
             int cartridgesLeft, GameObject bullet)
         {
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"MusketShot.MusketShot(shooter={RuleLog.Shown(shooter)}, musket={RuleLog.Shown(musket)}, " +
-                        $"muzzle={RuleLog.Shown(muzzle)}, direction={RuleLog.Shown(direction)}, " +
-                        $"cartridgesLeft={RuleLog.Shown(cartridgesLeft)}, bullet={RuleLog.Shown(bullet)})");
+                    $"MusketShotEventArgs.MusketShotEventArgs(shooter={RuleLog.Shown(shooter)}, " +
+                        $"musket={RuleLog.Shown(musket)}, muzzle={RuleLog.Shown(muzzle)}, " +
+                        $"direction={RuleLog.Shown(direction)}, cartridgesLeft={RuleLog.Shown(cartridgesLeft)}, " +
+                        $"bullet={RuleLog.Shown(bullet)})");
             }
 
             Shooter = shooter;

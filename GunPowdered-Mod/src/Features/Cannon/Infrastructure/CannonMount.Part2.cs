@@ -1,5 +1,6 @@
 // CannonMount.Part2.cs - more members of CannonMount (class split: no class over 500 lines)
 
+using GunPowdered.Integrations.Valheim;
 using System;
 using System.Reflection;
 using GunPowdered.Configuration;
@@ -47,7 +48,7 @@ internal sealed partial class CannonMount
         _nview.GetZDO().Set(KeyMounted, true);
         _nview.GetZDO().Set(KeyLoaded, false);
         ModLog.Verbose("CannonMount: cannon mounted at " + transform.position.ToString("0.0"));
-        p.Message(MessageHud.MessageType.TopLeft, ItemCatalog.Cannon.Name + " mounted");
+        p.Message(MessageHud.MessageType.TopLeft, PlayerText.Shown(ItemCatalog.Cannon.Name + " mounted"));
         if (RuleLog.Due("CannonMount.Mount:198", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Mount:198", RuleLog.StatusSeconds,
@@ -87,7 +88,7 @@ internal sealed partial class CannonMount
         }
 
         ModLog.Verbose("CannonMount: cannon taken off" + (s.Loaded ? " with its load" : ""));
-        p.Message(MessageHud.MessageType.TopLeft, ItemCatalog.Cannon.Name + " taken off");
+        p.Message(MessageHud.MessageType.TopLeft, PlayerText.Shown(ItemCatalog.Cannon.Name + " taken off"));
         if (RuleLog.Due("CannonMount.Unmount:213", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Unmount:213", RuleLog.StatusSeconds,

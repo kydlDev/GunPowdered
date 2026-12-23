@@ -57,15 +57,6 @@ internal static partial class ModTestHooks
     /// </summary>
     internal const int RandomSeed = 20261123;
 
-    /// <summary>
-    ///     User 2026-11-23 ("test cleanup does also removes any spawners created by the previous tests"): every
-    ///     creature spawner (CreatureSpawner) and spawn area (SpawnArea, e.g. a bone pile) loaded within
-    ///     <see cref="SpawnerMetres" /> of the player is destroyed with its networked object. The baked world has none
-    ///     within 360 m of the lab start (templates README), so anything found here was left by a test (a generated
-    ///     cave / crypt, a spawned pile). Expected outcome: the number destroyed.
-    /// </summary>
-    private const float SpawnerMetres = 300f;
-
     private static float _arenaPlacedAt;
     private static bool _arenaGroundReported;
 
@@ -321,7 +312,7 @@ internal static partial class ModTestHooks
         }
 
         int spawners =
-            CleanSpawners(p.transform
+            SpawnerCleanup.CleanSpawners(p.transform
                 .position); // creatures: KydlCore TestWorldCleanup (inside TestArena.MovePlayer) already removes them
         string plain = PlainPlayer(p);
         TowEndTestHooks.ForgetDropSpot();
@@ -334,55 +325,6 @@ internal static partial class ModTestHooks
                    ", musket test switches off";
         ModLog.Verbose("ModTestHooks.CleanArena: returns " + s);
         return s;
-    }
-
-    private static int CleanSpawners(Vector3 at)
-    {
-        var seen = new HashSet<ZNetView>();
-        foreach (CreatureSpawner c in Object.FindObjectsByType<CreatureSpawner>(FindObjectsSortMode.None))
-        {
-            Mark(c, at, seen);
-        }
-
-        foreach (SpawnArea a in Object.FindObjectsByType<SpawnArea>(FindObjectsSortMode.None))
-        {
-            Mark(a, at, seen);
-        }
-
-        foreach (ZNetView nv in seen)
-        {
-            ModLog.Verbose("ModTestHooks.CleanSpawners: destroys " + nv.name + " at " +
-                           nv.transform.position.ToString("0"));
-            nv.ClaimOwnership();
-            ZNetScene.instance.Destroy(nv.gameObject);
-        }
-
-        int cleanSpawners = seen.Count;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModTestHooks.CleanSpawners: returns {cleanSpawners} (line 136)");
-        }
-
-        return cleanSpawners;
-    }
-
-    private static void Mark(Component c, Vector3 at, HashSet<ZNetView> seen)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModTestHooks.Mark(c={c}, at={at}, seen={seen})");
-        }
-
-        if (c == null || Vector3.Distance(c.transform.position, at) > SpawnerMetres)
-        {
-            return;
-        }
-
-        ZNetView nv = c.GetComponentInParent<ZNetView>();
-        if (nv != null && nv.IsValid())
-        {
-            seen.Add(nv);
-        }
     }
 
     /// <summary>

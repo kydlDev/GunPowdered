@@ -203,19 +203,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
                 continue;
             }
 
-            if (!s.Placed)
-            {
-                if (RuleLog.Due("BatchStation.StandsOn:97", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("BatchStation.StandsOn:97", RuleLog.StatusSeconds,
-                        $"BatchStation.StandsOn: skips to the next item (continue) because !s.Placed (line 97) - " +
-                            $"point={RuleLog.Shown(point)}");
-                }
-
-                continue;
-            }
-
-            if (s.Carries(point))
+            if (s.Placed && s.Carries(point))
             {
                 if (RuleLog.Due("BatchStation.StandsOn:yes", RuleLog.StatusSeconds))
                 {

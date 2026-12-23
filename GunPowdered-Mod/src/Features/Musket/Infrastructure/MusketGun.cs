@@ -1,5 +1,6 @@
 // MusketGun.cs - The Iron Musket's shot and magazine (D-087, D-095). The load (0..5 paper cartridges) ...
 
+using GunPowdered;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -25,10 +26,8 @@ namespace GunPowdered.Features.Musket.Infrastructure;
 internal static class MusketGun
 {
     private const float MuzzleDistance = 0.8f;
-    private const float SmallestSquare = 1e-6f;
 
     internal const string LoadedKey = "gp_loaded";
-    private static readonly string[] MuzzleEffects = { "fx_turret_fire", "vfx_arbalest_fire", "sfx_arbalest_fire" };
     private static float _lastShot = -99f;
 
     /// <summary>How many shots were fired since the start, and what the last one did (for test hooks).</summary>
@@ -67,7 +66,7 @@ internal static class MusketGun
     ///     bullet. The public API passes it on (GunPowderedApi.Musket.ShotFired, D-097); a failing listener is logged
     ///     and does not stop the shot.
     /// </summary>
-    internal static event Action<Player, ItemDrop.ItemData, Vector3, Vector3, int, GameObject> Fired;
+    internal static event EventHandler<GunPowderedApi.MusketShotEventArgs> Fired;
 
     /// <summary>True for the Iron Musket item.</summary>
     internal static bool IsMusket(ItemDrop.ItemData item)
@@ -243,7 +242,7 @@ internal static class MusketGun
 
         if (told != null)
         {
-            player.Message(MessageHud.MessageType.Center, told);
+            player.Message(MessageHud.MessageType.Center, PlayerText.Shown(told));
         }
 
         ModLog.Verbose($"MusketGun.WhyNotFire: returns {why ?? "null (it fires)"}");
@@ -259,7 +258,7 @@ internal static class MusketGun
             muzzle = player.GetEyePoint() + player.GetLookDir() * MuzzleDistance;
         }
 
-        Vector3 dir = Spread(player.GetAimDir(muzzle), MusketRules.BulletSpreadDegrees);
+        Vector3 dir = MusketMuzzle.Spread(player.GetAimDir(muzzle), MusketRules.BulletSpreadDegrees);
         GameObject bullet = MakeBullet(player, musket, muzzle, dir);
         GunNoise.Alert(muzzle, NoiseRules.MusketShotRadius, player, "musket shot"); // D-149: mobs hear it
         int left = SetLoaded(musket, MusketRules.AfterShot(Loaded(musket)));
@@ -268,7 +267,7 @@ internal static class MusketGun
         LastBullet = bullet;
         LastMuzzle = muzzle;
         LastBulletReach = 0f;
-        int fx = PlayMuzzle(muzzle, dir);
+        int fx = MusketMuzzle.PlayMuzzle(muzzle, dir);
         if (rig != null)
         {
             rig.Play(MusketAction.Fire);
@@ -277,7 +276,7 @@ internal static class MusketGun
         float push = Shove(player, dir);
         LastShot = $"fired from {muzzle:0.00} along {dir:0.00}, effects {fx}, shove {push:0.0}, {left} left";
         ModLog.Info("MusketGun: " + player.GetPlayerName() + " " + LastShot);
-        RaiseFired(player, musket, muzzle, dir, left, bullet);
+        RaiseFired(new GunPowderedApi.MusketShotEventArgs(player, musket, muzzle, dir, left, bullet));
         MusketReloader.AfterShot(player, left); // D-182: empty -> reload by itself
         ModLog.Verbose($"MusketGun.Shoot: returns fired, {left} left");
         return "fired, " + left + " left";
@@ -332,30 +331,15 @@ internal static class MusketGun
         return shoveResult;
     }
 
-    private static void RaiseFired(Player player, ItemDrop.ItemData musket, Vector3 muzzle, Vector3 dir, int left,
-        GameObject bullet)
+    private static void RaiseFired(GunPowderedApi.MusketShotEventArgs shot)
     {
-        Action<Player, ItemDrop.ItemData, Vector3, Vector3, int, GameObject> listeners = Fired;
-        if (listeners == null)
-        {
-            if (RuleLog.Due("MusketBulletTrace.RaiseFired:175", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketBulletTrace.RaiseFired:175", RuleLog.StatusSeconds,
-                    $"MusketBulletTrace.RaiseFired: returns because listeners == null (line 175) - " +
-                        $"player={RuleLog.Shown(player)}, musket={RuleLog.Shown(musket)}, " +
-                        $"muzzle={RuleLog.Shown(muzzle)}, dir={RuleLog.Shown(dir)}, left={RuleLog.Shown(left)}, " +
-                        $"bullet={RuleLog.Shown(bullet)}");
-            }
-
-            return;
-        }
-
-        foreach (Delegate d in listeners.GetInvocationList())
+        Delegate[] listeners = Fired?.GetInvocationList() ?? new Delegate[0];
+        ModLog.Verbose($"MusketGun.RaiseFired: {listeners.Length} listener(s), {shot.CartridgesLeft} left");
+        foreach (Delegate d in listeners)
         {
             try
             {
-                ((Action<Player, ItemDrop.ItemData, Vector3, Vector3, int, GameObject>)d)(player, musket, muzzle, dir,
-                    left, bullet);
+                ((EventHandler<GunPowderedApi.MusketShotEventArgs>)d)(null, shot);
             }
             catch (Exception e)
             {
@@ -365,81 +349,6 @@ internal static class MusketGun
                             "): " + e.GetType().FullName + ": " + e.Message + "\n" + e.StackTrace);
             }
         }
-    }
-
-    private static Vector3 Spread(Vector3 aim, float degrees)
-    {
-        if (RuleLog.Due("MusketBulletTrace.Spread", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MusketBulletTrace.Spread", RuleLog.StatusSeconds,
-                $"MusketBulletTrace.Spread(aim={RuleLog.Shown(aim)}, degrees={RuleLog.Shown(degrees)})");
-        }
-
-        var side = Vector3.Cross(aim, Vector3.up);
-        if (side.sqrMagnitude < SmallestSquare)
-        {
-            side = Vector3.right;
-        }
-
-        Vector3 d = Quaternion.AngleAxis(Random.Range(-degrees, degrees), side) * aim;
-        Vector3 spread = (Quaternion.AngleAxis(Random.Range(-degrees, degrees), Vector3.up) * d).normalized;
-        if (RuleLog.Due("MusketBulletTrace.Spread:189", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MusketBulletTrace.Spread:189", RuleLog.StatusSeconds,
-                $"MusketBulletTrace.Spread: returns {spread} (line 189)");
-        }
-
-        return spread;
-    }
-
-    private static int PlayMuzzle(Vector3 at, Vector3 forward)
-    {
-        if (RuleLog.Due("MusketBulletTrace.PlayMuzzle", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MusketBulletTrace.PlayMuzzle", RuleLog.StatusSeconds,
-                $"MusketBulletTrace.PlayMuzzle(at={RuleLog.Shown(at)}, forward={RuleLog.Shown(forward)})");
-        }
-
-        if (ZNetScene.instance == null)
-        {
-            if (RuleLog.Due("MusketGun.PlayMuzzle:5", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketGun.PlayMuzzle:5", RuleLog.StatusSeconds,
-                    $"MusketGun.PlayMuzzle: returns 0 because ZNetScene.instance == null - at={RuleLog.Shown(at)}, " +
-                        $"forward={RuleLog.Shown(forward)}");
-            }
-
-            return 0;
-        }
-
-        int made = 0;
-        foreach (string n in MuzzleEffects)
-        {
-            GameObject fx = ZNetScene.instance.GetPrefab(n);
-            if (fx == null)
-            {
-                if (RuleLog.Due("MusketBulletTrace.PlayMuzzle:200", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("MusketBulletTrace.PlayMuzzle:200", RuleLog.StatusSeconds,
-                        "MusketBulletTrace.PlayMuzzle: skips to the next item (continue) because fx == null (line " +
-                            "200)");
-                }
-
-                continue;
-            }
-
-            Object.Instantiate(fx, at, Quaternion.LookRotation(forward));
-            made++;
-        }
-
-        int playMuzzle = made;
-        if (RuleLog.Due("MusketBulletTrace.PlayMuzzle:204", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MusketBulletTrace.PlayMuzzle:204", RuleLog.StatusSeconds,
-                $"MusketBulletTrace.PlayMuzzle: returns {playMuzzle} (line 204)");
-        }
-
-        return playMuzzle;
     }
 
     /// <summary>On the bullet this client fired: notes how far it got (MusketGun.LastBulletReach).</summary>

@@ -24,8 +24,6 @@ internal sealed class ThrowArcView : MonoBehaviour
 {
     private const float RingWidthShare = 1.6f;
     private const int RoundCapVertices = 2;
-    private const int DashPixels = 8;
-    private const int DashOnPixels = 5;
     private const int LineEnds = 2;
     private const float ArcLogSeconds = 3f;
     private const float SmallestSquare = 1e-6f;
@@ -35,8 +33,6 @@ internal sealed class ThrowArcView : MonoBehaviour
     private const int RingSegments = 48;
     private const float RingLift = 0.08f, LineWidth = 0.05f;
     private static readonly Color Safe = new(1f, 0.85f, 0.45f, 0.9f), Danger = new(1f, 0.2f, 0.15f, 0.95f);
-
-    private static int _solidsMask;
 
     private readonly List<ArcVector> _points = new(400);
     private readonly Vector3[] _ringPositions = new Vector3[RingSegments];
@@ -61,7 +57,7 @@ internal sealed class ThrowArcView : MonoBehaviour
             ModLog.Verbose($"ThrowArcView.Awake - tick {System.Environment.TickCount}");
         }
 
-        var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = DashTexture() };
+        var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = ThrowArcLook.DashTexture() };
         _line = MakeLine("GP_ArcLine", mat, LineWidth, false);
         _line.textureMode = LineTextureMode.Tile;
         _ring = MakeLine("GP_ArcRing", new Material(Shader.Find("Sprites/Default")), LineWidth * RingWidthShare, true);
@@ -133,31 +129,6 @@ internal sealed class ThrowArcView : MonoBehaviour
         }
 
         return makeLine;
-    }
-
-    // white dashes on a clear background; the line tiles it once per metre-ish (width-relative tiling)
-    private static Texture2D DashTexture()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ThrowArcView.DashTexture - tick {System.Environment.TickCount}");
-        }
-
-        var tex = new Texture2D(8, 1, TextureFormat.RGBA32, false)
-            { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
-        for (int x = 0; x < DashPixels; x++)
-        {
-            tex.SetPixel(x, 0, x < DashOnPixels ? Color.white : Color.clear);
-        }
-
-        tex.Apply();
-        Texture2D dashTexture = tex;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ThrowArcView.DashTexture: returns {dashTexture} (line 78)");
-        }
-
-        return dashTexture;
     }
 
     private void Draw(Player player, Attack attack)
@@ -279,7 +250,7 @@ internal sealed class ThrowArcView : MonoBehaviour
 
         if (_mask == 0)
         {
-            _mask = SolidsMask();
+            _mask = ThrowSolids.SolidsMask();
         }
 
         Vector3 a = ToUnity(from), b = ToUnity(to), d = b - a;
@@ -297,7 +268,7 @@ internal sealed class ThrowArcView : MonoBehaviour
 
         RaycastHit hit;
         if (Physics.Raycast(a, d / len, out hit, len, _mask, QueryTriggerInteraction.Ignore) &&
-            !IsLocalPlayer(hit.collider))
+            !ThrowSolids.IsLocalPlayer(hit.collider))
         {
             _stoppedBy = hit.collider.name + " (layer " + LayerMask.LayerToName(hit.collider.gameObject.layer) +
                          ", root " + hit.collider.transform.root.name + ")";
@@ -317,60 +288,6 @@ internal sealed class ThrowArcView : MonoBehaviour
         }
 
         return null;
-    }
-
-    private static bool IsLocalPlayer(Collider c)
-    {
-        bool isLocalPlayerResult = Player.m_localPlayer != null
-            && c.GetComponentInParent<Player>() == Player.m_localPlayer;
-        if (RuleLog.Due("ThrowArcView.IsLocalPlayer:1", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("ThrowArcView.IsLocalPlayer:1", RuleLog.StatusSeconds,
-                $"ThrowArcView.IsLocalPlayer: returns {RuleLog.Shown(isLocalPlayerResult)}");
-        }
-
-        return isLocalPlayerResult;
-    }
-
-    /// <summary>
-    ///     The layers the game's projectile hits (cached); the aim drops the chosen spot onto the same ground the
-    ///     grenade lands on.
-    /// </summary>
-    internal static int SolidsMask()
-    {
-        if (RuleLog.Due("ThrowArcView.SolidsMask", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("ThrowArcView.SolidsMask", RuleLog.StatusSeconds,
-                $"ThrowArcView.SolidsMask - tick {System.Environment.TickCount}");
-        }
-
-        if (_solidsMask == 0)
-        {
-            _solidsMask = ReadSolidsMask();
-        }
-
-        int solidsMask = _solidsMask;
-        if (RuleLog.Due("ThrowArcView.SolidsMask:176", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("ThrowArcView.SolidsMask:176", RuleLog.StatusSeconds,
-                $"ThrowArcView.SolidsMask: returns {solidsMask} (line 176)");
-        }
-
-        return solidsMask;
-    }
-
-    private static int ReadSolidsMask()
-    {
-        FieldInfo f = AccessTools.Field(typeof(Projectile), "s_rayMaskSolids");
-        int game = f != null ? (int)f.GetValue(null) : 0;
-        int mask = game != 0
-            ? game
-            : LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "piece_nonsolid", "terrain",
-                "character", "character_net",
-                "character_ghost", "hitbox", "character_noenv", "vehicle");
-        ModLog.Verbose("ThrowArcView: ray mask " + mask +
-                       (game != 0 ? " (the game's projectile mask)" : " (fallback, the game's mask was not set yet)"));
-        return mask;
     }
 
     // the ring sits on the ground around the landing: each point is dropped onto what is below it

@@ -102,11 +102,11 @@ internal sealed class MobileCannonGun : MonoBehaviour
     /// <summary>D-182: what the player sees looking at the muzzle - or anywhere on the cannon but its handle.</summary>
     internal string LoadHoverText()
     {
-        string loadHoverTextResult = Localization.instance.Localize("Mobile Cannon (" + StateText + ")"
+        string loadHoverTextResult = Localization.instance.Localize(PlayerText.Shown("Mobile Cannon (" + StateText + ")"
                                               + (CannonLoadRules.OffersLoad(Loaded, Lit, Loading)
                                                   ? "\n[<color=yellow><b>$KEY_Use</b></color>] Load gunpowder and a " +
                                                       "Flametal Cannon Ball"
-                                                  : ""));
+                                                  : "")));
         if (RuleLog.Due("MobileCannonGun.LoadHoverText:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.LoadHoverText:1", RuleLog.StatusSeconds,
@@ -182,7 +182,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
 
         if (Loading)
         {
-            bool tell = Tell(p, "Already loading");
+            bool tell = MobileCannonSupplies.Tell(p, "Already loading");
             if (RuleLog.Due("MobileCannonGun.Load:90", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonGun.Load:90", RuleLog.StatusSeconds,
@@ -192,13 +192,10 @@ internal sealed class MobileCannonGun : MonoBehaviour
             return tell;
         }
 
-        Inventory inv = p.GetInventory();
-        string why = MobileCannonFireRules.WhyNotLoad(Loaded, CannonInventory.Count(inv, GunPowderedPrefabs.Gunpowder),
-            Powder(),
-            CannonAmmoRules.CountTaken(CannonAmmoRules.MobileCannonMinTier, CannonInventory.BallsCarried(inv)));
+        string why = MobileCannonSupplies.WhyNotLoad(p, Loaded);
         if (why != null)
         {
-            bool loadResult = Tell(p, why);
+            bool loadResult = MobileCannonSupplies.Tell(p, why);
             if (RuleLog.Due("MobileCannonGun.Load:93", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonGun.Load:93", RuleLog.StatusSeconds,
@@ -221,8 +218,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
     private IEnumerator LoadAtMuzzle(Player p)
     {
         Loading = true;
-        float seconds = SkillRules.CannonLoadSeconds(ModSettings.MobileCannonLoadSeconds.Value,
-            GunSkills.Level(p, GunSkills.Cannons));
+        float seconds = MobileCannonSupplies.LoadSeconds(p);
         float end = Time.time + seconds;
         float nextAnim = Time.time;
         bool goesOn = true;
@@ -273,11 +269,11 @@ internal sealed class MobileCannonGun : MonoBehaviour
     {
         if (!there && p != null)
         {
-            p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_loading_stopped"));
+            MobileCannonSupplies.Tell(p, Loc.T("gunpowdered_msg_loading_stopped"));
         }
         else if (there && step == CannonLoadStep.StopFilled)
         {
-            Tell(p, MobileCannonFireRules.AlreadyLoaded);
+            MobileCannonSupplies.Tell(p, MobileCannonFireRules.AlreadyLoaded);
         }
         else if (there && step == CannonLoadStep.Animate)
         {
@@ -310,29 +306,23 @@ internal sealed class MobileCannonGun : MonoBehaviour
 
     private void Fill(Player p)
     {
-        Inventory inv = p.GetInventory();
-        string why = MobileCannonFireRules.WhyNotLoad(Loaded, CannonInventory.Count(inv, GunPowderedPrefabs.Gunpowder),
-            Powder(),
-            CannonAmmoRules.CountTaken(CannonAmmoRules.MobileCannonMinTier, CannonInventory.BallsCarried(inv)));
+        string why = MobileCannonSupplies.WhyNotLoad(p, Loaded);
         if (why == null)
         {
-            CannonInventory.Take(inv, GunPowderedPrefabs.Gunpowder, Powder());
-            string ball = CannonAmmoRules.Choose(CannonAmmoRules.MobileCannonMinTier,
-                CannonInventory.BallsCarried(inv));
-            CannonInventory.Take(inv, ball, 1);
+            string ball = MobileCannonSupplies.Take(p);
             Claim();
             _nview.GetZDO().Set(KeyLoaded, true);
             _nview.GetZDO().Set(KeyBall, ball);
             _nview.GetZDO().Set(KeyFuse, 0L);
-            p.Message(MessageHud.MessageType.TopLeft, Loc.T("gunpowdered_msg_cannon_loaded"));
+            MobileCannonSupplies.TellLoaded(p);
         }
         else
         {
-            Tell(p, why);
+            MobileCannonSupplies.Tell(p, why);
         }
 
         ModLog.Decision("mobile cannon", why == null ? "loaded" : "not loaded",
-            $"{Powder()} gunpowder + 1 ball - {why ?? "done"}");
+            $"{MobileCannonSupplies.Powder()} gunpowder + 1 ball - {why ?? "done"}");
     }
 
     /// <summary>
@@ -356,7 +346,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         string why = MobileCannonFireRules.WhyNotLight(Loaded, Lit, CannonInventory.HoldsTorch(p));
         if (why != null)
         {
-            Tell(p, why);
+            MobileCannonSupplies.Tell(p, why);
             string light = why;
             if (RuleLog.Due("MobileCannonGun.Light:139", RuleLog.StatusSeconds))
             {
@@ -416,8 +406,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         Claim();
         string ball = LoadedBall;
         _nview.GetZDO().Set(KeyLoaded, false);
-        GameObject prefab = CannonSetup.ProjectileFor(ball);
-        if (prefab == null || MuzzlePoint == null || _barrel == null)
+        if (!CannonShot.CanFly(ball) || MuzzlePoint == null || _barrel == null)
         {
             ModLog.Warn($"MobileCannonGun: no ball flight prefab or muzzle, the shot is lost - p={RuleLog.Shown(p)}");
             return;
@@ -429,15 +418,8 @@ internal sealed class MobileCannonGun : MonoBehaviour
         float range = MobileCannonFireRules.Range(speed, pitch, ModSettings.CannonGravity.Value);
         Vector3 velocity = dir * speed;
         CannonEffects.PlayMuzzle(MuzzlePoint.position, velocity);
-        GunNoise.Alert(MuzzlePoint.position, NoiseRules.MobileCannonShotRadius, p, "mobile cannon shot"); // D-149
-        GameObject shot = Instantiate(prefab, MuzzlePoint.position + dir * 0.1f, Quaternion.LookRotation(velocity));
-        CannonBallFlight flight = shot.GetComponent<CannonBallFlight>();
-        if (flight != null)
-        {
-            flight.Arm(true, ball);
-        }
-
-        bool flies = flight != null && flight.Launch(p, transform, velocity, range);
+        Vector3 from = MuzzlePoint.position + dir * 0.1f;
+        bool flies = CannonShot.Fly(new CannonShotData(ball, true, from, velocity, range), p, transform);
         float recoil = ModSettings.MobileCannonRecoil.Value;
         if (_body != null && recoil > 0f)
         {
@@ -466,8 +448,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
             }
 
             Vector3 at = transform.position + Vector3.up * 0.6f;
-            CannonInventory.Drop(LoadedBall, 1, at);
-            CannonInventory.Drop(GunPowderedPrefabs.Gunpowder, Powder(), at);
+            MobileCannonSupplies.Drop(LoadedBall, at);
             ModLog.Verbose($"MobileCannonGun: destroyed while loaded - the load dropped - tick " +
                 $"{System.Environment.TickCount}");
         }
@@ -496,33 +477,4 @@ internal sealed class MobileCannonGun : MonoBehaviour
         }
     }
 
-    private static bool Tell(Player p, string why)
-    {
-        if (RuleLog.Due("MobileCannonGun.Tell", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonGun.Tell", RuleLog.StatusSeconds,
-                $"MobileCannonGun.Tell(p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)})");
-        }
-
-        p.Message(MessageHud.MessageType.Center, why);
-        if (RuleLog.Due("MobileCannonGun.Tell:212", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonGun.Tell:212", RuleLog.StatusSeconds,
-                $"MobileCannonGun.Tell: returns false (line 212) - p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)}");
-        }
-
-        return false;
-    }
-
-    private static int Powder()
-    {
-        int powderResult = Mathf.Max(1, ModSettings.MobileCannonPowderPerShot.Value);
-        if (RuleLog.Due("MobileCannonGun.Powder:6", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonGun.Powder:6", RuleLog.StatusSeconds,
-                $"MobileCannonGun.Powder: returns {RuleLog.Shown(powderResult)}");
-        }
-
-        return powderResult;
-    }
 }

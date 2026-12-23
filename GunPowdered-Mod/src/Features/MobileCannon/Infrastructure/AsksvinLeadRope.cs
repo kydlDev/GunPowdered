@@ -1,5 +1,6 @@
 // AsksvinLeadRope.cs - D-144 (T-014): the saddle's chest rope as something to take hold of: a small trigger ...
 
+using GunPowdered.Integrations.Valheim;
 using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
@@ -124,8 +125,8 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
         Player p = Player.m_localPlayer;
         bool mine = p != null && _reverse.Leader == p.GetZDOID();
         string getHoverText = Localization.instance.Localize(
-            "Chest rope\n[<color=yellow><b>$KEY_Use</b></color>] " +
-            (mine ? AsksvinReverseRules.LetGoHover : AsksvinReverseRules.LeadHover));
+            PlayerText.Shown("Chest rope\n[<color=yellow><b>$KEY_Use</b></color>] " +
+            (mine ? AsksvinReverseRules.LetGoHover : AsksvinReverseRules.LeadHover)));
         if (RuleLog.Due("AsksvinLeadRope.GetHoverText:84", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinLeadRope.GetHoverText:84", RuleLog.StatusSeconds,
@@ -143,7 +144,7 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
                 $"AsksvinLeadRope.GetHoverName: returns 'Chest rope' - tick {System.Environment.TickCount}");
         }
 
-        return "Chest rope";
+        return PlayerText.Shown("Chest rope");
     }
 
     public float GetHoverOffset()

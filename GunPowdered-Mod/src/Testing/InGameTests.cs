@@ -120,71 +120,14 @@ internal static class InGameTests
     /// shader), and items an icon.
     internal static string World_BundleModels()
     {
-        List<string> bad = ItemCatalog.All.SelectMany(s => ModelFaults(KyPrefabs.Get(s.Id)).Select(why => s.Id + why))
+        List<string> bad = ItemCatalog.All.SelectMany(s => ModelChecks.ModelFaults(KyPrefabs.Get(s.Id)).Select(why =>
+            s.Id + why))
             .ToList();
         ModLog.Verbose("InGameTests: World_BundleModels " + ItemCatalog.All.Count + " items, " + bad.Count
             + " fault(s)");
         return bad.Count == 0
             ? "PASS: " + ItemCatalog.All.Count + " prefabs use the bundle model"
             : "FAIL: " + string.Join("; ", bad);
-    }
-
-    /// <summary>
-    ///     The game's navmesh builder needs readable meshes on pieces ("does not allow read access" errors, GameProbe
-    ///     2026-11-18).
-    /// </summary>
-    private static List<string> ModelFaults(GameObject go)
-    {
-        var bad = new List<string>();
-        Transform model = go != null ? WorldModel(go.transform) : null;
-        Renderer[] renderers = model != null
-            ? model.GetComponentsInChildren<Renderer>(true)
-            : Array.Empty<Renderer>();
-        if (renderers.Length == 0)
-        {
-            bad.Add(" has no bundle model to draw (prefab " + (go != null) + ", gp_model " + (model != null) + ")");
-        }
-        else
-        {
-            bad.AddRange(renderers.Where(r => r.sharedMaterials.Any(IsBroken)).Select(r => "/" + r.name
-                + " bad shader"));
-            bad.AddRange(model.GetComponentsInChildren<MeshFilter>(true)
-                .Where(mf => mf.sharedMesh != null && !mf.sharedMesh.isReadable)
-                .Select(mf => "/" + mf.name + " mesh not readable"));
-            if (HasNoIcon(go.GetComponent<ItemDrop>()))
-            {
-                bad.Add(" no icon");
-            }
-        }
-
-        ModLog.Verbose($"InGameTests.ModelFaults: {(go != null ? go.name : "no prefab")}, returns {bad.Count}");
-        return bad;
-    }
-
-    private static bool IsBroken(Material m)
-    {
-        bool broken = m == null || m.shader == null || m.shader.name.Contains("InternalErrorShader");
-        ModLog.Verbose($"InGameTests.IsBroken: returns {broken}");
-        return broken;
-    }
-
-    private static bool HasNoIcon(ItemDrop drop)
-    {
-        Sprite[] icons = drop != null ? drop.m_itemData.m_shared.m_icons : null;
-        bool none = drop != null && (icons == null || icons.Length == 0 || icons[0] == null);
-        ModLog.Verbose($"InGameTests.HasNoIcon: an item {drop != null}, returns {none}");
-        return none;
-    }
-
-    // the prefab's own bundle model: a direct child gp_model, or one a feature moved under a pivot of its own (the
-    // Cannon Stock turns its look on "pivot", D-052; run cannonA showed the root-only lookup failing for it). The hand
-    // copy under "attach" does not count as the world model.
-    private static Transform WorldModel(Transform root)
-    {
-        Transform model = root.Find("gp_model") ?? root.Cast<Transform>().Where(child => child.name != "attach")
-            .Select(child => child.Find("gp_model")).FirstOrDefault(nested => nested != null);
-        ModLog.Verbose($"InGameTests.WorldModel: {root.name}, found {model != null}");
-        return model;
     }
 
     /// The public API (GunPowderedApi) names prefabs that exist in the game: what another mod gets from it can be
