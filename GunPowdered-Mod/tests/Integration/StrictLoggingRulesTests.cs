@@ -16,6 +16,8 @@ namespace GunPowdered.Tests.Integration;
 [TestFixture]
 public class StrictLoggingRulesTests
 {
+    private const int LinesAbove = 79;
+
     private static readonly Regex Signature =
         new(
             @"^\s*(?:\[[^\]]*\]\s*)*(?:(?:public|internal|private|protected|static|override|virtual|sealed|unsafe|new" +
@@ -115,34 +117,26 @@ public class StrictLoggingRulesTests
     /// </summary>
     private static IEnumerable<(string where, string code, string before, string prev)> Exits()
     {
-        foreach (string f in SourceFiles())
+        return SourceFiles().SelectMany(f =>
         {
             string[] lines = File.ReadAllLines(f);
-            foreach (Method m in Methods(f, lines))
+            return Methods(f, lines).SelectMany(m => ExitsOf(Path.GetFileName(f), m, lines));
+        });
+    }
+
+    private static IEnumerable<(string where, string code, string before, string prev)> ExitsOf(string file, Method m,
+        string[] lines)
+    {
+        for (int k = m.Open + 1; k < m.Close; k++)
+        {
+            string code = Code(lines[k]);
+            Match e = Exit.Match(code);
+            string before = e.Success ? code.Substring(0, e.Index) : "";
+
+            // not an exit: a coroutine's step, or the exit of a lambda on this line
+            if (e.Success && !code.Contains("yield return") && !before.Contains("=>"))
             {
-                for (int k = m.Open + 1; k < m.Close; k++)
-                {
-                    string code = Code(lines[k]);
-                    if (code.Contains("yield return"))
-                    {
-                        continue;
-                    }
-
-                    Match e = Exit.Match(code);
-                    if (!e.Success)
-                    {
-                        continue;
-                    }
-
-                    string before = code.Substring(0, e.Index);
-                    if (before.Contains("=>"))
-                    {
-                        continue; // the exit of a lambda on this line
-                    }
-
-                    yield return (Path.GetFileName(f) + ":" + (k + 1) + " in " + m.Name, code, before,
-                        Code(lines[k - 1]).Trim());
-                }
+                yield return (file + ":" + (k + 1) + " in " + m.Name, code, before, Code(lines[k - 1]).Trim());
             }
         }
     }
@@ -209,56 +203,45 @@ public class StrictLoggingRulesTests
         foreach (string f in SourceFiles())
         {
             string[] lines = File.ReadAllLines(f);
-            for (int k = 0; k < lines.Length; k++)
+            foreach (int k in Enumerable.Range(0, lines.Length).Where(i => IsCatch(Code(lines[i]))))
             {
-                string code = Code(lines[k]);
-                Match c = CatchLine.Match(code);
-                if (!c.Success || !Regex.IsMatch(code, @"(^|[\s}])catch\b"))
-                {
-                    continue;
-                }
-
-                int depth = 0, j = k;
-                bool opened = false;
-                var body = new List<string>();
-                for (; j < lines.Length; j++)
-                {
-                    string t = Code(lines[j]);
-                    body.Add(t);
-                    depth += t.Count(ch => ch == '{') - t.Count(ch => ch == '}');
-                    if (t.Contains("{"))
-                    {
-                        opened = true;
-                    }
-
-                    if (opened && depth <= 0)
-                    {
-                        break;
-                    }
-                }
-
-                bool specific = false;
-                for (int i = k - 1; i >= 0 && i > k - 80; i--)
-                {
-                    string t = Code(lines[i]).Trim();
-                    Match up = CatchLine.Match(t);
-                    if (up.Success && Regex.IsMatch(t, @"(^|[\s}])catch\b") && up.Groups[2].Success &&
-                        !CatchAll.IsMatch(up.Groups[2].Value))
-                    {
-                        specific = true;
-                        break;
-                    }
-
-                    if (Regex.IsMatch(t, @"(^|\s)try\b"))
-                    {
-                        break;
-                    }
-                }
-
-                yield return (Path.GetFileName(f) + ":" + (k + 1), c.Groups[2].Success ? c.Groups[2].Value : "",
-                    string.Join("\n", lines.Skip(k).Take(4)), string.Join("\n", body), specific);
+                Group type = CatchLine.Match(Code(lines[k])).Groups[2];
+                yield return (Path.GetFileName(f) + ":" + (k + 1), type.Success ? type.Value : "",
+                    string.Join("\n", lines.Skip(k).Take(4)), BodyOf(lines, k), SpecificBefore(lines, k));
             }
         }
+    }
+
+    private static bool IsCatch(string code)
+    {
+        return CatchLine.IsMatch(code) && Regex.IsMatch(code, @"(^|[\s}])catch\b");
+    }
+
+    /// <summary>The catch with its whole block.</summary>
+    private static string BodyOf(string[] lines, int first)
+    {
+        var body = new List<string>();
+        int depth = 0;
+        bool opened = false;
+        for (int j = first; j < lines.Length && !(opened && depth <= 0); j++)
+        {
+            string t = Code(lines[j]);
+            body.Add(t);
+            depth += t.Count(ch => ch == '{') - t.Count(ch => ch == '}');
+            opened |= t.Contains("{");
+        }
+
+        return string.Join("\n", body);
+    }
+
+    /// <summary>Whether a catch of a named exception stands before this one in the same try.</summary>
+    private static bool SpecificBefore(string[] lines, int catchLine)
+    {
+        IEnumerable<string> above = Enumerable.Range(1, Math.Min(LinesAbove, catchLine))
+            .Select(back => Code(lines[catchLine - back]).Trim())
+            .TakeWhile(t => !Regex.IsMatch(t, @"(^|\s)try\b"));
+        return above.Where(IsCatch).Select(t => CatchLine.Match(t).Groups[2])
+            .Any(g => g.Success && !CatchAll.IsMatch(g.Value));
     }
 
     [Test]

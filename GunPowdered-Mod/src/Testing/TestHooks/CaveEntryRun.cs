@@ -161,77 +161,19 @@ internal static class CaveEntryRun
         return startResult;
     }
 
-    /// <summary>
-    ///     The real caves of the lab world (seed TestWorld, user 2026-11-23, checked by survey-world-spots a18spots2;
-    ///     Claude\shared\TestLab\templates\README.md "Known spots"): the run visits these instead of generating caves
-    ///     next to the arena spot, whose place moved with the lab start (a17/a18: a generated crypt on a hill had no
-    ///     entrance, 7 of 8). Same caves every run. Position = the location's own position (x, ground y, z).
-    /// </summary>
-    internal static Vector3[] SpotsFor(string name)
-    {
-        return name.StartsWith("TrollCave") ? new[]
-            {
-                new Vector3(-2169, 37, -2883), new Vector3(-1913, 46, -3142), new Vector3(-2172, 54, -3261),
-                new Vector3(-1657, 37, -3330),
-                new Vector3(-1157, 35, -4860), new Vector3(133, 41, -3646), new Vector3(1032, 33, -1145),
-                new Vector3(-261, 55, -827)
-            }
-            : name.StartsWith("Crypt") ? new[]
-            {
-                new Vector3(-575, 31, 323), new Vector3(-770, 33, 117), new Vector3(-1090, 48, 327),
-                new Vector3(2299, 54, 5374), // #3 Hildir_crypt
-                new Vector3(-1015, 50, 67), new Vector3(-1082, 44, -71), new Vector3(-1223, 50, 118),
-                new Vector3(-1410, 58, 201)
-            }
-            : name.StartsWith("MountainCave") ? new[]
-            {
-                new Vector3(-1216, 132, 960), new Vector3(-1408, 315, 960),
-                new Vector3(-1344, 270, 832), // #2 Hildir_cave
-                new Vector3(-1344, 236, 768), new Vector3(-1408, 130, 1216), new Vector3(-1600, 226, 768),
-                new Vector3(-1728, 132, 896), new Vector3(-1472, 146, 384)
-            }
-            : new Vector3[0];
-    }
-
     private static IEnumerator Run(string name, int count)
     {
-        Vector3[] spots = SpotsFor(name);
+        Vector3[] spots = CaveSpots.For(name);
         for (int i = 0; i < count; i++)
         {
             string tag = name + " #" + i;
-            bool known = i < spots.Length;
-            Vector3 pos = known ? spots[i] : Vector3.zero;
-            if (known)
+            if (i < spots.Length)
             {
-                yield return TravelTo(tag + " spot", pos + Vector3.up * ArriveHeight);
+                yield return Visit(tag, spots[i]);
             }
-
-            Teleport entrance = null;
-            float waited = 0f;
-            while (known && entrance == null && waited < WaitLocation)
+            else
             {
-                entrance = Entrance(pos);
-                if (entrance == null)
-                {
-                    waited += SlowPollSeconds;
-                    yield return new WaitForSeconds(0.5f);
-                }
-            }
-
-            Location loc = known ? Location.GetLocation(pos, false) : null;
-            if (loc != null)
-            {
-                _spawned++;
-            }
-
-            ModLog.Verbose("CaveEntryRun: " + tag + " at " + pos.ToString("0") + (known ? "" : " (no known spot)") +
-                           ": location " + (loc != null ? loc.name : "none")
-                           + ", entrance " + (entrance != null ? entrance.transform.position.ToString("0") : "none") +
-                           " after " + waited.ToString("0.0") + " s");
-            if (entrance != null)
-            {
-                _withEntrance++;
-                yield return UseEntrance(tag, entrance, loc);
+                ModLog.Verbose($"CaveEntryRun: {tag} has no known spot");
             }
 
             TestArena.MovePlayer();
@@ -241,6 +183,30 @@ internal static class CaveEntryRun
 
         ModLog.Verbose("CaveEntryRun: done - " + Result());
         Left = 0;
+    }
+
+    private static IEnumerator Visit(string tag, Vector3 pos)
+    {
+        yield return TravelTo(tag + " spot", pos + Vector3.up * ArriveHeight);
+        Teleport entrance = Entrance(pos);
+        float waited = 0f;
+        while (entrance == null && waited < WaitLocation)
+        {
+            waited += SlowPollSeconds;
+            yield return new WaitForSeconds(SlowPollSeconds);
+            entrance = Entrance(pos);
+        }
+
+        Location loc = Location.GetLocation(pos, false);
+        bool found = loc != null;
+        _spawned += found ? 1 : 0;
+        ModLog.Verbose($"CaveEntryRun: {tag} at {pos:0}: location {(found ? loc.name : "none")}, entrance " +
+                       $"{entrance != null} after {waited:0.0} s");
+        if (entrance != null)
+        {
+            _withEntrance++;
+            yield return UseEntrance(tag, entrance, loc);
+        }
     }
 
     private static IEnumerator UseEntrance(string tag, Teleport entrance, Location loc)
@@ -263,7 +229,7 @@ internal static class CaveEntryRun
         while (used && waited < wait && (earlier || CaveEntryPlacer.Stats.Filled == filledBefore))
         {
             waited += PollSeconds;
-            yield return new WaitForSeconds(0.25f);
+            yield return new WaitForSeconds(PollSeconds);
         }
 
         ModLog.Verbose($"CaveEntryRun: {tag} entrance used {used}, filled earlier {earlier}, filled now " +
@@ -286,7 +252,7 @@ internal static class CaveEntryRun
         while (!IsReady() && waited < longest)
         {
             waited += PollSeconds;
-            yield return new WaitForSeconds(0.25f);
+            yield return new WaitForSeconds(PollSeconds);
         }
 
         ModLog.Verbose($"CaveEntryRun.WaitReady: waited {waited:0.0} s, ready {IsReady()}, player at {PlayerPlace()}");
@@ -316,7 +282,7 @@ internal static class CaveEntryRun
         while (asked && p != null && p.IsTeleporting() && travel < WaitTeleport)
         {
             travel += PollSeconds;
-            yield return new WaitForSeconds(0.25f);
+            yield return new WaitForSeconds(PollSeconds);
         }
 
         ModLog.Verbose($"CaveEntryRun: travel to {what} {to:0}: teleport asked {asked}, took {travel:0.0} s, now at " +
