@@ -131,6 +131,9 @@ internal static partial class ModSettings
             "The key that raises the Iron Musket to the shoulder after running (running lowers it to your side); it " +
                 "stays raised until you run again, and it only fires when raised. Default: the mouse wheel button. " +
                 "Pick any key from the list.");
+        // both keys only act with a musket in the hands, where they replace the game's own action on purpose
+        KyKey.DeclareContext(MusketReloadKey, "holding a musket");
+        KyKey.DeclareContext(MusketAimKey, "holding a musket");
         MusketAimPad = c.Bind("Musket", "Aim Gamepad Button", "SecondaryAttack", new ConfigDescription(
             "On a gamepad: the game button that raises the Iron Musket to the shoulder (the button your controller " +
                 "layout gives that game action). Default: Secondary Attack, which does nothing else with the musket. " +
