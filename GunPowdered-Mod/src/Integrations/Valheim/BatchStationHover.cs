@@ -13,6 +13,8 @@ namespace GunPowdered.Integrations.Valheim;
 /// </summary>
 internal static class BatchStationHover
 {
+    private const double SecondsPerMinute = 60d;
+
     /// "Upgrades N/M: up to a X + b Y + c Z -> n Output, m min" for the station's step.
     internal static string UpgradeLine(BatchStationConfig c, int step)
     {
@@ -57,7 +59,8 @@ internal static class BatchStationHover
             double left = BatchStationRules.SecondsLeft(zdo.GetLong(c.KeyStart) / 1000d, ZNet.instance.GetTimeSeconds(),
                 zdo.GetFloat(c.KeyMinutes, (float)c.MinutesAt(0)));
             line =
-                $"{c.RunVerb} {zdo.GetInt(c.KeyOut)} {c.OutputName} ({Mathf.CeilToInt((float)(left / 60d))} min left)";
+                $"{c.RunVerb} {zdo.GetInt(c.KeyOut)} {c.OutputName} " +
+                    $"({Mathf.CeilToInt((float)(left / SecondsPerMinute))} min left)";
         }
         else
         {

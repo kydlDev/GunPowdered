@@ -4,6 +4,8 @@
 // of one alt biome
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using HarmonyLib;
@@ -21,7 +23,47 @@ namespace GunPowdered.Integrations.HarmonyPatches;
 [HarmonyPatch(typeof(ZoneSystem), "Start")]
 internal static class BatSwampPatch
 {
+    private const float LowestAltitude = 0.5f;
+    private const float HighestAltitude = 1000f;
+    private const float SteepestTilt = 35f;
+
     private const string AltName = "Bat Swamp";
+
+    /// <summary>
+    ///     Per ZoneSystem, not once per game: a new world load (logout + login, a relog) brings a fresh ZoneSystem with
+    ///     fresh alt biome lists, and a static "done" flag left them without guano (G16 a9g16f: spawn-geysers red after
+    ///     mobilecannon-relog).
+    /// </summary>
+    private static bool NeedsGuano(AltBiome alt)
+    {
+        bool needs = alt.m_name == AltName &&
+                     !alt.m_addVegetation.Exists(v => v.m_name == GunPowderedPrefabs.GuanoDeposit);
+        ModLog.Verbose($"BatSwampPatch.NeedsGuano: {alt.m_name}, returns {needs}");
+        return needs;
+    }
+
+    private static ZoneSystem.ZoneVegetation Vegetation(GameObject deposit, Heightmap.Biome biome)
+    {
+        ModLog.Verbose($"BatSwampPatch.Vegetation: for {biome}, up to {ModSettings.SwampGuanoPerZone.Value} per zone");
+        return new ZoneSystem.ZoneVegetation
+        {
+            m_name = GunPowderedPrefabs.GuanoDeposit,
+            m_prefab = deposit,
+            m_enable = true,
+            m_min = 0f,
+            m_max = ModSettings.SwampGuanoPerZone.Value,
+            m_scaleMin = 1f,
+            m_scaleMax = 1f,
+            m_biome = biome,
+            m_biomeArea = Heightmap.BiomeArea.Everything,
+            m_blockCheck = true,
+            m_minAltitude = LowestAltitude,
+            m_maxAltitude = HighestAltitude,
+            m_maxTilt = SteepestTilt,
+            m_groupSizeMin = 1,
+            m_groupSizeMax = 1
+        };
+    }
 
     [HarmonyPostfix]
     private static void Postfix(ZoneSystem __instance)
@@ -29,69 +71,18 @@ internal static class BatSwampPatch
         try
         {
             GameObject deposit = KyPrefabs.Get(GunPowderedPrefabs.GuanoDeposit);
-            if (deposit == null)
+            if (deposit != null)
             {
-                ModLog.Warn($"BatSwampPatch: the guano deposit prefab is not there yet - " +
-                    $"__instance={RuleLog.Shown(__instance)}");
-                return;
+                List<AltBiome> open = __instance.m_altBiomeLists.SelectMany(list => list.m_alts).Where(NeedsGuano)
+                    .ToList();
+                open.ForEach(alt => alt.m_addVegetation.Add(Vegetation(deposit, alt.m_biome)));
+                ModLog.Decision("bat swamp guano", open.Count + " vegetation entries added",
+                    "per zone " + ModSettings.SwampGuanoPerZone.Value);
             }
-
-            int added = 0;
-            foreach (AltBiomeList list in __instance.m_altBiomeLists)
+            else
             {
-                foreach (AltBiome alt in list.m_alts)
-                {
-                    if (alt.m_name != AltName)
-                    {
-                        if (RuleLog.Due("BatSwampPatch.Postfix:33", RuleLog.StatusSeconds))
-                        {
-                            ModLog.Every("BatSwampPatch.Postfix:33", RuleLog.StatusSeconds,
-                                "BatSwampPatch.Postfix: skips to the next item (continue) because alt.m_name != " +
-                                    "AltName (line 33)");
-                        }
-
-                        continue;
-                    }
-
-                    // per ZoneSystem, not once per game: a new world load (logout + login, a relog) brings a fresh
-                    // ZoneSystem with fresh alt biome lists, and a static "done" flag left them without guano (G16
-                    // a9g16f: spawn-geysers red after mobilecannon-relog)
-                    if (alt.m_addVegetation.Exists(v => v.m_name == GunPowderedPrefabs.GuanoDeposit))
-                    {
-                        ModLog.Verbose("BatSwampPatch.Postfix: skips " + alt.m_name +
-                                       " - it already has the guano deposit");
-                        continue;
-                    }
-
-                    alt.m_addVegetation.Add(new ZoneSystem.ZoneVegetation
-                    {
-                        m_name = GunPowderedPrefabs.GuanoDeposit,
-                        m_prefab = deposit,
-                        m_enable = true,
-                        m_min = 0f,
-                        m_max = ModSettings.SwampGuanoPerZone.Value,
-                        m_scaleMin = 1f,
-                        m_scaleMax = 1f,
-                        m_biome = alt.m_biome,
-                        m_biomeArea = Heightmap.BiomeArea.Everything,
-                        m_blockCheck = true,
-                        m_minAltitude = 0.5f,
-                        m_maxAltitude = 1000f,
-                        m_maxTilt = 35f,
-                        m_groupSizeMin = 1,
-                        m_groupSizeMax = 1
-                    });
-                    added++;
-                }
+                ModLog.Warn("BatSwampPatch: the prefab " + GunPowderedPrefabs.GuanoDeposit + " is not there yet");
             }
-
-            ModLog.Decision("bat swamp guano", added + " vegetation entr" + (added == 1 ? "y" : "ies") + " added",
-                "per zone " + ModSettings.SwampGuanoPerZone.Value);
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn("BatSwampPatch: NullReferenceException - an object it used is not set or was taken away - " +
-                        e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
         }
         catch (MissingReferenceException e)
         {

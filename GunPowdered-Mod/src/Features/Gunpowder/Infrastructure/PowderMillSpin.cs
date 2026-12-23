@@ -16,6 +16,8 @@ namespace GunPowdered.Features.Gunpowder.Infrastructure;
 /// </summary>
 internal sealed class PowderMillSpin : MonoBehaviour
 {
+    private const double StatusLogSeconds = 30d;
+
     private const string ArmName = "mill_arm", RunnersName = "mill_runners";
     private Transform _arm, _runners;
     private PowderMill _mill;
@@ -60,16 +62,10 @@ internal sealed class PowderMillSpin : MonoBehaviour
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("powder-mill-" + gameObject.GetInstanceID(), 30d,
+                ModLog.Every("powder-mill-" + gameObject.GetInstanceID(), StatusLogSeconds,
                     "powder mill turning at " + GunpowderRules.TurnDegreesPerSecond + " deg/s, arm " + (_arm != null) +
                     ", stones " + (_runners != null));
             }
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                $"PowderMillSpin.Update: {e.GetType().FullName}: {e.Message} - the arm does not turn this " +
-                $"frame\n" + e.StackTrace);
         }
         catch (MissingReferenceException e)
         {

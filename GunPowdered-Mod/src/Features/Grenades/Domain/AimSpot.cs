@@ -10,7 +10,7 @@ namespace GunPowdered.Features.Grenades.Domain;
 ///     (D-050): a distance on the ground and a sideways swing in degrees (positive = right). The mouse moves it while
 ///     the left button is held; the camera does not turn.
 /// </summary>
-internal readonly struct AimSpot
+internal readonly record struct AimSpot
 {
     internal AimSpot(float distance, float sideDegrees)
     {
@@ -63,7 +63,20 @@ internal readonly struct AimSpot
 
     private static float Clamp(float v, float min, float max)
     {
-        float clampResult = v < min ? min : v > max ? max : v;
+        float clampResult;
+        if (v < min)
+        {
+            clampResult = min;
+        }
+        else if (v > max)
+        {
+            clampResult = max;
+        }
+        else
+        {
+            clampResult = v;
+        }
+
         if (RuleLog.Due("AimSpot.Clamp:5", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AimSpot.Clamp:5", RuleLog.StatusSeconds,

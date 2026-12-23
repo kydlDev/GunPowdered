@@ -48,7 +48,7 @@ public class Plugin : BaseUnityPlugin
         RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (rule 8)
         RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " +
-                    File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss") +
+                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss") +
                     ")");
 
         // the UI kit, its log, the input lock and the F6 hub belong to KydlCore: this mod sets no log sink / owner /
@@ -62,7 +62,7 @@ public class Plugin : BaseUnityPlugin
         GunSkills.Register(); // D-157: Explosives, Muskets, Cannons (icons from the bundle)
         // Harmony patches live in src/Integrations/Harmony (MIGRATION_DECISIONS A5); each one asks the FeatureRegistry
         // whether its feature runs
-        new Harmony(ModGuid).PatchAll(Assembly.GetExecutingAssembly());
+        new Harmony(ModGuid).PatchAll(typeof(Plugin).Assembly);
         _installer = new ModInstaller(Config);
         bool installed =
             _installer.Install(); // features + the mod's KY hub page (F6), started per their Enable switches
@@ -121,7 +121,7 @@ public class Plugin : BaseUnityPlugin
     //    new mod.
     private static AssetBundle LoadBundle()
     {
-        var asm = Assembly.GetExecutingAssembly();
+        var asm = typeof(Plugin).Assembly;
         foreach (string res in asm.GetManifestResourceNames())
         {
             if (res != BundleName && !res.EndsWith("." + BundleName))

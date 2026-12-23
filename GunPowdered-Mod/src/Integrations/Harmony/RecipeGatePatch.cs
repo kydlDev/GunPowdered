@@ -52,12 +52,6 @@ internal static class RecipeGatePatch
         {
             ItemRegistry.RefreshKeyed();
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn("RecipeGatePatch: NullReferenceException - an object it used is not set or was taken away - " +
-                        e.GetType().FullName + ": " + e.Message + " - keyed recipes keep their state" + "\n" +
-                        e.StackTrace);
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("RecipeGatePatch: MissingReferenceException - a destroyed Unity object was used - " +

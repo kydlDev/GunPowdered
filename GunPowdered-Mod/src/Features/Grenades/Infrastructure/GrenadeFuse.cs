@@ -20,6 +20,9 @@ namespace GunPowdered.Features.Grenades.Infrastructure;
 /// </summary>
 internal sealed class GrenadeFuse : MonoBehaviour, IProjectile
 {
+    private const double MillisecondsPerSecond = 1000d;
+    private const float EffectHeight = 0.15f;
+
     internal const string LitKey = "gp_gren_lit", FuseKey = "gp_gren_fuse";
     private const float SparkEvery = 0.35f;
     private bool _burst;
@@ -59,7 +62,7 @@ internal sealed class GrenadeFuse : MonoBehaviour, IProjectile
         long litMs = zdo.GetLong(LitKey, -1L);
         if (litMs < 0L)
         {
-            zdo.Set(LitKey, (long)(ZNet.instance.GetTimeSeconds() * 1000d));
+            zdo.Set(LitKey, (long)(ZNet.instance.GetTimeSeconds() * MillisecondsPerSecond));
             ModLog.Verbose($"GrenadeFuse: no lit time (set up on another client) - starts now - tick " +
                 $"{System.Environment.TickCount}");
             return;
@@ -100,7 +103,7 @@ internal sealed class GrenadeFuse : MonoBehaviour, IProjectile
         if (_nview != null && _nview.IsValid() && _nview.IsOwner())
         {
             _nview.GetZDO().Set(FuseKey, fuse);
-            _nview.GetZDO().Set(LitKey, (long)(ZNet.instance.GetTimeSeconds() * 1000d));
+            _nview.GetZDO().Set(LitKey, (long)(ZNet.instance.GetTimeSeconds() * MillisecondsPerSecond));
         }
 
         if (owner == Player.m_localPlayer)
@@ -138,7 +141,7 @@ internal sealed class GrenadeFuse : MonoBehaviour, IProjectile
             return;
         }
 
-        Instantiate(fx, transform.position + Vector3.up * 0.15f, Quaternion.identity);
+        Instantiate(fx, transform.position + Vector3.up * EffectHeight, Quaternion.identity);
     }
 
     private void Burst()

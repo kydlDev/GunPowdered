@@ -37,58 +37,25 @@ internal static class MusketOffhandPatch
         try
         {
             var player = __instance as Player;
-            if (player == null || item == null ||
-                !MusketRules.FitsBesideLoweredMusket(item.m_shared.m_itemType.ToString()))
+            bool ours = player != null && item != null && FitsNow(player, item);
+            if (ours)
             {
-                if (RuleLog.Due("MusketOffhandPatch.Prefix:other", RuleLog.StatusSeconds))
+                ItemDrop.ItemData other = RightItem(player);
+                if (other != null && other != MusketGun.Held(player))
                 {
-                    ModLog.Every("MusketOffhandPatch.Prefix:other", RuleLog.StatusSeconds,
-                        $"MusketOffhandPatch.Prefix: not a torch or shield for a player - the game equips it - " +
-                            $"__instance={RuleLog.Shown(__instance)}, item={RuleLog.Shown(item)}, " +
-                            $"triggerEquipEffects={RuleLog.Shown(triggerEquipEffects)}, " +
-                            $"__result={RuleLog.Shown(__result)}");
+                    player.UnequipItem(other, triggerEquipEffects);
                 }
 
-                return true;
+                RightItem(player) = item;
+                item.m_equipped = true;
+                SetupEquipment(player);
+                __result = true;
+                ModLog.Info("MusketOffhandPatch: " + player.GetPlayerName() + " holds " + item.m_shared.m_name + " (" +
+                            item.m_shared.m_itemType + ") next to the lowered musket");
             }
 
-            ItemDrop.ItemData musket = MusketGun.Held(player);
-            MusketRig rig = musket != null ? player.GetComponent<MusketRig>() : null;
-            if (rig == null || rig.Raised)
-            {
-                ModLog.Verbose("MusketOffhandPatch: " + item.m_shared.m_itemType + " while the musket is " +
-                               (musket == null ? "not held" : "raised") + " - the game's own rule");
-                return true;
-            }
-
-            if (player.IsItemEquiped(item) || !player.GetInventory().ContainsItem(item))
-            {
-                ModLog.Verbose("MusketOffhandPatch: " + item.m_shared.m_itemType +
-                               " already equipped or not carried - the game decides");
-                return true;
-            }
-
-            ItemDrop.ItemData other = RightItem(player);
-            if (other != null && other != musket)
-            {
-                player.UnequipItem(other, triggerEquipEffects);
-            }
-
-            RightItem(player) = item;
-            item.m_equipped = true;
-            SetupEquipment(player);
-            __result = true;
-            ModLog.Info("MusketOffhandPatch: " + player.GetPlayerName() + " holds " + item.m_shared.m_name + " (" +
-                        item.m_shared.m_itemType + ") next to the lowered musket");
-            return false;
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "MusketOffhandPatch: NullReferenceException - an object it used is not set or was taken away - " +
-                e.GetType().FullName + ": " + e.Message + " - the game equips the item its own way" + "\n" +
-                e.StackTrace);
-            return true;
+            ModLog.Verbose($"MusketOffhandPatch.Prefix: the game's own rule {!ours}");
+            return !ours;
         }
         catch (MissingReferenceException e)
         {
@@ -103,6 +70,18 @@ internal static class MusketOffhandPatch
                         " - the game equips the item its own way" + "\n" + e.StackTrace);
             return true;
         }
+    }
+
+    /// <summary>A carried torch, shield ... that is not in hand yet, while the musket hangs at the side.</summary>
+    private static bool FitsNow(Player player, ItemDrop.ItemData item)
+    {
+        MusketRig rig = MusketGun.Held(player) != null ? player.GetComponent<MusketRig>() : null;
+        bool lowered = rig != null && !rig.Raised;
+        bool fits = lowered && MusketRules.FitsBesideLoweredMusket(item.m_shared.m_itemType.ToString()) &&
+                    !player.IsItemEquiped(item) && player.GetInventory().ContainsItem(item);
+        ModLog.Verbose($"MusketOffhandPatch.FitsNow: {item.m_shared.m_itemType}, musket lowered {lowered}, returns " +
+                       fits);
+        return fits;
     }
 }
 
@@ -143,13 +122,6 @@ internal static class MusketOffhandBlockerPatch
                     "MusketOffhandBlockerPatch: " + player.GetPlayerName() + " blocks with " + shield.m_shared.m_name +
                     " (beside the lowered musket)");
             }
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "MusketOffhandBlockerPatch: NullReferenceException - an object it used is not set or was taken away " +
-                    "- " +
-                e.GetType().FullName + ": " + e.Message + " - the game's blocker stays" + "\n" + e.StackTrace);
         }
         catch (MissingReferenceException e)
         {

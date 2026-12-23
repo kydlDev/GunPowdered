@@ -13,6 +13,8 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// </summary>
 internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
 {
+    private const double IdleLogSeconds = 5d;
+
     internal const string ObjectName = "gp_crank_handle";
 
     internal const string PadUp = "JoyDPadUp";
@@ -37,9 +39,9 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
 
         if (_padClaimed)
         {
-            if (RuleLog.Due("MobileCannonCrank.Awake:claimed", 5d))
+            if (RuleLog.Due("MobileCannonCrank.Awake:claimed", IdleLogSeconds))
             {
-                ModLog.Every("MobileCannonCrank.Awake:claimed", 5d,
+                ModLog.Every("MobileCannonCrank.Awake:claimed", IdleLogSeconds,
                     $"MobileCannonCrank.Awake: the D-pad claim is already there - tick {System.Environment.TickCount}");
             }
 
@@ -62,9 +64,9 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
     {
         if (Aim == null || Hovered() != this)
         {
-            if (RuleLog.Due("MobileCannonCrank.Update:idle", 5d))
+            if (RuleLog.Due("MobileCannonCrank.Update:idle", IdleLogSeconds))
             {
-                ModLog.Every("MobileCannonCrank.Update:idle", 5d,
+                ModLog.Every("MobileCannonCrank.Update:idle", IdleLogSeconds,
                     $"MobileCannonCrank.Update: not looked at - nothing - tick {System.Environment.TickCount}");
             }
 

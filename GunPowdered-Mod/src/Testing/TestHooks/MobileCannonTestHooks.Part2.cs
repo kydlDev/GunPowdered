@@ -13,6 +13,9 @@ namespace GunPowdered.Testing.TestHooks;
 
 internal static partial class MobileCannonTestHooks
 {
+    private const float MuzzleDistance = 1.2f;
+    private const float TouchHoleDistance = 1.3f;
+
     /// <summary>
     ///     "pitch P deg, barrel B deg, hover H": the stored elevation, the barrel's real tilt (+ = muzzle up) and
     ///     whether a crank handle with a hover text exists.
@@ -76,7 +79,7 @@ internal static partial class MobileCannonTestHooks
         }
 
         Vector3 outward = Vector3.ProjectOnPlane(gun.MuzzlePoint.forward, Vector3.up).normalized;
-        StandAt(p, gun.MuzzlePoint.position + outward * 1.2f, -outward);
+        StandAt(p, gun.MuzzlePoint.position + outward * MuzzleDistance, -outward);
         string loadResult = gun.Load(p) ? "loading" : "refused";
         if (RuleLog.Due("MobileCannonTestHooks.Load:215", RuleLog.StatusSeconds))
         {
@@ -135,7 +138,7 @@ internal static partial class MobileCannonTestHooks
         }
 
         Vector3 side = Cannon.transform.right;
-        StandAt(p, gun.TouchHolePoint.position + side * 1.3f, -side);
+        StandAt(p, gun.TouchHolePoint.position + side * TouchHoleDistance, -side);
         string why = gun.Light(p);
         string light = why ?? "lit";
         if (RuleLog.Due("MobileCannonTestHooks.Light:238", RuleLog.StatusSeconds))

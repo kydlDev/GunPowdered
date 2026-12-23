@@ -8,7 +8,7 @@ namespace GunPowdered.Features.Grenades.Domain;
 ///     How mouse movement moves the landing spot and how far it may go (D-050; every value is a Tunable in the game
 ///     adapter).
 /// </summary>
-internal readonly struct AimTuning
+internal readonly record struct AimTuning
 {
     internal AimTuning(float metersPerUnit, float degreesPerUnit, float minDistance, float maxDistance,
         float maxSideDegrees)

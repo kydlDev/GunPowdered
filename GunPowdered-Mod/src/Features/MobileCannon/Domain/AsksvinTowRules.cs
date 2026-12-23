@@ -103,7 +103,7 @@ public static class AsksvinTowRules
 
         if (!saddled)
         {
-            string whyNotHarness = NoSaddle;
+            const string whyNotHarness = NoSaddle;
             if (RuleLog.Due("AsksvinTowRules.WhyNotHarness:21", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.WhyNotHarness:21", RuleLog.StatusSeconds,
@@ -148,7 +148,7 @@ public static class AsksvinTowRules
 
         if (heldByPlayer)
         {
-            string whyNotHitch = HeldByPlayer;
+            const string whyNotHitch = HeldByPlayer;
             if (RuleLog.Due("AsksvinTowRules.WhyNotHitch:30", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.WhyNotHitch:30", RuleLog.StatusSeconds,
@@ -241,7 +241,20 @@ public static class AsksvinTowRules
         }
 
         float t = (z - rear) / (front - rear);
-        float saddleWeight = t <= 0f ? 0f : t >= 1f ? 1f : t;
+        float saddleWeight;
+        if (t <= 0f)
+        {
+            saddleWeight = 0f;
+        }
+        else if (t >= 1f)
+        {
+            saddleWeight = 1f;
+        }
+        else
+        {
+            saddleWeight = t;
+        }
+
         if (RuleLog.Due("AsksvinTowRules.SaddleWeight:52", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.SaddleWeight:52", RuleLog.StatusSeconds,
@@ -427,7 +440,20 @@ public static class AsksvinTowRules
 
         float target = Math.Max(-MaxHookDrop, Math.Min(MaxHookDrop, groundUnderAnimal - groundUnderHook));
         float step = Math.Abs(maxStep);
-        float drop = target > current + step ? current + step : target < current - step ? current - step : target;
+        float drop;
+        if (target > current + step)
+        {
+            drop = current + step;
+        }
+        else if (target < current - step)
+        {
+            drop = current - step;
+        }
+        else
+        {
+            drop = target;
+        }
+
         if (RuleLog.Due("AsksvinTowRules.HookDrop:end", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.HookDrop:end", RuleLog.StatusSeconds,

@@ -15,6 +15,8 @@ namespace GunPowdered.Testing.TestHooks;
 
 internal static partial class GrenadeTestHooks
 {
+    private const float NearMetres = 20f;
+
     /// Removes the pieces earlier tests left standing in front of the thrower (a Rain Barrel 4 m ahead stopped the
     /// drawn arc 1.8 m out in the full chain). Only pieces of this mod (prefab GP_*) within 20 m. Returns "removed N".
     [TestHook("GunPowdered.removeStationsNearby")]
@@ -37,7 +39,7 @@ internal static partial class GrenadeTestHooks
         foreach (Piece piece in Object.FindObjectsByType<Piece>(FindObjectsSortMode.None))
         {
             if (!Utils.GetPrefabName(piece.gameObject).StartsWith("GP_") ||
-                Vector3.Distance(p.transform.position, piece.transform.position) > 20f)
+                Vector3.Distance(p.transform.position, piece.transform.position) > NearMetres)
             {
                 if (RuleLog.IsOn())
                 {

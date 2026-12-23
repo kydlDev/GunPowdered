@@ -11,6 +11,21 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// <summary>Mobile cannon tow, second half (G04 split).</summary>
 internal partial class MobileCannonTow
 {
+    private const float RayStartHeight = 0.5f;
+    private const float RayLength = 3f;
+    private const float TippedOverUp = 0.3f;
+    private const float PitchShare = 0.6f;
+    private const float HeldSpinShare = 0.6f;
+    private const float HoldLogSeconds = 0.5f;
+    private const double SlipLogSeconds = 0.5d;
+    private const float LostGraceSeconds = 10f;
+    private const float DefaultBreakForce = 40000f;
+    private const float ForceShare = 4f;
+    private const float JointSlack = 0.001f;
+    private const float DefaultSpring = 5000f;
+    private const float DefaultDamping = 1000f;
+    private const float DampingShare = 2f;
+
     private Rigidbody _body;
     private float _hookDrop;
 
@@ -50,150 +65,134 @@ internal partial class MobileCannonTow
 
     private void FixedUpdate()
     {
-        if (_joint == null || Animal == null || !IsValid || !_nview.IsOwner())
-        {
-            if (RuleLog.Due("MobileCannonTow.FixedUpdate:251", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.FixedUpdate:251", RuleLog.StatusSeconds,
-                    "MobileCannonTow.FixedUpdate: returns because _joint == null || _animal == null || !IsValid || " +
-                        "!_nview.IsOwner() (line 251)");
-            }
-
-            return;
-        }
-
-        if (_body == null)
+        bool towing = _joint != null && Animal != null && IsValid && _nview.IsOwner();
+        if (towing && _body == null)
         {
             _body = GetComponent<Rigidbody>();
         }
 
-        if (_body == null)
+        if (towing && _body != null)
         {
-            if (RuleLog.Due("MobileCannonTow.FixedUpdate:253", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.FixedUpdate:253", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.FixedUpdate: returns because _body == null (line 253) - " +
-                        $"_body={RuleLog.Shown(_body)}");
-            }
-
-            return;
+            LimitSlip();
+            Dodges += MobileCannonDodge.Apply(_body, transform) != 0f ? 1 : 0;
+            MeasureAnimalTurn();
+            KeepUpright(new Tilt(transform, GroundNormal(), _body.angularVelocity));
         }
 
-        LimitSlip();
-        if (MobileCannonDodge.Apply(_body, transform) != 0f)
+        if (RuleLog.Due("MobileCannonTow.FixedUpdate", RuleLog.StatusSeconds))
         {
-            Dodges++;
+            ModLog.Every("MobileCannonTow.FixedUpdate", RuleLog.StatusSeconds,
+                $"MobileCannonTow.FixedUpdate: towing here {towing}, holds {Holds}, flips {Flips}");
+        }
+    }
+
+    /// <summary>The animal turns by its transform, its body reports no angular velocity.</summary>
+    private void MeasureAnimalTurn()
+    {
+        float yaw = Animal.transform.eulerAngles.y;
+        _animalTurnRate = Mathf.DeltaAngle(_lastAnimalYaw, yaw) / Time.fixedDeltaTime;
+        _lastAnimalYaw = yaw;
+        if (RuleLog.Due("MobileCannonTow.MeasureAnimalTurn", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonTow.MeasureAnimalTurn", RuleLog.StatusSeconds,
+                $"MobileCannonTow.MeasureAnimalTurn: yaw {yaw:0}, {_animalTurnRate:0} deg/s");
+        }
+    }
+
+    private Vector3 GroundNormal()
+    {
+        bool found = Physics.Raycast(_body.worldCenterOfMass + Vector3.up * RayStartHeight, Vector3.down,
+            out RaycastHit hit, RayLength, LayerMask.GetMask("terrain"), QueryTriggerInteraction.Ignore);
+        Vector3 normal = found ? hit.normal : Vector3.up;
+        if (RuleLog.Due("MobileCannonTow.GroundNormal", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonTow.GroundNormal", RuleLog.StatusSeconds,
+                $"MobileCannonTow.GroundNormal: terrain below {found}, returns {normal:0.00}");
         }
 
-        Vector3 ground = Vector3.up;
-        RaycastHit hit;
-        if (Physics.Raycast(_body.worldCenterOfMass + Vector3.up * 0.5f, Vector3.down, out hit, 3f,
-                LayerMask.GetMask("terrain"), QueryTriggerInteraction.Ignore))
-        {
-            ground = hit.normal;
-        }
+        return normal;
+    }
 
-        Vector3 fwd = transform.forward, right = transform.right, up = transform.up;
-        float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(ground, fwd), Vector3.ProjectOnPlane(up, fwd), fwd);
-        float pitch = Vector3.SignedAngle(Vector3.ProjectOnPlane(ground, right), Vector3.ProjectOnPlane(up, right),
-            right);
-        float animalYaw = Animal.transform.eulerAngles.y;
-        _animalTurnRate =
-            Mathf.DeltaAngle(_lastAnimalYaw, animalYaw) /
-            Time.fixedDeltaTime; // the animal turns by transform, its body reports no angular velocity
-        _lastAnimalYaw = animalYaw;
-        Vector3 w = _body.angularVelocity;
-        float rollRate = Vector3.Dot(w, fwd), pitchRate = Vector3.Dot(w, right);
-        MaxRollSeen = Mathf.Max(MaxRollSeen, Mathf.Abs(roll));
-        MaxPitchSeen = Mathf.Max(MaxPitchSeen, Mathf.Abs(pitch));
-        MaxSpinSeen = Mathf.Max(MaxSpinSeen, w.magnitude);
-        if (up.y < 0.3f)
+    /// <summary>A spring and damper towards the ground's tilt first, then the hard limit.</summary>
+    private void KeepUpright(Tilt tilt)
+    {
+        MaxRollSeen = Mathf.Max(MaxRollSeen, Mathf.Abs(tilt.Roll));
+        MaxPitchSeen = Mathf.Max(MaxPitchSeen, Mathf.Abs(tilt.Pitch));
+        MaxSpinSeen = Mathf.Max(MaxSpinSeen, tilt.Spin.magnitude);
+        Flips += tilt.Up.y < TippedOverUp ? 1 : 0;
+        _body.AddTorque(tilt.Forward * AsksvinTowRules.UprightAccel(tilt.Roll, tilt.RollRate), ForceMode.Acceleration);
+        float band = AsksvinTowRules.MaxPitch * PitchShare;
+        if (Mathf.Abs(tilt.Pitch) > band)
         {
-            Flips++;
-        }
-
-        _body.AddTorque(fwd * AsksvinTowRules.UprightAccel(roll, rollRate), ForceMode.Acceleration);
-        if (Mathf.Abs(pitch) > AsksvinTowRules.MaxPitch * 0.6f)
-        {
-            _body.AddTorque(
-                right * AsksvinTowRules.UprightAccel(pitch - Mathf.Sign(pitch) * AsksvinTowRules.MaxPitch * 0.6f,
-                    pitchRate), ForceMode.Acceleration);
+            float beyond = tilt.Pitch - Mathf.Sign(tilt.Pitch) * band;
+            _body.AddTorque(tilt.Right * AsksvinTowRules.UprightAccel(beyond, tilt.PitchRate),
+                ForceMode.Acceleration);
         }
 
         // the hard limit is against WORLD up as well: relative to the ground alone a 39 degree side slope allowed 25 +
         // 39 = 64 degrees and the cannon went over on the template's mountain cliff (a9cliff4: roll 61, pitch 75, 12
         // flipped frames). The tighter of the two wins.
-        float rollW =
-            Vector3.SignedAngle(Vector3.ProjectOnPlane(Vector3.up, fwd), Vector3.ProjectOnPlane(up, fwd), fwd);
-        float pitchW = Vector3.SignedAngle(Vector3.ProjectOnPlane(Vector3.up, right), Vector3.ProjectOnPlane(up, right),
-            right);
-        float rollOver = AsksvinTowRules.Tighter(AsksvinTowRules.Excess(roll, AsksvinTowRules.MaxRoll),
-            AsksvinTowRules.Excess(rollW, AsksvinTowRules.MaxWorldRoll));
-        float pitchOver = AsksvinTowRules.Tighter(AsksvinTowRules.Excess(pitch, AsksvinTowRules.MaxPitch),
-            AsksvinTowRules.Excess(pitchW, AsksvinTowRules.MaxWorldPitch));
-        if (rollOver == 0f && pitchOver == 0f)
+        float rollOver = AsksvinTowRules.Tighter(AsksvinTowRules.Excess(tilt.Roll, AsksvinTowRules.MaxRoll),
+            AsksvinTowRules.Excess(tilt.WorldRoll, AsksvinTowRules.MaxWorldRoll));
+        float pitchOver = AsksvinTowRules.Tighter(AsksvinTowRules.Excess(tilt.Pitch, AsksvinTowRules.MaxPitch),
+            AsksvinTowRules.Excess(tilt.WorldPitch, AsksvinTowRules.MaxWorldPitch));
+        if (rollOver != 0f || pitchOver != 0f)
         {
-            if (RuleLog.Due("MobileCannonTow.FixedUpdate:278", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.FixedUpdate:278", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.FixedUpdate: returns because rollOver == 0f && pitchOver == 0f (line 278) - " +
-                        $"rollOver={RuleLog.Shown(rollOver)}, pitchOver={RuleLog.Shown(pitchOver)}");
-            }
-
-            return;
+            HoldBack(tilt, rollOver, pitchOver);
         }
 
-        Quaternion back = Quaternion.AngleAxis(-rollOver, fwd) * Quaternion.AngleAxis(-pitchOver, right);
-        _body.rotation =
-            back * _body
-                // at once: MoveRotation waits a step, and a tree or the joint pushes it past again meanwhile (a9miss1:
-                // 56 deg)
-                .rotation;
-        if (rollOver != 0f && rollRate * rollOver > 0f)
+        if (RuleLog.Due("MobileCannonTow.KeepUpright", RuleLog.StatusSeconds))
         {
-            w -= fwd * rollRate;
+            ModLog.Every("MobileCannonTow.KeepUpright", RuleLog.StatusSeconds,
+                $"MobileCannonTow.KeepUpright: roll {tilt.Roll:0} over by {rollOver:0}, pitch {tilt.Pitch:0} over by " +
+                $"{pitchOver:0} deg");
         }
+    }
 
-        if (pitchOver != 0f && pitchRate * pitchOver > 0f)
+    private void HoldBack(Tilt tilt, float rollOver, float pitchOver)
+    {
+        // at once: MoveRotation waits a step, and a tree or the joint pushes it past again meanwhile (a9miss1: 56 deg)
+        _body.rotation = Quaternion.AngleAxis(-rollOver, tilt.Forward) * Quaternion.AngleAxis(-pitchOver, tilt.Right) *
+                         _body.rotation;
+        Vector3 w = tilt.Spin;
+        if (tilt.PitchRate * pitchOver > 0f)
         {
-            w -= right * pitchRate;
+            w -= tilt.Right * tilt.PitchRate;
         }
 
         if (rollOver != 0f)
         {
-            w -= fwd * Vector3.Dot(w,
-                fwd); // past the limit: no more roll spin at all (the 0.6 damping still flipped it for a frame, a9g16g)
+            // past the limit: no more roll spin at all (the 0.6 damping still flipped it for a frame, a9g16g)
+            w -= tilt.Forward * Vector3.Dot(w, tilt.Forward);
         }
 
-        _body.angularVelocity = w * 0.6f; // a held yank loses its spin too, or the next step tips it again
+        _body.angularVelocity = w * HeldSpinShare; // a held yank loses its spin too, or the next step tips it again
         Holds++;
-        if (Time.time - _lastHoldLog < 0.5f)
+        if (Time.time - _lastHoldLog >= HoldLogSeconds)
         {
-            if (RuleLog.Due("MobileCannonTow.FixedUpdate:286", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.FixedUpdate:286", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.FixedUpdate: returns because Time.time - _lastHoldLog < 0.5f (line 286) - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return;
+            _lastHoldLog = Time.time;
+            ReportHold(tilt, w.magnitude);
         }
 
-        _lastHoldLog = Time.time;
+        if (RuleLog.Due("MobileCannonTow.HoldBack", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonTow.HoldBack", RuleLog.StatusSeconds,
+                $"MobileCannonTow.HoldBack: roll over by {rollOver:0}, pitch over by {pitchOver:0} deg, hold {Holds}");
+        }
+    }
+
+    private void ReportHold(Tilt tilt, float spin)
+    {
         Rigidbody ab = Animal.GetComponent<Rigidbody>();
-        ModLog.Info("MobileCannonTow: " + name + " tilt held - roll " + roll.ToString("0") + " deg (world " +
-                    rollW.ToString("0") + ") (rate " + (rollRate * Mathf.Rad2Deg).ToString("0") + " deg/s), pitch " +
-                    pitch.ToString("0") + " (world " + pitchW.ToString("0") + ") deg, " +
-                    "spin " + w.magnitude.ToString("0.0") + " rad/s, cannon " +
-                    Vector3.ProjectOnPlane(_body.linearVelocity, Vector3.up).magnitude.ToString("0.0") +
-                    " m/s, asksvin "
-                    + (ab != null
-                        ? Vector3.ProjectOnPlane(ab.linearVelocity, Vector3.up).magnitude.ToString("0.0") +
-                          " m/s turning " + _animalTurnRate.ToString("0") + " deg/s"
-                        : "?")
-                    + ", yaw to the animal " + Vector3.SignedAngle(Vector3.ProjectOnPlane(fwd, Vector3.up),
-                        Vector3.ProjectOnPlane(Animal.transform.forward, Vector3.up), Vector3.up).ToString("0")
-                    + " deg, joint force " + _joint.currentForce.magnitude.ToString("0") + " N, holds " + Holds);
+        Vector3 cannon = Vector3.ProjectOnPlane(_body.linearVelocity, Vector3.up);
+        Vector3 animal = ab != null ? Vector3.ProjectOnPlane(ab.linearVelocity, Vector3.up) : Vector3.zero;
+        float yaw = Vector3.SignedAngle(Vector3.ProjectOnPlane(tilt.Forward, Vector3.up),
+            Vector3.ProjectOnPlane(Animal.transform.forward, Vector3.up), Vector3.up);
+        ModLog.Info($"MobileCannonTow: {name} tilt held - roll {tilt.Roll:0} deg (world {tilt.WorldRoll:0}) (rate " +
+                    $"{tilt.RollRate * Mathf.Rad2Deg:0} deg/s), pitch {tilt.Pitch:0} (world {tilt.WorldPitch:0}) " +
+                    $"deg, spin {spin:0.0} rad/s, cannon {cannon.magnitude:0.0} m/s, asksvin {animal.magnitude:0.0} " +
+                    $"m/s turning {_animalTurnRate:0} deg/s, yaw to the animal {yaw:0} deg, joint force " +
+                    $"{_joint.currentForce.magnitude:0} N, holds {Holds}");
     }
 
     private void OnDestroy()
@@ -292,7 +291,7 @@ internal partial class MobileCannonTow
 
         _body.linearVelocity = ab.linearVelocity + rel * scale;
         Slips++;
-        if (ModLog.IsDue("MobileCannonTow.LimitSlip:cut", 0.5d))
+        if (ModLog.IsDue("MobileCannonTow.LimitSlip:cut", SlipLogSeconds))
         {
             ModLog.Decision("mobile cannon slip", "cut",
                 $"relative {speed:0.0} m/s -> {AsksvinTowRules.MaxTowSlip:0.0} m/s, cannon " +
@@ -332,82 +331,101 @@ internal partial class MobileCannonTow
 
     private void OwnerTick()
     {
-        if (Animal == null)
+        bool loaded = Animal != null;
+        if (loaded)
         {
-            // the animal is not loaded here (yet, e.g. right after a world load): give it some seconds before giving up
-            if (_lostSince < 0f)
-            {
-                _lostSince = Time.time;
-            }
-
-            if (Time.time - _lostSince > 10f)
-            {
-                Unhitch("no Asksvin with this harness loaded for 10 s");
-            }
-
-            if (RuleLog.Due("MobileCannonTow.OwnerTick:317", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.OwnerTick:317", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.OwnerTick: returns (line 317) - tick {System.Environment.TickCount}");
-            }
-
-            return;
+            _lostSince = -1f;
         }
 
-        _lostSince = -1f;
-        if (!AsksvinTowRules.KeepsTowing(Animal.View != null && Animal.View.IsValid(),
-                Animal.Animal == null || Animal.Animal.IsDead(), Animal.Harnessed))
+        if (!loaded)
+        {
+            WaitForAnimal();
+        }
+        else if (!AsksvinTowRules.KeepsTowing(Animal.View != null && Animal.View.IsValid(),
+                     Animal.Animal == null || Animal.Animal.IsDead(), Animal.Harnessed))
         {
             Unhitch("animal dead or without harness");
-            if (RuleLog.Due("MobileCannonTow.OwnerTick:323", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.OwnerTick:323", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.OwnerTick: returns (line 323) - tick {System.Environment.TickCount}");
-            }
-
-            return;
         }
-
-        long animalOwner = Animal.View.GetZDO().GetOwner();
-        if (AsksvinTowRules.OwnerMove(ZDOMan.GetSessionID(), ZDOMan.GetSessionID(), animalOwner) == "push")
+        else if (AsksvinTowRules.OwnerMove(ZDOMan.GetSessionID(), ZDOMan.GetSessionID(),
+                     Animal.View.GetZDO().GetOwner()) == "push")
         {
             // the client that moves the animal simulates the cannon too
+            long animalOwner = Animal.View.GetZDO().GetOwner();
             DropJoint();
             _nview.GetZDO().SetOwner(animalOwner);
             ModLog.Info("MobileCannonTow: " + name + " handed over to the animal's owner " + animalOwner);
-            return;
+        }
+        else
+        {
+            Tow();
         }
 
+        if (RuleLog.Due("MobileCannonTow.OwnerTick", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonTow.OwnerTick", RuleLog.StatusSeconds,
+                $"MobileCannonTow.OwnerTick: animal loaded {Animal != null}, joint {_joint != null}");
+        }
+    }
+
+    /// <summary>
+    ///     The animal is not loaded here (yet, e.g. right after a world load): give it some seconds before giving up.
+    /// </summary>
+    private void WaitForAnimal()
+    {
+        if (_lostSince < 0f)
+        {
+            _lostSince = Time.time;
+        }
+
+        float lost = Time.time - _lostSince;
+        if (lost > LostGraceSeconds)
+        {
+            Unhitch("no Asksvin with this harness loaded for 10 s");
+        }
+
+        if (RuleLog.Due("MobileCannonTow.WaitForAnimal", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonTow.WaitForAnimal", RuleLog.StatusSeconds,
+                $"MobileCannonTow.WaitForAnimal: not loaded for {lost:0.0} s");
+        }
+    }
+
+    private void Tow()
+    {
         if (_joint == null)
         {
             MakeJoint();
         }
 
         _hookDrop = MobileCannonTowSlope.FollowGround(_joint, Animal.transform, _hookDrop); // D-143
-        if (RuleLog.IsOn() && Ring != null && ModLog.IsDue("tow-align-" + GetInstanceID(), RuleLog.StatusSeconds))
-        {
-            // D-143: cart tip vs harness end
-            ModLog.Every("tow-align-" + GetInstanceID(), RuleLog.StatusSeconds,
-                "MobileCannonTow: " + name + " " + Animal.AlignReport(Ring.position));
-        }
-
-        Rigidbody b = GetComponent<Rigidbody>();
         if (_reverse == null)
         {
             _reverse = Animal.GetComponent<AsksvinReverse>();
         }
 
+        Rigidbody b = GetComponent<Rigidbody>();
         MobileCannonTowSlope.KeepStraightBacking(b, transform, Ring, Animal.transform, _reverse); // D-144
-        if (b != null)
+        MaxSpeedSeen = Mathf.Max(MaxSpeedSeen, FlatSpeed(b));
+        AnimalMaxSpeed = Mathf.Max(AnimalMaxSpeed, FlatSpeed(Animal.GetComponent<Rigidbody>()));
+        string logKey = "tow-align-" + GetInstanceID();
+        if (Ring != null && RuleLog.Due(logKey, RuleLog.StatusSeconds))
         {
-            MaxSpeedSeen = Mathf.Max(MaxSpeedSeen, Vector3.ProjectOnPlane(b.linearVelocity, Vector3.up).magnitude);
+            // D-143: cart tip vs harness end
+            ModLog.Every(logKey, RuleLog.StatusSeconds,
+                $"MobileCannonTow.Tow: {name} {Animal.AlignReport(Ring.position)}");
+        }
+    }
+
+    private static float FlatSpeed(Rigidbody body)
+    {
+        float speed = body != null ? Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up).magnitude : 0f;
+        if (RuleLog.Due("MobileCannonTow.FlatSpeed", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonTow.FlatSpeed", RuleLog.StatusSeconds,
+                $"MobileCannonTow.FlatSpeed: returns {speed:0.0} m/s");
         }
 
-        Rigidbody ab = Animal.GetComponent<Rigidbody>();
-        if (ab != null)
-        {
-            AnimalMaxSpeed = Mathf.Max(AnimalMaxSpeed, Vector3.ProjectOnPlane(ab.linearVelocity, Vector3.up).magnitude);
-        }
+        return speed;
     }
 
     private void MakeJoint()
@@ -430,20 +448,20 @@ internal partial class MobileCannonTow
         _joint.anchor = transform.InverseTransformPoint(Ring.position);
         _hookDrop = 0f;
         _joint.connectedAnchor = HookNow;
-        _joint.breakForce = _vagon != null ? _vagon.m_breakForce * 4f : 40000f;
+        _joint.breakForce = _vagon != null ? _vagon.m_breakForce * ForceShare : DefaultBreakForce;
         // x and y stay Limited with the cart's soft spring (Locked was tried in a9fix1: the snap's 0.15 m correction
         // kicked the cannon over at the hitch). The few cm of sag are hidden: the harness model's hook ring and chain
         // end ride the cannon's tow ring (AsksvinHarness skin, third bone).
         _joint.xMotion = ConfigurableJointMotion.Limited;
         _joint.yMotion = ConfigurableJointMotion.Limited;
         _joint.zMotion = ConfigurableJointMotion.Locked;
-        _joint.linearLimit = new SoftJointLimit { limit = 0.001f };
+        _joint.linearLimit = new SoftJointLimit { limit = JointSlack };
         // 4x the cart's spring: with the cart's own the ring stretched up to 1 m off the hook in 90 degree turns at
         // full speed (a9fix2 log)
         _joint.linearLimitSpring = new SoftJointLimitSpring
         {
-            spring = (_vagon != null ? _vagon.m_spring : 5000f) * 4f,
-            damper = (_vagon != null ? _vagon.m_springDamping : 1000f) * 2f
+            spring = (_vagon != null ? _vagon.m_spring : DefaultSpring) * ForceShare,
+            damper = (_vagon != null ? _vagon.m_springDamping : DefaultDamping) * DampingShare
         };
         _joint.connectedBody = animalBody;
         Rigidbody own = GetComponent<Rigidbody>();

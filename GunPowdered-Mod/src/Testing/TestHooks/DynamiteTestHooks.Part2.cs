@@ -12,6 +12,9 @@ namespace GunPowdered.Testing.TestHooks;
 
 internal static partial class DynamiteTestHooks
 {
+    private const float UnhurtShare = 0.999f;
+    private const float FarMetres = 30f;
+
     /// <summary>Places a piece <paramref name="metres" /> to the right of the stick. Returns "placed
     /// &lt;prefab&gt;".</summary>
     [TestHook("GunPowdered.placePieceNearDynamite")]
@@ -81,7 +84,7 @@ internal static partial class DynamiteTestHooks
             } // destroyed
 
             WearNTear w = go.GetComponent<WearNTear>();
-            if (w != null && w.GetHealthPercentage() < 0.999f)
+            if (w != null && w.GetHealthPercentage() < UnhurtShare)
             {
                 if (RuleLog.IsOn())
                 {
@@ -211,7 +214,7 @@ internal static partial class DynamiteTestHooks
         int n = 0;
         foreach (DynamiteCharge c in Object.FindObjectsByType<DynamiteCharge>(FindObjectsSortMode.None))
         {
-            if (p != null && Vector3.Distance(c.transform.position, p.transform.position) > 30f)
+            if (p != null && Vector3.Distance(c.transform.position, p.transform.position) > FarMetres)
             {
                 if (RuleLog.IsOn())
                 {
@@ -275,7 +278,20 @@ internal static partial class DynamiteTestHooks
         GameObject inst = vis != null
             ? AccessTools.Field(typeof(VisEquipment), "m_rightItemInstance")?.GetValue(vis) as GameObject
             : null;
-        string s = item == null ? "none" : item.m_dropPrefab != null ? item.m_dropPrefab.name : item.m_shared.m_name;
+        string s;
+        if (item == null)
+        {
+            s = "none";
+        }
+        else if (item.m_dropPrefab != null)
+        {
+            s = item.m_dropPrefab.name;
+        }
+        else
+        {
+            s = item.m_shared.m_name;
+        }
+
         string rightHandResult = s + ", model " + (inst != null);
         if (RuleLog.IsOn())
         {

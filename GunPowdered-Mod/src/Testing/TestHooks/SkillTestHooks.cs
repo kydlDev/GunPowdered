@@ -15,9 +15,23 @@ internal static class SkillTestHooks
 {
     private static bool TryType(string name, out Skills.SkillType type)
     {
-        type = name == "Explosives" ? GunSkills.Explosives :
-            name == "Muskets" ? GunSkills.Muskets :
-            name == "Cannons" ? GunSkills.Cannons : Skills.SkillType.None;
+        if (name == "Explosives")
+        {
+            type = GunSkills.Explosives;
+        }
+        else if (name == "Muskets")
+        {
+            type = GunSkills.Muskets;
+        }
+        else if (name == "Cannons")
+        {
+            type = GunSkills.Cannons;
+        }
+        else
+        {
+            type = Skills.SkillType.None;
+        }
+
         bool ok = type != Skills.SkillType.None;
         ModLog.Verbose("SkillTestHooks.TryType(" + name + "): returns " + ok);
         return ok;

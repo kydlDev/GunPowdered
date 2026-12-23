@@ -25,8 +25,9 @@ internal static class DepositRefill
                     $"dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)})");
         }
 
-        bool bad = double.IsNaN(emptiedAt) || double.IsInfinity(emptiedAt) || days < 0 || double.IsNaN(days) ||
-                   dayLengthSeconds <= 0 || double.IsNaN(dayLengthSeconds);
+        bool noTime = double.IsNaN(emptiedAt) || double.IsInfinity(emptiedAt);
+        bool noLength = !(days >= 0) || !(dayLengthSeconds > 0); // also true for NaN
+        bool bad = noTime || noLength;
         double refillAt = bad ? double.NaN : emptiedAt + days * dayLengthSeconds;
         if (RuleLog.Due("DepositRefill.RefillAt:19", RuleLog.StatusSeconds))
         {

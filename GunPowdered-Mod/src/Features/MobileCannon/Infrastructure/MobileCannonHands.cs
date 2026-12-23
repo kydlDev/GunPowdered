@@ -1,5 +1,6 @@
 // MobileCannonHands.cs - Puts a character's hands on the Mobile Cannon's push handle (D-107) after the game's ...
 
+using System.Linq;
 using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -12,6 +13,11 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// </summary>
 internal static class MobileCannonHands
 {
+    private const int IkPasses = 3;
+    private const float SmallestSquare = 1e-6f;
+    private const float ShortestBone = 1e-4f;
+    private const float SmallestNormalSquare = 1e-8f;
+
     /// <summary>
     ///     Bends both arms onto the grips. Expected outcome: true when both hands were placed (false without a humanoid
     ///     animator or grips).
@@ -72,7 +78,7 @@ internal static class MobileCannonHands
             a.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
         Transform thumb =
             a.GetBoneTransform(right ? HumanBodyBones.RightThumbProximal : HumanBodyBones.LeftThumbProximal);
-        if (upper == null || lower == null || hand == null || mid == null || thumb == null)
+        if (new[] { upper, lower, hand, mid, thumb }.Any(bone => bone == null))
         {
             if (RuleLog.Due("MobileCannonHands.Arm:35", RuleLog.StatusSeconds))
             {
@@ -87,7 +93,7 @@ internal static class MobileCannonHands
         Vector3 fingers = (forward - body.up * 0.6f).normalized; // over the bar and down
         Vector3 palm = -body.up; // palm on the bar
         Vector3 elbowHint = upper.position - body.up * 0.5f + (right ? body.right : -body.right) * 0.3f;
-        for (int it = 0; it < 3; it++)
+        for (int it = 0; it < IkPasses; it++)
         {
             Orient(hand, mid, thumb, right ? 1f : -1f, fingers, palm);
             Vector3 palmOffset = (mid.position - hand.position) * 0.5f;
@@ -127,7 +133,7 @@ internal static class MobileCannonHands
         Vector3 cn = Vector3.ProjectOnPlane(Vector3.Cross(cf, (thumb.position - hand.position).normalized) * side, cf)
             .normalized;
         Vector3 dn = Vector3.ProjectOnPlane(palm, fingers).normalized;
-        if (cn.sqrMagnitude < 1e-6f || dn.sqrMagnitude < 1e-6f)
+        if (cn.sqrMagnitude < SmallestSquare || dn.sqrMagnitude < SmallestSquare)
         {
             if (RuleLog.Due("MobileCannonHands.Orient:58", RuleLog.StatusSeconds))
             {
@@ -156,7 +162,7 @@ internal static class MobileCannonHands
 
         Vector3 a = upper.position;
         float ab = (lower.position - a).magnitude, bc = (end.position - lower.position).magnitude;
-        if (ab < 1e-4f || bc < 1e-4f)
+        if (ab < ShortestBone || bc < ShortestBone)
         {
             if (RuleLog.Due("MobileCannonHands.Solve:68", RuleLog.StatusSeconds))
             {
@@ -173,7 +179,7 @@ internal static class MobileCannonHands
         float at = Mathf.Clamp(to.magnitude, Mathf.Abs(ab - bc) + 1e-3f, ab + bc - 1e-3f);
         Vector3 dir = to.sqrMagnitude > 1e-8f ? to.normalized : upper.forward;
         var n = Vector3.Cross(dir, hint - a);
-        if (n.sqrMagnitude < 1e-8f)
+        if (n.sqrMagnitude < SmallestNormalSquare)
         {
             n = Vector3.Cross(dir, Vector3.up);
         }

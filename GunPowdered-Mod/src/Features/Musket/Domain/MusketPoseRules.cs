@@ -470,7 +470,20 @@ internal static class MusketPoseRules
 
     internal static float Clamp01(float v)
     {
-        float clamp01Result = v < 0f ? 0f : v > 1f ? 1f : v;
+        float clamp01Result;
+        if (v < 0f)
+        {
+            clamp01Result = 0f;
+        }
+        else if (v > 1f)
+        {
+            clamp01Result = 1f;
+        }
+        else
+        {
+            clamp01Result = v;
+        }
+
         if (RuleLog.Due("MusketPoseRules.Clamp01:9", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.Clamp01:9", RuleLog.StatusSeconds,

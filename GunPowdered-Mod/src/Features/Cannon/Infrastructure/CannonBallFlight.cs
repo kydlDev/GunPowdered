@@ -26,6 +26,8 @@ namespace GunPowdered.Features.Cannon.Infrastructure;
 /// </summary>
 internal sealed partial class CannonBallFlight : MonoBehaviour
 {
+    private const float SurfaceGap = 0.02f;
+
     private const float BallRadius = 0.05f, RemoveDelay = 0.4f, TreeLogReach = 4f;
     private static readonly RaycastHit[] Hits = new RaycastHit[32];
     private static int _mask;
@@ -143,14 +145,6 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
                 Stop(_pos, "time ran out in the air");
             }
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "CannonBallFlight.FixedUpdate: NullReferenceException - an object it used is not set or was taken " +
-                    "away - " +
-                e.GetType().Name + ": " + e.Message + " - the ball drops where it is" + "\n" + e.StackTrace);
-            Stop(_pos, "error");
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn(
@@ -232,246 +226,132 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
     // done)
     private bool Segment(Vector3 from, Vector3 to)
     {
+        Vector3 d = to - from;
+        float len = d.magnitude;
+        int n = len > 0f
+            ? Physics.SphereCastNonAlloc(from, BallRadius, d / len, Hits, len, Mask(), QueryTriggerInteraction.Ignore)
+            : 0;
+        Array.Sort(Hits, 0, n, HitOrder.Instance);
+        bool done = false;
+        for (int i = 0; i < n && !done; i++)
+        {
+            RaycastHit h = Hits[i];
+            done = !Ignored(h.collider) && Impact(h.collider, h.distance > 0f ? h.point : from,
+                h.normal.sqrMagnitude > 0f ? h.normal : -d / len);
+        }
+
         if (RuleLog.Due("CannonBallFlight.Segment", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.Segment", RuleLog.StatusSeconds,
-                $"CannonBallFlight.Segment(from={RuleLog.Shown(from)}, to={RuleLog.Shown(to)})");
+                $"CannonBallFlight.Segment: {len:0.00} m from {from:0.0}, {n} collider(s), returns {done}");
         }
 
-        Vector3 d = to - from;
-        float len = d.magnitude;
-        if (len <= 0f)
-        {
-            if (RuleLog.Due("CannonBallFlight.Segment:147", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonBallFlight.Segment:147", RuleLog.StatusSeconds,
-                    $"CannonBallFlight.Segment: returns false because len <= 0f (line 147) - " +
-                        $"from={RuleLog.Shown(from)}, to={RuleLog.Shown(to)}");
-            }
-
-            return false;
-        }
-
-        int n = Physics.SphereCastNonAlloc(from, BallRadius, d / len, Hits, len, Mask(),
-            QueryTriggerInteraction.Ignore);
-        Array.Sort(Hits, 0, n, HitOrder.Instance);
-        for (int i = 0; i < n; i++)
-        {
-            RaycastHit h = Hits[i];
-            if (Ignored(h.collider))
-            {
-                if (RuleLog.Due("CannonBallFlight.Segment:153", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("CannonBallFlight.Segment:153", RuleLog.StatusSeconds,
-                        "CannonBallFlight.Segment: skips to the next item (continue) because Ignored(h.collider) " +
-                            "(line 153)");
-                }
-
-                continue;
-            }
-
-            Vector3 at = h.distance > 0f ? h.point : from;
-            if (Impact(h.collider, at, h.normal.sqrMagnitude > 0f ? h.normal : -d / len))
-            {
-                if (RuleLog.Due("CannonBallFlight.Segment:155", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("CannonBallFlight.Segment:155", RuleLog.StatusSeconds,
-                        $"CannonBallFlight.Segment: returns true because Impact(h.collider, at, " +
-                            $"h.normal.sqrMagnitude > 0f ? h.normal : -d / len) (line 155) - " +
-                            $"from={RuleLog.Shown(from)}, to={RuleLog.Shown(to)}");
-                }
-
-                return true;
-            }
-        }
-
-        if (RuleLog.Due("CannonBallFlight.Segment:157", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonBallFlight.Segment:157", RuleLog.StatusSeconds,
-                $"CannonBallFlight.Segment: returns false (line 157) - from={RuleLog.Shown(from)}, " +
-                    $"to={RuleLog.Shown(to)}");
-        }
-
-        return false;
+        return done;
     }
 
     private bool Ignored(Collider c)
     {
+        bool ignored = c == null || IsOwnPart(c.transform) || FliesThrough(c) || _passedRoots.Contains(RootId(c));
         if (RuleLog.Due("CannonBallFlight.Ignored", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.Ignored", RuleLog.StatusSeconds,
-                $"CannonBallFlight.Ignored(c={RuleLog.Shown(c)})");
-        }
-
-        if (c == null)
-        {
-            if (RuleLog.Due("CannonBallFlight.Ignored:1", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonBallFlight.Ignored:1", RuleLog.StatusSeconds,
-                    $"CannonBallFlight.Ignored: returns true because c == null - c={RuleLog.Shown(c)}");
-            }
-
-            return true;
-        }
-
-        Transform t = c.transform;
-        if (_ignore != null && t.IsChildOf(_ignore))
-        {
-            if (RuleLog.Due("CannonBallFlight.Ignored:165", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonBallFlight.Ignored:165", RuleLog.StatusSeconds,
-                    "CannonBallFlight.Ignored: returns true because _ignore != null && t.IsChildOf(_ignore) (line " +
-                        "165)");
-            }
-
-            return true;
-        }
-
-        if (_shooter != null && t.IsChildOf(_shooter.transform))
-        {
-            if (RuleLog.Due("CannonBallFlight.Ignored:166", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonBallFlight.Ignored:166", RuleLog.StatusSeconds,
-                    "CannonBallFlight.Ignored: returns true because _shooter != null && " +
-                        "t.IsChildOf(_shooter.transform) (line 166)");
-            }
-
-            return true;
-        }
-
-        if (t.IsChildOf(transform))
-        {
-            if (RuleLog.Due("CannonBallFlight.Ignored:167", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonBallFlight.Ignored:167", RuleLog.StatusSeconds,
-                    $"CannonBallFlight.Ignored: returns true because t.IsChildOf(transform) (line 167) - " +
-                        $"c={RuleLog.Shown(c)}, transform={RuleLog.Shown(transform)}");
-            }
-
-            return true;
-        }
-
-        Character ch = c.GetComponentInParent<Character>();
-        if (ch != null && !HitsCreature(ch))
-        {
-            if (RuleLog.Due("CannonBallFlight.Ignored:169", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonBallFlight.Ignored:169", RuleLog.StatusSeconds,
-                    $"CannonBallFlight.Ignored: returns true because ch != null && !HitsCreature(ch) (line 169) - " +
-                        $"c={RuleLog.Shown(c)}, ch={RuleLog.Shown(ch)}");
-            }
-
-            return true;
-        } // a friend while PvP is off: the ball flies through (D-055 addendum 2)
-
-        // a tree the ball breaks drops its logs right where it stood: they are still that tree, not a second target
-        // (run cannonA)
-        if (_passedTreeAt.HasValue && c.GetComponentInParent<TreeLog>() != null &&
-            Flat(_passedTreeAt.Value, c.transform.position) < TreeLogReach)
-        {
-            if (RuleLog.Due("CannonBallFlight.Ignored:171", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonBallFlight.Ignored:171", RuleLog.StatusSeconds,
-                    $"CannonBallFlight.Ignored: returns true because _passedTreeAt.HasValue && " +
-                        $"c.GetComponentInParent<TreeLog>() != null && Flat(_passedTreeAt.Value, " +
-                        $"c.transform.position) < TreeLogReach (line 171) - c={RuleLog.Shown(c)}");
-            }
-
-            return true;
-        }
-
-        bool ignored = _passedRoots.Contains(RootId(c));
-        if (RuleLog.Due("CannonBallFlight.Ignored:172", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonBallFlight.Ignored:172", RuleLog.StatusSeconds,
-                $"CannonBallFlight.Ignored: returns {ignored} (line 172)");
+                $"CannonBallFlight.Ignored: {(c != null ? c.name : "a destroyed collider")}, returns {ignored}");
         }
 
         return ignored;
+    }
+
+    /// <summary>The cannon, the shooter and the ball itself are never hit.</summary>
+    private bool IsOwnPart(Transform t)
+    {
+        bool cannon = _ignore != null && t.IsChildOf(_ignore);
+        bool shooter = _shooter != null && t.IsChildOf(_shooter.transform);
+        bool own = cannon || shooter || t.IsChildOf(transform);
+        if (RuleLog.Due("CannonBallFlight.IsOwnPart", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.IsOwnPart", RuleLog.StatusSeconds,
+                $"CannonBallFlight.IsOwnPart: {t.name}, returns {own}");
+        }
+
+        return own;
+    }
+
+    /// <summary>
+    ///     A friend while PvP is off (D-055 addendum 2), or the logs of the tree the ball just broke: they drop right
+    ///     where it stood and are still that tree, not a second target (run cannonA).
+    /// </summary>
+    private bool FliesThrough(Collider c)
+    {
+        Character ch = c.GetComponentInParent<Character>();
+        bool friend = ch != null && !HitsCreature(ch);
+        bool ownLog = _passedTreeAt.HasValue && c.GetComponentInParent<TreeLog>() != null &&
+                      Flat(_passedTreeAt.Value, c.transform.position) < TreeLogReach;
+        if (RuleLog.Due("CannonBallFlight.FliesThrough", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.FliesThrough", RuleLog.StatusSeconds,
+                $"CannonBallFlight.FliesThrough: {c.name}, a friend {friend}, a log of the passed tree {ownLog}");
+        }
+
+        return friend || ownLog;
     }
 
     // the game's own friendly-fire rule for a player's projectile (Projectile.OnHit + Character.RPC_Damage, 1.0.21),
     // decided by CannonRules
     private bool HitsCreature(Character ch)
     {
-        bool enemy = _shooter != null
-            ? BaseAI.IsEnemy(_shooter, ch) ||
-              (ch.GetBaseAI() != null && ch.GetBaseAI().IsAggravatable() && _shooter.IsPlayer())
-            : !(ch.IsPlayer() || ch.IsTamed());
-        var check = new HitCheck(enemy, _shooter != null && _shooter.IsPVPEnabled(), ch.IsPlayer(), ch.IsPVPEnabled());
+        bool pvp = _shooter != null && _shooter.IsPVPEnabled();
+        var check = new HitCheck(IsEnemy(ch), pvp, ch.IsPlayer(), ch.IsPVPEnabled());
         bool hits = CannonRules.HitsCreature(check);
-        ModLog.Decision("cannon ball target", hits ? "hit" : "flies through", Utils.GetPrefabName(ch.gameObject.name) +
-                                                                              " (" + check
-                                                                              + ", tamed " + ch.IsTamed() + ")");
-        bool hitsCreature = hits;
-        if (RuleLog.Due("CannonBallFlight.HitsCreature:185", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonBallFlight.HitsCreature:185", RuleLog.StatusSeconds,
-                $"CannonBallFlight.HitsCreature: returns {hitsCreature} (line 185)");
-        }
+        ModLog.Decision("cannon ball target", hits ? "hit" : "flies through",
+            $"{Utils.GetPrefabName(ch.gameObject.name)} ({check}, tamed {ch.IsTamed()})");
+        return hits;
+    }
 
-        return hitsCreature;
+    private bool IsEnemy(Character ch)
+    {
+        BaseAI ai = ch.GetBaseAI();
+        bool provoked = ai != null && ai.IsAggravatable();
+        bool wild = !ch.IsPlayer() && !ch.IsTamed();
+        bool enemy = _shooter != null
+            ? BaseAI.IsEnemy(_shooter, ch) || (provoked && _shooter.IsPlayer())
+            : wild;
+        ModLog.Verbose($"CannonBallFlight.IsEnemy: {ch.name}, can be provoked {provoked}, returns {enemy}");
+        return enemy;
     }
 
     // one impact; true when the step ends here (the ball stopped or flies on along a new arc)
     private bool Impact(Collider c, Vector3 at, Vector3 normal)
     {
-        if (RuleLog.Due("CannonBallFlight.Impact", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonBallFlight.Impact", RuleLog.StatusSeconds,
-                $"CannonBallFlight.Impact(c={RuleLog.Shown(c)}, at={RuleLog.Shown(at)}, " +
-                    $"normal={RuleLog.Shown(normal)})");
-        }
-
         Character creature = c.GetComponentInParent<Character>();
         IDestructible tree = (IDestructible)c.GetComponentInParent<TreeBase>() ?? c.GetComponentInParent<TreeLog>();
         bool passable = creature != null || tree != null;
         IDestructible solid = passable ? null : SolidOf(c);
         ImpactOutcome outcome = CannonRules.OnImpact(KindOf(passable, solid), _passed);
+        Vector3 outside = at + normal * (BallRadius + SurfaceGap);
         Spark(at, normal);
+        if (outcome != ImpactOutcome.Stop)
+        {
+            float dealt = Damage(creature, tree, solid, c, at);
+            _hits.Add(Name(c) + " " + Fmt(dealt));
+            LastDamages.Add(dealt);
+        }
+
         if (outcome == ImpactOutcome.Stop)
         {
-            Stop(at + normal * (BallRadius + 0.02f), "stopped by " + Name(c));
-            if (RuleLog.Due("CannonBallFlight.Impact:201", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonBallFlight.Impact:201", RuleLog.StatusSeconds,
-                    $"CannonBallFlight.Impact: returns true (line 201) - c={RuleLog.Shown(c)}, " +
-                        $"at={RuleLog.Shown(at)}, normal={RuleLog.Shown(normal)}");
-            }
-
-            return true;
+            Stop(outside, "stopped by " + Name(c));
         }
-
-        float dealt = Damage(creature, tree, solid, c, at);
-        _hits.Add(Name(c) + " " + Fmt(dealt));
-        LastDamages.Add(dealt);
-        if (outcome == ImpactOutcome.StopWithDamage)
+        else if (outcome == ImpactOutcome.StopWithDamage)
         {
-            Vector3 rest = solid != null ? at + normal * (BallRadius + 0.02f) : at;
-            Stop(rest, "stopped by " + Name(c) + (solid != null ? " (building / rock, damaged)" : " (second target)"));
-            if (RuleLog.Due("CannonBallFlight.Impact:210", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonBallFlight.Impact:210", RuleLog.StatusSeconds,
-                    $"CannonBallFlight.Impact: returns true (line 210) - c={RuleLog.Shown(c)}, " +
-                        $"at={RuleLog.Shown(at)}, normal={RuleLog.Shown(normal)}");
-            }
-
-            return true;
+            Stop(solid != null ? outside : at,
+                "stopped by " + Name(c) + (solid != null ? " (building / rock, damaged)" : " (second target)"));
         }
-
-        if (tree != null)
+        else
         {
-            _passedTreeAt = at;
+            _passedTreeAt = tree != null ? at : _passedTreeAt;
+            PassThrough(c, at);
         }
 
-        PassThrough(c, at);
-        if (RuleLog.Due("CannonBallFlight.Impact:214", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonBallFlight.Impact:214", RuleLog.StatusSeconds,
-                $"CannonBallFlight.Impact: returns true (line 214) - c={RuleLog.Shown(c)}, at={RuleLog.Shown(at)}, " +
-                    $"normal={RuleLog.Shown(normal)}");
-        }
-
+        ModLog.Verbose($"CannonBallFlight.Impact: {c.name} at {at:0.0}, {outcome}, returns true");
         return true;
     }
 }

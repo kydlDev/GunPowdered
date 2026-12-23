@@ -23,6 +23,12 @@ namespace GunPowdered.Integrations.KyRegistry;
 /// </summary>
 internal static class KyItemsContributions
 {
+    private static readonly HashSet<string> Ingredients = new()
+    {
+        GunPowderedPrefabs.BatGuano, GunPowderedPrefabs.Saltpeter, GunPowderedPrefabs.Gunpowder,
+        GunPowderedPrefabs.Water
+    };
+
     private static bool _hooked;
 
     internal static string IdOf(string prefab)
@@ -138,9 +144,7 @@ internal static class KyItemsContributions
     /// </summary>
     internal static bool IsMaterial(ItemSpec s)
     {
-        bool isMaterialResult = s.Kind == ItemKind.Deposit || s.Id == GunPowderedPrefabs.BatGuano
-            || s.Id == GunPowderedPrefabs.Saltpeter
-               || s.Id == GunPowderedPrefabs.Gunpowder || s.Id == GunPowderedPrefabs.Water;
+        bool isMaterialResult = s.Kind == ItemKind.Deposit || Ingredients.Contains(s.Id);
         if (RuleLog.Due("KyItemsContributions.IsMaterial:7", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.IsMaterial:7", RuleLog.StatusSeconds,
@@ -286,12 +290,10 @@ internal static class KyItemsContributions
             ModGuid = Plugin.ModGuid,
             DisplayName = s.Name,
             Prefab = prefab,
-            Kind = IsMaterial(s) ? KyKind.Material : s.Kind == ItemKind.Piece ? KyKind.Piece : KyKind.Item,
+            Kind = KindOf(s),
             Recipe = RecipeOf(s),
             RegisterInGame = registerInGame,
-            Tags = IsMaterial(s)
-                ? new[] { "GunPowdered", s.Kind.ToString(), s.Kind == ItemKind.Deposit ? "deposit" : "ingredient" }
-                : new[] { "GunPowdered", s.Kind.ToString() }
+            Tags = TagsOf(s)
         };
 
         // station, level, amount and ingredients are settings the server's admin decides; the catalog's values are
@@ -319,6 +321,26 @@ internal static class KyItemsContributions
         return contribute;
     }
 
+    private static KyKind KindOf(ItemSpec s)
+    {
+        KyKind other = s.Kind == ItemKind.Piece ? KyKind.Piece : KyKind.Item;
+        KyKind kind = IsMaterial(s) ? KyKind.Material : other;
+        ModLog.Verbose($"KyItemsContributions.KindOf: {s.Id}, returns {kind}");
+        return kind;
+    }
+
+    private static string[] TagsOf(ItemSpec s)
+    {
+        var tags = new List<string> { "GunPowdered", s.Kind.ToString() };
+        if (IsMaterial(s))
+        {
+            tags.Add(s.Kind == ItemKind.Deposit ? "deposit" : "ingredient");
+        }
+
+        ModLog.Verbose($"KyItemsContributions.TagsOf: {s.Id}, returns {string.Join(", ", tags)}");
+        return tags.ToArray();
+    }
+
     private static KyRecipe RecipeOf(ItemSpec s)
     {
         if (RuleLog.Due("KyItemsContributions.RecipeOf", RuleLog.StatusSeconds))
@@ -336,7 +358,7 @@ internal static class KyItemsContributions
         }
 
         string station = s.HasRecipe ? s.Station : ItemCatalog.Workbench;
-        IList<CostLine> cost = ItemRegistry.CostsOf(s);
+        IList<CostLine> cost = s.Cost;
         var resources = new KyResource[cost.Count];
         for (int i = 0; i < resources.Length; i++)
         {
@@ -345,7 +367,7 @@ internal static class KyItemsContributions
 
         var recipeOf = new KyRecipe
         {
-            CraftingStation = station, MinStationLevel = s.StationLevel, Amount = ItemRegistry.YieldOf(s),
+            CraftingStation = station, MinStationLevel = s.StationLevel, Amount = s.Yield,
             Resources = resources
         };
         if (RuleLog.Due("KyItemsContributions.RecipeOf:119", RuleLog.StatusSeconds))

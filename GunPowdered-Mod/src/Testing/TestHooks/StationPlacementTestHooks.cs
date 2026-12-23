@@ -21,6 +21,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class StationPlacementTestHooks
 {
+    private const float SideGap = 0.3f;
+
     private static readonly AccessTools.FieldRef<Player, GameObject> Ghost =
         AccessTools.FieldRefAccess<Player, GameObject>("m_placementGhost");
 
@@ -111,7 +113,7 @@ internal static class StationPlacementTestHooks
         switch (where)
         {
             case "side":
-                local = new Vector3(st.max.x - gh.min.x + 0.3f, 0f, st.center.z - gh.center.z);
+                local = new Vector3(st.max.x - gh.min.x + SideGap, 0f, st.center.z - gh.center.z);
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose("StationPlacementTestHooks.GhostAt: leaves the loop / case (break) (line 60)");

@@ -1,5 +1,6 @@
 // MusketTestHooks.More.cs - Musket test hooks, second half (G04 split)
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using GunPowdered.Core;
@@ -40,6 +41,7 @@ internal static partial class MusketTestHooks
             };
             GunPowderedApi.Musket.ShotFired += s =>
             {
+                ModLog.Verbose($"MusketTestHooks: the listener fails on purpose, {s.CartridgesLeft} left");
                 throw new InvalidOperationException("test listener that fails on purpose");
             };
             _apiExpectedFailure = ModLog.ExpectWarning("a listener failed");
@@ -402,7 +404,20 @@ internal static partial class MusketTestHooks
     {
         int hash = vis != null ? Traverse.Create(vis).Field(field).GetValue<int>() : 0;
         GameObject prefab = hash != 0 && ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(hash) : null;
-        string s = hash == 0 ? "nothing" : prefab != null ? prefab.name : "item hash " + hash;
+        string s;
+        if (hash == 0)
+        {
+            s = "nothing";
+        }
+        else if (prefab != null)
+        {
+            s = prefab.name;
+        }
+        else
+        {
+            s = "item hash " + hash;
+        }
+
         ModLog.Verbose("MusketTestHooks.ItemIn(" + field + "): returns " + s);
         return s;
     }
@@ -419,71 +434,60 @@ internal sealed class MusketZdoSync : MonoBehaviour
 
     private void Update()
     {
-        if (RuleLog.Due("MusketZdoSync.Update", RuleLog.StatusSeconds))
+        ZDO from = PeerName != null ? ZdoOf(GetComponent<Player>()) : null;
+        int copied = 0;
+        if (from != null)
         {
-            ModLog.Every("MusketZdoSync.Update", RuleLog.StatusSeconds,
-                $"MusketZdoSync.Update: feeds {PeerName ?? "nobody"}");
+            foreach (ZDO to in Player.GetAllPlayers().Where(IsPeer).Select(ZdoOf).Where(z => z != null))
+            {
+                Copy(from, to);
+                copied++;
+            }
         }
 
-        if (PeerName == null)
+        if (RuleLog.Due("MusketPeerCopy.Update", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("MusketZdoSync.Update:off", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketZdoSync.Update:off", RuleLog.StatusSeconds,
-                    $"MusketZdoSync.Update: returns because PeerName == null ({PeerName ?? "null"})");
-            }
+            ModLog.Every("MusketPeerCopy.Update", RuleLog.StatusSeconds,
+                $"MusketPeerCopy.Update: own data there {from != null}, copied to {copied} player(s)");
+        }
+    }
 
-            return;
+    private bool IsPeer(Player p)
+    {
+        bool peer = p != null && p.gameObject != gameObject &&
+                    p.GetPlayerName().IndexOf(PeerName, StringComparison.OrdinalIgnoreCase) >= 0;
+        if (RuleLog.Due("MusketPeerCopy.IsPeer", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MusketPeerCopy.IsPeer", RuleLog.StatusSeconds, $"MusketPeerCopy.IsPeer: returns {peer}");
         }
 
-        Player me = GetComponent<Player>();
-        ZNetView src = me != null ? me.GetComponent<ZNetView>() : null;
-        ZDO from = src != null && src.IsValid() ? src.GetZDO() : null;
-        if (from == null)
-        {
-            if (RuleLog.Due("MusketZdoSync.Update:nozdo", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketZdoSync.Update:nozdo", RuleLog.StatusSeconds,
-                    $"MusketZdoSync.Update: returns because from == null (player {(me != null ? me.name : "none")})");
-            }
+        return peer;
+    }
 
-            return;
+    private static ZDO ZdoOf(Player p)
+    {
+        ZNetView view = p != null ? p.GetComponent<ZNetView>() : null;
+        ZDO zdo = view != null && view.IsValid() ? view.GetZDO() : null;
+        if (RuleLog.Due("MusketPeerCopy.ZdoOf", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MusketPeerCopy.ZdoOf", RuleLog.StatusSeconds, $"MusketPeerCopy.ZdoOf: found {zdo != null}");
         }
 
-        foreach (Player p in Player.GetAllPlayers())
+        return zdo;
+    }
+
+    private static void Copy(ZDO from, ZDO to)
+    {
+        to.Set(ZDOVars.s_leftItem, from.GetInt(ZDOVars.s_leftItem));
+        to.Set(ZDOVars.s_rightItem, from.GetInt(ZDOVars.s_rightItem));
+        to.Set(MusketRig.ActionKey, from.GetInt(MusketRig.ActionKey));
+        to.Set(MusketRig.ActionSeqKey, from.GetInt(MusketRig.ActionSeqKey));
+        to.Set(MusketRig.StrokeKey, from.GetFloat(MusketRig.StrokeKey));
+        to.Set(MusketRig.LoweredKey, from.GetBool(MusketRig.LoweredKey));
+        if (RuleLog.Due("MusketPeerCopy.Copy", RuleLog.StatusSeconds))
         {
-            if (p == null || p == me || p.GetPlayerName().IndexOf(PeerName, StringComparison.OrdinalIgnoreCase) < 0)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"MusketZdoSync.Update: skips to the next item (continue) because the player is not " +
-                            $"{PeerName} ({(p != null ? p.GetPlayerName() : "null")})");
-                }
-
-                continue;
-            }
-
-            ZNetView nv = p.GetComponent<ZNetView>();
-            ZDO to = nv != null && nv.IsValid() ? nv.GetZDO() : null;
-            if (to == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"MusketZdoSync.Update: skips to the next item (continue) because to == null " +
-                            $"({p.GetPlayerName()})");
-                }
-
-                continue;
-            }
-
-            to.Set(ZDOVars.s_leftItem, from.GetInt(ZDOVars.s_leftItem));
-            to.Set(ZDOVars.s_rightItem, from.GetInt(ZDOVars.s_rightItem));
-            to.Set(MusketRig.ActionKey, from.GetInt(MusketRig.ActionKey));
-            to.Set(MusketRig.ActionSeqKey, from.GetInt(MusketRig.ActionSeqKey));
-            to.Set(MusketRig.StrokeKey, from.GetFloat(MusketRig.StrokeKey));
-            to.Set(MusketRig.LoweredKey, from.GetBool(MusketRig.LoweredKey));
+            ModLog.Every("MusketPeerCopy.Copy", RuleLog.StatusSeconds,
+                $"MusketPeerCopy.Copy: right item {from.GetInt(ZDOVars.s_rightItem)}");
         }
     }
 }

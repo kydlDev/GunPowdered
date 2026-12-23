@@ -11,6 +11,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// <summary>Asksvin tow test hooks, second half (G04 split).</summary>
 internal static partial class AsksvinTowTestHooks
 {
+    private const float AboveCliff = 5f;
+
     private static Vector3? _driveTo;
 
     /// <summary>Removes the spawned Asksvin (and its harness flag with it). Returns "removed".</summary>
@@ -249,8 +251,8 @@ internal static partial class AsksvinTowTestHooks
         ZNetView cv = cannon != null ? cannon.GetComponent<ZNetView>() : null;
         ZNetView av = Animal != null ? Animal.GetComponent<ZNetView>() : null;
         long me = ZDOMan.GetSessionID();
-        long c = cv != null && cv.IsValid() ? cv.GetZDO().GetOwner() : 0L,
-            a = av != null && av.IsValid() ? av.GetZDO().GetOwner() : 0L;
+        long c = cv != null && cv.IsValid() ? cv.GetZDO().GetOwner() : 0L;
+        long a = av != null && av.IsValid() ? av.GetZDO().GetOwner() : 0L;
         string s = "cannon owner " + c + ", animal owner " + a + ", me " + me + ", cannon is " + Who(c, me) +
                    ", animal is " + Who(a, me);
         if (ZNet.instance != null)
@@ -347,7 +349,7 @@ internal static partial class AsksvinTowTestHooks
         }
 
         var at = new Vector3((float)x, 0f, (float)z);
-        at.y = TowGroundTestHooks.GroundY(new Vector3(at.x, TowGroundTestHooks.MountainCliffTop.y + 5f, at.z));
+        at.y = TowGroundTestHooks.GroundY(new Vector3(at.x, TowGroundTestHooks.MountainCliffTop.y + AboveCliff, at.z));
         Rigidbody body = p.GetComponent<Rigidbody>();
         p.transform.position = at;
         if (body != null)
@@ -411,7 +413,8 @@ internal static partial class AsksvinTowTestHooks
     /// </summary>
     private static Vector3? DriveTarget(MonsterAI ai)
     {
-        return _driveTo != null && Animal != null && ai != null && ai.gameObject == Animal ? _driveTo : null;
+        bool mine = Animal != null && ai != null && ai.gameObject == Animal;
+        return mine ? _driveTo : null;
     }
 
     /// <summary>

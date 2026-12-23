@@ -13,6 +13,8 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// </summary>
 internal sealed class MobileCannonWheels : MonoBehaviour
 {
+    private const double WheelLogSeconds = 5d;
+
     private const string WheelPrefix = "wheel_";
     private Quaternion[] _offset = new Quaternion[0];
     private Rigidbody[] _physics = new Rigidbody[0];
@@ -106,14 +108,11 @@ internal sealed class MobileCannonWheels : MonoBehaviour
         }
 
         float turned = TurnedDegrees;
-        if (_shown.Length > 0)
+        if (RuleLog.IsOn() && _shown.Length > 0)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("mobilecannon-wheels-" + GetInstanceID(), 5d,
-                    "MobileCannonWheels: " + name + " wheels turned up to " + turned.ToString("0")
-                        + " deg since linked");
-            }
+            ModLog.Every("mobilecannon-wheels-" + GetInstanceID(), WheelLogSeconds,
+                "MobileCannonWheels: " + name + " wheels turned up to " + turned.ToString("0")
+                    + " deg since linked");
         }
     }
 }

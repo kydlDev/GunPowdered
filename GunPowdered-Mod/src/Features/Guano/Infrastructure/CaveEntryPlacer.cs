@@ -6,6 +6,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -33,68 +34,65 @@ internal static class CaveEntryPlacer
     /// </summary>
     internal static void OnEntered(Player player, Location entranceLocation, Vector3 target, bool goingIn)
     {
-        if (player == null || player != Player.m_localPlayer || !ModSettings.FeatureOn(ModSettings.EnableGuano))
+        bool mine = player != null && player == Player.m_localPlayer;
+        if (mine && ModSettings.FeatureOn(ModSettings.EnableGuano))
         {
-            if (RuleLog.Due("Stats.OnEntered:35", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("Stats.OnEntered:35", RuleLog.StatusSeconds,
-                    "Stats.OnEntered: returns because player == null || player != Player.m_localPlayer || " +
-                        "!ModSettings.FeatureOn(ModSettings.EnableGuano) (line 35)");
-            }
-
-            return;
+            // the entrance's own location: looking it up by the target point picked an older cave that overlapped it
+            // (run entry4)
+            AskToFill(player, entranceLocation != null ? entranceLocation : Location.GetLocation(target), target,
+                goingIn);
         }
 
-        // the entrance's own location: looking it up by the target point picked an older cave that overlapped it (run
-        // entry4)
-        Location loc = entranceLocation != null ? entranceLocation : Location.GetLocation(target);
+        ModLog.Verbose($"CaveEntryPlacer.OnEntered: this client's player {mine}, going in {goingIn}");
+    }
+
+    /// <summary>
+    ///     D-036: the proxy's owner decides who fills the cave (first asker wins), so two players entering at once
+    ///     cannot both place.
+    /// </summary>
+    private static void AskToFill(Player player, Location loc, Vector3 target, bool goingIn)
+    {
         ZNetView proxy = loc != null ? loc.GetComponentInParent<ZNetView>() : null;
+        CaveClaim claim = proxy != null && proxy.IsValid() ? proxy.GetComponent<CaveClaim>() : null;
         string locName = loc != null ? Utils.GetPrefabName(loc.gameObject) : "none";
+        CaveKind? kind = KindOf(loc, locName);
+        bool placed = claim != null && claim.Placed;
+        bool ask = claim != null && CaveEntryRules.ShouldPlace(goingIn, kind, placed);
+        ModLog.Decision("cave entry", ask ? "ask the owner to fill" : "nothing to place",
+            $"location {locName}, going in {goingIn}, placed before {placed}, proxy {proxy != null}, claim part " +
+            (claim != null));
+        if (ask)
+        {
+            CaveKind k = kind.GetValueOrDefault();
+            claim.Request(granted => Fill(granted, locName, PlaceWhenArrived(player, target, loc, proxy, k)));
+        }
+    }
+
+    private static CaveKind? KindOf(Location loc, string locName)
+    {
         DungeonGenerator gen = Generator(loc);
         string genName = gen != null ? Utils.GetPrefabName(gen.gameObject) : "";
         CaveKind? kind = CaveEntryRules.KindOf(locName, genName);
-        CaveClaim claim = proxy != null ? proxy.GetComponent<CaveClaim>() : null;
-        bool placed = claim != null && claim.Placed;
-        bool ask = proxy != null && proxy.IsValid() && claim != null &&
-                   CaveEntryRules.ShouldPlace(goingIn, kind, placed);
-        ModLog.Decision("cave entry", ask ? "ask the owner to fill" : "nothing to place",
-            "location " + locName + ", generator " + genName + ", kind " +
-            (kind.HasValue ? kind.Value.ToString() : "none") + ", going in " + goingIn + ", placed before " + placed +
-            ", proxy " + (proxy != null) + ", claim part " + (claim != null));
-        if (!ask)
-        {
-            if (RuleLog.Due("CaveEntryPlacer.OnEntered:1", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CaveEntryPlacer.OnEntered:1", RuleLog.StatusSeconds,
-                    $"CaveEntryPlacer.OnEntered: returns because !ask - player={RuleLog.Shown(player)}, " +
-                        $"entranceLocation={RuleLog.Shown(entranceLocation)}, target={RuleLog.Shown(target)}, " +
-                        $"goingIn={RuleLog.Shown(goingIn)}, ask={RuleLog.Shown(ask)}");
-            }
+        ModLog.Verbose($"CaveEntryPlacer.KindOf: {locName}, generator '{genName}', returns " +
+                       (kind.HasValue ? kind.Value.ToString() : "none"));
+        return kind;
+    }
 
-            return;
+    private static void Fill(bool granted, string locName, IEnumerator placing)
+    {
+        ModLog.Decision("cave fill", granted ? "this client fills the cave" : "another player filled it first",
+            locName);
+        if (granted && Plugin.Instance != null)
+        {
+            Plugin.Instance.StartCoroutine(placing);
         }
-
-        // D-036: the proxy's owner decides who fills the cave (first asker wins), so two players entering at once
-        // cannot both place
-        CaveKind k = kind.Value;
-        claim.Request(granted =>
-        {
-            ModLog.Decision("cave fill", granted ? "this client fills the cave" : "another player filled it first",
-                locName);
-            if (granted && Plugin.Instance != null)
-            {
-                Plugin.Instance.StartCoroutine(PlaceWhenArrived(player, target, loc, proxy, k));
-            }
-        });
     }
 
     private static IEnumerator PlaceWhenArrived(Player player, Vector3 target, Location loc, ZNetView proxy,
         CaveKind kind)
     {
         float waited = 0f;
-        while (waited < MaxWaitSeconds && player != null && (player.IsTeleporting() ||
-                                                             Vector3.Distance(player.transform.position, target) >
-                                                             ArriveDistance))
+        while (waited < MaxWaitSeconds && player != null && !HasArrived(player, target))
         {
             waited += Time.deltaTime;
             yield return null;
@@ -104,28 +102,15 @@ internal static class CaveEntryPlacer
         Physics.SyncTransforms();
         try
         {
-            if (loc == null || proxy == null || !proxy.IsValid())
+            if (loc != null && proxy != null && proxy.IsValid())
+            {
+                PlaceNow(loc, target, proxy.GetZDO().GetInt(ZDOVars.s_seed), kind);
+            }
+            else
             {
                 ModLog.Warn("CaveEntryPlacer: the cave unloaded before placing (waited " + waited.ToString("0.0") +
                             " s)");
-                yield break;
             }
-
-            int seed = proxy.GetZDO().GetInt(ZDOVars.s_seed);
-            List<Vector3> spots = Spots(loc, target);
-            int count = GuanoPlacer.Place(kind, spots, seed, out int planned);
-            Stats.Record(planned, count);
-            ModLog.Check("cave guano placed of planned (" + Utils.GetPrefabName(loc.gameObject) + ")", count, planned,
-                0f, "deposits");
-            ModLog.Decision("cave guano on entry", count + " deposit(s)",
-                Utils.GetPrefabName(loc.gameObject) + " " + kind + ", seed " + seed + ", " + spots.Count +
-                " spots, waited " + waited.ToString("0.0") + " s, player at " +
-                (player != null ? player.transform.position.ToString("0") : "-"));
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn("CaveEntryPlacer: " + e.GetType().FullName + " while placing in a cave that went away: " +
-                        e.Message + " - skipped (the cave stays marked as filled)");
         }
         catch (MissingReferenceException e)
         {
@@ -140,36 +125,42 @@ internal static class CaveEntryPlacer
         }
     }
 
+    private static bool HasArrived(Player player, Vector3 target)
+    {
+        float distance = Vector3.Distance(player.transform.position, target);
+        bool arrived = !player.IsTeleporting() && distance <= ArriveDistance;
+        if (RuleLog.Due("CaveEntryPlacer.HasArrived", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CaveEntryPlacer.HasArrived", RuleLog.StatusSeconds,
+                $"CaveEntryPlacer.HasArrived: {distance:0} m to go, returns {arrived}");
+        }
+
+        return arrived;
+    }
+
+    private static void PlaceNow(Location loc, Vector3 target, int seed, CaveKind kind)
+    {
+        List<Vector3> spots = Spots(loc, target);
+        int count = GuanoPlacer.Place(kind, spots, seed, out int planned);
+        string locName = Utils.GetPrefabName(loc.gameObject);
+        Stats.Record(planned, count);
+        ModLog.Check("cave guano placed of planned (" + locName + ")", count, planned, 0f, "deposits");
+        ModLog.Decision("cave guano on entry", count + " deposit(s)",
+            $"{locName} {kind}, seed {seed}, {spots.Count} spots, arrival point {target:0}");
+    }
+
     // m_generator is empty on a spawned copy of a crypt (seen in run entry4), so the generator is also looked for among
     // the children.
     private static DungeonGenerator Generator(Location loc)
     {
-        if (RuleLog.Due("Stats.Generator", RuleLog.StatusSeconds))
+        DungeonGenerator gen = loc != null ? loc.m_generator : null;
+        if (gen == null && loc != null)
         {
-            ModLog.Every("Stats.Generator", RuleLog.StatusSeconds, $"Stats.Generator(loc={RuleLog.Shown(loc)})");
+            gen = loc.GetComponentInChildren<DungeonGenerator>(true);
         }
 
-        if (loc == null)
-        {
-            if (RuleLog.Due("CaveEntryPlacer.Generator:2", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CaveEntryPlacer.Generator:2", RuleLog.StatusSeconds,
-                    $"CaveEntryPlacer.Generator: returns null because loc == null - loc={RuleLog.Shown(loc)}");
-            }
-
-            return null;
-        }
-
-        DungeonGenerator generatorResult = loc.m_generator != null
-            ? loc.m_generator
-            : loc.GetComponentInChildren<DungeonGenerator>(true);
-        if (RuleLog.Due("Stats.Generator:96", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("Stats.Generator:96", RuleLog.StatusSeconds,
-                $"Stats.Generator: returns {generatorResult} (line 96)");
-        }
-
-        return generatorResult;
+        ModLog.Verbose($"CaveEntryPlacer.Generator: location {loc != null}, returns a generator {gen != null}");
+        return gen;
     }
 
     // Rooms of a generated dungeon, the fixed room pieces under a Troll cave's Interior, or else every Room within the
@@ -177,71 +168,68 @@ internal static class CaveEntryPlacer
     // entry4).
     private static List<Vector3> Spots(Location loc, Vector3 target)
     {
-        var spots = new List<Vector3>();
-        DungeonGenerator gen = Generator(loc);
-        if (gen != null)
+        List<Vector3> spots = GeneratedRooms(Generator(loc));
+        if (spots.Count == 0)
         {
-            foreach (Room room in gen.GetComponentsInChildren<Room>())
-            {
-                spots.Add(room.transform.position);
-            }
-
-            ModLog.Verbose("CaveEntryPlacer: " + spots.Count + " room(s) under the generator " + gen.name);
-            if (spots.Count > 0)
-            {
-                if (RuleLog.Due("CaveEntryPlacer.Spots:3", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("CaveEntryPlacer.Spots:3", RuleLog.StatusSeconds,
-                        $"CaveEntryPlacer.Spots: returns {RuleLog.Shown(spots)} because spots.Count > 0");
-                }
-
-                return spots;
-            }
+            spots = RoomPieces(loc.m_interiorTransform != null
+                ? loc.m_interiorTransform
+                : loc.transform.Find("Interior"));
         }
 
-        Transform interior = loc.m_interiorTransform != null ? loc.m_interiorTransform : loc.transform.Find("Interior");
-        if (interior != null)
+        if (spots.Count == 0)
         {
-            foreach (Transform t in interior.GetComponentsInChildren<Transform>())
-            {
-                if (t.name.StartsWith("room", StringComparison.Ordinal) ||
-                    (t.parent != null && t.parent.name.StartsWith("room", StringComparison.Ordinal)))
-                {
-                    spots.Add(t.position);
-                }
-            }
-
-            ModLog.Verbose("CaveEntryPlacer: " + spots.Count + " room piece(s) under " + interior.name);
-            if (spots.Count > 0)
-            {
-                if (RuleLog.Due("CaveEntryPlacer.Spots:4", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("CaveEntryPlacer.Spots:4", RuleLog.StatusSeconds,
-                        $"CaveEntryPlacer.Spots: returns {RuleLog.Shown(spots)} because spots.Count > 0");
-                }
-
-                return spots;
-            }
+            spots = RoomsNear(target, Mathf.Max(loc.m_interiorRadius, 32f) + 16f);
         }
 
-        float radius = Mathf.Max(loc.m_interiorRadius, 32f) + 16f;
-        foreach (Room room in Object.FindObjectsByType<Room>(FindObjectsSortMode.None))
+        ModLog.Verbose($"CaveEntryPlacer.Spots: returns {spots.Count} spot(s)");
+        return spots;
+    }
+
+    private static List<Vector3> GeneratedRooms(DungeonGenerator gen)
+    {
+        List<Vector3> spots = gen != null
+            ? gen.GetComponentsInChildren<Room>().Select(room => room.transform.position).ToList()
+            : new List<Vector3>();
+        ModLog.Verbose($"CaveEntryPlacer.GeneratedRooms: generator {gen != null}, returns {spots.Count} room(s)");
+        return spots;
+    }
+
+    private static List<Vector3> RoomPieces(Transform interior)
+    {
+        List<Vector3> spots = interior != null
+            ? interior.GetComponentsInChildren<Transform>().Where(IsRoomPiece).Select(t => t.position).ToList()
+            : new List<Vector3>();
+        ModLog.Verbose($"CaveEntryPlacer.RoomPieces: interior {interior != null}, returns {spots.Count} piece(s)");
+        return spots;
+    }
+
+    private static bool IsRoomPiece(Transform t)
+    {
+        bool isPiece = t.name.StartsWith("room", StringComparison.Ordinal) ||
+                       (t.parent != null && t.parent.name.StartsWith("room", StringComparison.Ordinal));
+        if (RuleLog.Due("CaveEntryPlacer.IsRoomPiece", RuleLog.StatusSeconds))
         {
-            if (Vector3.Distance(room.transform.position, target) <= radius)
-            {
-                spots.Add(room.transform.position);
-            }
+            ModLog.Every("CaveEntryPlacer.IsRoomPiece", RuleLog.StatusSeconds,
+                $"CaveEntryPlacer.IsRoomPiece: {t.name}, returns {isPiece}");
         }
 
-        ModLog.Verbose("CaveEntryPlacer: " + spots.Count + " room(s) within " + radius.ToString("0") +
-                       " m of the arrival point");
+        return isPiece;
+    }
+
+    private static List<Vector3> RoomsNear(Vector3 target, float radius)
+    {
+        List<Vector3> spots = Object.FindObjectsByType<Room>(FindObjectsSortMode.None)
+            .Select(room => room.transform.position).Where(at => Vector3.Distance(at, target) <= radius).ToList();
+        ModLog.Verbose($"CaveEntryPlacer.RoomsNear: within {radius:0} m of the arrival point, returns {spots.Count}");
         return spots;
     }
 
     /// <summary>Totals since the game started (read by the TestLab hook; nothing in the mod depends on them).</summary>
     internal static class Stats
     {
-        internal static int Filled, Planned, Placed;
+        internal static int Filled { get; private set; }
+        internal static int Planned { get; private set; }
+        internal static int Placed { get; private set; }
 
         internal static void Record(int planned, int placed)
         {

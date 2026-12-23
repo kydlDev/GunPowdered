@@ -69,8 +69,9 @@ public class StrictLoggingRulesTests
         for (int i = 0; i + 1 < lines.Length; i++)
         {
             Match m = Signature.Match(lines[i]);
-            if (!m.Success || lines[i + 1].Trim() != "{" || NotMethods.Contains(m.Groups[2].Value) ||
-                NotMethods.Contains(m.Groups[1].Value) || m.Groups[1].Value.Contains("="))
+            bool statement = NotMethods.Contains(m.Groups[2].Value) || NotMethods.Contains(m.Groups[1].Value) ||
+                             m.Groups[1].Value.Contains("=");
+            if (!m.Success || statement || lines[i + 1].Trim() != "{")
             {
                 continue;
             }
@@ -144,6 +145,48 @@ public class StrictLoggingRulesTests
                 }
             }
         }
+    }
+
+    /// <summary>
+    ///     The statement above an exit, over all its lines (blank lines and closing braces of a log guard are skipped).
+    /// </summary>
+    private static string StatementAbove(string[] lines, int exit)
+    {
+        int last = exit - 1;
+        while (last > 0 && Code(lines[last]).Trim() is "" or "}")
+        {
+            last--;
+        }
+
+        int first = last;
+        while (first > 0 && !Regex.IsMatch(Code(lines[first - 1]).TrimEnd(), @"[;{}]$"))
+        {
+            first--;
+        }
+
+        return string.Join(" ", lines.Skip(first).Take(last - first + 1).Select(Code));
+    }
+
+    [Test]
+    public void EveryLoopExitAndThrow_IsLogged()
+    {
+        var jump = new Regex(@"^\s*(?:continue;|break;|yield break;|throw\b)");
+        var silent = new List<string>();
+        foreach (string f in SourceFiles())
+        {
+            string[] lines = File.ReadAllLines(f);
+            for (int k = 1; k < lines.Length; k++)
+            {
+                if (jump.IsMatch(Code(lines[k])) && !Logs(StatementAbove(lines, k)))
+                {
+                    silent.Add(Path.GetFileName(f) + ":" + (k + 1) + ": " + lines[k].Trim());
+                }
+            }
+        }
+
+        Assert.That(silent, Is.Empty,
+            "continue / break / yield break / throw without a log line above it - no method may stop or skip " +
+            "silently (user 2026-11-24)");
     }
 
     [Test]

@@ -77,11 +77,6 @@ internal static class SulfurDropPatch
             __result.Add(new KeyValuePair<GameObject, int>(sulfur, amount));
             ModLog.Decision("sulfur drop", amount + " Sulfur", source.Value + " killed");
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn("SulfurDropPatch: NullReferenceException - an object it used is not set or was taken away - " +
-                        e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("SulfurDropPatch: MissingReferenceException - a destroyed Unity object was used - " +
@@ -117,7 +112,7 @@ internal static class SulfurDropPatch
 
         if (prefabName == OozerPrefab)
         {
-            SulfurSource sourceOf = SulfurSource.Oozer;
+            const SulfurSource sourceOf = SulfurSource.Oozer;
             if (RuleLog.Due("SulfurDropPatch.SourceOf:64", RuleLog.StatusSeconds))
             {
                 ModLog.Every("SulfurDropPatch.SourceOf:64", RuleLog.StatusSeconds,
@@ -129,7 +124,7 @@ internal static class SulfurDropPatch
 
         if (prefabName == WrithanPrefab)
         {
-            SulfurSource sourceOfResult = SulfurSource.Writhan;
+            const SulfurSource sourceOfResult = SulfurSource.Writhan;
             if (RuleLog.Due("SulfurDropPatch.SourceOf:65", RuleLog.StatusSeconds))
             {
                 ModLog.Every("SulfurDropPatch.SourceOf:65", RuleLog.StatusSeconds,

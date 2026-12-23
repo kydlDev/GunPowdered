@@ -1,5 +1,7 @@
 // AshlandsTestHooks.cs - D-184 (user 2026-11-24 09:10: "lava and fire damage ... Can you do tests for this?", ...
 
+using System.Collections.Generic;
+using System.Linq;
 using System;
 using GunPowdered.Core;
 using HarmonyLib;
@@ -18,6 +20,21 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static partial class AshlandsTestHooks
 {
+    private const float NorthEdge = -6000f;
+    private const float SouthEdge = -10000f;
+    private const float SearchStepZ = 37f;
+    private const float WestEdge = -2000f;
+    private const float EastEdge = 2000f;
+    private const float SearchStepX = 41f;
+    private const float LavaStep = 2f;
+    private const float LeastLava = 0.02f;
+    private const float WidestRing = 60f;
+    private const float RingStep = 2f;
+    private const float FullTurnDegrees = 360f;
+    private const float TurnStep = 20f;
+    private const float StandHeight = 0.2f;
+    private const float LavaLimit = 0.05f;
+
     private const string WallPrefab = "woodwall";
 
     /// <summary>Ground height (m) a dry test place needs: 6 m above the game's sea level (30 m).</summary>
@@ -75,78 +92,75 @@ internal static partial class AshlandsTestHooks
     {
         Player p = Player.m_localPlayer;
         WorldGenerator g = WorldGenerator.instance;
+        string answer;
         if (p == null || g == null)
         {
-            ModLog.Verbose(
-                "AshlandsTestHooks.AshlandsGo: returns \"no player or no world generator\" because p == null || g == " +
-                    "null (line 50)");
-            return "no player or no world generator";
+            answer = "no player or no world generator";
+        }
+        else if (!FindPlace(g, lava, out Vector3 place))
+        {
+            answer = "no place found";
+        }
+        else
+        {
+            _goal = place;
+            Vector3 to = place + new Vector3(0f, g.GetHeight(place.x, place.z) + 3f, -4f); // south of it, facing north
+
+            // a19ash4: one teleport did not happen (the player stayed in the Meadows); the game refuses while
+            // teleporting or within 2 s of the last one
+            answer = p.TeleportTo(to, Quaternion.identity, true)
+                ? $"going to ({place.x:0}, {place.z:0}), lava {MaskLava(g, place.x, place.z):0.00}"
+                : "teleport refused (teleporting " + p.IsTeleporting() + ")";
         }
 
-        for (float z = -6000f; z >= -10000f; z -= 37f)
+        ModLog.Info("AshlandsTestHooks.AshlandsGo: returns " + answer);
+        return answer;
+    }
+
+    private static bool FindPlace(WorldGenerator g, bool lava, out Vector3 place)
+    {
+        bool found = false;
+        place = Vector3.zero;
+        for (float z = NorthEdge; z >= SouthEdge && !found; z -= SearchStepZ)
         {
-            for (float x = -2000f; x <= 2000f; x += 41f)
+            for (float x = WestEdge; x <= EastEdge && !found; x += SearchStepX)
             {
-                if (!DeepInAshlands(g, x, z))
-                {
-                    if (RuleLog.Due("AshlandsTestHooks.AshlandsGo:biome", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("AshlandsTestHooks.AshlandsGo:biome", RuleLog.StatusSeconds,
-                            "AshlandsTestHooks.AshlandsGo: skips to the next item (continue) because the point is " +
-                                "not deep in the Ashlands (line 54)");
-                    }
-
-                    continue;
-                }
-
-                float here = MaskLava(g, x, z), side = MaskLava(g, x - 2.5f, z);
-                // a19ash6: the first dry place was sea floor (ground 1.7 m, the sea at 30 m): under water nothing
-                // wears, so dry land well above the sea
-                bool fits = lava
-                    ? here >= 0.7f && side >= 0.7f
-                    : g.GetHeight(x, z) > AboveSea && g.GetHeight(x - 2.5f, z) > AboveSea && DryAround(g, x, z, 8f);
-                if (!fits)
-                {
-                    if (RuleLog.Due("AshlandsTestHooks.AshlandsGo:fit", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("AshlandsTestHooks.AshlandsGo:fit", RuleLog.StatusSeconds,
-                            "AshlandsTestHooks.AshlandsGo: skips to the next item (continue) because the point does " +
-                                "not fit (line 58)");
-                    }
-
-                    continue;
-                }
-
-                var to = new Vector3(x, g.GetHeight(x, z) + 3f, z - 4f); // 4 m south of the spot, facing it (north)
-                _goal = new Vector3(x, 0f, z);
-                // a19ash4: one teleport did not happen (the player stayed in the Meadows); the game refuses while
-                // teleporting or within 2 s of the last one
-                if (!p.TeleportTo(to, Quaternion.identity, true))
-                {
-                    ModLog.Verbose(
-                        $"AshlandsTestHooks.AshlandsGo: returns \"teleport refused\" because the game's TeleportTo " +
-                            $"said no (teleporting {p.IsTeleporting()})");
-                    return "teleport refused (teleporting " + p.IsTeleporting() + ")";
-                }
-
-                string s = $"going to ({x:0}, {z:0}), lava {here:0.00}";
-                ModLog.Info("AshlandsTestHooks: " + s);
-                return s;
+                found = DeepInAshlands(g, x, z) && Fits(g, lava, x, z);
+                place = new Vector3(x, 0f, z);
             }
         }
 
-        ModLog.Verbose(
-            "AshlandsTestHooks.AshlandsGo: returns \"no place found\" because the scan found none (line 67)");
-        return "no place found";
+        ModLog.Verbose($"AshlandsTestHooks.FindPlace: lava {lava}, returns {found} at {place:0}");
+        return found;
+    }
+
+    /// <summary>
+    ///     a19ash6: the first dry place was sea floor (ground 1.7 m, the sea at 30 m): under water nothing wears, so
+    ///     dry land well above the sea.
+    /// </summary>
+    private static bool Fits(WorldGenerator g, bool lava, float x, float z)
+    {
+        var both = new[] { x, x - 2.5f };
+        bool fits = lava
+            ? Array.TrueForAll(both, at => MaskLava(g, at, z) >= 0.7f)
+            : Array.TrueForAll(both, at => g.GetHeight(at, z) > AboveSea) && DryAround(g, x, z, 8f);
+        if (RuleLog.Due("AshlandsTestHooks.Fits", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AshlandsTestHooks.Fits", RuleLog.StatusSeconds,
+                $"AshlandsTestHooks.Fits: lava {lava}, ({x:0}, {z:0}), returns {fits}");
+        }
+
+        return fits;
     }
 
     private static bool DeepInAshlands(WorldGenerator g, float x, float z)
     {
-        bool deep = g.GetBiome(x, z) == Heightmap.Biome.AshLands &&
-                    g.GetBiome(x + 48f, z) == Heightmap.Biome.AshLands &&
-                    g.GetBiome(x - 48f, z) == Heightmap.Biome.AshLands
-                    && g.GetBiome(x, z + 48f) == Heightmap.Biome.AshLands &&
-                    g.GetBiome(x, z - 48f) == Heightmap.Biome.AshLands;
+        var spots = new[]
+        {
+            new Vector2(x, z), new Vector2(x + 48f, z), new Vector2(x - 48f, z), new Vector2(x, z + 48f),
+            new Vector2(x, z - 48f)
+        };
+        bool deep = Array.TrueForAll(spots, at => g.GetBiome(at.x, at.y) == Heightmap.Biome.AshLands);
         if (RuleLog.Due("AshlandsTestHooks.DeepInAshlands", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.DeepInAshlands", RuleLog.StatusSeconds,
@@ -170,11 +184,11 @@ internal static partial class AshlandsTestHooks
 
     private static bool DryAround(WorldGenerator g, float x, float z, float r)
     {
-        for (float dx = -r; dx <= r; dx += 2f)
+        for (float dx = -r; dx <= r; dx += LavaStep)
         {
-            for (float dz = -r; dz <= r; dz += 2f)
+            for (float dz = -r; dz <= r; dz += LavaStep)
             {
-                if (MaskLava(g, x + dx, z + dz) > 0.02f)
+                if (MaskLava(g, x + dx, z + dz) > LeastLava)
                 {
                     if (RuleLog.Due("AshlandsTestHooks.DryAround:no", RuleLog.StatusSeconds))
                     {
@@ -232,67 +246,79 @@ internal static partial class AshlandsTestHooks
     private static string AshSpot(bool lava)
     {
         Player p = Player.m_localPlayer;
+        string answer;
         if (p == null)
         {
-            ModLog.Verbose("AshlandsTestHooks.AshSpot: returns \"no player\" because p == null (line 120)");
-            return "no player";
+            answer = "no player";
+        }
+        else
+        {
+            Vector3 c = _goal != Vector3.zero
+                ? new Vector3(_goal.x, p.transform.position.y, _goal.z)
+                : p.transform.position;
+            Vector3? spot = Rings(c).Where(at => SpotFits(lava, at)).Select(at => (Vector3?)at).FirstOrDefault();
+            answer = spot.HasValue ? StandBefore(p, spot.Value, lava) : "no spot within 60 m";
         }
 
-        Vector3 c = _goal != Vector3.zero
-            ? new Vector3(_goal.x, p.transform.position.y, _goal.z)
-            : p.transform.position;
-        for (float r = 0f; r <= 60f; r += 2f)
+        ModLog.Info("AshlandsTestHooks.AshSpot: returns " + answer);
+        return answer;
+    }
+
+    /// <summary>The middle, then points on wider and wider rings around it.</summary>
+    private static IEnumerable<Vector3> Rings(Vector3 centre)
+    {
+        ModLog.Verbose($"AshlandsTestHooks.Rings: around {centre:0.0}");
+        yield return centre;
+        for (float r = RingStep; r <= WidestRing; r += RingStep)
         {
-            for (float a = 0f; a < 360f; a += r == 0f ? 360f : 20f)
+            for (float a = 0f; a < FullTurnDegrees; a += TurnStep)
             {
-                Vector3 at = c + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
-                Vector3 side = at + Vector3.left * 2.5f; // the wall stands 2.5 m to the west (the player faces north)
-                float l1 = Lava(at), l2 = Lava(side);
-                if (float.IsNaN(l1) || float.IsNaN(l2))
-                {
-                    if (RuleLog.Due("AshlandsTestHooks.AshSpot:nan", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("AshlandsTestHooks.AshSpot:nan", RuleLog.StatusSeconds,
-                            "AshlandsTestHooks.AshSpot: skips to the next item (continue) because the ground there " +
-                                "is not loaded (line 128)");
-                    }
-
-                    continue;
-                }
-
-                bool fits = lava
-                    ? l1 >= 0.6f && l2 >= 0.6f
-                    : Dry(at, 6f) && Dry(side, 6f) && OpenSky(at) && OpenSky(side) && Ground(at) > AboveSea - 3f &&
-                      Ground(side) > AboveSea - 3f; // a19ash3: the wall stood under a rock arch - an "ash roof"
-                if (!fits)
-                {
-                    if (RuleLog.Due("AshlandsTestHooks.AshSpot:no", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("AshlandsTestHooks.AshSpot:no", RuleLog.StatusSeconds,
-                            "AshlandsTestHooks.AshSpot: skips to the next item (continue) because the spot does not " +
-                                "fit (line 130)");
-                    }
-
-                    continue;
-                }
-
-                _spot = at;
-                Vector3 dir = Vector3.forward;
-                Vector3 stand = at - dir * 4f;
-                stand.y = Ground(stand) + 0.2f;
-                p.transform.position = stand;
-                p.transform.rotation = Quaternion.LookRotation(dir);
-                p.SetLookDir(dir);
-                string s =
-                    $"{(lava ? "lava" : "dry")} spot {at:F1} lava {l1:0.00}/{l2:0.00}, biome {Heightmap.FindBiome(at)}";
-                ModLog.Info("AshlandsTestHooks: " + s);
-                return s;
+                yield return centre + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
             }
         }
+    }
 
-        ModLog.Verbose(
-            "AshlandsTestHooks.AshSpot: returns \"no spot\" because the scan found none within 60 m of the goal");
-        return "no spot within 60 m";
+    /// <summary>
+    ///     The wall stands 2.5 m to the west (the player faces north), so both points must fit. a19ash3: the wall stood
+    ///     under a rock arch - an "ash roof" - so the sky is open.
+    /// </summary>
+    private static bool SpotFits(bool lava, Vector3 at)
+    {
+        var points = new[] { at, at + Vector3.left * 2.5f };
+        bool fits = Array.TrueForAll(points, point => lava ? Lava(point) >= 0.6f : IsDryAndOpen(point));
+        if (RuleLog.Due("AshlandsTestHooks.SpotFits", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AshlandsTestHooks.SpotFits", RuleLog.StatusSeconds,
+                $"AshlandsTestHooks.SpotFits: lava {lava}, {at:0.0}, returns {fits}");
+        }
+
+        return fits;
+    }
+
+    private static bool IsDryAndOpen(Vector3 at)
+    {
+        bool dry = !float.IsNaN(Lava(at)) && Dry(at, 6f) && OpenSky(at) && Ground(at) > AboveSea - 3f;
+        if (RuleLog.Due("AshlandsTestHooks.IsDryAndOpen", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AshlandsTestHooks.IsDryAndOpen", RuleLog.StatusSeconds,
+                $"AshlandsTestHooks.IsDryAndOpen: {at:0.0}, returns {dry}");
+        }
+
+        return dry;
+    }
+
+    private static string StandBefore(Player p, Vector3 spot, bool lava)
+    {
+        _spot = spot;
+        Vector3 stand = spot - Vector3.forward * 4f;
+        stand.y = Ground(stand) + StandHeight;
+        p.transform.position = stand;
+        p.transform.rotation = Quaternion.LookRotation(Vector3.forward);
+        p.SetLookDir(Vector3.forward);
+        string answer = $"{(lava ? "lava" : "dry")} spot {spot:F1} lava " +
+                        $"{Lava(spot):0.00}/{Lava(spot + Vector3.left * 2.5f):0.00}, biome {Heightmap.FindBiome(spot)}";
+        ModLog.Verbose($"AshlandsTestHooks.StandBefore: returns {answer}");
+        return answer;
     }
 
     /// <summary>
@@ -329,12 +355,12 @@ internal static partial class AshlandsTestHooks
 
     private static bool Dry(Vector3 at, float radius)
     {
-        for (float x = -radius; x <= radius; x += 2f)
+        for (float x = -radius; x <= radius; x += LavaStep)
         {
-            for (float z = -radius; z <= radius; z += 2f)
+            for (float z = -radius; z <= radius; z += LavaStep)
             {
                 float l = Lava(at + new Vector3(x, 0f, z));
-                if (float.IsNaN(l) || l > 0.05f)
+                if (float.IsNaN(l) || l > LavaLimit)
                 {
                     if (RuleLog.Due("AshlandsTestHooks.Dry:no", RuleLog.StatusSeconds))
                     {
@@ -394,8 +420,20 @@ internal static partial class AshlandsTestHooks
             return hit.point.y;
         }
 
-        float h = Heightmap.GetHeight(at, out float m) ? m :
-            ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out float g) ? g : at.y;
+        float h;
+        if (Heightmap.GetHeight(at, out float m))
+        {
+            h = m;
+        }
+        else if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out float g))
+        {
+            h = g;
+        }
+        else
+        {
+            h = at.y;
+        }
+
         if (RuleLog.Due("AshlandsTestHooks.Ground:map", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.Ground:map", RuleLog.StatusSeconds,

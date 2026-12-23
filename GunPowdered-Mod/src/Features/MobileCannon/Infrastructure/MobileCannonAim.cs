@@ -16,6 +16,10 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// </summary>
 internal sealed class MobileCannonAim : MonoBehaviour
 {
+    private const double StatusLogSeconds = 10d;
+    private const float HandleX = -0.15f;
+    private const float HandleY = -0.05f;
+
     internal const string KeyPitch = "gp_mc_pitch", RpcTurn = "GP_MC_Turn";
 
     private const string Barrel = "cannon_barrel",
@@ -102,7 +106,7 @@ internal sealed class MobileCannonAim : MonoBehaviour
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("mobilecannon-aim-" + GetInstanceID(), 10d,
+            ModLog.Every("mobilecannon-aim-" + GetInstanceID(), StatusLogSeconds,
                 "MobileCannonAim: " + name + " barrel at " + pitch.ToString("0.0") + " deg, crank " +
                 MobileCannonAimRules.CrankAngle(pitch).ToString("0") + " deg");
         }
@@ -138,7 +142,7 @@ internal sealed class MobileCannonAim : MonoBehaviour
         go.transform.rotation = _crank.rotation;
         BoxCollider box = go.AddComponent<BoxCollider>();
         box.size = new Vector3(0.45f, 0.3f, 0.3f);
-        box.center = new Vector3(-0.15f, -0.05f, 0f);
+        box.center = new Vector3(HandleX, HandleY, 0f);
         go.AddComponent<MobileCannonCrank>().Aim = this;
     }
 

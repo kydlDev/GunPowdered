@@ -1,5 +1,6 @@
 // MobileCannonSetup.cs - The Mobile Cannon piece is a clone of the game's Cart (D-104): the cart's physics stay ...
 
+using GunPowdered.Integrations.Valheim;
 using System.Collections.Generic;
 using GunPowdered.Core;
 using HarmonyLib;
@@ -17,6 +18,8 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// </summary>
 internal static class MobileCannonSetup
 {
+    private const float HalfTurnDegrees = 180f;
+
     internal const string ModelName = "gp_model",
         PushName = "PushPoint",
         TrailName = "HarnessPoint",
@@ -44,76 +47,61 @@ internal static class MobileCannonSetup
     {
         Vagon vagon = piece != null ? piece.GetComponent<Vagon>() : null;
         Transform model = piece != null ? piece.transform.Find(ModelName) : null;
-        if (vagon == null || model == null)
+        bool done = false;
+        if (vagon != null && model != null)
+        {
+            done = RestoreCartColliders(piece, model) > 0;
+            HideCartLooks(piece, model);
+            RemoveCartLoad(piece, vagon);
+            model.localRotation = Quaternion.Euler(0f, HalfTurnDegrees, 0f);
+            model.localPosition = ModelOffset;
+            done &= PlacePullPoint(piece, vagon, model);
+            AddTrailFoot(piece);
+            MakeFireProof(piece);
+            vagon.m_name = Loc.Token("gunpowdered_name_mobile_cannon");
+            PrefabParts.Ensure<MobileCannonWheels>(piece);
+            PrefabParts.Ensure<MobileCannonPull>(piece);
+            PrefabParts.Ensure<MobileCannonAim>(piece);
+            PrefabParts.Ensure<MobileCannonGun>(piece);
+            PrefabParts.Ensure<MobileCannonTow>(piece);
+        }
+        else
         {
             ModLog.Warn("MobileCannonSetup: not a cart clone with a bundle model - vagon " + (vagon != null) +
                         ", model " + (model != null));
-            return false;
         }
 
-        int colliders = RestoreCartColliders(piece, model);
-        int hidden = HideCartLooks(piece, model);
-        RemoveCartLoad(piece, vagon);
+        ModLog.Verbose($"MobileCannonSetup.Configure: returns {done}");
+        return done;
+    }
 
-        model.localRotation = Quaternion.Euler(0f, 180f, 0f);
-        model.localPosition = ModelOffset;
-        Transform
-            trail = model.Find(PushName) ?? model.Find(TrailName); // D-107: the player stands behind the push handle
+    /// <summary>D-107: the player stands behind the push handle.</summary>
+    private static bool PlacePullPoint(GameObject piece, Vagon vagon, Transform model)
+    {
+        Transform push = model.Find(PushName);
+        Transform trail = push != null ? push : model.Find(TrailName);
         bool pull = trail != null && vagon.m_attachPoint != null;
         if (pull)
         {
             Vector3 local = piece.transform.InverseTransformPoint(trail.position);
+            var side = new Vector3(0.12f, 0f, 0f);
             vagon.m_attachPoint.localPosition = local;
-            if (vagon.m_lineAttachPoints0 != null)
-            {
-                vagon.m_lineAttachPoints0.localPosition = local + new Vector3(0.12f, 0f, 0f);
-            }
-
-            if (vagon.m_lineAttachPoints1 != null)
-            {
-                vagon.m_lineAttachPoints1.localPosition = local - new Vector3(0.12f, 0f, 0f);
-            }
+            PlaceLine(vagon.m_lineAttachPoints0, local + side);
+            PlaceLine(vagon.m_lineAttachPoints1, local - side);
         }
 
-        AddTrailFoot(piece);
-        MakeFireProof(piece);
-        vagon.m_name = Loc.Token("gunpowdered_name_mobile_cannon");
-        if (piece.GetComponent<MobileCannonWheels>() == null)
+        ModLog.Verbose($"MobileCannonSetup.PlacePullPoint: returns {pull}");
+        return pull;
+    }
+
+    private static void PlaceLine(Transform line, Vector3 local)
+    {
+        if (line != null)
         {
-            piece.AddComponent<MobileCannonWheels>();
+            line.localPosition = local;
         }
 
-        if (piece.GetComponent<MobileCannonPull>() == null)
-        {
-            piece.AddComponent<MobileCannonPull>();
-        }
-
-        if (piece.GetComponent<MobileCannonAim>() == null)
-        {
-            piece.AddComponent<MobileCannonAim>();
-        }
-
-        if (piece.GetComponent<MobileCannonGun>() == null)
-        {
-            piece.AddComponent<MobileCannonGun>();
-        }
-
-        if (piece.GetComponent<MobileCannonTow>() == null)
-        {
-            piece.AddComponent<MobileCannonTow>();
-        }
-
-        ModLog.Verbose("MobileCannonSetup: cart colliders on " + colliders + ", cart looks hidden " + hidden +
-                       ", pull point "
-                       + (pull ? vagon.m_attachPoint.localPosition.ToString("0.00") : "missing") + ", wheels " +
-                       (vagon.m_wheels != null ? vagon.m_wheels.Length : 0));
-        bool configure = pull && colliders > 0;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"MobileCannonSetup.Configure: returns {configure} (line 58)");
-        }
-
-        return configure;
+        ModLog.Verbose($"MobileCannonSetup.PlaceLine: line there {line != null}, at {local:0.00}");
     }
 
     /// <summary>

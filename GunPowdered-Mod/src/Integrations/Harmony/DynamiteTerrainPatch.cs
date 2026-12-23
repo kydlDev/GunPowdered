@@ -3,6 +3,7 @@
 // kydl:read-only-observer - no creature is moved, commanded or spawned here; the patch only lists the dynamite crater
 // as a terrain operation
 
+using UnityEngine;
 using System;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using HarmonyLib;
@@ -28,9 +29,10 @@ internal static class DynamiteTerrainPatch
             bool listed = DynamiteSetup.ListCrater(__instance);
             ModLog.Verbose("DynamiteTerrainPatch: crater listed as a terrain operation " + listed);
         }
-        catch (NullReferenceException e)
+        catch (MissingReferenceException e)
         {
-            ModLog.Warn("DynamiteTerrainPatch: " + e.Message + " - dynamite will not dig a crater");
+            ModLog.Warn("DynamiteTerrainPatch: MissingReferenceException - a destroyed Unity object was used: " +
+                        e.Message + " - dynamite will not dig a crater" + "\n" + e.StackTrace);
         }
         catch (Exception e)
         {

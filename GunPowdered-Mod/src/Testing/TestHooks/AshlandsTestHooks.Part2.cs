@@ -1,5 +1,7 @@
 // AshlandsTestHooks.Part2.cs - more members of AshlandsTestHooks (class split: no class over 500 lines)
 
+using System.Collections.Generic;
+using System.Linq;
 using System;
 using GunPowdered.Core;
 using HarmonyLib;
@@ -11,6 +13,11 @@ namespace GunPowdered.Testing.TestHooks;
 
 internal static partial class AshlandsTestHooks
 {
+    private const float SameHealth = 0.5f;
+    private const float CoverSeconds = 100f;
+    private const float FireHeight = 0.4f;
+    private const float NearMetres = 40f;
+
     /// <summary>
     ///     Places a plain wooden wall 2.5 m beside the cannon spot (the comparison piece). Returns "wall placed at (x,
     ///     y, z)" or why not.
@@ -113,9 +120,25 @@ internal static partial class AshlandsTestHooks
     // destroyed within a second)
     private static string Lost(float before, float now)
     {
-        return float.IsNaN(before) ? "unknown" :
-            float.IsNaN(now) ? "lost " + before.ToString("0") + " (destroyed)" :
-            before - now < 0.5f ? "same" : "lost " + (before - now).ToString("0");
+        string lostChoice;
+        if (float.IsNaN(before))
+        {
+            lostChoice = "unknown";
+        }
+        else if (float.IsNaN(now))
+        {
+            lostChoice = "lost " + before.ToString("0") + " (destroyed)";
+        }
+        else if (before - now < SameHealth)
+        {
+            lostChoice = "same";
+        }
+        else
+        {
+            lostChoice = "lost " + (before - now).ToString("0");
+        }
+
+        return lostChoice;
     }
 
     private static float Health(GameObject piece)
@@ -133,8 +156,20 @@ internal static partial class AshlandsTestHooks
 
         WearNTear w = piece.GetComponent<WearNTear>();
         ZNetView v = piece.GetComponent<ZNetView>();
-        float h = w == null ? float.NaN :
-            v != null && v.IsValid() ? v.GetZDO().GetFloat(ZDOVars.s_health, w.m_health) : w.m_health;
+        float h;
+        if (w == null)
+        {
+            h = float.NaN;
+        }
+        else if (v != null && v.IsValid())
+        {
+            h = v.GetZDO().GetFloat(ZDOVars.s_health, w.m_health);
+        }
+        else
+        {
+            h = w.m_health;
+        }
+
         if (RuleLog.Due("AshlandsTestHooks.Health", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.Health", RuleLog.StatusSeconds,
@@ -163,8 +198,8 @@ internal static partial class AshlandsTestHooks
             return $"wall {wall != null}, cannon {cannon != null}";
         }
 
-        wall.UpdateCover(100f);
-        cannon.UpdateCover(100f);
+        wall.UpdateCover(CoverSeconds);
+        cannon.UpdateCover(CoverSeconds);
         string s =
             $"roof checked: wall roof {Traverse.Create(wall).Field("m_haveAshRoof").GetValue<bool>()}, cannon roof " +
                 $"{Traverse.Create(cannon).Field("m_haveAshRoof").GetValue<bool>()}";
@@ -228,8 +263,8 @@ internal static partial class AshlandsTestHooks
             return $"fire {fire != null}, cannon {cannon != null}, wall {_wall != null}";
         }
 
-        Object.Instantiate(fire, cannon.transform.position + Vector3.up * 0.4f, Quaternion.identity);
-        Object.Instantiate(fire, _wall.transform.position + Vector3.up * 0.4f, Quaternion.identity);
+        Object.Instantiate(fire, cannon.transform.position + Vector3.up * FireHeight, Quaternion.identity);
+        Object.Instantiate(fire, _wall.transform.position + Vector3.up * FireHeight, Quaternion.identity);
         string s = "fire " + fire.name + " at cannon and wall";
         ModLog.Info("AshlandsTestHooks: " + s);
         return s;
@@ -249,60 +284,43 @@ internal static partial class AshlandsTestHooks
 
         _spot = Vector3.zero;
         _goal = Vector3.zero;
-        if (_wall == null)
+        bool there = _wall != null;
+        int fires = 0;
+        if (there)
         {
-            ModLog.Verbose(
-                "AshlandsTestHooks.TestWallRemove: returns \"no wall\" because _wall == null (spot, goal and ash " +
-                    "damage reset)");
-            return "no wall";
+            RemoveObject(_wall);
+            _wall = null;
+            fires = PutFiresOut();
         }
 
-        ZNetView v = _wall.GetComponent<ZNetView>();
-        if (v != null && v.IsValid())
+        ModLog.Info($"AshlandsTestHooks.TestWallRemove: a wall was there {there}, {fires} fire(s) put out");
+        return there ? "wall removed" : "no wall";
+    }
+
+    private static int PutFiresOut()
+    {
+        Player p = Player.m_localPlayer;
+        List<Fire> near = Object.FindObjectsByType<Fire>(FindObjectsSortMode.None).Where(f =>
+            p == null || Vector3.Distance(f.transform.position, p.transform.position) <= NearMetres).ToList();
+        near.ForEach(f => RemoveObject(f.gameObject));
+        ModLog.Verbose($"AshlandsTestHooks.PutFiresOut: returns {near.Count}");
+        return near.Count;
+    }
+
+    private static void RemoveObject(GameObject go)
+    {
+        ZNetView view = go.GetComponent<ZNetView>();
+        bool networked = view != null && view.IsValid();
+        if (networked)
         {
-            v.ClaimOwnership();
-            v.Destroy();
+            view.ClaimOwnership();
+            view.Destroy();
         }
         else
         {
-            Object.Destroy(_wall);
+            Object.Destroy(go);
         }
 
-        _wall = null;
-        _spot = Vector3.zero;
-        _goal = Vector3.zero;
-        int fires = 0;
-        Player p = Player.m_localPlayer;
-        foreach (Fire f in Object.FindObjectsByType<Fire>(FindObjectsSortMode.None))
-        {
-            if (p != null && Vector3.Distance(f.transform.position, p.transform.position) > 40f)
-            {
-                if (RuleLog.Due("AshlandsTestHooks.TestWallRemove:far", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("AshlandsTestHooks.TestWallRemove:far", RuleLog.StatusSeconds,
-                        "AshlandsTestHooks.TestWallRemove: skips to the next item (continue) because the fire is far " +
-                            "away");
-                }
-
-                continue;
-            }
-
-            ZNetView fv = f.GetComponent<ZNetView>();
-            if (fv != null && fv.IsValid())
-            {
-                fv.ClaimOwnership();
-                fv.Destroy();
-            }
-            else
-            {
-                Object.Destroy(f.gameObject);
-            }
-
-            fires++;
-        }
-
-        ModLog.Info($"AshlandsTestHooks: wall removed, {fires} fire(s) put out");
-        ModLog.Verbose("AshlandsTestHooks.TestWallRemove: returns \"wall removed\" (line 342)");
-        return "wall removed";
+        ModLog.Verbose($"AshlandsTestHooks.RemoveObject: networked {networked}");
     }
 }

@@ -19,21 +19,26 @@ namespace GunPowdered.Configuration;
 /// </summary>
 internal static partial class ModSettings
 {
+    private const int PairSize = 2;
+
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; set; }
 
     // One functionality = one [General] switch "Enable <Category>" (PROJECT_RULES 11): on only when EnableMod AND its
     // own switch are on
-    internal static ConfigEntry<bool> EnableGuano,
-        EnableWater,
-        EnableSaltpeter,
-        EnableSulfur,
-        EnableGunpowder,
-        EnableGrenades,
-        EnableCannon,
-        EnableMusket,
-        EnableExplosiveArrows,
-        EnableDynamite; // EnableCannon = "Enable Cannons": both cannon types (user 2026-11-19 12:00)
+    internal static ConfigEntry<bool> EnableGuano { get; set; }
+    internal static ConfigEntry<bool> EnableWater { get; set; }
+    internal static ConfigEntry<bool> EnableSaltpeter { get; set; }
+    internal static ConfigEntry<bool> EnableSulfur { get; set; }
+    internal static ConfigEntry<bool> EnableGunpowder { get; set; }
+    internal static ConfigEntry<bool> EnableGrenades { get; set; }
+
+    /// <summary>"Enable Cannons": both cannon types (user 2026-11-19 12:00).</summary>
+    internal static ConfigEntry<bool> EnableCannon { get; set; }
+
+    internal static ConfigEntry<bool> EnableMusket { get; set; }
+    internal static ConfigEntry<bool> EnableExplosiveArrows { get; set; }
+    internal static ConfigEntry<bool> EnableDynamite { get; set; }
 
     // [Musket] the reload key (user 2026-11-19, D-100)
     internal static ConfigEntry<KeyCode> MusketReloadKey { get; set; }
@@ -45,7 +50,10 @@ internal static partial class ModSettings
     ///     D-198: the game buttons whose GAMEPAD binding aims / reloads the musket (default SecondaryAttack / Use;
     ///     "None" = no gamepad button).
     /// </summary>
-    internal static ConfigEntry<string> MusketAimPad, MusketReloadPad;
+    internal static ConfigEntry<string> MusketAimPad { get; set; }
+
+    /// <summary>The same for the reload.</summary>
+    internal static ConfigEntry<string> MusketReloadPad { get; set; }
 
     /// <summary>
     ///     D-198: the game buttons a gamepad musket action can use (the game's own functions, so the player's
@@ -99,7 +107,7 @@ internal static partial class ModSettings
         PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += 2)
+        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += PairSize)
         {
             var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
             bool b;
@@ -191,10 +199,6 @@ internal static partial class ModSettings
                                                               ? ", the mod is on"
                                                               : ", the mod is inert (no effects)"));
         ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
-        return EnableMod != null && EnableGuano != null && EnableWater != null && EnableSaltpeter != null &&
-               EnableSulfur != null && EnableGunpowder != null && EnableGrenades != null && EnableCannon != null
-               && EnableMusket != null && EnableExplosiveArrows != null && EnableDynamite != null &&
-               MusketReloadKey != null && MusketAimKey != null && MusketAimPad != null && MusketReloadPad != null &&
-               DebugLog != null;
+        return c.ContainsKey(EnableMod.Definition) && c.ContainsKey(DebugLog.Definition);
     }
 }

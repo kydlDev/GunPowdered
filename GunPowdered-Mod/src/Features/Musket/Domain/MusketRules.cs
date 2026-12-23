@@ -90,8 +90,20 @@ internal static class MusketRules
     internal static string PadBinding(string button)
     {
         string name = (button ?? "").Trim();
-        string binding = name.Length == 0 || string.Equals(name, NoPadButton, StringComparison.OrdinalIgnoreCase) ? null
-            : name.StartsWith("Joy", StringComparison.Ordinal) ? name : "Joy" + name;
+        string binding;
+        if (name.Length == 0 || string.Equals(name, NoPadButton, StringComparison.OrdinalIgnoreCase))
+        {
+            binding = null;
+        }
+        else if (name.StartsWith("Joy", StringComparison.Ordinal))
+        {
+            binding = name;
+        }
+        else
+        {
+            binding = "Joy" + name;
+        }
+
         if (RuleLog.Due("MusketRules.PadBinding", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.PadBinding", RuleLog.StatusSeconds,
@@ -120,7 +132,20 @@ internal static class MusketRules
     /// </summary>
     internal static string WhyNotReloadMoving(bool onGround, bool swimming)
     {
-        string why = swimming ? ReloadSwimming : !onGround ? ReloadInAir : null;
+        string why;
+        if (swimming)
+        {
+            why = ReloadSwimming;
+        }
+        else if (!onGround)
+        {
+            why = ReloadInAir;
+        }
+        else
+        {
+            why = null;
+        }
+
         if (RuleLog.Due("MusketRules.WhyNotReloadMoving", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.WhyNotReloadMoving", RuleLog.StatusSeconds,

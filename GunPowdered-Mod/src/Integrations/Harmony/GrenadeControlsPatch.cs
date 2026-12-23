@@ -24,13 +24,6 @@ internal static class GrenadeControlsPatch
         {
             GrenadeAim.FilterControls(__instance, ref attack, ref attackHold, ref block, ref blockHold);
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "GrenadeControlsPatch: NullReferenceException - an object it used is not set or was taken away - " +
-                e.GetType().FullName + " filtering the grenade controls: " + e.Message +
-                " - the buttons go through unchanged" + "\n" + e.StackTrace);
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("GrenadeControlsPatch: MissingReferenceException - a destroyed Unity object was used - " +

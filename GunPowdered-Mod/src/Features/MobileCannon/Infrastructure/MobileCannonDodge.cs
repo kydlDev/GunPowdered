@@ -16,6 +16,10 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// </summary>
 internal static class MobileCannonDodge
 {
+    private const double FullLogSeconds = 5d;
+    private const float SmallestSide = 0.001f;
+    private const double PushLogSeconds = 0.5d;
+
     private static readonly Collider[] Near = new Collider[32];
     private static int _mask;
     private static float _lastPush;
@@ -26,90 +30,105 @@ internal static class MobileCannonDodge
     /// </summary>
     internal static float Apply(Rigidbody body, Transform cart)
     {
+        Vector3 fwd = Vector3.ProjectOnPlane(cart.forward, Vector3.up).normalized;
+        Vector3 right = Vector3.Cross(Vector3.up, fwd);
+        Vector3 middle = body.worldCenterOfMass;
+        int n = Look(middle + fwd * 1.5f);
+        float push = 0f;
+        float strongest = 0f;
+        string by = "nothing";
+        for (int i = 0; i < n; i++)
+        {
+            Collider c = Near[i];
+            float one = IsObstacle(c, cart) ? PushOf(c, middle, fwd, right) : 0f;
+            push += one;
+            if (Mathf.Abs(one) > Mathf.Abs(strongest))
+            {
+                by = c.name;
+                strongest = one;
+            }
+        }
+
+        _lastPush = push;
+
+        // several colliders (one tree, two LODs) added up to 54 m/s2
+        push = Mathf.Clamp(push, -AsksvinTowRules.DodgeStrength, AsksvinTowRules.DodgeStrength);
+        if (push != 0f)
+        {
+            body.AddForce(right * push, ForceMode.Acceleration);
+        }
+
+        if (RuleLog.Due("MobileCannonDodge.Apply", PushLogSeconds))
+        {
+            ModLog.Every("MobileCannonDodge.Apply", PushLogSeconds,
+                $"MobileCannonDodge.Apply: returns {push:0.0} m/s2 (to the right), strongest {by} {strongest:0.0}, " +
+                $"colliders {n}");
+        }
+
+        return push;
+    }
+
+    private static int Look(Vector3 at)
+    {
         if (_mask == 0)
         {
             _mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece");
         }
 
-        Vector3 fwd = Vector3.ProjectOnPlane(cart.forward, Vector3.up).normalized,
-            right = Vector3.Cross(Vector3.up, fwd);
-        Vector3 middle = body.worldCenterOfMass;
-        int n = Physics.OverlapSphereNonAlloc(middle + fwd * 1.5f, AsksvinTowRules.DodgeAhead, Near, _mask,
+        int n = Physics.OverlapSphereNonAlloc(at, AsksvinTowRules.DodgeAhead, Near, _mask,
             QueryTriggerInteraction.Ignore);
-        if (n == Near.Length && ModLog.IsDue("MobileCannonDodge.full", 5d))
+        if (n == Near.Length && ModLog.IsDue("MobileCannonDodge.full", FullLogSeconds))
         {
             ModLog.Warn("MobileCannonDodge: " + n +
                         " colliders near the cart fill the buffer - some obstacles are not seen");
         }
 
-        float push = 0f;
-        Collider strongest = null;
-        float strongestPush = 0f, strongestSide = 0f, strongestAhead = 0f;
-        for (int i = 0; i < n; i++)
+        if (RuleLog.Due("MobileCannonDodge.Look", RuleLog.StatusSeconds))
         {
-            Collider c = Near[i];
-            if (c == null || c.attachedRigidbody != null || c.transform.IsChildOf(cart))
-            {
-                if (RuleLog.Due("MobileCannonDodge.Apply:skip", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("MobileCannonDodge.Apply:skip", RuleLog.StatusSeconds,
-                        "MobileCannonDodge.Apply: skips to the next item (continue) because c == null || " +
-                            "c.attachedRigidbody != null || c.transform.IsChildOf(cart)");
-                }
-
-                continue;
-            }
-
-            // ClosestPoint fails on non-convex meshes. Their bounds' closest point was no answer either: a tree's mesh
-            // ("Lod0") bounds hold the whole crown, so the cart was always "inside" and the push lost its side
-            // (a19play4 tow-trees: side 0.00, moved 3.6 m). The trunk stands at the bounds' centre, so a non-convex
-            // mesh counts at its centre, at the cart's height.
-            Vector3 at = c is MeshCollider mc && !mc.convex
-                ? new Vector3(c.bounds.center.x, middle.y, c.bounds.center.z)
-                : c.ClosestPoint(middle);
-            Vector3 d = at - middle;
-            float side = Vector3.Dot(d, right), ahead = Vector3.Dot(d, fwd);
-            if (Mathf.Abs(side) < 0.001f && _lastPush != 0f)
-            {
-                side = _lastPush < 0f
-                    ? 0.001f
-                    // a19cannon-rep01: the middle point sat inside a tree's box, the push flipped sides - keep going
-                    // the way it was pushing
-                    : -0.001f;
-            }
-
-            float one = AsksvinTowRules.SidePush(side, ahead);
-            push += one;
-            if (Mathf.Abs(one) > Mathf.Abs(strongestPush))
-            {
-                strongest = c;
-                strongestPush = one;
-                strongestSide = side;
-                strongestAhead = ahead;
-            }
+            ModLog.Every("MobileCannonDodge.Look", RuleLog.StatusSeconds,
+                $"MobileCannonDodge.Look: at {at:0.0}, returns {n}");
         }
 
-        _lastPush = push;
-        if (push == 0f)
-        {
-            if (RuleLog.Due("MobileCannonDodge.Apply:clear", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonDodge.Apply:clear", RuleLog.StatusSeconds,
-                    $"MobileCannonDodge.Apply: returns 0 because no obstacle is inside the field ({n} collider(s) " +
-                        $"near)");
-            }
+        return n;
+    }
 
-            return 0f;
+    /// <summary>Something that stands still and is no part of the cart.</summary>
+    private static bool IsObstacle(Collider c, Transform cart)
+    {
+        bool obstacle = c != null && c.attachedRigidbody == null && !c.transform.IsChildOf(cart);
+        if (RuleLog.Due("MobileCannonDodge.IsObstacle", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonDodge.IsObstacle", RuleLog.StatusSeconds,
+                $"MobileCannonDodge.IsObstacle: {(c != null ? c.name : "a destroyed collider")}, returns {obstacle}");
         }
 
-        push = Mathf.Clamp(push, -AsksvinTowRules.DodgeStrength,
-            AsksvinTowRules.DodgeStrength); // several colliders (one tree, two LODs) added up to 54 m/s2
-        body.AddForce(right * push, ForceMode.Acceleration);
-        if (ModLog.IsDue("MobileCannonDodge.push", 0.5d))
+        return obstacle;
+    }
+
+    /// <summary>
+    ///     ClosestPoint fails on non-convex meshes. Their bounds' closest point was no answer either: a tree's mesh
+    ///     ("Lod0") bounds hold the whole crown, so the cart was always "inside" and the push lost its side (a19play4
+    ///     tow-trees: side 0.00, moved 3.6 m). The trunk stands at the bounds' centre, so a non-convex mesh counts at
+    ///     its centre, at the cart's height. When the middle point sits inside a tree's box, the push keeps going the
+    ///     way it was pushing (a19cannon-rep01: it flipped sides).
+    /// </summary>
+    private static float PushOf(Collider c, Vector3 middle, Vector3 fwd, Vector3 right)
+    {
+        Vector3 at = c is MeshCollider { convex: false }
+            ? new Vector3(c.bounds.center.x, middle.y, c.bounds.center.z)
+            : c.ClosestPoint(middle);
+        Vector3 d = at - middle;
+        float side = Vector3.Dot(d, right);
+        if (Mathf.Abs(side) < SmallestSide && _lastPush != 0f)
         {
-            ModLog.Decision("mobile cannon dodge", push > 0f ? "right" : "left",
-                $"push {push:0.0} m/s2, strongest {strongest.name} side {strongestSide:0.00} m ahead " +
-                    $"{strongestAhead:0.00} m, colliders {n}");
+            side = _lastPush < 0f ? SmallestSide : -SmallestSide;
+        }
+
+        float push = AsksvinTowRules.SidePush(side, Vector3.Dot(d, fwd));
+        if (RuleLog.Due("MobileCannonDodge.PushOf", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonDodge.PushOf", RuleLog.StatusSeconds,
+                $"MobileCannonDodge.PushOf: {c.name}, side {side:0.00} m, returns {push:0.0} m/s2");
         }
 
         return push;

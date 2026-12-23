@@ -1,5 +1,6 @@
 // CoreTestHooks.More.cs - Core test hooks, second half (G04 split)
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using GunPowdered.Core;
@@ -14,6 +15,10 @@ namespace GunPowdered.Testing.TestHooks;
 /// <summary>Core test hooks, second half (G04 split).</summary>
 internal static partial class CoreTestHooks
 {
+    private const int ShownDigits = 2;
+    private const float SameHeight = 0.05f;
+    private const float DropMetres = 10f;
+
     private static float _markedGround = float.NaN;
 
     private static float _lastArmAngle = float.NaN;
@@ -62,7 +67,7 @@ internal static partial class CoreTestHooks
 
         _markedGround = h;
         ModLog.Verbose("CoreTestHooks: terrain height marked " + h.ToString("0.00") + " at (" + x + ", " + z + ")");
-        return Math.Round(h, 2);
+        return Math.Round(h, ShownDigits);
     }
 
     /// Puts the terrain near (x, z) back to the lab template with KydlCore's terrain restore (D-175: the one restore of
@@ -113,7 +118,7 @@ internal static partial class CoreTestHooks
         float diff = h - _markedGround;
         ModLog.Verbose("CoreTestHooks: terrain at (" + x + ", " + z + ") is " + h.ToString("0.00") + ", marked " +
                        _markedGround.ToString("0.00"));
-        return Mathf.Abs(diff) <= 0.05f ? "back" : "differs by " + diff.ToString("0.00") + " m";
+        return Mathf.Abs(diff) <= SameHeight ? "back" : "differs by " + diff.ToString("0.00") + " m";
     }
 
     /// Runs the real Draugr-pile mud placement (MudPlacer.NearPile) for a pile standing on the ground at (x, z);
@@ -189,8 +194,20 @@ internal static partial class CoreTestHooks
         }
 
         float angle = arm.localEulerAngles.y;
-        string state = float.IsNaN(_lastArmAngle) ? "first" :
-            Mathf.Abs(Mathf.DeltaAngle(angle, _lastArmAngle)) > 1f ? "turning" : "still";
+        string state;
+        if (float.IsNaN(_lastArmAngle))
+        {
+            state = "first";
+        }
+        else if (Mathf.Abs(Mathf.DeltaAngle(angle, _lastArmAngle)) > 1f)
+        {
+            state = "turning";
+        }
+        else
+        {
+            state = "still";
+        }
+
         ModLog.Verbose("CoreTestHooks: mill arm at " + angle.ToString("0.0") + " deg (before " +
                        _lastArmAngle.ToString("0.0") + ") -> " + state);
         _lastArmAngle = angle;
@@ -252,98 +269,72 @@ internal static partial class CoreTestHooks
     [TestHook("GunPowdered.removeLocationObjects")]
     private static string RemoveLocationObjects(string name, double x, double z, double radius)
     {
-        ModLog.Verbose("CoreTestHooks.RemoveLocationObjects(name=" + name + ", x=" + x + ", z=" + z + ", radius=" +
-                       radius + ")");
-        if (ZoneSystem.instance == null || ZNetScene.instance == null)
+        bool world = ZoneSystem.instance != null && ZNetScene.instance != null;
+        ZoneSystem.ZoneLocation loc = world
+            ? ZoneSystem.instance.m_locations.Find(l => l.m_prefabName == name && l.m_prefab != null)
+            : null;
+        string answer;
+        if (!world)
         {
-            ModLog.Verbose("CoreTestHooks.RemoveLocationObjects: no world - returns 'no world'");
-            return "no world";
+            answer = "no world";
+        }
+        else if (loc == null || loc.m_prefab.Asset == null)
+        {
+            answer = "no location " + name;
+        }
+        else
+        {
+            answer = RemoveObjectsOf(loc, new Vector2((float)x, (float)z), radius);
         }
 
-        ZoneSystem.ZoneLocation loc = ZoneSystem.instance.m_locations.Find(l => l.m_prefabName == name);
-        GameObject root = loc != null && loc.m_prefab != null ? loc.m_prefab.Asset : null;
-        if (root == null)
+        ModLog.Info($"CoreTestHooks.RemoveLocationObjects: {name} near ({x}, {z}) within {radius} m, returns {answer}");
+        return answer;
+    }
+
+    private static string RemoveObjectsOf(ZoneSystem.ZoneLocation loc, Vector2 centre, double radius)
+    {
+        var names = new HashSet<string>(loc.m_prefab.Asset.GetComponentsInChildren<ZNetView>(true)
+            .Select(v => Utils.GetPrefabName(v.gameObject)));
+        int hash = loc.m_prefab.name.GetStableHashCode();
+        List<ZNetView> near = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None)
+            .Where(nv => IsLoose(nv) && Flat(nv.transform.position, centre) <= radius).ToList();
+        List<ZNetView> proxies = near.FindAll(nv => nv.GetComponent<LocationProxy>() != null &&
+                                                    nv.GetZDO().GetInt(ZDOVars.s_location) == hash);
+        List<ZNetView> parts = near.FindAll(nv => !proxies.Contains(nv) &&
+                                                  names.Contains(Utils.GetPrefabName(nv.gameObject)));
+        foreach (ZNetView nv in proxies.Concat(parts))
         {
-            ModLog.Verbose("CoreTestHooks.RemoveLocationObjects: the game knows no location " + name +
-                           " - returns 'no location'");
-            return "no location " + name;
-        }
-
-        var names = new HashSet<string>();
-        foreach (ZNetView v in root.GetComponentsInChildren<ZNetView>(true))
-        {
-            names.Add(Utils.GetPrefabName(v.gameObject));
-        }
-
-        int locationHash = loc.m_prefab.name.GetStableHashCode();
-        var centre = new Vector2((float)x, (float)z);
-        int removed = 0, proxies = 0;
-        foreach (ZNetView nv in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
-        {
-            if (nv == null || !nv.IsValid() || nv.GetComponent<Player>() != null ||
-                nv.GetComponent<TerrainComp>() != null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "CoreTestHooks.RemoveLocationObjects: skips to the next item (continue) because nv == null " +
-                            "|| !nv.IsValid() || nv.GetComponent<Player>() != null || nv.GetComponent<TerrainComp>() " +
-                            "!= null (line 354)");
-                }
-
-                continue;
-            }
-
-            Vector3 p = nv.transform.position;
-            if (Vector2.Distance(new Vector2(p.x, p.z), centre) > radius)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "CoreTestHooks.RemoveLocationObjects: skips to the next item (continue) because " +
-                            "Vector2.Distance(new Vector2(p.x, p.z), centre) > radius (line 356)");
-                }
-
-                continue;
-            }
-
-            bool ownProxy = nv.GetComponent<LocationProxy>() != null &&
-                            nv.GetZDO().GetInt(ZDOVars.s_location) == locationHash;
-            if (!ownProxy && !names.Contains(Utils.GetPrefabName(nv.gameObject)))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "CoreTestHooks.RemoveLocationObjects: skips to the next item (continue) because !ownProxy && " +
-                            "!names.Contains(Utils.GetPrefabName(nv.gameObject)) (line 358)");
-                }
-
-                continue;
-            }
-
-            if (ownProxy)
-            {
-                ModLog.Info("CoreTestHooks: removing the LocationProxy of " + name + " at (" + p.x.ToString("0.0") +
-                            ", " + p.z.ToString("0.0") + ") with its terrain levelling");
-            }
-
             nv.ClaimOwnership();
             ZNetScene.instance.Destroy(nv.gameObject);
-            if (ownProxy)
-            {
-                proxies++;
-            }
-            else
-            {
-                removed++;
-            }
         }
 
-        ModLog.Check("LocationProxy objects of " + name + " removed near (" + x + ", " + z + ")", proxies, 1, 0,
-            "proxies");
-        ModLog.Verbose("CoreTestHooks: removed " + removed + " object(s) and " + proxies + " proxy(ies) of location " +
-                       name + " near (" + x + ", " + z + "), " + names.Count + " prefab name(s)");
-        return "removed " + removed + " object(s), " + proxies + " proxy(ies)";
+        ModLog.Check("LocationProxy objects of " + loc.m_prefabName + " removed near " + centre.ToString("0"),
+            proxies.Count, 1, 0, "proxies");
+        return "removed " + parts.Count + " object(s), " + proxies.Count + " proxy(ies)";
+    }
+
+    /// <summary>A live networked object that is neither a player nor the ground.</summary>
+    private static bool IsLoose(ZNetView nv)
+    {
+        bool loose = nv != null && nv.IsValid() && nv.GetComponent<Player>() == null &&
+                     nv.GetComponent<TerrainComp>() == null;
+        if (RuleLog.Due("CoreTestHooks.IsLoose", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CoreTestHooks.IsLoose", RuleLog.StatusSeconds, $"CoreTestHooks.IsLoose: returns {loose}");
+        }
+
+        return loose;
+    }
+
+    private static float Flat(Vector3 at, Vector2 centre)
+    {
+        float distance = Vector2.Distance(new Vector2(at.x, at.z), centre);
+        if (RuleLog.Due("CoreTestHooks.Flat", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CoreTestHooks.Flat", RuleLog.StatusSeconds, $"CoreTestHooks.Flat: returns {distance:0.0} m");
+        }
+
+        return distance;
     }
 
     /// Asks the owner of a tagged location proxy to let THIS client fill the cave (the real CaveClaim path); read the
@@ -408,7 +399,7 @@ internal static partial class CoreTestHooks
         foreach (ItemDrop d in Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None))
         {
             if (d != null && Utils.GetPrefabName(d.gameObject) == prefab &&
-                Vector3.Distance(d.transform.position, p.transform.position) < 10f)
+                Vector3.Distance(d.transform.position, p.transform.position) < DropMetres)
             {
                 loose += d.m_itemData.m_stack;
             }

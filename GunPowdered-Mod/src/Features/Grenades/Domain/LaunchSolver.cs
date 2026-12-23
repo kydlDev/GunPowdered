@@ -49,6 +49,7 @@ internal static class LaunchSolver
 
         if (speed <= 0f)
         {
+            RuleLog.Verbose($"LaunchSolver: refuses speed {RuleLog.Shown(speed)}");
             throw new ArgumentOutOfRangeException(nameof(speed), speed, "the speed must be above 0");
         }
 
@@ -61,6 +62,7 @@ internal static class LaunchSolver
                         "gravity must be  because gravity <= 0f (line 31)");
             }
 
+            RuleLog.Verbose($"LaunchSolver: refuses gravity {RuleLog.Shown(gravity)}");
             throw new ArgumentOutOfRangeException(nameof(gravity), gravity, "the gravity must be above 0");
         }
 
@@ -73,6 +75,7 @@ internal static class LaunchSolver
                         "not be negat because step < 0f (line 32)");
             }
 
+            RuleLog.Verbose($"LaunchSolver: refuses step {RuleLog.Shown(step)}");
             throw new ArgumentOutOfRangeException(nameof(step), step, "the step must not be negative");
         }
 

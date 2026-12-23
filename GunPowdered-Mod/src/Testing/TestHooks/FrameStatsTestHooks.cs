@@ -63,6 +63,11 @@ internal static class FrameStatsTestHooks
 /// </summary>
 internal sealed class FrameStatsProbe : MonoBehaviour
 {
+    private const double ProbeLogSeconds = 10d;
+    private const int MegabyteShift = 20;
+    private const float LongFrame = 50f;
+    private const float VeryLongFrame = 100f;
+
     // Unity's "GC Allocated In Frame" counter reads 0 in the game's release build (lab a17gc1), so the allocation is
     // the managed heap's growth between frames (GC.GetTotalMemory; a drop means a collection ran). GC frames: the frame
     // times of the frames in which a collection ran.
@@ -95,9 +100,9 @@ internal sealed class FrameStatsProbe : MonoBehaviour
             _lastGc = gc;
         }
 
-        if (RuleLog.Due("frame-stats-probe", 10d))
+        if (RuleLog.Due("frame-stats-probe", ProbeLogSeconds))
         {
-            ModLog.Every("frame-stats-probe", 10d, "FrameStatsProbe: " + _ms.Count + " frames recorded");
+            ModLog.Every("frame-stats-probe", ProbeLogSeconds, "FrameStatsProbe: " + _ms.Count + " frames recorded");
         }
     }
 
@@ -110,7 +115,8 @@ internal sealed class FrameStatsProbe : MonoBehaviour
         _lastMem = GC.GetTotalMemory(false);
         _gcAtStart = _lastGc = GC.CollectionCount(0);
         _startedAt = Time.realtimeSinceStartup;
-        ModLog.Verbose("FrameStatsProbe.Clear: cleared, heap " + (_lastMem >> 20) + " MB, GC count " + _gcAtStart);
+        ModLog.Verbose("FrameStatsProbe.Clear: cleared, heap " + (_lastMem >> MegabyteShift) + " MB, GC count "
+            + _gcAtStart);
     }
 
     internal string Report()
@@ -128,12 +134,12 @@ internal sealed class FrameStatsProbe : MonoBehaviour
         foreach (float m in _ms)
         {
             sum += m;
-            if (m >= 50f)
+            if (m >= LongFrame)
             {
                 over50++;
             }
 
-            if (m >= 100f)
+            if (m >= VeryLongFrame)
             {
                 over100++;
             }

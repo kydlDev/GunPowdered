@@ -1,5 +1,7 @@
 // CaveEntryRules.cs - When guano goes into a cave (D-033, user 2026-11-18): the first time a player walks in ...
 
+using System.Collections.Generic;
+using System.Linq;
 using System;
 using GunPowdered.Core;
 
@@ -12,126 +14,94 @@ namespace GunPowdered.Features.Guano.Domain;
 /// </summary>
 public static class CaveEntryRules
 {
+    /// <summary>What a location's / a dungeon generator's name starts with, and the kind of cave it is.</summary>
+    private static readonly Dictionary<string, CaveKind> LocationKinds = new()
+    {
+        { "TrollCave", CaveKind.TrollCaveOrBurialChamber },
+        { "Crypt", CaveKind.TrollCaveOrBurialChamber },
+        { "MountainCave", CaveKind.MountainCave }
+    };
+
+    private static readonly Dictionary<string, CaveKind> GeneratorKinds = new()
+    {
+        { "DG_ForestCrypt", CaveKind.TrollCaveOrBurialChamber },
+        { "DG_HalfBurried_ForestCrypt", CaveKind.TrollCaveOrBurialChamber },
+        { "DG_Cave", CaveKind.MountainCave }
+    };
+
     /// <summary>
     ///     The cave kind of a location (by its prefab name) or of its dungeon generator; null when guano never goes
     ///     there.
     /// </summary>
     public static CaveKind? KindOf(string locationName, string generatorName)
     {
-        if (RuleLog.Due("CaveEntryRules.KindOf", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("CaveEntryRules.KindOf", RuleLog.StatusSeconds,
-                $"CaveEntryRules.KindOf(locationName={RuleLog.Shown(locationName)}, " +
-                    $"generatorName={RuleLog.Shown(generatorName)})");
-        }
-
         // Stryker disable String : any fallback text without the cave words gives the same answer as an empty name
         string loc = locationName ?? string.Empty;
         string gen = generatorName ?? string.Empty;
         // Stryker restore String
+        CaveKind? kind;
         if (Contains(loc, "Sunken") || Contains(gen, "Sunken"))
         {
-            if (RuleLog.Due("CaveEntryRules.KindOf:20", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("CaveEntryRules.KindOf:20", RuleLog.StatusSeconds,
-                    $"CaveEntryRules.KindOf: returns null because Contains(loc, \"Sunken\") || Contains(gen, " +
-                        $"\"Sunken\") (line 20) - locationName={RuleLog.Shown(locationName)}, " +
-                        $"generatorName={RuleLog.Shown(generatorName)}");
-            }
-
-            return null;
+            kind = null;
         }
-
-        // D-166 (user 2026-11-23): Hildir's crypt (a special Burial Chamber) and Hildir's cave (a special mountain cave
-        // with bats) get guano like their kind; Hildir's other locations (camp, fortress) are no caves.
-        if (Contains(loc, "Hildir") || Contains(gen, "Hildir"))
+        else if (Contains(loc, "Hildir") || Contains(gen, "Hildir"))
         {
-            CaveKind? hildir = Contains(loc, "crypt") || Contains(gen, "Crypt") ? CaveKind.TrollCaveOrBurialChamber
-                : Contains(loc, "cave") || Contains(gen, "Cave") ? CaveKind.MountainCave : null;
-            if (RuleLog.Due("CaveEntryRules.KindOf:hildir", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("CaveEntryRules.KindOf:hildir", RuleLog.StatusSeconds,
-                    $"CaveEntryRules.KindOf: returns {RuleLog.Shown(hildir)} (Hildir)");
-            }
-
-            return hildir;
+            kind = HildirKind(loc, gen);
         }
-
-        if (loc.StartsWith("TrollCave", StringComparison.Ordinal))
+        else
         {
-            CaveKind kindOf = CaveKind.TrollCaveOrBurialChamber;
-            if (RuleLog.Due("CaveEntryRules.KindOf:30", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("CaveEntryRules.KindOf:30", RuleLog.StatusSeconds,
-                    $"CaveEntryRules.KindOf: returns {kindOf} because loc.StartsWith(\"TrollCave\", " +
-                        $"StringComparison.Ordinal) (line 30)");
-            }
-
-            return kindOf;
+            kind = FirstOf(LocationKinds, loc) ?? FirstOf(GeneratorKinds, gen);
         }
 
-        if (loc.StartsWith("Crypt", StringComparison.Ordinal))
+        if (RuleLog.Due("CaveEntryRules.KindOf", RuleLog.StatusSeconds))
         {
-            CaveKind kindOfResult = CaveKind.TrollCaveOrBurialChamber;
-            if (RuleLog.Due("CaveEntryRules.KindOf:31", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("CaveEntryRules.KindOf:31", RuleLog.StatusSeconds,
-                    $"CaveEntryRules.KindOf: returns {kindOfResult} because loc.StartsWith(\"Crypt\", " +
-                        $"StringComparison.Ordinal) (line 31)");
-            }
-
-            return kindOfResult;
+            RuleLog.Every("CaveEntryRules.KindOf", RuleLog.StatusSeconds,
+                $"CaveEntryRules.KindOf: location '{loc}', generator '{gen}', returns {RuleLog.Shown(kind)}");
         }
 
-        if (loc.StartsWith("MountainCave", StringComparison.Ordinal))
+        return kind;
+    }
+
+    /// <summary>
+    ///     D-166 (user 2026-11-23): Hildir's crypt (a special Burial Chamber) and Hildir's cave (a special mountain
+    ///     cave with bats) get guano like their kind; Hildir's other locations (camp, fortress) are no caves.
+    /// </summary>
+    private static CaveKind? HildirKind(string loc, string gen)
+    {
+        CaveKind? kind = null;
+        if (Contains(loc, "crypt") || Contains(gen, "Crypt"))
         {
-            CaveKind kindOfValue = CaveKind.MountainCave;
-            if (RuleLog.Due("CaveEntryRules.KindOf:32", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("CaveEntryRules.KindOf:32", RuleLog.StatusSeconds,
-                    $"CaveEntryRules.KindOf: returns {kindOfValue} because loc.StartsWith(\"MountainCave\", " +
-                        $"StringComparison.Ordinal) (line 32)");
-            }
-
-            return kindOfValue;
+            kind = CaveKind.TrollCaveOrBurialChamber;
         }
-
-        if (gen.StartsWith("DG_ForestCrypt", StringComparison.Ordinal) ||
-            gen.StartsWith("DG_HalfBurried_ForestCrypt", StringComparison.Ordinal))
+        else if (Contains(loc, "cave") || Contains(gen, "Cave"))
         {
-            CaveKind kindOf2 = CaveKind.TrollCaveOrBurialChamber;
-            if (RuleLog.Due("CaveEntryRules.KindOf:33", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("CaveEntryRules.KindOf:33", RuleLog.StatusSeconds,
-                    $"CaveEntryRules.KindOf: returns {kindOf2} because gen.StartsWith(\"DG_ForestCrypt\", " +
-                        $"StringComparison.Ordinal) || gen.StartsWith(\"DG_HalfBurried_ForestCrypt\", " +
-                        $"StringComparison.Ordinal) (line 33)");
-            }
-
-            return kindOf2;
+            kind = CaveKind.MountainCave;
         }
-
-        if (gen.StartsWith("DG_Cave", StringComparison.Ordinal))
+        else
         {
-            CaveKind kindOf3 = CaveKind.MountainCave;
-            if (RuleLog.Due("CaveEntryRules.KindOf:34", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("CaveEntryRules.KindOf:34", RuleLog.StatusSeconds,
-                    $"CaveEntryRules.KindOf: returns {kindOf3} because gen.StartsWith(\"DG_Cave\", " +
-                        $"StringComparison.Ordinal) (line 34)");
-            }
-
-            return kindOf3;
+            // no cave
         }
 
-        if (RuleLog.Due("CaveEntryRules.KindOf:35", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CaveEntryRules.HildirKind", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CaveEntryRules.KindOf:35", RuleLog.StatusSeconds,
-                $"CaveEntryRules.KindOf: returns null (line 35) - locationName={RuleLog.Shown(locationName)}, " +
-                    $"generatorName={RuleLog.Shown(generatorName)}");
+            RuleLog.Every("CaveEntryRules.HildirKind", RuleLog.StatusSeconds,
+                $"CaveEntryRules.HildirKind: '{loc}', returns {RuleLog.Shown(kind)}");
         }
 
-        return null;
+        return kind;
+    }
+
+    private static CaveKind? FirstOf(Dictionary<string, CaveKind> kinds, string name)
+    {
+        CaveKind? kind = kinds.Where(k => name.StartsWith(k.Key, StringComparison.Ordinal))
+            .Select(k => (CaveKind?)k.Value).FirstOrDefault();
+        if (RuleLog.Due("CaveEntryRules.FirstOf", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("CaveEntryRules.FirstOf", RuleLog.StatusSeconds,
+                $"CaveEntryRules.FirstOf: '{name}', returns {RuleLog.Shown(kind)}");
+        }
+
+        return kind;
     }
 
     /// <summary>

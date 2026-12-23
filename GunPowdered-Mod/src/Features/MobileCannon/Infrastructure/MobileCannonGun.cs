@@ -24,6 +24,9 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// </summary>
 internal sealed class MobileCannonGun : MonoBehaviour
 {
+    private const double MillisecondsPerSecond = 1000d;
+    private const float ShortestWait = 0.01f;
+
     internal const string
         KeyLoaded = "gp_mc_loaded", KeyFuse = "gp_mc_fuse", KeyBall = "gp_mc_ball"; // D-145: which ball is loaded
 
@@ -219,75 +222,108 @@ internal sealed class MobileCannonGun : MonoBehaviour
     private IEnumerator LoadAtMuzzle(Player p)
     {
         Loading = true;
-        float seconds =
-                SkillRules.CannonLoadSeconds(ModSettings.MobileCannonLoadSeconds.Value,
-                    GunSkills.Level(p, GunSkills.Cannons)),
-            end = Time.time + seconds,
-            nextAnim = Time.time;
+        float seconds = SkillRules.CannonLoadSeconds(ModSettings.MobileCannonLoadSeconds.Value,
+            GunSkills.Level(p, GunSkills.Cannons));
+        float end = Time.time + seconds;
+        float nextAnim = Time.time;
+        bool goesOn = true;
         ModLog.Verbose("MobileCannonGun: loading for " + seconds.ToString("0.0") + " s");
-        while (Time.time < end)
+        while (goesOn && Time.time < end)
         {
-            if (p == null || p.IsDead() || !IsValid || MuzzlePoint == null ||
-                Vector3.Distance(p.transform.position, MuzzlePoint.position) > UseRange)
+            goesOn = LoadFrame(p, end, ref nextAnim);
+            if (goesOn)
             {
-                Loading = false;
-                if (p != null)
-                {
-                    p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_loading_stopped"));
-                }
-
-                ModLog.Verbose($"MobileCannonGun: loading stopped (the player left) - p={RuleLog.Shown(p)}");
-                yield break;
+                yield return null;
             }
-
-            // user 2026-11-26: the moment the cannon is filled (another player, an earlier load) the fill animation
-            // stops; none starts in the last AnimTail s
-            CannonLoadStep step = CannonLoadRules.Step(Loaded, Time.time, nextAnim, end, AnimTail);
-            if (step == CannonLoadStep.StopFilled)
-            {
-                Loading = false;
-                Tell(p, MobileCannonFireRules.AlreadyLoaded);
-                ModLog.Decision("mobile cannon", "loading stopped",
-                    "the cannon is already filled - no more fill animation");
-                yield break;
-            }
-
-            if (step == CannonLoadStep.Animate)
-            {
-                p.GetZAnim().SetTrigger("interact");
-                nextAnim += AnimEvery;
-            }
-
-            yield return null;
         }
 
         Loading = false;
+        if (goesOn)
+        {
+            Fill(p);
+        }
+    }
+
+    /// <summary>
+    ///     One frame at the muzzle; false stops the loading. User 2026-11-26: the moment the cannon is filled (another
+    ///     player, an earlier load) the fill animation stops; none starts in the last AnimTail s.
+    /// </summary>
+    private bool LoadFrame(Player p, float end, ref float nextAnim)
+    {
+        bool there = p != null && IsAtMuzzle(p);
+        CannonLoadStep step = CannonLoadRules.Step(there && Loaded, Time.time, nextAnim, end, AnimTail);
+        bool goesOn = there && step != CannonLoadStep.StopFilled;
+        if (!there && p != null)
+        {
+            p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_loading_stopped"));
+        }
+        else if (there && !goesOn)
+        {
+            Tell(p, MobileCannonFireRules.AlreadyLoaded);
+        }
+        else if (goesOn && step == CannonLoadStep.Animate)
+        {
+            p.GetZAnim().SetTrigger("interact");
+            nextAnim += AnimEvery;
+        }
+        else
+        {
+            // nothing to show this frame
+        }
+
+        if (!goesOn)
+        {
+            ModLog.Decision("mobile cannon", "loading stopped",
+                there ? "the cannon is already filled - no more fill animation" : "the player left");
+        }
+
+        if (RuleLog.Due("MobileCannonGun.LoadFrame", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonGun.LoadFrame", RuleLog.StatusSeconds,
+                $"MobileCannonGun.LoadFrame: player at the muzzle {there}, step {step}, returns {goesOn}");
+        }
+
+        return goesOn;
+    }
+
+    private bool IsAtMuzzle(Player p)
+    {
+        bool there = !p.IsDead() && IsValid && MuzzlePoint != null &&
+                     Vector3.Distance(p.transform.position, MuzzlePoint.position) <= UseRange;
+        if (RuleLog.Due("MobileCannonGun.IsAtMuzzle", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonGun.IsAtMuzzle", RuleLog.StatusSeconds,
+                $"MobileCannonGun.IsAtMuzzle: {p.GetPlayerName()}, returns {there}");
+        }
+
+        return there;
+    }
+
+    private void Fill(Player p)
+    {
         Inventory inv = p.GetInventory();
         string why = MobileCannonFireRules.WhyNotLoad(Loaded, CannonInventory.Count(inv, GunPowderedPrefabs.Gunpowder),
             Powder(),
             CannonAmmoRules.CountTaken(CannonAmmoRules.MobileCannonMinTier, CannonInventory.BallsCarried(inv)));
-        if (why != null)
+        if (why == null)
+        {
+            CannonInventory.Take(inv, GunPowderedPrefabs.Gunpowder, Powder());
+            string ball = CannonAmmoRules.Choose(CannonAmmoRules.MobileCannonMinTier,
+                CannonInventory.BallsCarried(inv));
+            CannonInventory.Take(inv, ball, 1);
+            Claim();
+            _nview.GetZDO().Set(KeyLoaded, true);
+            _nview.GetZDO().Set(KeyBall, ball);
+            _nview.GetZDO().Set(KeyFuse, 0L);
+            p.Message(MessageHud.MessageType.TopLeft, Loc.T("gunpowdered_msg_cannon_loaded"));
+        }
+        else
         {
             Tell(p, why);
-            if (RuleLog.Due("MobileCannonGun.LoadAtMuzzle:122", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonGun.LoadAtMuzzle:122", RuleLog.StatusSeconds,
-                    $"MobileCannonGun.LoadAtMuzzle: stops (yield break) because why != null (line 122) - " +
-                        $"p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)}");
-            }
-
-            yield break;
         }
 
-        CannonInventory.Take(inv, GunPowderedPrefabs.Gunpowder, Powder());
-        string ball = CannonAmmoRules.Choose(CannonAmmoRules.MobileCannonMinTier, CannonInventory.BallsCarried(inv));
-        CannonInventory.Take(inv, ball, 1);
-        Claim();
-        _nview.GetZDO().Set(KeyLoaded, true);
-        _nview.GetZDO().Set(KeyBall, ball);
-        _nview.GetZDO().Set(KeyFuse, 0L);
-        ModLog.Decision("mobile cannon", "loaded", Powder() + " gunpowder + 1 " + ball);
-        p.Message(MessageHud.MessageType.TopLeft, Loc.T("gunpowdered_msg_cannon_loaded"));
+        ModLog.Decision("mobile cannon", why == null ? "loaded" : "not loaded",
+            $"{Powder()} gunpowder + 1 ball - {why ?? "done"}");
     }
 
     /// <summary>
@@ -323,7 +359,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         }
 
         Claim();
-        _nview.GetZDO().Set(KeyFuse, (long)(ZNet.instance.GetTimeSeconds() * 1000d));
+        _nview.GetZDO().Set(KeyFuse, (long)(ZNet.instance.GetTimeSeconds() * MillisecondsPerSecond));
         Lit = true;
         StartCoroutine(FireAfterFuse(p));
         ModLog.Decision("mobile cannon", "fuse lit",
@@ -347,7 +383,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
                 CannonEffects.PlayFuse(TouchHolePoint.position);
             }
 
-            yield return new WaitForSeconds(Mathf.Min(SparkEvery, Mathf.Max(0.01f, end - Time.time)));
+            yield return new WaitForSeconds(Mathf.Min(SparkEvery, Mathf.Max(ShortestWait, end - Time.time)));
         }
 
         Lit = false;

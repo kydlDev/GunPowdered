@@ -16,6 +16,11 @@ namespace GunPowdered.Features.Cannon.Infrastructure;
 /// helpers.</summary>
 internal sealed partial class CannonBallFlight
 {
+    private const float PushForce = 30f;
+    private const float DropHeight = 0.05f;
+    private const float RayStartHeight = 60f;
+    private const float RayLength = 200f;
+
     /// <summary>
     ///     What fired this ball (D-145): the cannon's part of the damage (the Mobile Cannon's heavier one, D-107, or
     ///     the Hand Cannon's) and the ball whose part adds to it; the same ball lies where the flight stops. Call
@@ -111,7 +116,7 @@ internal sealed partial class CannonBallFlight
         hit.m_damage.m_fire = BurnRules.Total(d.FirePerSecond);
         hit.m_point = at;
         hit.m_dir = _vel.sqrMagnitude > 0f ? _vel.normalized : _flatDir;
-        hit.m_pushForce = 30f * _momentum;
+        hit.m_pushForce = PushForce * _momentum;
         hit.m_toolTier = (short)d.ToolTier;
         if (_shooter != null)
         {
@@ -157,7 +162,7 @@ internal sealed partial class CannonBallFlight
 
         _flying = false;
         InFlight = false;
-        CannonInventory.Drop(_ball, 1, at + Vector3.up * 0.05f);
+        CannonInventory.Drop(_ball, 1, at + Vector3.up * DropHeight);
         foreach (Renderer r in GetComponentsInChildren<Renderer>())
         {
             r.enabled = false;
@@ -198,7 +203,8 @@ internal sealed partial class CannonBallFlight
 
         RaycastHit h;
         int ground = LayerMask.GetMask("Default", "static_solid", "terrain", "piece");
-        if (Physics.Raycast(spot + Vector3.up * 60f, Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(spot + Vector3.up * RayStartHeight, Vector3.down, out h, RayLength, ground,
+            QueryTriggerInteraction.Ignore))
         {
             float groundY = h.point.y;
             if (RuleLog.Due("CannonBallFlight.GroundY:103", RuleLog.StatusSeconds))
@@ -276,8 +282,20 @@ internal sealed partial class CannonBallFlight
         }
 
         Character ch = c.GetComponentInParent<Character>();
-        GameObject go = ch != null ? ch.gameObject :
-            c.attachedRigidbody != null ? c.attachedRigidbody.gameObject : c.transform.root.gameObject;
+        GameObject go;
+        if (ch != null)
+        {
+            go = ch.gameObject;
+        }
+        else if (c.attachedRigidbody != null)
+        {
+            go = c.attachedRigidbody.gameObject;
+        }
+        else
+        {
+            go = c.transform.root.gameObject;
+        }
+
         string nameResult = Utils.GetPrefabName(go.name);
         if (RuleLog.Due("CannonBallFlight.Name:129", RuleLog.StatusSeconds))
         {

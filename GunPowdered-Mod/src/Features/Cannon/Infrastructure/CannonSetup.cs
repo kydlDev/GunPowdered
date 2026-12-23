@@ -1,5 +1,7 @@
 // CannonSetup.cs - Wires the Hand Cannon's prefabs (D-052): the Cannon Stock gets the mounted barrel from ...
 
+using System.Linq;
+using GunPowdered.Integrations.Valheim;
 using System.Collections.Generic;
 using GunPowdered.Core;
 using GunPowdered.Integrations.Items;
@@ -216,66 +218,50 @@ internal static class CannonSetup
 
     private static GameObject MakeProjectile(string projectileId)
     {
-        foreach (string b in ProjectileBases)
+        GameObject clone = ProjectileBases.Where(b => KyPrefabs.Get(b) != null)
+            .Select(b => KyPrefabs.Clone(projectileId, b)).FirstOrDefault(made => made != null);
+        if (clone != null)
         {
-            if (KyPrefabs.Get(b) == null)
-            {
-                ModLog.Warn("CannonSetup: vanilla base " + b + " not found, trying the next one");
-                continue;
-            }
-
-            GameObject clone = KyPrefabs.Clone(projectileId, b);
-            if (clone == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "CannonSetup.MakeProjectile: skips to the next item (continue) because clone == null (line " +
-                            "139)");
-                }
-
-                continue;
-            }
-
-            foreach (Projectile p in clone.GetComponentsInChildren<Projectile>(true))
-            {
-                Object.DestroyImmediate(p);
-            }
-
-            foreach (Light l in clone.GetComponentsInChildren<Light>(true))
-            {
-                l.enabled = false;
-            }
-
-            foreach (AudioSource a in clone.GetComponentsInChildren<AudioSource>(true))
-            {
-                a.enabled = false;
-            }
-
-            foreach (Rigidbody r in clone.GetComponentsInChildren<Rigidbody>(true))
-            {
-                r.isKinematic = true;
-                r.useGravity = false;
-            }
-
+            PrefabParts.RemoveAll<Projectile>(clone);
+            SwitchOff(clone);
             BundleVisuals.Apply(projectileId, clone);
             foreach (Collider c in clone.GetComponentsInChildren<Collider>(true))
             {
                 c.enabled = false; // the flight tests the world itself
             }
 
-            if (clone.GetComponent<ZSyncTransform>() == null)
-            {
-                clone.AddComponent<ZSyncTransform>();
-            }
-
+            PrefabParts.Ensure<ZSyncTransform>(clone);
             clone.AddComponent<CannonBallFlight>();
             KyPrefabs.Add(clone);
-            ModLog.Verbose("CannonSetup: " + projectileId + " cloned from " + b);
-            return clone;
+        }
+        else
+        {
+            ModLog.Error("CannonSetup: no vanilla base for " + projectileId);
         }
 
-        ModLog.Error("CannonSetup: no vanilla base for " + projectileId);
-        return null;
+        ModLog.Verbose($"CannonSetup.MakeProjectile: {projectileId}, made {clone != null}");
+        return clone;
+    }
+
+    /// <summary>The base's light, sound and physics are not the cannon ball's.</summary>
+    private static void SwitchOff(GameObject clone)
+    {
+        foreach (Light l in clone.GetComponentsInChildren<Light>(true))
+        {
+            l.enabled = false;
+        }
+
+        foreach (AudioSource a in clone.GetComponentsInChildren<AudioSource>(true))
+        {
+            a.enabled = false;
+        }
+
+        foreach (Rigidbody r in clone.GetComponentsInChildren<Rigidbody>(true))
+        {
+            r.isKinematic = true;
+            r.useGravity = false;
+        }
+
+        ModLog.Verbose($"CannonSetup.SwitchOff: {clone.name}");
     }
 }

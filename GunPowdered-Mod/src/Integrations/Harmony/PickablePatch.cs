@@ -45,6 +45,42 @@ internal static class PickablePatch
         return isMudResult;
     }
 
+    private static bool HoldsPickaxe(Humanoid user, Pickable deposit)
+    {
+        ItemDrop.ItemData held = user.GetCurrentWeapon();
+        bool ok = held != null && held.m_shared.m_skillType == Skills.SkillType.Pickaxes;
+        ModLog.Decision("deposit tool check", ok ? "pick allowed" : "refused, no pickaxe",
+            Utils.GetPrefabName(deposit.gameObject) + ", held " +
+            (held != null ? held.m_shared.m_name + " (" + held.m_shared.m_skillType + ")" : "nothing"));
+        return ok;
+    }
+
+    /// <summary>Sets what this pick gives: the stored amount, or nothing while the deposit is not full.</summary>
+    private static void Give(Pickable deposit, ZDO zdo, bool guano)
+    {
+        int amount = AmountOf(zdo, guano);
+        bool full = !zdo.GetBool(ZDOVars.s_picked);
+        deposit.m_amount = DepositRefill.Gives(full, amount);
+        ModLog.Decision("deposit picked", full ? amount + " " + (guano ? "Bat Guano" : "Sulfur") : "nothing, not full",
+            Utils.GetPrefabName(deposit.gameObject) + " at " + deposit.transform.position.ToString("0"));
+    }
+
+    private static int AmountOf(ZDO zdo, bool guano)
+    {
+        int amount = zdo.GetInt(DepositSpawner.KeyAmount);
+        bool roll = amount < 1;
+        if (roll)
+        {
+            amount = guano
+                ? GuanoDepositRules.GatherablesPerDeposit(CaveKind.SwampBatArea, () => Random.value)
+                : SulfurRules.Amount(SulfurSource.SulfurousMud, () => Random.value);
+            zdo.Set(DepositSpawner.KeyAmount, amount);
+        }
+
+        ModLog.Verbose($"PickablePatch.AmountOf: guano {guano}, rolled now {roll}, returns {amount}");
+        return amount;
+    }
+
     [HarmonyPatch(typeof(Pickable), nameof(Pickable.Interact))]
     internal static class RequireTool
     {
@@ -54,72 +90,22 @@ internal static class PickablePatch
         {
             try
             {
-                bool guano = IsGuano(__instance), mud = IsMud(__instance);
-                if (!guano && !mud)
-                {
-                    if (RuleLog.Due("RequireTool.Prefix:32", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("RequireTool.Prefix:32", RuleLog.StatusSeconds,
-                            $"RequireTool.Prefix: returns true because !guano && !mud (line 32) - " +
-                                $"__instance={RuleLog.Shown(__instance)}, __args={RuleLog.Shown(__args)}, " +
-                                $"__result={RuleLog.Shown(__result)}, guano={RuleLog.Shown(guano)}, " +
-                                $"mud={RuleLog.Shown(mud)}");
-                    }
-
-                    return true;
-                }
-
                 Humanoid user = __args != null && __args.Length > 0 ? __args[0] as Humanoid : null;
-                if (user == null)
+                bool ours = user != null && (IsGuano(__instance) || IsMud(__instance));
+                bool allowed = !ours || HoldsPickaxe(user, __instance);
+                if (!allowed)
                 {
-                    if (RuleLog.Due("RequireTool.Prefix:34", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("RequireTool.Prefix:34", RuleLog.StatusSeconds,
-                            $"RequireTool.Prefix: returns true because user == null (line 34) - " +
-                                $"__instance={RuleLog.Shown(__instance)}, __args={RuleLog.Shown(__args)}, " +
-                                $"__result={RuleLog.Shown(__result)}, user={RuleLog.Shown(user)}");
-                    }
-
-                    return true;
+                    user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_need_pickaxe"));
+                    __result = false;
                 }
 
-                ItemDrop.ItemData held = user.GetCurrentWeapon();
-                bool ok = held != null && held.m_shared.m_skillType == Skills.SkillType.Pickaxes;
-                ModLog.Decision("deposit tool check", ok ? "pick allowed" : "refused, no pickaxe",
-                    Utils.GetPrefabName(__instance.gameObject) + ", held " + (held != null
-                        ? held.m_shared.m_name + " (" + held.m_shared.m_skillType + ")"
-                        : "nothing"));
-                if (ok)
+                if (RuleLog.Due("RequireTool.Prefix", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.Due("RequireTool.Prefix:5", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("RequireTool.Prefix:5", RuleLog.StatusSeconds,
-                            $"RequireTool.Prefix: returns true because ok - __instance={RuleLog.Shown(__instance)}, " +
-                                $"__args={RuleLog.Shown(__args)}, __result={RuleLog.Shown(__result)}, " +
-                                $"ok={RuleLog.Shown(ok)}");
-                    }
-
-                    return true;
+                    ModLog.Every("RequireTool.Prefix", RuleLog.StatusSeconds,
+                        $"RequireTool.Prefix: {__instance.name}, one of our deposits {ours}, returns {allowed}");
                 }
 
-                user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_need_pickaxe"));
-                __result = false;
-                if (RuleLog.Due("RequireTool.Prefix:43", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("RequireTool.Prefix:43", RuleLog.StatusSeconds,
-                        $"RequireTool.Prefix: returns false (line 43) - __instance={RuleLog.Shown(__instance)}, " +
-                            $"__args={RuleLog.Shown(__args)}, __result={RuleLog.Shown(__result)}");
-                }
-
-                return false;
-            }
-            catch (NullReferenceException e)
-            {
-                ModLog.Warn(
-                    "PickablePatch.RequireTool: NullReferenceException - an object it used is not set or was taken " +
-                        "away - " +
-                    e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
-                return true;
+                return allowed;
             }
             catch (MissingReferenceException e)
             {
@@ -145,62 +131,19 @@ internal static class PickablePatch
         {
             try
             {
-                bool guano = IsGuano(__instance), mud = IsMud(__instance);
-                if (!guano && !mud)
+                bool guano = IsGuano(__instance);
+                ZNetView view = guano || IsMud(__instance) ? __instance.GetComponent<ZNetView>() : null;
+                bool ours = view != null && view.IsValid();
+                if (ours)
                 {
-                    if (RuleLog.Due("SetAmount.Prefix:72", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("SetAmount.Prefix:72", RuleLog.StatusSeconds,
-                            $"SetAmount.Prefix: returns because !guano && !mud (line 72) - " +
-                                $"__instance={RuleLog.Shown(__instance)}, guano={RuleLog.Shown(guano)}, " +
-                                $"mud={RuleLog.Shown(mud)}");
-                    }
-
-                    return;
+                    Give(__instance, view.GetZDO(), guano);
                 }
 
-                ZNetView view = __instance.GetComponent<ZNetView>();
-                if (view == null || !view.IsValid())
+                if (RuleLog.Due("SetAmount.Prefix", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.Due("SetAmount.Prefix:74", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("SetAmount.Prefix:74", RuleLog.StatusSeconds,
-                            $"SetAmount.Prefix: returns because view == null || !view.IsValid() (line 74) - " +
-                                $"__instance={RuleLog.Shown(__instance)}, view={RuleLog.Shown(view)}");
-                    }
-
-                    return;
+                    ModLog.Every("SetAmount.Prefix", RuleLog.StatusSeconds,
+                        $"SetAmount.Prefix: {__instance.name}, one of our deposits {ours}");
                 }
-
-                int amount = view.GetZDO().GetInt(DepositSpawner.KeyAmount);
-                if (amount < 1)
-                {
-                    amount = guano
-                        ? GuanoDepositRules.GatherablesPerDeposit(CaveKind.SwampBatArea, () => Random.value)
-                        : SulfurRules.Amount(SulfurSource.SulfurousMud, () => Random.value);
-                    view.GetZDO().Set(DepositSpawner.KeyAmount, amount);
-                }
-
-                bool full = !view.GetZDO()
-                    .GetBool(ZDOVars.s_picked); // a pick on a deposit that is not full gives nothing
-                __instance.m_amount = DepositRefill.Gives(full, amount);
-                if (!full)
-                {
-                    ModLog.Decision("deposit picked", "nothing, not full", Utils.GetPrefabName(__instance.gameObject));
-                }
-
-                ModLog.Decision("deposit picked", amount + " " + (guano ? "Bat Guano" : "Sulfur"),
-                    Utils.GetPrefabName(__instance.gameObject) + " at " + __instance.transform.position.ToString("0") +
-                    ", extra drops " + (__instance.m_extraDrops != null && __instance.m_extraDrops.m_drops != null
-                        ? __instance.m_extraDrops.m_drops.Count
-                        : 0));
-            }
-            catch (NullReferenceException e)
-            {
-                ModLog.Warn(
-                    "PickablePatch.SetAmount: NullReferenceException - an object it used is not set or was taken " +
-                        "away - " +
-                    e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
             }
             catch (MissingReferenceException e)
             {

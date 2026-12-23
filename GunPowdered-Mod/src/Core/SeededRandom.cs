@@ -12,6 +12,12 @@ namespace GunPowdered.Core;
 /// </summary>
 internal sealed class SeededRandom
 {
+    private const ulong GoldenGamma = 0x9E3779B97F4A7C15UL;
+    private const int FirstShift = 30;
+    private const ulong FirstMix = 0xBF58476D1CE4E5B9UL;
+    private const int SecondShift = 27;
+    private const ulong SecondMix = 0x94D049BB133111EBUL;
+
     private const double
         TwoPow53 = 9007199254740992d; // 2^53: the 53 high bits of a draw become the fraction of NextDouble
 
@@ -26,7 +32,7 @@ internal sealed class SeededRandom
                 $"SeededRandom.SeededRandom(seed={RuleLog.Shown(seed)})");
         }
 
-        _state = unchecked((ulong)seed * 0x9E3779B97F4A7C15UL);
+        _state = unchecked((ulong)seed * GoldenGamma);
     }
 
     /// <summary>The next raw 64-bit draw (SplitMix64 step).</summary>
@@ -40,12 +46,12 @@ internal sealed class SeededRandom
 
         unchecked
         {
-            _state += 0x9E3779B97F4A7C15UL;
+            _state += GoldenGamma;
             ulong z = _state;
             // Stryker disable once Bitwise : on a ulong >> and >>> are the same (logical) shift
-            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+            z = (z ^ (z >> FirstShift)) * FirstMix;
             // Stryker disable once Bitwise : on a ulong >> and >>> are the same (logical) shift
-            z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+            z = (z ^ (z >> SecondShift)) * SecondMix;
             // Stryker disable once Bitwise : on a ulong >> and >>> are the same (logical) shift
             {
                 ulong nextRaw = z ^ (z >> 31);
@@ -90,6 +96,7 @@ internal sealed class SeededRandom
 
         if (maxExclusive < 0)
         {
+            RuleLog.Verbose($"SeededRandom: refuses maxExclusive {RuleLog.Shown(maxExclusive)}");
             throw new ArgumentOutOfRangeException(nameof(maxExclusive), maxExclusive, "must not be negative");
         }
 

@@ -19,6 +19,9 @@ namespace GunPowdered.Features.Water.Infrastructure;
 /// </summary>
 internal static class BucketUse
 {
+    private const float SearchStep = 0.75f;
+    private const float WaterDepth = 0.1f;
+
     private const float ReachMetres = 2.5f;
     private static bool _busy;
 
@@ -115,14 +118,14 @@ internal static class BucketUse
     {
         float sea = ZoneSystem.instance != null ? ZoneSystem.instance.m_waterLevel : float.MinValue;
         var probes = new StringBuilder();
-        for (float d = 1f; d <= ReachMetres; d += 0.75f)
+        for (float d = 1f; d <= ReachMetres; d += SearchStep)
         {
             Vector3 point = p.transform.position + p.transform.forward * d;
             float surface = Mathf.Max(Floating.GetLiquidLevel(point, 1f, LiquidType.Water), sea);
             float ground = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(point) : point.y;
             probes.Append(d.ToString("0.0")).Append(" m: surface ").Append(surface.ToString("0.0")).Append(" ground ")
                 .Append(ground.ToString("0.0")).Append("; ");
-            if (surface > ground + 0.1f)
+            if (surface > ground + WaterDepth)
             {
                 ModLog.Decision("bucket water check", "water ahead",
                     "player at " + p.transform.position.ToString("0.0") + ", " + probes);
@@ -198,11 +201,6 @@ internal static class BucketUse
                 Loc.T("gunpowdered_msg_took_water", amount.ToString(CultureInfo.InvariantCulture)));
             ModLog.State("bucket", "full", emptied ? "empty" : "empty failed",
                 amount + " Water added to the inventory");
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn("BucketUse.Pour: NullReferenceException - an object it used is not set or was taken away - " +
-                        e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
         }
         catch (MissingReferenceException e)
         {

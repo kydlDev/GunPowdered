@@ -17,6 +17,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class BlastDepthTestHooks
 {
+    private const float ChargeHeight = 0.05f;
+
     private static readonly MethodInfo AlwaysRotate = typeof(Player).GetMethod("AlwaysRotateCamera",
         BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
 
@@ -73,7 +75,7 @@ internal static class BlastDepthTestHooks
 
         Vector3 at = p.transform.position + p.transform.forward * (float)dz;
         string mark = DynamiteTestHooks.MarkAt(at);
-        at.y = DynamiteTestHooks.Ground(at) + 0.05f;
+        at.y = DynamiteTestHooks.Ground(at) + ChargeHeight;
         Object.Instantiate(GrenadeSetup.Landed, at, Quaternion.identity);
         string s = "grenade landed, " + mark;
         ModLog.Info("BlastDepthTestHooks: " + s);

@@ -19,6 +19,8 @@ namespace GunPowdered.Integrations.HarmonyPatches;
 /// </summary>
 internal static class AsksvinTestDrivePatch
 {
+    private const float ArrivedMetres = 2f;
+
     private static Func<MonsterAI, Vector3?> _target;
     private static bool _applied;
 
@@ -74,7 +76,7 @@ internal static class AsksvinTestDrivePatch
 
         Vector3 d = to.Value - __instance.transform.position;
         d.y = 0f;
-        if (d.magnitude < 2f)
+        if (d.magnitude < ArrivedMetres)
         {
             __instance.StopMoving();
         }

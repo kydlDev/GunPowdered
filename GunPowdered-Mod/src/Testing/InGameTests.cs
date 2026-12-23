@@ -1,5 +1,8 @@
 // InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds ...
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using BepInEx.Bootstrap;
 using GunPowdered.Bootstrap;
@@ -23,6 +26,8 @@ namespace GunPowdered.Testing;
 /// </summary>
 internal static class InGameTests
 {
+    private const int WantedPrefabs = 22;
+
     /// The player config is bound and the mod is switched on.
     private static string Startup_ConfigBound()
     {
@@ -105,7 +110,7 @@ internal static class InGameTests
 
         int n = b.GetAllAssetNames().Length;
         ModLog.Verbose("InGameTests: Startup_BundleLoaded " + n + " assets");
-        return n >= 22
+        return n >= WantedPrefabs
             ? "PASS: bundle has " + n + " assets"
             : "FAIL: bundle has " + n + " assets, expected at least 22 (11 prefabs + 11 icons)";
     }
@@ -114,86 +119,60 @@ internal static class InGameTests
     /// shader), and items an icon.
     private static string World_BundleModels()
     {
-        var bad = new StringBuilder();
-        int ok = 0;
-        foreach (ItemSpec s in ItemCatalog.All)
+        List<string> bad = ItemCatalog.All.SelectMany(s => ModelFaults(KyPrefabs.Get(s.Id)).Select(why => s.Id + why))
+            .ToList();
+        ModLog.Verbose("InGameTests: World_BundleModels " + ItemCatalog.All.Count + " items, " + bad.Count
+            + " fault(s)");
+        return bad.Count == 0
+            ? "PASS: " + ItemCatalog.All.Count + " prefabs use the bundle model"
+            : "FAIL: " + string.Join("; ", bad);
+    }
+
+    /// <summary>
+    ///     The game's navmesh builder needs readable meshes on pieces ("does not allow read access" errors, GameProbe
+    ///     2026-11-18).
+    /// </summary>
+    private static List<string> ModelFaults(GameObject go)
+    {
+        var bad = new List<string>();
+        Transform model = go != null ? WorldModel(go.transform) : null;
+        Renderer[] renderers = model != null
+            ? model.GetComponentsInChildren<Renderer>(true)
+            : Array.Empty<Renderer>();
+        if (renderers.Length == 0)
         {
-            GameObject go = KyPrefabs.Get(s.Id);
-            if (go == null)
+            bad.Add(" has no bundle model to draw (prefab " + (go != null) + ", gp_model " + (model != null) + ")");
+        }
+        else
+        {
+            bad.AddRange(renderers.Where(r => r.sharedMaterials.Any(IsBroken)).Select(r => "/" + r.name
+                + " bad shader"));
+            bad.AddRange(model.GetComponentsInChildren<MeshFilter>(true)
+                .Where(mf => mf.sharedMesh != null && !mf.sharedMesh.isReadable)
+                .Select(mf => "/" + mf.name + " mesh not readable"));
+            if (HasNoIcon(go.GetComponent<ItemDrop>()))
             {
-                bad.Append(s.Id).Append(" missing; ");
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "InGameTests.World_BundleModels: skips to the next item (continue) because go == null (line " +
-                            "63)");
-                }
-
-                continue;
+                bad.Add(" no icon");
             }
-
-            Transform model = WorldModel(go.transform);
-            if (model == null)
-            {
-                bad.Append(s.Id).Append(" no gp_model; ");
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "InGameTests.World_BundleModels: skips to the next item (continue) because model == null " +
-                            "(line 65)");
-                }
-
-                continue;
-            }
-
-            Renderer[] rends = model.GetComponentsInChildren<Renderer>(true);
-            if (rends.Length == 0)
-            {
-                bad.Append(s.Id).Append(" no renderer; ");
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "InGameTests.World_BundleModels: skips to the next item (continue) because rends.Length == 0 " +
-                            "(line 67)");
-                }
-
-                continue;
-            }
-
-            foreach (Renderer r in rends)
-            {
-                foreach (Material m in r.sharedMaterials)
-                {
-                    if (m == null || m.shader == null || m.shader.name.Contains("InternalErrorShader"))
-                    {
-                        bad.Append(s.Id).Append("/").Append(r.name).Append(" bad shader; ");
-                    }
-                }
-            }
-
-            // the game's navmesh builder needs readable meshes on pieces ("does not allow read access" errors,
-            // GameProbe 2026-11-18)
-            foreach (MeshFilter mf in model.GetComponentsInChildren<MeshFilter>(true))
-            {
-                if (mf.sharedMesh != null && !mf.sharedMesh.isReadable)
-                {
-                    bad.Append(s.Id).Append("/").Append(mf.name).Append(" mesh not readable; ");
-                }
-            }
-
-            ItemDrop drop = go.GetComponent<ItemDrop>();
-            if (drop != null && (drop.m_itemData.m_shared.m_icons == null ||
-                                 drop.m_itemData.m_shared.m_icons.Length == 0 ||
-                                 drop.m_itemData.m_shared.m_icons[0] == null))
-            {
-                bad.Append(s.Id).Append(" no icon; ");
-            }
-
-            ok++;
         }
 
-        ModLog.Verbose("InGameTests: World_BundleModels " + ok + " of " + ItemCatalog.All.Count + " ok");
-        return bad.Length == 0 ? "PASS: " + ok + " prefabs use the bundle model" : "FAIL: " + bad;
+        ModLog.Verbose($"InGameTests.ModelFaults: {(go != null ? go.name : "no prefab")}, returns {bad.Count}");
+        return bad;
+    }
+
+    private static bool IsBroken(Material m)
+    {
+        bool broken = m == null || m.shader == null || m.shader.name.Contains("InternalErrorShader");
+        ModLog.Verbose($"InGameTests.IsBroken: returns {broken}");
+        return broken;
+    }
+
+    private static bool HasNoIcon(ItemDrop drop)
+    {
+        Sprite[] icons = drop != null ? drop.m_itemData.m_shared.m_icons : null;
+        bool none = drop != null && (icons == null || icons.Length == 0 || icons[0] == null);
+        ModLog.Verbose($"InGameTests.HasNoIcon: an item {drop != null}, returns {none}");
+        return none;
     }
 
     // the prefab's own bundle model: a direct child gp_model, or one a feature moved under a pivot of its own (the
@@ -307,107 +286,57 @@ internal static class InGameTests
         GameObject item = scene != null ? scene.GetPrefab(GunPowderedPrefabs.SpikedGrenade) : null;
         GameObject flight = scene != null ? scene.GetPrefab(GrenadeSetup.ProjectileId) : null;
         GameObject blast = scene != null ? scene.GetPrefab(GrenadeSetup.ExplosionId) : null;
-        Attack attack = item != null ? item.GetComponent<ItemDrop>().m_itemData.m_shared.m_attack : null;
-        Aoe aoe = blast != null ? blast.GetComponent<Aoe>() : null;
-        Transform attach = item != null ? item.transform.Find("attach") : null;
-        ModLog.Verbose("InGameTests: World_GrenadeReady item " + (item != null) + ", flight " + (flight != null) +
-                       ", blast " + (blast != null)
-                       + (attack != null
-                           ? ", accuracy " + attack.m_projectileAccuracy + "/" + attack.m_projectileAccuracyMin +
-                             ", projectile " +
-                             (attack.m_attackProjectile != null ? attack.m_attackProjectile.name : "none")
-                           : "")
-                       + (aoe != null ? ", blast hits props " + aoe.m_hitProps + ", radius " + aoe.m_radius : ""));
-        if (item == null || flight == null || blast == null)
-        {
-            string world_GrenadeReady = "FAIL: missing prefab - item " + (item != null) + ", flight " +
-                                        (flight != null) + ", blast " + (blast != null);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"InGameTests.World_GrenadeReady: returns {world_GrenadeReady} because item == null || flight == " +
-                        $"null || blast == null (line 140)");
-            }
+        string fault = item == null || flight == null || blast == null
+            ? "missing prefab - item " + (item != null) + ", flight " + (flight != null) + ", blast " + (blast != null)
+            : ThrowFault(item.GetComponent<ItemDrop>().m_itemData.m_shared.m_attack, flight) ??
+              BlastFault(blast.GetComponent<Aoe>()) ?? HandFault(item.transform.Find("attach"));
+        ModLog.Verbose("InGameTests.World_GrenadeReady: fault " + (fault ?? "none"));
+        return fault == null
+            ? "PASS: grenade, flight and blast ready (own flight, no spread, recoil, damages buildings, hand model)"
+            : "FAIL: " + fault;
+    }
 
-            return world_GrenadeReady;
-        }
-
+    private static string ThrowFault(Attack attack, GameObject flight)
+    {
+        string fault = null;
         if (attack.m_attackProjectile != flight)
         {
-            string world_GrenadeReadyResult = "FAIL: the grenade throws " +
-                                              (attack.m_attackProjectile != null
-                                                  ? attack.m_attackProjectile.name
-                                                  : "nothing") + ", not its own flight";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"InGameTests.World_GrenadeReady: returns {world_GrenadeReadyResult} because " +
-                        $"attack.m_attackProjectile != flight (line 141)");
-            }
-
-            return world_GrenadeReadyResult;
+            fault = "the grenade does not throw its own flight";
         }
-
-        if (attack.m_projectileAccuracy > 0f || attack.m_projectileAccuracyMin > 0f || attack.m_randomVelocity)
+        else if (attack.m_projectileAccuracy > 0f || attack.m_projectileAccuracyMin > 0f || attack.m_randomVelocity)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "InGameTests.World_GrenadeReady: returns \"FAIL: the throw has random spread, it would not " +
-                        "follow the arc\" because attack.m_projectileAccuracy > 0f || attack.m_projectileAccuracyMin " +
-                        "> 0f || attack.m_randomVelocity (line 142)");
-            }
-
-            return "FAIL: the throw has random spread, it would not follow the arc";
+            fault = "the throw has random spread, it would not follow the arc";
         }
-
-        if (aoe == null || !aoe.m_hitProps || aoe.m_hitTerrain)
+        else if (attack.m_recoilPushback <= 0f)
         {
-            string world_GrenadeReadyValue = "FAIL: the blast " + (aoe == null ? "has no Aoe" :
-                !aoe.m_hitProps ? "spares buildings (D-100: it must damage them)" : "changes the terrain");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"InGameTests.World_GrenadeReady: returns {world_GrenadeReadyValue} because aoe == null || " +
-                        $"!aoe.m_hitProps || aoe.m_hitTerrain (line 143)");
-            }
-
-            return world_GrenadeReadyValue;
+            fault = "the throw has no recoil (D-045: every weapon has some)";
         }
-
-        if (attack.m_recoilPushback <= 0f)
+        else
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "InGameTests.World_GrenadeReady: returns \"FAIL: the throw has no recoil (D-045: every weapon " +
-                        "has some)\" because attack.m_recoilPushback <= 0f (line 144)");
-            }
-
-            return "FAIL: the throw has no recoil (D-045: every weapon has some)";
+            // the throw is right
         }
 
-        if (attach == null || attach.Find("gp_model") == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "InGameTests.World_GrenadeReady: returns \"FAIL: no clay pot in the hand model (attach)\" " +
-                        "because attach == null || attach.Find(\"gp_model\") == null (line 145)");
-            }
+        ModLog.Verbose($"InGameTests.ThrowFault: speed {attack.m_projectileVel} m/s, returns {fault ?? "none"}");
+        return fault;
+    }
 
-            return "FAIL: no clay pot in the hand model (attach)";
-        }
+    private static string BlastFault(Aoe aoe)
+    {
+        bool right = aoe != null && aoe.m_hitProps && !aoe.m_hitTerrain;
+        string fault = right
+            ? null
+            : "the blast has no Aoe, spares buildings (D-100: it must damage them) or changes the terrain";
+        ModLog.Verbose($"InGameTests.BlastFault: returns {fault ?? "none"}");
+        return fault;
+    }
 
-        string world_GrenadeReady2 = "PASS: grenade, flight and blast ready (radius " + aoe.m_radius +
-                                     " m, speed " + attack.m_projectileVel + " m/s, no spread, recoil " +
-                                     attack.m_recoilPushback + ", buildings spared)";
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"InGameTests.World_GrenadeReady: returns {world_GrenadeReady2} (line 146)");
-        }
-
-        return world_GrenadeReady2;
+    private static string HandFault(Transform attach)
+    {
+        string fault = attach == null || attach.Find("gp_model") == null
+            ? "no clay pot in the hand model (attach)"
+            : null;
+        ModLog.Verbose($"InGameTests.HandFault: returns {fault ?? "none"}");
+        return fault;
     }
 
     /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).

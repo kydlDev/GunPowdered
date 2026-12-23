@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using GunPowdered.Bootstrap;
 using GunPowdered.Core;
@@ -21,6 +22,12 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// </summary>
 internal sealed partial class AsksvinHarness : MonoBehaviour
 {
+    private const double StatusLogSeconds = 10d;
+    private const float EffectHeight = 1.2f;
+    private const int HalfOfLong = 32;
+    private const float ShownSeconds = 0.5f;
+    private const float RingLogSeconds = 10f;
+
     internal const string AnimalPrefab = "Asksvin", KeyHarness = "gp_harness", KeyTowKey = "gp_tow_key";
     private const string RpcOn = "GP_HarnessOn", VisualName = "gp_harness_model", HookName = "CannonHook";
 
@@ -140,14 +147,11 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             FollowRing();
         }
 
-        if (show)
+        if (RuleLog.IsOn() && show)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("asksvin-harness-" + GetInstanceID(), 10d,
-                    "AsksvinHarness: " + name + " towing, harness model " + (_visual != null) + ", harnessed "
-                        + Harnessed);
-            }
+            ModLog.Every("asksvin-harness-" + GetInstanceID(), StatusLogSeconds,
+                "AsksvinHarness: " + name + " towing, harness model " + (_visual != null) + ", harnessed "
+                    + Harnessed);
         }
     }
 
@@ -214,7 +218,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             : null;
         if (prefab != null)
         {
-            Instantiate(prefab, transform.position + Vector3.up * 1.2f, Quaternion.identity);
+            Instantiate(prefab, transform.position + Vector3.up * EffectHeight, Quaternion.identity);
         }
 
         ModLog.Info("AsksvinHarness: harness dropped by " + name +
@@ -232,7 +236,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
         long key = 0L;
         while (key == 0L)
         {
-            key = ((long)Random.Range(int.MinValue, int.MaxValue) << 32) ^
+            key = ((long)Random.Range(int.MinValue, int.MaxValue) << HalfOfLong) ^
                   (uint)Random.Range(int.MinValue, int.MaxValue);
         }
 
@@ -313,7 +317,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
                 $"AsksvinHarness.ShowHitched: ring={RuleLog.Shown(ring)}");
         }
 
-        _shownUntil = Time.time + 0.5f;
+        _shownUntil = Time.time + ShownSeconds;
         _towRing = ring;
     }
 
@@ -352,7 +356,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             }
         }
 
-        if (Time.time - _ringLogAt < 10f)
+        if (Time.time - _ringLogAt < RingLogSeconds)
         {
             if (RuleLog.Due("AsksvinHarness.FollowRing:168", RuleLog.StatusSeconds))
             {
@@ -473,6 +477,17 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
 /// </summary>
 internal static class DonorFile
 {
+    private const int FieldsPerPoint = 11;
+    private const int FieldZ = 2;
+    private const int FieldBone0 = 3;
+    private const int FieldWeight0 = 4;
+    private const int FieldBone1 = 5;
+    private const int FieldWeight1 = 6;
+    private const int FieldBone2 = 7;
+    private const int FieldWeight2 = 8;
+    private const int FieldBone3 = 9;
+    private const int FieldWeight3 = 10;
+
     internal const string AssetName = "AsksvinSkinDonor";
     internal static string[] Bones { get; set; }
     internal static Vector3[] Points { get; set; }
@@ -481,97 +496,85 @@ internal static class DonorFile
 
     internal static bool Load()
     {
-        if (_tried)
+        if (!_tried)
         {
-            bool load = Points != null;
-            if (RuleLog.Due("DonorFile.Load:402", RuleLog.StatusSeconds))
+            _tried = true;
+            TextAsset text = Plugin.Bundle != null ? Plugin.Bundle.LoadAsset<TextAsset>(AssetName) : null;
+            if (text != null)
             {
-                ModLog.Every("DonorFile.Load:402", RuleLog.StatusSeconds,
-                    $"DonorFile.Load: returns {load} because _tried (line 402)");
+                Read(text.text);
             }
-
-            return load;
+            else
+            {
+                ModLog.Warn("AsksvinHarness: no " + AssetName + " in the bundle");
+            }
         }
 
-        _tried = true;
-        TextAsset text = Plugin.Bundle != null ? Plugin.Bundle.LoadAsset<TextAsset>(AssetName) : null;
-        if (text == null)
+        bool loaded = Points != null && Bones != null;
+        ModLog.Verbose($"DonorFile.Load: returns {loaded}");
+        return loaded;
+    }
+
+    /// <summary>One line with the bone names, then one line per vertex; empty lines and # lines are notes.</summary>
+    private static void Read(string text)
+    {
+        var points = new List<Vector3>();
+        var weights = new List<BoneWeight>();
+        foreach (string[] f in text.Split('\n').Select(line => line.Trim().Split(' ')))
         {
-            ModLog.Warn("AsksvinHarness: no " + AssetName + " in the bundle");
-            return false;
-        }
-
-        var pts = new List<Vector3>();
-        var ws = new List<BoneWeight>();
-        CultureInfo ci = CultureInfo.InvariantCulture;
-        foreach (string raw in text.text.Split('\n'))
-        {
-            string line = raw.Trim();
-            if (line.Length == 0 || line[0] == '#')
-            {
-                if (RuleLog.Due("DonorFile.Load:412", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("DonorFile.Load:412", RuleLog.StatusSeconds,
-                        "DonorFile.Load: skips to the next item (continue) because line.Length == 0 || line[0] == " +
-                            "'#' (line 412)");
-                }
-
-                continue;
-            }
-
-            string[] f = line.Split(' ');
             if (f[0] == "bones")
             {
-                Bones = new string[f.Length - 1];
-                Array.Copy(f, 1, Bones, 0, Bones.Length);
-                if (RuleLog.Due("DonorFile.Load:414", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("DonorFile.Load:414", RuleLog.StatusSeconds,
-                        $"DonorFile.Load: skips to the next item (continue) because f[0] == \"bones\" (line 414) - " +
-                            $"f={RuleLog.Shown(f)}");
-                }
-
-                continue;
+                Bones = f.Skip(1).ToArray();
             }
-
-            if (f.Length < 11)
+            else if (f.Length >= FieldsPerPoint && !f[0].StartsWith("#", StringComparison.Ordinal))
             {
-                if (RuleLog.Due("DonorFile.Load:415", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("DonorFile.Load:415", RuleLog.StatusSeconds,
-                        $"DonorFile.Load: skips to the next item (continue) because f.Length < 11 (line 415) - tick " +
-                            $"{System.Environment.TickCount}");
-                }
-
-                continue;
+                points.Add(new Vector3(Number(f[0]), Number(f[1]), Number(f[FieldZ])));
+                weights.Add(WeightOf(f));
             }
-
-            pts.Add(new Vector3(float.Parse(f[0], ci), float.Parse(f[1], ci), float.Parse(f[2], ci)));
-            ws.Add(new BoneWeight
+            else
             {
-                boneIndex0 = int.Parse(f[3], ci), weight0 = float.Parse(f[4], ci), boneIndex1 = int.Parse(f[5], ci),
-                weight1 = float.Parse(f[6], ci),
-                boneIndex2 = int.Parse(f[7], ci), weight2 = float.Parse(f[8], ci), boneIndex3 = int.Parse(f[9], ci),
-                weight3 = float.Parse(f[10], ci)
-            });
+                // a note or an empty line
+            }
         }
 
-        if (Bones == null || pts.Count == 0)
+        if (points.Count > 0)
         {
-            if (RuleLog.Due("DonorFile.Load:423", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("DonorFile.Load:423", RuleLog.StatusSeconds,
-                    $"DonorFile.Load: returns false because Bones == null || pts.Count == 0 (line 423) - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return false;
+            Points = points.ToArray();
+            Weights = weights.ToArray();
         }
 
-        Points = pts.ToArray();
-        Weights = ws.ToArray();
-        ModLog.Info("AsksvinHarness: skin donor file " + Points.Length + " vertices, " + Bones.Length + " bones");
-        return true;
+        ModLog.Info($"AsksvinHarness: skin donor file {points.Count} vertices, {(Bones != null ? Bones.Length : 0)} " +
+                    $"bones");
+    }
+
+    private static float Number(string field)
+    {
+        float number = float.Parse(field, CultureInfo.InvariantCulture);
+        if (RuleLog.Due("DonorFile.Number", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("DonorFile.Number", RuleLog.StatusSeconds, $"DonorFile.Number: returns {number}");
+        }
+
+        return number;
+    }
+
+    private static BoneWeight WeightOf(string[] f)
+    {
+        CultureInfo ci = CultureInfo.InvariantCulture;
+        var weight = new BoneWeight
+        {
+            boneIndex0 = int.Parse(f[FieldBone0], ci), weight0 = Number(f[FieldWeight0]),
+            boneIndex1 = int.Parse(f[FieldBone1], ci), weight1 = Number(f[FieldWeight1]),
+            boneIndex2 = int.Parse(f[FieldBone2], ci), weight2 = Number(f[FieldWeight2]),
+            boneIndex3 = int.Parse(f[FieldBone3], ci), weight3 = Number(f[FieldWeight3])
+        };
+        if (RuleLog.Due("DonorFile.WeightOf", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("DonorFile.WeightOf", RuleLog.StatusSeconds,
+                $"DonorFile.WeightOf: first bone {weight.boneIndex0} with {weight.weight0}");
+        }
+
+        return weight;
     }
 }
 
@@ -581,6 +584,9 @@ internal static class DonorFile
 /// </summary>
 internal sealed class SkinDonor
 {
+    private const int SearchRings = 4;
+    private const int SamplePoints = 5;
+
     private const float Cell = 0.15f;
     private readonly Dictionary<Vector3Int, List<int>> _grid = new();
     private readonly List<Vector3> _points = new();
@@ -648,71 +654,51 @@ internal sealed class SkinDonor
     /// </summary>
     internal bool Nearest(Vector3 p, out BoneWeight weight, out float distance)
     {
-        if (RuleLog.Due("SkinDonor.Nearest", RuleLog.StatusSeconds))
+        int best = -1;
+        float square = float.MaxValue;
+        for (int r = 1; r <= SearchRings && best < 0; r++)
         {
-            ModLog.Every("SkinDonor.Nearest", RuleLog.StatusSeconds, $"SkinDonor.Nearest(p={RuleLog.Shown(p)})");
+            best = NearestWithin(p, r, ref square);
         }
 
-        weight = default;
-        distance = float.MaxValue;
-        int best = -1;
-        Vector3Int k = Key(p);
-        for (int r = 1; r <= 4 && best < 0; r++)
+        bool found = best >= 0;
+        weight = found ? _weights[best] : default;
+        distance = found ? Mathf.Sqrt(square) : float.MaxValue;
+        if (RuleLog.Due("SkinDonor.Nearest", RuleLog.StatusSeconds))
         {
-            for (int x = -r; x <= r; x++)
+            ModLog.Every("SkinDonor.Nearest", RuleLog.StatusSeconds,
+                $"SkinDonor.Nearest: to {p:0.00}, returns {found} at {distance:0.000} m");
+        }
+
+        return found;
+    }
+
+    /// <summary>The nearest vertex in the cells up to <paramref name="r" /> away from the point's own, or -1.</summary>
+    private int NearestWithin(Vector3 p, int r, ref float square)
+    {
+        int best = -1;
+        int side = 2 * r + 1;
+        Vector3Int k = Key(p) - new Vector3Int(r, r, r);
+        for (int n = 0; n < side * side * side; n++)
+        {
+            if (_grid.TryGetValue(k + new Vector3Int(n / (side * side), n / side % side, n % side), out List<int> cell))
             {
-                for (int y = -r; y <= r; y++)
+                foreach (int i in cell)
                 {
-                    for (int z = -r; z <= r; z++)
-                    {
-                        List<int> list;
-                        if (!_grid.TryGetValue(new Vector3Int(k.x + x, k.y + y, k.z + z), out list))
-                        {
-                            if (RuleLog.Due("SkinDonor.Nearest:473", RuleLog.StatusSeconds))
-                            {
-                                ModLog.Every("SkinDonor.Nearest:473", RuleLog.StatusSeconds,
-                                    $"SkinDonor.Nearest: skips to the next item (continue) because " +
-                                        $"!_grid.TryGetValue(new Vector3Int(k.x + x, k.y + y, k.z + z), out list) " +
-                                        $"(line 473) - p={RuleLog.Shown(p)}");
-                            }
-
-                            continue;
-                        }
-
-                        foreach (int i in list)
-                        {
-                            float d = (_points[i] - p).sqrMagnitude;
-                            if (d < distance)
-                            {
-                                distance = d;
-                                best = i;
-                            }
-                        }
-                    }
+                    float d = (_points[i] - p).sqrMagnitude;
+                    best = d < square ? i : best;
+                    square = Mathf.Min(square, d);
                 }
             }
         }
 
-        if (best < 0)
+        if (RuleLog.Due("SkinDonor.NearestWithin", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("SkinDonor.Nearest:480", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("SkinDonor.Nearest:480", RuleLog.StatusSeconds,
-                    $"SkinDonor.Nearest: returns false because best < 0 (line 480) - p={RuleLog.Shown(p)}");
-            }
-
-            return false;
+            ModLog.Every("SkinDonor.NearestWithin", RuleLog.StatusSeconds,
+                $"SkinDonor.NearestWithin: {r} cell(s) around {p:0.00}, returns {best}");
         }
 
-        distance = Mathf.Sqrt(distance);
-        weight = _weights[best];
-        if (RuleLog.Due("SkinDonor.Nearest:483", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("SkinDonor.Nearest:483", RuleLog.StatusSeconds,
-                $"SkinDonor.Nearest: returns true (line 483) - p={RuleLog.Shown(p)}");
-        }
-
-        return true;
+        return best;
     }
 
     /// <summary>
@@ -731,9 +717,9 @@ internal sealed class SkinDonor
         int[] idx = new[] { body.boneIndex0, body.boneIndex1, body.boneIndex2, body.boneIndex3, root };
         float[] wt = new[]
             { body.weight0 * share, body.weight1 * share, body.weight2 * share, body.weight3 * share, 1f - share };
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < SamplePoints; i++)
         {
-            for (int j = i + 1; j < 5; j++)
+            for (int j = i + 1; j < SamplePoints; j++)
             {
                 if (idx[j] == idx[i] && wt[j] > 0f)
                 {

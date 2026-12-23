@@ -2,6 +2,7 @@
 
 // kydl:read-only-observer - test-only reads and writes on the mod's own pieces and the local player's inventory
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -24,6 +25,14 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static partial class CoreTestHooks
 {
+    private const float KillFactor = 10f;
+    private const float KillExtra = 1000f;
+    private const float NearMetres = 30f;
+    private const float SearchStep = 3f;
+    private const float ShoreHeight = 0.2f;
+    private const int Directions = 8;
+    private const float WadeDepth = 0.3f;
+
     /// The value of one ZDO key of a tagged object as text ("int:1", "float:30", "long:123"; "none" when the key is not
     /// set, "no object" without one).
     [TestHook("GunPowdered.zdoValue")]
@@ -42,10 +51,24 @@ internal static partial class CoreTestHooks
         }
 
         ZDO zdo = view.GetZDO();
-        string value = zdo.GetInt(key, int.MinValue) != int.MinValue ? zdo.GetInt(key).ToString()
-            : !float.IsNaN(zdo.GetFloat(key, float.NaN)) ? zdo.GetFloat(key).ToString("0.###")
-            : zdo.GetLong(key, long.MinValue) != long.MinValue ? zdo.GetLong(key).ToString()
-            : "none";
+        string value;
+        if (zdo.GetInt(key, int.MinValue) != int.MinValue)
+        {
+            value = zdo.GetInt(key).ToString();
+        }
+        else if (!float.IsNaN(zdo.GetFloat(key, float.NaN)))
+        {
+            value = zdo.GetFloat(key).ToString("0.###");
+        }
+        else if (zdo.GetLong(key, long.MinValue) != long.MinValue)
+        {
+            value = zdo.GetLong(key).ToString();
+        }
+        else
+        {
+            value = "none";
+        }
+
         ModLog.Verbose("CoreTestHooks: zdo " + key + " of " + target.name + " = " + value + ", owner me " +
                        view.IsOwner());
         return value;
@@ -256,7 +279,7 @@ internal static partial class CoreTestHooks
         }
 
         var hit = new HitData { m_point = best.transform.position, m_dir = Vector3.down };
-        hit.m_damage.m_blunt = best.GetHealth() * 10f + 1000f;
+        hit.m_damage.m_blunt = best.GetHealth() * KillFactor + KillExtra;
         hit.SetAttacker(p);
         best.Damage(hit);
         ModLog.Verbose("CoreTestHooks: killed " + prefab + " at " + bestDist.ToString("0.0") + " m (health was " +
@@ -284,7 +307,7 @@ internal static partial class CoreTestHooks
         foreach (Character c in Character.GetAllCharacters())
         {
             if (c != null && !c.IsDead() && Utils.GetPrefabName(c.gameObject) == prefab &&
-                Vector3.Distance(c.transform.position, p.transform.position) < 30f)
+                Vector3.Distance(c.transform.position, p.transform.position) < NearMetres)
             {
                 n++;
             }
@@ -300,41 +323,30 @@ internal static partial class CoreTestHooks
     private static int RemoveCreatures(string prefab)
     {
         Player p = Player.m_localPlayer;
-        if (p == null || ZNetScene.instance == null)
+        int removed = -1;
+        if (p != null && ZNetScene.instance != null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "CoreTestHooks.RemoveCreatures: returns -1 because p == null || ZNetScene.instance == null (line " +
-                        "137)");
-            }
-
-            return -1;
+            List<Character> doomed = Character.GetAllCharacters().FindAll(c =>
+                c != null && c != p && Utils.GetPrefabName(c.gameObject) == prefab &&
+                Vector3.Distance(c.transform.position, p.transform.position) < NearMetres);
+            doomed.ForEach(RemoveCreature);
+            removed = doomed.Count;
         }
 
-        var doomed = new List<Character>();
-        foreach (Character c in Character.GetAllCharacters())
+        ModLog.Verbose("CoreTestHooks.RemoveCreatures: " + prefab + " within 30 m, returns " + removed);
+        return removed;
+    }
+
+    private static void RemoveCreature(Character c)
+    {
+        ZNetView view = c.GetComponent<ZNetView>();
+        if (view != null && view.IsValid())
         {
-            if (c != null && c != p && Utils.GetPrefabName(c.gameObject) == prefab &&
-                Vector3.Distance(c.transform.position, p.transform.position) < 30f)
-            {
-                doomed.Add(c);
-            }
+            view.ClaimOwnership();
         }
 
-        foreach (Character c in doomed)
-        {
-            ZNetView view = c.GetComponent<ZNetView>();
-            if (view != null && view.IsValid() && !view.IsOwner())
-            {
-                view.ClaimOwnership();
-            }
-
-            ZNetScene.instance.Destroy(c.gameObject);
-        }
-
-        ModLog.Verbose("CoreTestHooks: removed " + doomed.Count + " " + prefab + " within 30 m");
-        return doomed.Count;
+        ModLog.Verbose($"CoreTestHooks.RemoveCreature: {c.name}");
+        ZNetScene.instance.Destroy(c.gameObject);
     }
 
     /// Moves the player to the nearest shore within `radius` m and turns them to the water: open water lies 1.5-2.5 m
@@ -344,96 +356,70 @@ internal static partial class CoreTestHooks
     private static string GoToWater(double radius)
     {
         Player p = Player.m_localPlayer;
-        if (p == null || ZoneSystem.instance == null)
+        string answer = "no player";
+        if (p != null && ZoneSystem.instance != null)
         {
-            if (RuleLog.IsOn())
+            answer = NearestShore(p.transform.position, (float)radius, out Vector3 stand, out Vector3 dir)
+                ? "shore at (" + stand.x.ToString("0") + ", " + stand.z.ToString("0") + "), water ahead"
+                : "no water within " + radius.ToString("0") + " m";
+            if (dir != Vector3.zero)
             {
-                ModLog.Verbose(
-                    "CoreTestHooks.GoToWater: returns \"no player\" because p == null || ZoneSystem.instance == null " +
-                        "(line 157)");
+                p.TeleportTo(stand, Quaternion.LookRotation(dir), true);
             }
-
-            return "no player";
         }
 
-        Vector3 from = p.transform.position, bestStand = Vector3.zero, bestDir = Vector3.zero;
+        ModLog.Verbose("CoreTestHooks.GoToWater: returns " + answer);
+        return answer;
+    }
+
+    private static bool NearestShore(Vector3 from, float radius, out Vector3 stand, out Vector3 dir)
+    {
         float best = float.MaxValue;
-        bool found = false; // Sonar S1244: no float equality on the sentinel
-        for (float x = -(float)radius; x <= radius; x += 3f)
+        stand = from;
+        dir = Vector3.zero;
+        for (float x = -radius; x <= radius; x += SearchStep)
         {
-            for (float z = -(float)radius; z <= radius; z += 3f)
+            for (float z = -radius; z <= radius; z += SearchStep)
             {
-                var stand = new Vector3(from.x + x, 0f, from.z + z);
-                float ground;
-                if (!ZoneSystem.instance.GetGroundHeight(stand, out ground))
+                float distance = new Vector2(x, z).magnitude;
+                var at = new Vector3(from.x + x, 0f, from.z + z);
+                if (distance < best && IsShore(ref at, out Vector3 water))
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            "CoreTestHooks.GoToWater: skips to the next item (continue) because " +
-                                "!ZoneSystem.instance.GetGroundHeight(stand, out ground) (line 166)");
-                    }
-
-                    continue;
-                } // only loaded ground: an unloaded point reads 0 m and looked like water (run core4)
-
-                if (ground <= ZoneSystem.instance.m_waterLevel + 0.2f)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            "CoreTestHooks.GoToWater: skips to the next item (continue) because ground <= " +
-                                "ZoneSystem.instance.m_waterLevel + 0.2f (line 167)");
-                    }
-
-                    continue;
-                } // must stand on dry land
-
-                for (int a = 0; a < 8; a++)
-                {
-                    Vector3 dir = Quaternion.Euler(0f, a * 45f, 0f) * Vector3.forward;
-                    Vector3 ahead = stand + dir * 2f;
-                    float aheadGround;
-                    if (!ZoneSystem.instance.GetGroundHeight(ahead, out aheadGround) ||
-                        aheadGround > ZoneSystem.instance.m_waterLevel - 0.3f)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Verbose(
-                                "CoreTestHooks.GoToWater: skips to the next item (continue) because " +
-                                    "!ZoneSystem.instance.GetGroundHeight(ahead, out aheadGround) || aheadGround > " +
-                                    "ZoneSystem.instance.m_waterLevel - 0.3f (line 173)");
-                        }
-
-                        continue;
-                    } // 2 m ahead must be under water
-
-                    float dist = new Vector2(x, z).magnitude;
-                    if (dist < best)
-                    {
-                        found = true;
-                        best = dist;
-                        bestStand = new Vector3(stand.x, ground + 0.2f, stand.z);
-                        bestDir = dir;
-                    }
+                    best = distance;
+                    stand = at;
+                    dir = water;
                 }
             }
         }
 
-        if (!found)
-        {
-            string goToWaterResult = "no water within " + radius.ToString("0") + " m";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"CoreTestHooks.GoToWater: returns {goToWaterResult} because !found (line 178)");
-            }
+        ModLog.Verbose($"CoreTestHooks.NearestShore: {best:0} m away at {stand:0.0}, facing {dir:0.0}");
+        return dir != Vector3.zero;
+    }
 
-            return goToWaterResult;
+    /// <summary>
+    ///     Dry, loaded ground (an unloaded point reads 0 m and looked like water, run core4) with water 2 m ahead in
+    ///     one of the directions.
+    /// </summary>
+    private static bool IsShore(ref Vector3 at, out Vector3 dir)
+    {
+        float sea = ZoneSystem.instance.m_waterLevel;
+        bool dry = ZoneSystem.instance.GetGroundHeight(at, out float ground) && ground > sea + ShoreHeight;
+        dir = Vector3.zero;
+        for (int a = 0; a < Directions && dry && dir == Vector3.zero; a++)
+        {
+            Vector3 ahead = Quaternion.Euler(0f, a * 45f, 0f) * Vector3.forward;
+            bool wet = ZoneSystem.instance.GetGroundHeight(at + ahead * 2f, out float under)
+                && under <= sea - WadeDepth;
+            dir = wet ? ahead : Vector3.zero;
         }
 
-        p.TeleportTo(bestStand, Quaternion.LookRotation(bestDir), true);
-        ModLog.Verbose("CoreTestHooks: shore at " + bestStand.ToString("0.0") + ", facing " + bestDir.ToString("0.0") +
-                       ", " + best.ToString("0") + " m away, water level " + ZoneSystem.instance.m_waterLevel);
-        return "shore at (" + bestStand.x.ToString("0") + ", " + bestStand.z.ToString("0") + "), water ahead";
+        at.y = ground + ShoreHeight;
+        if (RuleLog.Due("CoreTestHooks.IsShore", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CoreTestHooks.IsShore", RuleLog.StatusSeconds,
+                $"CoreTestHooks.IsShore: {at:0.0}, dry {dry}, returns {dir != Vector3.zero}");
+        }
+
+        return dir != Vector3.zero;
     }
 }

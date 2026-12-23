@@ -15,6 +15,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class ExplosiveArrowTestHooks
 {
+    private const float ShotSeconds = 6f;
+
     private const float ShotSpeed = 60f;
     private static float _shotAt = -99f;
 
@@ -49,13 +51,14 @@ internal static class ExplosiveArrowTestHooks
         Projectile flight = ExplosiveArrowSetup.Projectile != null
             ? ExplosiveArrowSetup.Projectile.GetComponent<Projectile>()
             : null;
-        return "ammo " + s.m_ammoType + ", item " + s.m_itemType + ", pierce " + s.m_damages.m_pierce
-               + ", flight " + (s.m_attack.m_attackProjectile != null ? s.m_attack.m_attackProjectile.name : "none")
-               + ", burst " + (flight != null && flight.m_spawnOnHit != null ? flight.m_spawnOnHit.name : "none")
-               + ", radius " + (blast != null ? blast.m_radius.ToString("0.#") : "-") + ", props " +
-               (blast != null && blast.m_hitProps)
-               + ", after life " + (blast != null && blast.m_hitAfterTtl) + ", respawn item " +
-               (flight != null && flight.m_respawnItemOnHit);
+        string projectile = s.m_attack.m_attackProjectile != null ? s.m_attack.m_attackProjectile.name : "none";
+        string burst = flight != null && flight.m_spawnOnHit != null ? flight.m_spawnOnHit.name : "none";
+        string radius = blast != null ? blast.m_radius.ToString("0.#") : "-";
+        bool props = blast != null && blast.m_hitProps;
+        bool late = blast != null && blast.m_hitAfterTtl;
+        bool again = flight != null && flight.m_respawnItemOnHit;
+        return $"ammo {s.m_ammoType}, item {s.m_itemType}, pierce {s.m_damages.m_pierce}, flight {projectile}, burst " +
+               $"{burst}, radius {radius}, props {props}, after life {late}, respawn item {again}";
     }
 
     /// <summary>
@@ -116,7 +119,7 @@ internal static class ExplosiveArrowTestHooks
 
         foreach (Aoe a in Object.FindObjectsByType<Aoe>(FindObjectsSortMode.None))
         {
-            if (a.name.StartsWith(ExplosiveArrowSetup.ExplosionId) && Time.time - _shotAt < 6f)
+            if (a.name.StartsWith(ExplosiveArrowSetup.ExplosionId) && Time.time - _shotAt < ShotSeconds)
             {
                 if (RuleLog.IsOn())
                 {

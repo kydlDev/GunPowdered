@@ -15,6 +15,9 @@ namespace GunPowdered.Integrations.Valheim;
 /// </summary>
 internal static class StationSnapPoints
 {
+    private const int Coordinates = 2;
+    private const int BoxCorners = 8;
+
     internal const string SnapTag = "snappoint", NamePrefix = "gp_snap_";
     private const string BundleModelChild = "gp_model"; // BundleVisuals' name for the bundle model
     private static readonly string[] Sides = { "left", "right", "back", "front" };
@@ -50,7 +53,7 @@ internal static class StationSnapPoints
         {
             var go = new GameObject(NamePrefix + Sides[i]) { tag = SnapTag, layer = prefab.layer };
             go.transform.SetParent(prefab.transform, false);
-            go.transform.localPosition = new Vector3(p[i * 2], 0f, p[i * 2 + 1]);
+            go.transform.localPosition = new Vector3(p[i * Coordinates], 0f, p[i * Coordinates + 1]);
             go.SetActive(false); // like the game's own snap points: found by tag, never drawn
         }
 
@@ -91,7 +94,7 @@ internal static class StationSnapPoints
 
             Bounds b = mf.sharedMesh.bounds;
             Matrix4x4 m = toRoot * mf.transform.localToWorldMatrix;
-            for (int c = 0; c < 8; c++)
+            for (int c = 0; c < BoxCorners; c++)
             {
                 var corner = new Vector3((c & 1) == 0 ? b.min.x : b.max.x, (c & 2) == 0 ? b.min.y : b.max.y,
                     (c & 4) == 0 ? b.min.z : b.max.z);

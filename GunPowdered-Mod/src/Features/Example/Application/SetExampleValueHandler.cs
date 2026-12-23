@@ -30,7 +30,8 @@ internal sealed class SetExampleValueHandler : ICommandHandler<SetExampleValueCo
 
         if (executor == null)
         {
-            throw new ArgumentNullException("executor");
+            RuleLog.Verbose($"SetExampleValueHandler: refuses executor {RuleLog.Shown(executor)}");
+            throw new ArgumentNullException(nameof(executor));
         }
 
         _executor = executor;

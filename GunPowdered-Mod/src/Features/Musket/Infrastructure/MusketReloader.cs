@@ -36,83 +36,63 @@ internal sealed class MusketReloader : MonoBehaviour
 
     private void Update()
     {
-        if (!_active)
+        if (_active)
         {
-            if (RuleLog.Due("MusketReloader.Update:96", RuleLog.StatusSeconds))
+            ItemDrop.ItemData musket = MusketGun.Held(_player);
+            string moving = musket != null
+                ? MusketRules.WhyNotReloadMoving(_player.IsOnGround(), _player.IsSwimming())
+                : null;
+            if (musket == null)
             {
-                ModLog.Every("MusketReloader.Update:96", RuleLog.StatusSeconds,
-                    $"MusketReloader.Update: returns because !_active (line 96) - _active={RuleLog.Shown(_active)}");
+                End("the musket was put away");
             }
-
-            return;
+            else if (moving != null)
+            {
+                // D-155: a jump or a swim stops the reload (running does not); what is in stays in
+                _player.Message(MessageHud.MessageType.Center, moving);
+                End(moving);
+            }
+            else
+            {
+                Ram(musket);
+            }
         }
 
-        ItemDrop.ItemData musket = MusketGun.Held(_player);
-        if (musket == null)
+        if (RuleLog.Due("MusketReloader.Update", RuleLog.StatusSeconds))
         {
-            End("the musket was put away");
-            if (RuleLog.Due("MusketReloader.Update:101", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketReloader.Update:101", RuleLog.StatusSeconds,
-                    $"MusketReloader.Update: returns (line 101) - tick {System.Environment.TickCount}");
-            }
-
-            return;
+            ModLog.Every("MusketReloader.Update", RuleLog.StatusSeconds,
+                $"MusketReloader.Update: reloading {_active}, {_done} cartridge(s) in");
         }
+    }
 
-        string moving = MusketRules.WhyNotReloadMoving(_player.IsOnGround(), _player.IsSwimming());
-        if (moving != null)
-        {
-            // D-155: a jump or a swim stops the reload (running does not); what is in stays in
-            _player.Message(MessageHud.MessageType.Center, moving);
-            End(moving);
-            if (RuleLog.Due("MusketReloader.Update:moving", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketReloader.Update:moving", RuleLog.StatusSeconds, "MusketReloader.Update: stopped - "
-                    + moving);
-            }
-
-            return;
-        }
-
+    /// <summary>Puts the cartridges in that are due by now; ends when the musket is full or none is left.</summary>
+    private void Ram(ItemDrop.ItemData musket)
+    {
         int due = MusketRules.CartridgesDue(_started, Time.time, _stroke);
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("musket-reload", 1f,
-                "MusketReloader: " + (Time.time - _started).ToString("0.0") + " s in, " + _done + " of " + due +
-                " due cartridge(s) in, loaded " + MusketGun.Loaded(musket));
-        }
-
-        while (_done < due)
-        {
-            int loaded = MusketGun.Loaded(musket), carried = Carried(_player);
-            if (MusketRules.WhyNotReload(loaded, carried) != null)
-            {
-                if (RuleLog.Due("MusketReloader.Update:116", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("MusketReloader.Update:116", RuleLog.StatusSeconds,
-                        $"MusketReloader.Update: leaves the loop / case (break) because " +
-                            $"MusketRules.WhyNotReload(loaded, carried) != null (line 116) - tick " +
-                            $"{System.Environment.TickCount}");
-                }
-
-                break;
-            }
-
-            _player.GetInventory().RemoveItem(CartridgeName(), 1);
-            MusketGun.SetLoaded(musket, loaded + 1);
-            _done++;
-            GunSkills.Raise(_player, GunSkills.Muskets,
-                SkillRules.GainCartridge); // D-157: each cartridge rammed home trains Muskets a little
-            ModLog.Verbose("MusketReloader: cartridge " + _done + " in, loaded " + (loaded + 1) + ", " + (carried - 1) +
-                           " left in the backpack");
-        }
-
         string why = MusketRules.WhyNotReload(MusketGun.Loaded(musket), Carried(_player));
+        while (_done < due && why == null)
+        {
+            int loaded = MusketGun.Loaded(musket) + 1;
+            _player.GetInventory().RemoveItem(CartridgeName(), 1);
+            MusketGun.SetLoaded(musket, loaded);
+            _done++;
+
+            // D-157: each cartridge rammed home trains Muskets a little
+            GunSkills.Raise(_player, GunSkills.Muskets, SkillRules.GainCartridge);
+            why = MusketRules.WhyNotReload(loaded, Carried(_player));
+            ModLog.Verbose($"MusketReloader: cartridge {_done} in, loaded {loaded}, {Carried(_player)} left in the " +
+                           $"backpack");
+        }
+
         if (why != null)
         {
             End(why);
+        }
+
+        if (RuleLog.Due("musket-reload", 1d))
+        {
+            ModLog.Every("musket-reload", 1d,
+                $"MusketReloader.Ram: {Time.time - _started:0.0} s in, {_done} of {due} due cartridge(s) in");
         }
     }
 
@@ -167,7 +147,19 @@ internal sealed class MusketReloader : MonoBehaviour
         int carried = player != null ? Carried(player) : 0;
         if (player == null || !MusketRules.AutoReloads(left, carried))
         {
-            LastAuto = player == null ? "no player" : left > 0 ? left + " still loaded" : "no cartridges";
+            if (player == null)
+            {
+                LastAuto = "no player";
+            }
+            else if (left > 0)
+            {
+                LastAuto = left + " still loaded";
+            }
+            else
+            {
+                LastAuto = "no cartridges";
+            }
+
             ModLog.Decision("musket auto reload", "no", $"{left} left, carries {carried} cartridge(s) - {LastAuto}");
             return LastAuto;
         }
@@ -196,40 +188,43 @@ internal sealed class MusketReloader : MonoBehaviour
     private static string BeginCore(Player player)
     {
         ItemDrop.ItemData musket = MusketGun.Held(player);
+        string result;
         if (musket == null)
         {
-            ModLog.Verbose("MusketReloader: Begin refused - no musket in hand (" +
-                           (player != null ? player.GetPlayerName() : "no player") + ")");
-            return "no musket in hand";
+            result = "no musket in hand";
         }
-
-        MusketReloader r = player.GetComponent<MusketReloader>();
-        if (r != null && r._active)
+        else if (IsReloading(player))
         {
-            ModLog.Verbose("MusketReloader: Begin ignored - already reloading, " + r._done + " cartridge(s) in so far");
-            return "already reloading";
+            result = "already reloading";
+        }
+        else
+        {
+            result = WhyNotNow(player, MusketGun.Loaded(musket)) ?? Start(player);
         }
 
-        int loadedNow = MusketGun.Loaded(musket), carriedNow = Carried(player);
-        // D-155: reloading while running is fine, not while swimming or in the air
+        ModLog.Verbose($"MusketReloader.BeginCore: musket in hand {musket != null}, returns {result}");
+        return result;
+    }
+
+    /// <summary>D-155: reloading while running is fine, not while swimming or in the air. Told on screen.</summary>
+    private static string WhyNotNow(Player player, int loaded)
+    {
+        int carried = Carried(player);
         string why = MusketRules.WhyNotReloadMoving(player.IsOnGround(), player.IsSwimming()) ??
-                     MusketRules.WhyNotReload(loadedNow, carriedNow);
-        ModLog.Decision("musket reload", why == null ? "start" : "refused",
-            "loaded " + loadedNow + "/" + MusketRules.Capacity + ", carries " + carriedNow + " cartridge(s)" +
-            (why != null ? " - " + why : ""));
+                     MusketRules.WhyNotReload(loaded, carried);
         if (why != null)
         {
             player.Message(MessageHud.MessageType.Center, why);
-            string beginCore = why;
-            if (RuleLog.Due("MusketReloader.BeginCore:66", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketReloader.BeginCore:66", RuleLog.StatusSeconds,
-                    $"MusketReloader.BeginCore: returns {beginCore} (line 66)");
-            }
-
-            return beginCore;
         }
 
+        ModLog.Decision("musket reload", why == null ? "start" : "refused",
+            $"loaded {loaded}/{MusketRules.Capacity}, carries {carried} cartridge(s) - {why ?? "nothing in the way"}");
+        return why;
+    }
+
+    private static string Start(Player player)
+    {
+        MusketReloader r = player.GetComponent<MusketReloader>();
         if (r == null)
         {
             r = player.gameObject.AddComponent<MusketReloader>();
@@ -239,6 +234,7 @@ internal sealed class MusketReloader : MonoBehaviour
         r._started = Time.time;
         r._done = 0;
         r._active = true;
+
         // D-157: the Muskets skill sets the time per cartridge (1.8 s at level 0 .. 1.2 s at level 100), fixed for this
         // reload
         r._stroke = SkillRules.MusketReloadSeconds(GunSkills.Level(player, GunSkills.Muskets));
@@ -248,9 +244,8 @@ internal sealed class MusketReloader : MonoBehaviour
             rig.Play(MusketAction.Reload, r._stroke);
         }
 
-        ModLog.Verbose("MusketReloader: " + player.GetPlayerName() + " reloads from " + MusketGun.Loaded(musket) +
-                       ", carries " + Carried(player) + ", " + r._stroke.ToString("0.00") +
-                       " s per cartridge (Muskets skill)");
+        ModLog.Verbose($"MusketReloader.Start: {player.GetPlayerName()}, {r._stroke:0.00} s per cartridge (Muskets " +
+                       $"skill), returns reloading");
         return "reloading";
     }
 

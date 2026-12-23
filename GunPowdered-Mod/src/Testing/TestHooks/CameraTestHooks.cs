@@ -47,7 +47,8 @@ internal static class CameraTestHooks
 
         Vector3 chest = p.transform.position + Vector3.up * 1.0f;
         Vector3 v = cam.WorldToViewportPoint(chest);
-        bool inView = v.z > 0f && v.x >= Margin && v.x <= 1f - Margin && v.y >= Margin && v.y <= 1f - Margin;
+        var middle = new Vector2(Mathf.Abs(v.x - 0.5f), Mathf.Abs(v.y - 0.5f));
+        bool inView = v.z > 0f && Mathf.Max(middle.x, middle.y) <= 0.5f - Margin;
         string r = (inView ? "player in view" : "player NOT in view") + " (x " + v.x.ToString("0.00") + ", y " +
                    v.y.ToString("0.00") + ", " + v.z.ToString("0.0") + " m away, " + cam.name + ")";
         ModLog.Info("CameraTestHooks: " + r + " - camera at " + cam.transform.position.ToString("0.0") +

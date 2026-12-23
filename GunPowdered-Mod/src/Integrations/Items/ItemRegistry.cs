@@ -72,49 +72,45 @@ internal static partial class ItemRegistry
     /// </summary>
     internal static bool SetEnabled(string featureId, bool on)
     {
-        FeatureSet set;
-        if (!Sets.TryGetValue(featureId, out set))
+        bool known = Sets.TryGetValue(featureId, out FeatureSet set);
+        bool state = !known;
+        if (known)
         {
-            bool setEnabled = set == null;
-            if (RuleLog.IsOn())
+            foreach (string id in set.RecipeIds)
             {
-                ModLog.Verbose(
-                    $"FeatureSet.SetEnabled: returns {setEnabled} because !Sets.TryGetValue(featureId, out set) " +
-                        $"(line 60)");
+                SwitchRecipe(id, on);
             }
 
-            return setEnabled;
-        }
-
-        foreach (string id in set.RecipeIds)
-        {
-            Recipe r = RecipeOf(id);
-            if (r != null)
+            foreach (Piece p in set.Pieces)
             {
-                r.m_enabled = RecipeGate.IsOn(on, KeyOf(id), HasKey);
-            }
-        }
-
-        foreach (Piece p in set.Pieces)
-        {
-            p.m_enabled = on;
-        }
-
-        bool state = set.RecipeIds.TrueForAll(id =>
-        {
-            Recipe r = RecipeOf(id);
-            var setEnabledResult = r == null || r.m_enabled == RecipeGate.IsOn(on, KeyOf(id), HasKey);
-            if (RuleLog.Due("ItemRegistry.SetEnabled:1", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("ItemRegistry.SetEnabled:1", RuleLog.StatusSeconds,
-                    $"ItemRegistry.SetEnabled: returns {RuleLog.Shown(setEnabledResult)}");
+                p.m_enabled = on;
             }
 
-            return setEnabledResult;
-        }) && set.Pieces.TrueForAll(p => p.m_enabled == on);
-        ModLog.Verbose("ItemRegistry: " + featureId + " recipes and pieces " + (on ? "on" : "off") + ", state ok " +
-                       state);
+            state = set.RecipeIds.TrueForAll(id => HasState(id, on)) && set.Pieces.TrueForAll(p => p.m_enabled == on);
+        }
+
+        ModLog.Verbose("ItemRegistry: " + featureId + " recipes and pieces " + (on ? "on" : "off") + ", known " +
+                       known + ", state ok " + state);
         return state;
+    }
+
+    private static void SwitchRecipe(string id, bool featureOn)
+    {
+        Recipe r = RecipeOf(id);
+        if (r != null)
+        {
+            r.m_enabled = RecipeGate.IsOn(featureOn, KeyOf(id), HasKey);
+        }
+
+        ModLog.Verbose($"ItemRegistry.SwitchRecipe: {id}, feature on {featureOn}, recipe there {r != null}");
+    }
+
+    private static bool HasState(string id, bool featureOn)
+    {
+        Recipe r = RecipeOf(id);
+        bool right = r == null || r.m_enabled == RecipeGate.IsOn(featureOn, KeyOf(id), HasKey);
+        ModLog.Verbose($"ItemRegistry.HasState: {id}, feature on {featureOn}, returns {right}");
+        return right;
     }
 
     /// <summary>
@@ -127,79 +123,58 @@ internal static partial class ItemRegistry
         int on = 0;
         foreach (KeyValuePair<string, FeatureSet> pair in Sets)
         {
-            bool featureOn = IsOn(pair.Key);
+            bool featureOn = FeatureSwitches.IsOn(pair.Key);
             foreach (string id in pair.Value.RecipeIds)
             {
-                Recipe recipe = RecipeOf(id);
-                if (recipe == null)
-                {
-                    if (RuleLog.Due("FeatureSet.RefreshKeyed:77", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("FeatureSet.RefreshKeyed:77", RuleLog.StatusSeconds,
-                            $"FeatureSet.RefreshKeyed: skips to the next item (continue) because the recipe of {id} " +
-                                $"is not in ObjectDB (line 77)");
-                    }
-
-                    continue;
-                }
-
-                string key = KeyOf(id);
-                bool want = RecipeGate.IsOn(featureOn, key, HasKey);
-                if (recipe.m_enabled != want)
-                {
-                    recipe.m_enabled =
-                        // ObjectDB makes its recipes anew with every world: the switch state goes on again before the
-                        // game lists them
-                        want;
-                    if (key != null)
-                    {
-                        ModLog.Info("ItemRegistry: recipe " + id + " now " + (want ? "on" : "off") + " (world key " +
-                                    key + " " + HasKey(key) + ")");
-                    }
-                }
-
-                if (want && key != null)
-                {
-                    on++;
-                }
+                on += RefreshRecipe(id, featureOn) ? 1 : 0;
             }
         }
 
-        int refreshKeyed = on;
-        if (RuleLog.Due("FeatureSet.RefreshKeyed:86", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ItemRegistry.RefreshKeyed", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FeatureSet.RefreshKeyed:92", RuleLog.StatusSeconds,
-                $"FeatureSet.RefreshKeyed: returns {refreshKeyed} (line 92)");
+            ModLog.Every("ItemRegistry.RefreshKeyed", RuleLog.StatusSeconds,
+                $"ItemRegistry.RefreshKeyed: returns {on}");
         }
 
-        return refreshKeyed;
+        return on;
+    }
+
+    /// <summary>
+    ///     ObjectDB makes its recipes anew with every world: the switch state goes on again before the game lists them.
+    ///     True when the recipe waits for a world key and is on.
+    /// </summary>
+    private static bool RefreshRecipe(string id, bool featureOn)
+    {
+        Recipe recipe = RecipeOf(id);
+        string key = KeyOf(id);
+        bool want = recipe != null && RecipeGate.IsOn(featureOn, key, HasKey);
+        if (recipe != null && recipe.m_enabled != want)
+        {
+            recipe.m_enabled = want;
+            ModLog.State("recipe " + id, want ? "off" : "on", want ? "on" : "off",
+                key == null ? "no world key" : $"world key {key} {HasKey(key)}");
+        }
+
+        bool keyedOn = want && key != null;
+        if (RuleLog.Due("ItemRegistry.RefreshRecipe", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("ItemRegistry.RefreshRecipe", RuleLog.StatusSeconds,
+                $"ItemRegistry.RefreshRecipe: {id}, in ObjectDB {recipe != null}, wanted {want}, returns {keyedOn}");
+        }
+
+        return keyedOn;
     }
 
     private static string KeyOf(string id)
     {
-        if (RuleLog.IsOn())
+        Keyed.TryGetValue(id, out string key);
+        if (RuleLog.Due("ItemRegistry.KeyOf", RuleLog.StatusSeconds))
         {
-            ModLog.Verbose($"FeatureSet.KeyOf(id={RuleLog.Shown(id)})");
+            ModLog.Every("ItemRegistry.KeyOf", RuleLog.StatusSeconds,
+                $"ItemRegistry.KeyOf: {id}, returns {key ?? "null (it waits for no world key)"}");
         }
 
-        string key;
-        if (Keyed.TryGetValue(id, out key))
-        {
-            string keyOf = key;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"FeatureSet.KeyOf: returns {keyOf} because the recipe waits for a world key (line 99)");
-            }
-
-            return keyOf;
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"FeatureSet.KeyOf: returns null (line 100) - id={RuleLog.Shown(id)}");
-        }
-
-        return null;
+        return key;
     }
 
     /// <summary>
@@ -209,60 +184,31 @@ internal static partial class ItemRegistry
     private static Recipe RecipeOf(string id)
     {
         ObjectDB db = ObjectDB.instance;
-        if (db == null)
-        {
-            if (RuleLog.Due("ItemRegistry.RecipeOf:nodb", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("ItemRegistry.RecipeOf:nodb", RuleLog.StatusSeconds,
-                    $"ItemRegistry.RecipeOf({id}): returns null (no ObjectDB)");
-            }
-
-            return null;
-        }
-
         if (!ReferenceEquals(db, _recipeDb))
         {
             RecipeCache.Clear();
             _recipeDb = db;
         }
 
-        Recipe cached;
-        if (RecipeCache.TryGetValue(id, out cached) && cached != null)
+        Recipe recipe = null;
+        bool cached = db != null && RecipeCache.TryGetValue(id, out recipe) && recipe != null;
+        if (db != null && !cached)
         {
-            Recipe recipeOf = cached;
-            if (RuleLog.Due("FeatureSet.RecipeOf:110", RuleLog.StatusSeconds))
+            string name = "Recipe_" + id;
+            recipe = db.m_recipes.Find(r => r != null && r.name == name);
+            if (recipe != null)
             {
-                ModLog.Every("FeatureSet.RecipeOf:110", RuleLog.StatusSeconds,
-                    $"FeatureSet.RecipeOf: returns {recipeOf} because it is cached (line 110)");
-            }
-
-            return recipeOf;
-        }
-
-        string name = "Recipe_" + id;
-        foreach (Recipe r in db.m_recipes)
-        {
-            if (r != null && r.name == name)
-            {
-                RecipeCache[id] = r;
-                Recipe recipeOfResult = r;
-                if (RuleLog.Due("FeatureSet.RecipeOf:113", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("FeatureSet.RecipeOf:113", RuleLog.StatusSeconds,
-                        $"FeatureSet.RecipeOf: returns {recipeOfResult} because the name matches (line 113)");
-                }
-
-                return recipeOfResult;
+                RecipeCache[id] = recipe;
             }
         }
 
-        if (RuleLog.Due("ItemRegistry.RecipeOf:none", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ItemRegistry.RecipeOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ItemRegistry.RecipeOf:none", RuleLog.StatusSeconds,
-                $"ItemRegistry.RecipeOf({id}): returns null (not in ObjectDB yet)");
+            ModLog.Every("ItemRegistry.RecipeOf", RuleLog.StatusSeconds,
+                $"ItemRegistry.RecipeOf: {id}, ObjectDB there {db != null}, cached {cached}, found {recipe != null}");
         }
 
-        return null;
+        return recipe;
     }
 
     private static bool HasKey(string key)
@@ -279,103 +225,79 @@ internal static partial class ItemRegistry
 
     private static void CreateAll()
     {
-        if (_created)
-        {
-            ModLog.Verbose($"ItemRegistry.CreateAll: the prefabs exist already - returns - tick " +
-                $"{System.Environment.TickCount}");
-            return;
-        } // WhenVanillaAvailable runs again on every later ObjectDB copy
-
+        // WhenVanillaAvailable runs again on every later ObjectDB copy
+        bool first = !_created;
         _created = true;
-        foreach (KeyValuePair<string, FeatureSet> pair in Sets)
+        ModLog.Verbose($"ItemRegistry.CreateAll: {Sets.Count} feature(s), first call {first}");
+        if (first)
         {
-            try
+            // items first (the guano deposit points at the Bat Guano item), then pieces, then deposits
+            foreach (KeyValuePair<string, FeatureSet> pair in Sets)
             {
-                // items first (the guano deposit points at the Bat Guano item), then pieces, then deposits
-                foreach (ItemSpec s in pair.Value.Specs)
-                {
-                    if (s.Kind == ItemKind.Material || s.Kind == ItemKind.Tool || s.Kind == ItemKind.Weapon)
-                    {
-                        CreateItem(s, pair.Value);
-                    }
-                }
+                Create(pair.Key, "items", pair.Value, CreateItem, ItemKind.Material, ItemKind.Tool, ItemKind.Weapon);
             }
-            catch (Exception e)
+
+            foreach (KeyValuePair<string, FeatureSet> pair in Sets)
             {
-                // foreign code: another mod's listener ran here - its exception types are not ours to know, so the
-                // catch-all is the only catch
-                ModLog.Warn("ItemRegistry: creating the items of " + pair.Key + " failed (" + e.GetType().FullName +
-                            "): " + e.Message + "\n" + e.StackTrace);
+                Create(pair.Key, "pieces", pair.Value, CreatePiece, ItemKind.Piece);
+                Create(pair.Key, "deposits", pair.Value, (s, _) => DepositMaker.Make(s), ItemKind.Deposit);
             }
+
+            foreach (KeyValuePair<string, FeatureSet> pair in Sets)
+            {
+                SetEnabled(pair.Key, FeatureSwitches.IsOn(pair.Key));
+            }
+
+            KyItemsContributions.Start(); // the item viewer lists every item and piece of the mod
         }
-
-        foreach (KeyValuePair<string, FeatureSet> pair in Sets)
-        {
-            try
-            {
-                foreach (ItemSpec s in pair.Value.Specs)
-                {
-                    if (s.Kind == ItemKind.Piece)
-                    {
-                        CreatePiece(s, pair.Value);
-                    }
-                }
-
-                foreach (ItemSpec s in pair.Value.Specs)
-                {
-                    if (s.Kind == ItemKind.Deposit)
-                    {
-                        CreateDeposit(s);
-                    }
-                }
-
-                pair.Value.Created = true;
-            }
-            catch (Exception e)
-            {
-                // foreign code: another mod's listener ran here - its exception types are not ours to know, so the
-                // catch-all is the only catch
-                ModLog.Warn("ItemRegistry: creating the pieces of " + pair.Key + " failed (" + e.GetType().FullName +
-                            "): " + e.Message + "\n" + e.StackTrace);
-            }
-        }
-
-        foreach (KeyValuePair<string, FeatureSet> pair in Sets)
-        {
-            SetEnabled(pair.Key, IsOn(pair.Key));
-        }
-
-        KyItemsContributions.Start(); // the item viewer lists every item and piece of the mod
     }
 
-    private static string FeatureOf(FeatureSet set)
+    /// <summary>Makes a feature's specs of the given kinds; one that fails does not stop the other features.</summary>
+    private static void Create(string feature, string what, FeatureSet set, Action<ItemSpec, FeatureSet> make,
+        params ItemKind[] kinds)
     {
-        if (RuleLog.IsOn())
+        try
         {
-            ModLog.Verbose($"FeatureSet.FeatureOf(set={RuleLog.Shown(set)})");
-        }
-
-        foreach (KeyValuePair<string, FeatureSet> pair in Sets)
-        {
-            if (pair.Value == set)
+            foreach (ItemSpec s in set.Specs.FindAll(s => Array.IndexOf(kinds, s.Kind) >= 0))
             {
-                string featureOfResult = pair.Key;
-                if (RuleLog.Due("ItemRegistry.FeatureOf:5", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("ItemRegistry.FeatureOf:5", RuleLog.StatusSeconds,
-                        $"ItemRegistry.FeatureOf: returns {RuleLog.Shown(featureOfResult)} because pair.Value == set");
-                }
+                make(s, set);
+            }
 
-                return featureOfResult;
+            ModLog.Verbose($"ItemRegistry.Create: {what} of {feature} are made");
+        }
+        catch (Exception e)
+        {
+            // foreign code: another mod's listener ran here - its exception types are not ours to know, so the
+            // catch-all is the only catch
+            ModLog.Warn("ItemRegistry: creating the " + what + " of " + feature + " failed (" + e.GetType().FullName +
+                        "): " + e.Message + "\n" + e.StackTrace);
+        }
+    }
+
+    private static void CreateItem(ItemSpec s, FeatureSet set)
+    {
+        bool made = ItemMaker.Make(s);
+        if (made && s.HasRecipe)
+        {
+            set.RecipeIds.Add(s.Id);
+            if (s.RequiredGlobalKey != null)
+            {
+                Keyed[s.Id] = s.RequiredGlobalKey;
             }
         }
 
-        if (RuleLog.IsOn())
+        ModLog.Verbose($"ItemRegistry.CreateItem: {s.Id}, made {made}, world key {s.RequiredGlobalKey ?? "none"}");
+    }
+
+    private static void CreatePiece(ItemSpec s, FeatureSet set)
+    {
+        Piece piece = PieceMaker.Make(s);
+        if (piece != null)
         {
-            ModLog.Verbose($"FeatureSet.FeatureOf: returns null (line 150) - set={RuleLog.Shown(set)}");
+            set.Pieces.Add(piece);
         }
 
-        return null;
+        ModLog.Verbose($"ItemRegistry.CreatePiece: {s.Id}, made {piece != null}");
     }
 
     private sealed class FeatureSet
@@ -383,6 +305,5 @@ internal static partial class ItemRegistry
         internal readonly List<Piece> Pieces = new();
         internal readonly List<string> RecipeIds = new();
         internal readonly List<ItemSpec> Specs = new();
-        internal bool Created;
     }
 }

@@ -10,7 +10,7 @@ namespace GunPowdered.Features.Grenades.Domain;
 ///     A position or velocity for the flight maths, without Unity types (the domain stays game-free; the adapter
 ///     converts).
 /// </summary>
-internal readonly struct ArcVector
+internal readonly record struct ArcVector
 {
     internal ArcVector(float x, float y, float z)
     {

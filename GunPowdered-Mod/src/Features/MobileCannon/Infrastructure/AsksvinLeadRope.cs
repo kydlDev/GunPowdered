@@ -15,6 +15,11 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// </summary>
 internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
 {
+    private const double StatusLogSeconds = 10d;
+    private const int BoxCorners = 8;
+    private const int CornerBitY = 2;
+    private const int CornerBitZ = 4;
+
     private const string ObjectName = "gp_lead_rope";
 
     /// <summary>
@@ -45,63 +50,55 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
             _box.enabled = saddled; // without a saddle the box must not catch the look meant for the animal
         }
 
-        if (RuleLog.IsOn())
+        if (saddled && !_placed)
         {
-            ModLog.Every("asksvin-rope-" + GetInstanceID(), 10d,
-                "AsksvinLeadRope: rope box " + (_box != null && _box.enabled ? "on" : "off") + ", saddled " + saddled +
-                ", at " + transform.localPosition.ToString("0.00"));
+            _placed = true;
+            Place(_reverse.transform);
         }
 
-        if (_placed || !saddled)
+        if (RuleLog.Due("AsksvinLeadRope.Update", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("AsksvinLeadRope.Update:1", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("AsksvinLeadRope.Update:1", RuleLog.StatusSeconds,
-                    $"AsksvinLeadRope.Update: returns because _placed || !saddled - " +
-                        $"_placed={RuleLog.Shown(_placed)}, saddled={RuleLog.Shown(saddled)}");
-            }
-
-            return;
+            ModLog.Every("AsksvinLeadRope.Update", RuleLog.StatusSeconds,
+                $"AsksvinLeadRope.Update: saddled {saddled}, placed {_placed}");
         }
+    }
 
-        _placed = true;
-        // the rider's seat (Sadle.m_attachPoint) is on the saddle; the chest rope runs round the chest just in front of
-        // and below it. (The saddle's skinned renderer bounds were tried first, a14back1: they are inflated, the rope
-        // landed 3 m ahead of the root, in front of the head.)
-        Transform a = _reverse.transform;
+    /// <summary>
+    ///     The rider's seat (Sadle.m_attachPoint) is on the saddle; the chest rope runs round the chest just in front
+    ///     of and below it. (The saddle's skinned renderer bounds were tried first, a14back1: they are inflated, the
+    ///     rope landed 3 m ahead of the root, in front of the head.) From the seat alone the box sat inside the body
+    ///     collider (front 1.23 m), where the player's look hits the body first (a14back2): it goes just outside the
+    ///     body's front, on the chest.
+    /// </summary>
+    private void Place(Transform animal)
+    {
         Tameable tame = _reverse.GetComponent<Tameable>();
         Transform seat = tame != null && tame.m_saddle != null ? tame.m_saddle.m_attachPoint : null;
-        if (seat == null)
+        if (seat != null)
         {
-            ModLog.Info("AsksvinLeadRope: no saddle seat on " + _reverse.name + ", the chest rope stays at " +
-                        FallbackLocal);
-            return;
+            Vector3 s = animal.InverseTransformPoint(seat.position);
+            float z = Mathf.Max(s.z + SeatToRope.z, BodyFront(animal) + 0.1f + 0.175f);
+            transform.localPosition = new Vector3(0f, s.y + SeatToRope.y, z);
         }
 
-        Vector3 s = a.InverseTransformPoint(seat.position);
+        ModLog.Info($"AsksvinLeadRope: chest rope of {_reverse.name} at {transform.localPosition:0.00}, saddle seat " +
+                    $"found {seat != null}");
+    }
+
+    private float BodyFront(Transform animal)
+    {
         Collider body = _reverse.GetComponent<Collider>();
         float front = float.MinValue;
-        if (body != null)
+        for (int i = 0; i < BoxCorners && body != null; i++)
         {
-            for (int i = 0; i < 8; i++)
-            {
-                front = Mathf.Max(front,
-                    a.InverseTransformPoint(body.bounds.center + Vector3.Scale(body.bounds.extents,
-                        new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1))).z);
-            }
+            var corner = new Vector3((i & 1) == 0 ? -1 : 1, (i & CornerBitY) == 0 ? -1 : 1,
+                (i & CornerBitZ) == 0 ? -1 : 1);
+            Vector3 at = body.bounds.center + Vector3.Scale(body.bounds.extents, corner);
+            front = Mathf.Max(front, animal.InverseTransformPoint(at).z);
         }
 
-        // a14back2: from the seat alone the box sat inside the body collider (front 1.23 m), where the player's look
-        // hits the body first: it goes just outside the body's front, on the chest
-        float z = Mathf.Max(s.z + SeatToRope.z, front + 0.1f + 0.175f);
-        transform.localPosition = new Vector3(0f, s.y + SeatToRope.y, z);
-        ModLog.Info(
-            $"AsksvinLeadRope: chest rope of {_reverse.name} at {transform.localPosition:0.00} (seat {s:0.00}; body " +
-                $"collider "
-            + (body != null
-                ? a.InverseTransformPoint(body.bounds.min).ToString("0.00") + ".." +
-                  a.InverseTransformPoint(body.bounds.max).ToString("0.00")
-                : "none") + ")");
+        ModLog.Verbose($"AsksvinLeadRope.BodyFront: body collider {body != null}, returns {front:0.00}");
+        return front;
     }
 
     public string GetHoverText()
@@ -230,8 +227,20 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
         }
 
         Transform t = reverse != null ? reverse.transform.Find(ObjectName) : null;
-        Vector3 worldPoint = t != null ? t.position :
-            reverse != null ? reverse.transform.TransformPoint(FallbackLocal) : Vector3.zero;
+        Vector3 worldPoint;
+        if (t != null)
+        {
+            worldPoint = t.position;
+        }
+        else if (reverse != null)
+        {
+            worldPoint = reverse.transform.TransformPoint(FallbackLocal);
+        }
+        else
+        {
+            worldPoint = Vector3.zero;
+        }
+
         if (RuleLog.Due("AsksvinLeadRope.WorldPoint:47", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinLeadRope.WorldPoint:47", RuleLog.StatusSeconds,

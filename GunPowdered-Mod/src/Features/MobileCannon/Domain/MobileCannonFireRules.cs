@@ -86,7 +86,7 @@ internal static class MobileCannonFireRules
 
         if (lit)
         {
-            string whyNotLight = FuseBurning;
+            const string whyNotLight = FuseBurning;
             if (RuleLog.Due("MobileCannonFireRules.WhyNotLight:29", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MobileCannonFireRules.WhyNotLight:29", RuleLog.StatusSeconds,

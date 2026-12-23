@@ -30,7 +30,8 @@ public static class NoiseRules
     /// </summary>
     public static bool Reacts(float distance, float radius, bool hostile, bool tamed, bool dead, bool hasTarget)
     {
-        bool reacts = hostile && !tamed && !dead && !hasTarget && distance >= 0f && distance <= radius;
+        bool open = hostile && !tamed && !dead && !hasTarget;
+        bool reacts = open && distance >= 0f && distance <= radius;
         if (RuleLog.Due("NoiseRules.Reacts", RuleLog.StatusSeconds))
         {
             RuleLog.Every("NoiseRules.Reacts", RuleLog.StatusSeconds,

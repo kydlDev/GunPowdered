@@ -1,5 +1,8 @@
 // MusketInput.cs - The musket's own reload key (user 2026-11-19 13:14, D-100: "a separate reload key (R) ...
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using BepInEx.Configuration;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -18,6 +21,18 @@ namespace GunPowdered.Features.Musket.Infrastructure;
 internal static class MusketInput
 {
     internal const string ReloadButtonName = "GunPowdered_MusketReload", AimButtonName = "GunPowdered_MusketAim";
+
+    /// <summary>The windows that take the keys, in the order they are named.</summary>
+    private static readonly List<KeyValuePair<string, Func<bool>>> Windows = new()
+    {
+        new KeyValuePair<string, Func<bool>>("chat", () => Chat.instance != null && Chat.instance.HasFocus()),
+        new KeyValuePair<string, Func<bool>>("console", () => Console.IsVisible()),
+        new KeyValuePair<string, Func<bool>>("menu", () => Menu.IsVisible()),
+        new KeyValuePair<string, Func<bool>>("inventory", () => InventoryGui.IsVisible()),
+        new KeyValuePair<string, Func<bool>>("text input", () => TextInput.IsVisible()),
+        new KeyValuePair<string, Func<bool>>("map", () => Minimap.IsOpen())
+    };
+
     private static KyKeyHint _reload, _aim;
     private static bool _registered;
 
@@ -46,7 +61,20 @@ internal static class MusketInput
         get
         {
             KeyCode key = ModSettings.MusketAimKey != null ? ModSettings.MusketAimKey.Value : KeyCode.None;
-            string s = key == KeyCode.Mouse2 ? "mouse wheel button" : key == KeyCode.None ? "" : key.ToString();
+            string s;
+            if (key == KeyCode.Mouse2)
+            {
+                s = "mouse wheel button";
+            }
+            else if (key == KeyCode.None)
+            {
+                s = "";
+            }
+            else
+            {
+                s = key.ToString();
+            }
+
             if (RuleLog.Due("MusketInput.AimKeyText", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketInput.AimKeyText", RuleLog.StatusSeconds, "MusketInput.AimKeyText: returns " + s);
@@ -182,37 +210,21 @@ internal static class MusketInput
     /// </summary>
     internal static string PadPressed(Player local, bool reload)
     {
-        if (local == null || MusketGun.Held(local) == null)
+        string blocked = local == null || MusketGun.Held(local) == null ? "no musket in hand" : Blocker();
+        if (blocked == null && reload &&
+            !MusketRules.PadReloadAllowed(ModSettings.MusketReloadPad?.Value, local.GetHoverObject() != null))
         {
-            ModLog.Verbose($"MusketInput.PadPressed(reload={reload}): no musket in hand - nothing");
-            return null;
+            blocked = "the thing under the crosshair (the game uses the button)";
         }
 
-        string blocked = Blocker();
-        if (blocked != null)
+        string result = null;
+        if (blocked == null)
         {
-            ModLog.Verbose($"MusketInput.PadPressed(reload={reload}): blocked by {blocked}");
-            return null;
+            result = reload ? ReloadPressed(local) : AimPressed(local);
         }
 
-        if (!reload)
-        {
-            string aim = AimPressed(local);
-            ModLog.Info($"MusketInput: aim gamepad button -> {aim}");
-            return aim;
-        }
-
-        bool hovering = local.GetHoverObject() != null;
-        if (!MusketRules.PadReloadAllowed(ModSettings.MusketReloadPad?.Value, hovering))
-        {
-            ModLog.Verbose(
-                $"MusketInput: reload gamepad button '{ModSettings.MusketReloadPad?.Value}' pressed while hovering " +
-                    $"'{local.GetHoverObject()?.name}' - the game uses it, no reload");
-            return null;
-        }
-
-        string result = ReloadPressed(local);
-        ModLog.Info($"MusketInput: reload gamepad button -> {result}");
+        ModLog.Verbose($"MusketInput.PadPressed: reload {reload}, blocked by {blocked ?? "nothing"}, returns " +
+                       (result ?? "null"));
         return result;
     }
 
@@ -266,61 +278,46 @@ internal static class MusketInput
     internal static string Poll(Player local)
     {
         PollAim(local);
+
         // D-198: the gamepad buttons (the game's bindings of the chosen game buttons); the same paths as the keys
         if (PadDown(ModSettings.MusketAimPad))
         {
             PadPressed(local, false);
         }
 
-        if (PadDown(ModSettings.MusketReloadPad))
+        string result = PadDown(ModSettings.MusketReloadPad) ? PadPressed(local, true) : PollReloadKey(local);
+        if (RuleLog.Due("MusketInput.Poll", RuleLog.StatusSeconds))
         {
-            string padResult = PadPressed(local, true);
-            ModLog.Verbose($"MusketInput.Poll: returns the reload gamepad button's result '{padResult ?? "nothing"}'");
-            return padResult;
+            ModLog.Every("MusketInput.Poll", RuleLog.StatusSeconds,
+                $"MusketInput.Poll: returns {result ?? "null (no press)"}");
         }
 
+        return result;
+    }
+
+    /// <summary>
+    ///     The game's own key read (ZInput.GetKeyDown, like KydlCore's hub key) is what starts the reload (user
+    ///     2026-11-20 09:08, lab a10rkey1).
+    /// </summary>
+    private static string PollReloadKey(Player local)
+    {
         KeyCode key = ModSettings.MusketReloadKey != null ? ModSettings.MusketReloadKey.Value : KeyCode.None;
-        // the game's own key read (ZInput.GetKeyDown, like KydlCore's hub key) is what starts the reload (user
-        // 2026-11-20 09:08, lab a10rkey1)
-        bool gameKey = key != KeyCode.None && ZInput.GetKeyDown(key);
-        bool raw = key != KeyCode.None && Input.GetKeyDown(key);
-        if (!gameKey && !raw)
+        string result = null;
+        if (key != KeyCode.None && ZInput.GetKeyDown(key))
         {
-            if (RuleLog.Due("MusketInput.Poll:108", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketInput.Poll:108", RuleLog.StatusSeconds,
-                    $"MusketInput.Poll: returns null because !gameKey && !raw (line 108) - " +
-                        $"local={RuleLog.Shown(local)}, gameKey={RuleLog.Shown(gameKey)}, raw={RuleLog.Shown(raw)}");
-            }
-
-            return null;
-        } // nothing pressed this frame: nothing to log
-
-        bool held = MusketGun.Held(local) != null;
-        string blocked = Blocker();
-        ModLog.Verbose("MusketInput: reload key " + key + " down - game key " + gameKey + ", raw key " + raw
-                       + ", musket in hand " + held + ", blocked by " + (blocked ?? "nothing"));
-        if (!held || blocked != null)
-        {
-            if (RuleLog.Due("MusketInput.Poll:113", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketInput.Poll:113", RuleLog.StatusSeconds,
-                    $"MusketInput.Poll: returns null because !held || blocked != null (line 113) - " +
-                        $"local={RuleLog.Shown(local)}, held={RuleLog.Shown(held)}, blocked={RuleLog.Shown(blocked)}");
-            }
-
-            return null;
+            string blocked = Blocker();
+            bool held = MusketGun.Held(local) != null;
+            result = held && blocked == null ? ReloadPressed(local) : null;
+            ModLog.Verbose($"MusketInput: reload key {key} down, musket in hand {held}, blocked by " +
+                           $"{blocked ?? "nothing"} -> {result ?? "nothing"}");
         }
 
-        if (!gameKey)
+        if (RuleLog.Due("MusketInput.PollReloadKey", RuleLog.StatusSeconds))
         {
-            ModLog.Verbose($"MusketInput: only the raw key saw the press, the game's input did not - no reload - " +
-                $"local={RuleLog.Shown(local)}");
-            return null;
+            ModLog.Every("MusketInput.PollReloadKey", RuleLog.StatusSeconds,
+                $"MusketInput.PollReloadKey: key {key}, returns {result ?? "null"}");
         }
 
-        string result = ReloadPressed(local);
-        ModLog.Verbose("MusketInput: reload key -> " + result);
         return result;
     }
 
@@ -340,90 +337,8 @@ internal static class MusketInput
     /// </summary>
     private static string Blocker()
     {
-        if (RuleLog.Due("MusketInput.Blocker", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MusketInput.Blocker", RuleLog.StatusSeconds,
-                $"MusketInput.Blocker - tick {System.Environment.TickCount}");
-        }
-
-        if (Chat.instance != null && Chat.instance.HasFocus())
-        {
-            if (RuleLog.Due("MusketInput.Blocker:1", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketInput.Blocker:1", RuleLog.StatusSeconds,
-                    $"MusketInput.Blocker: returns 'chat' because Chat.instance != null && Chat.instance.HasFocus() " +
-                        $"- tick {System.Environment.TickCount}");
-            }
-
-            return "chat";
-        }
-
-        if (Console.IsVisible())
-        {
-            if (RuleLog.Due("MusketInput.Blocker:137", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketInput.Blocker:137", RuleLog.StatusSeconds,
-                    $"MusketInput.Blocker: returns \"console\" because Console.IsVisible() (line 137) - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return "console";
-        }
-
-        if (Menu.IsVisible())
-        {
-            if (RuleLog.Due("MusketInput.Blocker:138", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketInput.Blocker:138", RuleLog.StatusSeconds,
-                    $"MusketInput.Blocker: returns \"menu\" because Menu.IsVisible() (line 138) - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return "menu";
-        }
-
-        if (InventoryGui.IsVisible())
-        {
-            if (RuleLog.Due("MusketInput.Blocker:139", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketInput.Blocker:139", RuleLog.StatusSeconds,
-                    $"MusketInput.Blocker: returns \"inventory\" because InventoryGui.IsVisible() (line 139) - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return "inventory";
-        }
-
-        if (TextInput.IsVisible())
-        {
-            if (RuleLog.Due("MusketInput.Blocker:140", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketInput.Blocker:140", RuleLog.StatusSeconds,
-                    $"MusketInput.Blocker: returns \"text input\" because TextInput.IsVisible() (line 140) - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return "text input";
-        }
-
-        if (Minimap.IsOpen())
-        {
-            if (RuleLog.Due("MusketInput.Blocker:141", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketInput.Blocker:141", RuleLog.StatusSeconds,
-                    $"MusketInput.Blocker: returns \"map\" because Minimap.IsOpen() (line 141) - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return "map";
-        }
-
-        if (RuleLog.Due("MusketInput.Blocker:142", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MusketInput.Blocker:142", RuleLog.StatusSeconds,
-                $"MusketInput.Blocker: returns null (line 142) - tick {System.Environment.TickCount}");
-        }
-
-        return null;
+        string open = Windows.Where(window => window.Value()).Select(window => window.Key).FirstOrDefault();
+        ModLog.Verbose($"MusketInput.Blocker: returns {open ?? "null (no window open)"}");
+        return open;
     }
 }

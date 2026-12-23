@@ -23,6 +23,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static partial class CannonTestHooks
 {
+    private const float DropMetres = 1.5f;
+
     private static CannonMount _stock;
     private static Vector3 _stockAt;
     private static int _fuse0, _muzzle0, _impact0;
@@ -393,7 +395,8 @@ internal static partial class CannonTestHooks
     [TestHook("GunPowdered.cannonBallsAtStop")]
     private static int BallsAtStop()
     {
-        return CannonBallFlight.LastStop.HasValue ? Drops(StoppedBall(), CannonBallFlight.LastStop.Value, 1.5f) : 0;
+        return CannonBallFlight.LastStop.HasValue ? Drops(StoppedBall(), CannonBallFlight.LastStop.Value, DropMetres)
+            : 0;
     }
 
     /// The player picks up the Cannon Ball lying where the last ball stopped. Returns true when it went into the
@@ -422,7 +425,7 @@ internal static partial class CannonTestHooks
         foreach (ItemDrop d in Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None))
         {
             if (Utils.GetPrefabName(d.gameObject) == StoppedBall() &&
-                Vector3.Distance(d.transform.position, CannonBallFlight.LastStop.Value) < 1.5f)
+                Vector3.Distance(d.transform.position, CannonBallFlight.LastStop.Value) < DropMetres)
             {
                 bool pickBall = p.Pickup(d.gameObject, false, false);
                 if (RuleLog.IsOn())

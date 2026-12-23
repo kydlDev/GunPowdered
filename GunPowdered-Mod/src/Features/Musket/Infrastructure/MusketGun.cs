@@ -24,6 +24,9 @@ namespace GunPowdered.Features.Musket.Infrastructure;
 /// </summary>
 internal static class MusketGun
 {
+    private const float MuzzleDistance = 0.8f;
+    private const float SmallestSquare = 1e-6f;
+
     internal const string LoadedKey = "gp_loaded";
     private static readonly string[] MuzzleEffects = { "fx_turret_fire", "vfx_arbalest_fire", "sfx_arbalest_fire" };
     private static float _lastShot = -99f;
@@ -202,76 +205,84 @@ internal static class MusketGun
     private static string FireCore(Player player)
     {
         ItemDrop.ItemData musket = Held(player);
+        string why = WhyNotFire(player, musket);
+        string result = why ?? Shoot(player, musket);
+        ModLog.Verbose($"MusketGun.FireCore: returns {result}");
+        return result;
+    }
+
+    /// <summary>D-155: the musket fires only when raised (the aim key) and the raise has finished.</summary>
+    private static string WhyNotFire(Player player, ItemDrop.ItemData musket)
+    {
+        MusketRig rig = musket != null ? player.GetComponent<MusketRig>() : null;
+        string why;
+        string told = null;
         if (musket == null)
         {
-            if (RuleLog.Due("MusketGun.FireCore:91", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketGun.FireCore:91", RuleLog.StatusSeconds,
-                    $"MusketGun.FireCore: returns \"no musket in hand\" because musket == null (line 91) - " +
-                        $"player={RuleLog.Shown(player)}, musket={RuleLog.Shown(musket)}");
-            }
-
-            return "no musket in hand";
+            why = "no musket in hand";
         }
-
-        MusketRig aimRig = player.GetComponent<MusketRig>();
-        if (aimRig != null && !aimRig.ReadyToFire)
+        else if (rig != null && !rig.ReadyToFire)
         {
-            // D-155: the musket fires only when raised (the aim key) and the raise has finished
-            string notAimed = MusketRules.AimFirst(MusketInput.AimKeyText);
-            player.Message(MessageHud.MessageType.Center, notAimed);
-            ModLog.Verbose("MusketGun: fire refused - the musket is not raised (" +
-                           (aimRig.Raised ? "still coming up" : "at the side") + ")");
-            return notAimed;
+            told = why = MusketRules.AimFirst(MusketInput.AimKeyText);
         }
-
-        MusketReloader.Stop(player, "a shot");
-        if (!MusketRules.ShotIntervalOver(Time.time, _lastShot))
+        else
         {
-            if (RuleLog.Due("MusketGun.FireCore:102", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketGun.FireCore:102", RuleLog.StatusSeconds,
-                    $"MusketGun.FireCore: returns \"too soon\" because !MusketRules.ShotIntervalOver(Time.time, " +
-                        $"_lastShot) (line 102) - player={RuleLog.Shown(player)}");
-            }
-
-            return "too soon";
+            MusketReloader.Stop(player, "a shot");
+            told = MusketRules.ShotIntervalOver(Time.time, _lastShot) ? MusketRules.WhyNotFire(Loaded(musket)) : null;
+            why = MusketRules.ShotIntervalOver(Time.time, _lastShot) ? told : "too soon";
         }
 
-        int loaded = Loaded(musket);
-        string why = MusketRules.WhyNotFire(loaded);
-        if (why != null)
+        if (why == null && MusketSetup.Bullet == null)
         {
-            player.Message(MessageHud.MessageType.Center, why);
-            string fireCore = why;
-            if (RuleLog.Due("MusketGun.FireCore:108", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketGun.FireCore:108", RuleLog.StatusSeconds,
-                    $"MusketGun.FireCore: returns {fireCore} (line 108)");
-            }
-
-            return fireCore;
+            ModLog.Warn("MusketGun: no bullet prefab - " + player.GetPlayerName() + " cannot fire the musket");
+            why = "no bullet prefab";
         }
 
-        GameObject prefab = MusketSetup.Bullet;
-        if (prefab == null)
+        if (told != null)
         {
-            ModLog.Warn($"MusketGun: no bullet prefab - the musket cannot fire - player={RuleLog.Shown(player)}");
-            return "no bullet prefab";
+            player.Message(MessageHud.MessageType.Center, told);
         }
 
+        ModLog.Verbose($"MusketGun.WhyNotFire: returns {why ?? "null (it fires)"}");
+        return why;
+    }
+
+    private static string Shoot(Player player, ItemDrop.ItemData musket)
+    {
         MusketRig rig = player.GetComponent<MusketRig>();
-        Vector3 muzzle;
+        Vector3 muzzle = default;
         if (rig == null || !rig.TryMuzzle(out muzzle))
         {
-            muzzle = player.GetEyePoint() + player.GetLookDir() * 0.8f;
+            muzzle = player.GetEyePoint() + player.GetLookDir() * MuzzleDistance;
         }
 
-        Vector3 aim = player.GetAimDir(muzzle);
-        Vector3 dir = Spread(aim, MusketRules.BulletSpreadDegrees);
-
-        GameObject bullet = Object.Instantiate(prefab, muzzle, Quaternion.LookRotation(dir));
+        Vector3 dir = Spread(player.GetAimDir(muzzle), MusketRules.BulletSpreadDegrees);
+        GameObject bullet = MakeBullet(player, musket, muzzle, dir);
         GunNoise.Alert(muzzle, NoiseRules.MusketShotRadius, player, "musket shot"); // D-149: mobs hear it
+        int left = SetLoaded(musket, MusketRules.AfterShot(Loaded(musket)));
+        _lastShot = Time.time;
+        Shots++;
+        LastBullet = bullet;
+        LastMuzzle = muzzle;
+        LastBulletReach = 0f;
+        int fx = PlayMuzzle(muzzle, dir);
+        if (rig != null)
+        {
+            rig.Play(MusketAction.Fire);
+        }
+
+        float push = Shove(player, dir);
+        LastShot = $"fired from {muzzle:0.00} along {dir:0.00}, effects {fx}, shove {push:0.0}, {left} left";
+        ModLog.Info("MusketGun: " + player.GetPlayerName() + " " + LastShot);
+        RaiseFired(player, musket, muzzle, dir, left, bullet);
+        MusketReloader.AfterShot(player, left); // D-182: empty -> reload by itself
+        ModLog.Verbose($"MusketGun.Shoot: returns fired, {left} left");
+        return "fired, " + left + " left";
+    }
+
+    private static GameObject MakeBullet(Player player, ItemDrop.ItemData musket, Vector3 muzzle, Vector3 dir)
+    {
+        GameObject bullet = Object.Instantiate(MusketSetup.Bullet, muzzle, Quaternion.LookRotation(dir));
         Projectile flight = bullet.GetComponent<Projectile>();
         var hit = new HitData();
         hit.m_damage.m_pierce = MusketRules.BulletPierce;
@@ -285,35 +296,9 @@ internal static class MusketGun
             flight.Setup(player, dir * MusketRules.BulletSpeed, -1f, hit, musket, null);
         }
 
-        int left = SetLoaded(musket, MusketRules.AfterShot(loaded));
-        _lastShot = Time.time;
-        Shots++;
-        LastBullet = bullet;
-        LastMuzzle = muzzle;
-        LastBulletReach = 0f;
         bullet.AddComponent<MusketBulletTrace>().From = muzzle;
-        int fx = PlayMuzzle(muzzle, dir);
-        if (rig != null)
-        {
-            rig.Play(MusketAction.Fire);
-        }
-
-        float push = Shove(player, dir);
-        LastShot = "fired from " + muzzle.ToString("0.00") + " along " + dir.ToString("0.00") + ", flight " +
-                   (flight != null) + ", effects " + fx + ", shove " + push.ToString("0.0") + ", " + left + " left";
-        ModLog.Info("MusketGun: " + player.GetPlayerName() + " " + LastShot);
-        RaiseFired(player, musket, muzzle, dir, left, bullet);
-        MusketReloader.AfterShot(player, left); // D-182: empty -> reload by itself
-        {
-            string fireCoreResult = "fired, " + left + " left";
-            if (RuleLog.Due("MusketGun.FireCore:147", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketGun.FireCore:147", RuleLog.StatusSeconds,
-                    $"MusketGun.FireCore: returns {fireCoreResult} (line 147)");
-            }
-
-            return fireCoreResult;
-        }
+        ModLog.Verbose($"MusketGun.MakeBullet: from {muzzle:0.00} along {dir:0.00}, flight {flight != null}");
+        return bullet;
     }
 
     // the recoil shoves the shooter back along the flat shot direction (D-087 "recoil pushback"), through the game's
@@ -388,7 +373,7 @@ internal static class MusketGun
         }
 
         var side = Vector3.Cross(aim, Vector3.up);
-        if (side.sqrMagnitude < 1e-6f)
+        if (side.sqrMagnitude < SmallestSquare)
         {
             side = Vector3.right;
         }
@@ -457,6 +442,8 @@ internal static class MusketGun
     /// <summary>On the bullet this client fired: notes how far it got (MusketGun.LastBulletReach).</summary>
     internal sealed class MusketBulletTrace : MonoBehaviour
     {
+        private const float BulletLogSeconds = 0.5f;
+
         internal Vector3 From;
 
         internal void LateUpdate()
@@ -465,7 +452,7 @@ internal static class MusketGun
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("musket-bullet", 0.5f,
+                ModLog.Every("musket-bullet", BulletLogSeconds,
                     "MusketGun: bullet " + LastBulletReach.ToString("0.0") + " m from the muzzle");
             }
         }

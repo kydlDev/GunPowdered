@@ -1,5 +1,6 @@
 // GrenadeSetup.cs - Builds the Spiked Grenade's own flight and blast prefabs (D-046: own prefabs, cloned ...
 
+using GunPowdered.Integrations.Valheim;
 using System;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -18,6 +19,21 @@ namespace GunPowdered.Features.Grenades.Infrastructure;
 /// </summary>
 internal static class GrenadeSetup
 {
+    private const float BallRadius = 0.12f;
+    private const float BallMass = 2f;
+    private const float BallAngularDamping = 5f;
+    private const int FuseIndex = 2;
+    private const int RadiusIndex = 3;
+    private const int BluntIndex = 4;
+    private const int PierceIndex = 5;
+    private const int FireIndex = 6;
+    private const int RecoilIndex = 7;
+    private const int DragIndex = 8;
+    private const int PickaxeIndex = 9;
+    private const int ToolTierIndex = 10;
+    private const int CraterRadiusIndex = 11;
+    private const int CraterDepthIndex = 12;
+
     internal const string ProjectileId = "GP_SpikedGrenade_projectile";
     internal const string ExplosionId = "GP_SpikedGrenade_explosion";
 
@@ -73,78 +89,66 @@ internal static class GrenadeSetup
     private static GameObject MakeLanded(GameObject item)
     {
         GameObject landed = KyPrefabs.CreateEmpty(LandedId, true);
-        if (landed == null)
+        if (landed != null)
         {
-            ModLog.Warn($"GrenadeSetup: the landed grenade could not be made - it bursts on impact as before - " +
-                $"item={RuleLog.Shown(item)}");
-            return null;
+            ZNetView nv = landed.GetComponent<ZNetView>();
+            if (nv != null)
+            {
+                nv.m_persistent = false;
+            }
+
+            PrefabParts.RemoveAll<Collider>(landed);
+            PrefabParts.RemoveAll<Renderer>(landed);
+            PrefabParts.RemoveAll<MeshFilter>(landed);
+            AddLandedLook(landed, item != null ? item.transform.Find("gp_model") : null);
+            AddLandedBody(landed);
+            PrefabParts.SetLayer(landed, LayerMask.NameToLayer("item"));
+            landed.AddComponent<GrenadeFuse>();
+            KyPrefabs.Add(landed);
+        }
+        else
+        {
+            ModLog.Warn("GrenadeSetup: the landed grenade " + LandedId + " could not be made - it bursts on impact");
         }
 
-        ZNetView nv = landed.GetComponent<ZNetView>();
-        if (nv != null)
-        {
-            nv.m_persistent = false;
-        }
+        ModLog.Verbose($"GrenadeSetup.MakeLanded: {LandedId}, made {landed != null}");
+        return landed;
+    }
 
-        foreach (Collider c in landed.GetComponentsInChildren<Collider>(true))
-        {
-            Object.DestroyImmediate(c);
-        }
-
-        foreach (Renderer r in landed.GetComponentsInChildren<Renderer>(true))
-        {
-            Object.DestroyImmediate(r);
-        }
-
-        foreach (MeshFilter f in landed.GetComponentsInChildren<MeshFilter>(true))
-        {
-            Object.DestroyImmediate(f);
-        }
-
-        Transform model = item != null ? item.transform.Find("gp_model") : null;
+    private static void AddLandedLook(GameObject landed, Transform model)
+    {
         if (model != null)
         {
             GameObject look = Object.Instantiate(model.gameObject, landed.transform);
             look.name = "gp_model";
             look.transform.localPosition = Vector3.up * PotCentreHeight;
             look.transform.localRotation = Quaternion.identity;
-            foreach (Collider c in look.GetComponentsInChildren<Collider>(true))
-            {
-                Object.DestroyImmediate(c);
-            }
-
+            PrefabParts.RemoveAll<Collider>(look);
             foreach (Renderer r in look.GetComponentsInChildren<Renderer>(true))
             {
                 r.enabled = true;
             }
         }
 
+        ModLog.Verbose($"GrenadeSetup.AddLandedLook: model there {model != null}");
+    }
+
+    /// <summary>It drops and lies where it landed, it does not roll off down a slope.</summary>
+    private static void AddLandedBody(GameObject landed)
+    {
         SphereCollider ball = landed.AddComponent<SphereCollider>();
-        ball.radius = 0.12f;
-        ball.center = Vector3.up * 0.12f;
+        ball.radius = BallRadius;
+        ball.center = Vector3.up * BallRadius;
         Rigidbody body = landed.AddComponent<Rigidbody>();
-        body.mass = 2f;
+        body.mass = BallMass;
         body.linearDamping = 1f;
-        body.angularDamping = 5f;
+        body.angularDamping = BallAngularDamping;
         body.interpolation = RigidbodyInterpolation.Interpolate;
-        body.constraints =
-            RigidbodyConstraints.FreezeRotation; // it drops and lies where it landed, it does not roll off down a slope
+        body.constraints = RigidbodyConstraints.FreezeRotation;
         ZSyncTransform sync = landed.AddComponent<ZSyncTransform>();
         sync.m_syncPosition = true;
         sync.m_syncRotation = true;
-        int layer = LayerMask.NameToLayer("item");
-        if (layer >= 0)
-        {
-            foreach (Transform t in landed.GetComponentsInChildren<Transform>(true))
-            {
-                t.gameObject.layer = layer;
-            }
-        }
-
-        landed.AddComponent<GrenadeFuse>();
-        KyPrefabs.Add(landed);
-        ModLog.Info("GrenadeSetup: landed grenade " + LandedId + " made (model " + (model != null) + ")");
-        return landed;
+        ModLog.Verbose($"GrenadeSetup.AddLandedBody: {BallMass} kg, radius {BallRadius} m");
     }
 
     /// <summary>
@@ -218,17 +222,17 @@ internal static class GrenadeSetup
 
         into[0] = ModSettings.GrenadeSpeed.Value;
         into[1] = ModSettings.GrenadeGravity.Value;
-        into[2] = ModSettings.GrenadeFuseSeconds.Value;
-        into[3] = ModSettings.GrenadeRadius.Value;
-        into[4] = ModSettings.GrenadeBlunt.Value;
-        into[5] = ModSettings.GrenadePierce.Value;
-        into[6] = ModSettings.GrenadeFire.Value;
-        into[7] = ModSettings.GrenadeRecoil.Value;
-        into[8] = TestFlightDrag;
-        into[9] = ModSettings.GrenadePickaxe.Value;
-        into[10] = ModSettings.GrenadeToolTier.Value;
-        into[11] = ModSettings.GrenadeCraterRadius.Value;
-        into[12] = ModSettings.GrenadeCraterDepth.Value;
+        into[FuseIndex] = ModSettings.GrenadeFuseSeconds.Value;
+        into[RadiusIndex] = ModSettings.GrenadeRadius.Value;
+        into[BluntIndex] = ModSettings.GrenadeBlunt.Value;
+        into[PierceIndex] = ModSettings.GrenadePierce.Value;
+        into[FireIndex] = ModSettings.GrenadeFire.Value;
+        into[RecoilIndex] = ModSettings.GrenadeRecoil.Value;
+        into[DragIndex] = TestFlightDrag;
+        into[PickaxeIndex] = ModSettings.GrenadePickaxe.Value;
+        into[ToolTierIndex] = ModSettings.GrenadeToolTier.Value;
+        into[CraterRadiusIndex] = ModSettings.GrenadeCraterRadius.Value;
+        into[CraterDepthIndex] = ModSettings.GrenadeCraterDepth.Value;
     }
 
     /// <summary>

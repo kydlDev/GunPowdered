@@ -20,8 +20,10 @@ namespace GunPowdered.Integrations.HarmonyPatches;
 [HarmonyPatch(typeof(MineRock5), nameof(MineRock5.Damage))]
 internal static class MineRockBlastPatch
 {
+    private const double FullLogSeconds = 5d;
+
     private static readonly Collider[] Found = new Collider[2048];
-    private static readonly HashSet<Collider> Pieces = new();
+    private static readonly List<Collider> Pieces = new();
 
     private static readonly AccessTools.FieldRef<MineRock5, ZNetView> View =
         AccessTools.FieldRefAccess<MineRock5, ZNetView>("m_nview");
@@ -41,109 +43,91 @@ internal static class MineRockBlastPatch
     [HarmonyPrefix]
     private static bool Prefix(MineRock5 __instance, HitData hit)
     {
-        if (hit == null || hit.m_radius <= 0f || __instance == null)
+        bool blast = __instance != null && hit != null && hit.m_radius > 0f && IsReady(__instance);
+        int n = blast ? Look(__instance, hit) : 0;
+        bool ours = blast && BlastRockRules.GameMissesPieces(n);
+        if (ours)
         {
-            if (RuleLog.Due("MineRockBlastPatch.Prefix:swing", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MineRockBlastPatch.Prefix:swing", RuleLog.StatusSeconds,
-                    "MineRockBlastPatch.Prefix: returns true (the game's code) because hit == null || hit.m_radius " +
-                        "<= 0f || __instance == null (line 28)");
-            }
-
-            return true;
+            int hitPieces = HitPieces(__instance, hit, PiecesOf(__instance.transform, n));
+            ModLog.Decision("blast on mine rock", "all pieces",
+                $"{__instance.name}: {n} colliders in {hit.m_radius:0.#} m (the game's buffer holds " +
+                $"{BlastRockRules.GameBuffer}), {Pieces.Count} rock pieces found, {hitPieces} hit");
         }
 
-        ZNetView view = View(__instance);
-        if (view == null || !view.IsValid() || Areas == null || Areas.GetValue(__instance) == null)
+        if (RuleLog.Due("MineRockBlastPatch.Prefix", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("MineRockBlastPatch.Prefix:view", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MineRockBlastPatch.Prefix:view", RuleLog.StatusSeconds,
-                    "MineRockBlastPatch.Prefix: returns true (the game's code) because view == null || " +
-                        "!view.IsValid() || Areas == null || Areas.GetValue(__instance) == null (line 30)");
-            }
-
-            return true;
+            ModLog.Every("MineRockBlastPatch.Prefix", RuleLog.StatusSeconds,
+                $"MineRockBlastPatch.Prefix: a blast {blast}, {n} collider(s), the game does it itself {!ours}");
         }
 
+        return !ours;
+    }
+
+    private static bool IsReady(MineRock5 rock)
+    {
+        ZNetView view = View(rock);
+        bool ready = view != null && view.IsValid() && Areas != null && Areas.GetValue(rock) != null;
+        if (RuleLog.Due("MineRockBlastPatch.IsReady", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MineRockBlastPatch.IsReady", RuleLog.StatusSeconds,
+                $"MineRockBlastPatch.IsReady: {rock.name}, returns {ready}");
+        }
+
+        return ready;
+    }
+
+    /// <summary>Fills the big buffer with the game's own MineRock5 mask; returns how many colliders are in
+    /// it.</summary>
+    private static int Look(MineRock5 rock, HitData hit)
+    {
         if (_mask == 0)
         {
-            _mask = LayerMask.GetMask("piece", "Default", "static_solid", "Default_small",
-                "terrain"); // the game's own MineRock5 mask
+            _mask = LayerMask.GetMask("piece", "Default", "static_solid", "Default_small", "terrain");
         }
 
         int n = Physics.OverlapSphereNonAlloc(hit.m_point, hit.m_radius, Found, _mask);
-        if (n == Found.Length && ModLog.IsDue("MineRockBlastPatch.full", 5d))
+        if (n == Found.Length && ModLog.IsDue("MineRockBlastPatch.full", FullLogSeconds))
         {
-            ModLog.Warn(
-                $"MineRockBlastPatch: {n} colliders fill the big buffer too - pieces of {__instance.name} may still " +
-                    $"be missed");
+            ModLog.Warn($"MineRockBlastPatch: {n} colliders fill the big buffer too - pieces of {rock.name} may " +
+                        $"still be missed");
         }
 
-        if (!BlastRockRules.GameMissesPieces(n))
-        {
-            if (RuleLog.Due("MineRockBlastPatch.Prefix:game", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MineRockBlastPatch.Prefix:game", RuleLog.StatusSeconds,
-                    $"MineRockBlastPatch.Prefix: returns true (the game's search) because {n} colliders in the blast " +
-                        $"on {__instance.name} fit its buffer (line 34)");
-            }
+        ModLog.Verbose($"MineRockBlastPatch.Look: {rock.name}, radius {hit.m_radius:0.#} m, returns {n}");
+        return n;
+    }
 
-            return true;
-        }
-
+    private static List<Collider> PiecesOf(Transform rock, int n)
+    {
         Pieces.Clear();
-        Transform rock = __instance.transform;
         for (int i = 0; i < n; i++)
         {
             Transform parent = Found[i].transform.parent;
-            if (parent == rock || (parent != null && parent.parent == rock))
+            bool ofRock = parent == rock || (parent != null && parent.parent == rock);
+            if (ofRock && !Pieces.Contains(Found[i]))
             {
                 Pieces.Add(Found[i]);
             }
         }
 
-        int hitPieces = 0;
-        foreach (Collider piece in Pieces)
+        ModLog.Verbose($"MineRockBlastPatch.PiecesOf: {rock.name}, returns {Pieces.Count} piece(s)");
+        return Pieces;
+    }
+
+    private static int HitPieces(MineRock5 rock, HitData hit, List<Collider> pieces)
+    {
+        ZNetView view = View(rock);
+        int done = 0;
+        for (int i = 0; i < pieces.Count && !AllDestroyed(rock); i++)
         {
-            int area = AreaIndex(__instance, piece);
-            if (area < 0)
+            int area = AreaIndex(rock, pieces[i]);
+            if (area >= 0)
             {
-                if (RuleLog.Due("MineRockBlastPatch.Prefix:area", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("MineRockBlastPatch.Prefix:area", RuleLog.StatusSeconds,
-                        $"MineRockBlastPatch.Prefix: skips to the next item (continue) because area < 0 (line 46) - " +
-                            $"__instance={RuleLog.Shown(__instance)}, hit={RuleLog.Shown(hit)}");
-                }
-
-                continue;
-            }
-
-            hitPieces++;
-            view.InvokeRPC("RPC_Damage", hit, area);
-            if (AllDestroyed(__instance))
-            {
-                if (RuleLog.Due("MineRockBlastPatch.Prefix:gone", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("MineRockBlastPatch.Prefix:gone", RuleLog.StatusSeconds,
-                        $"MineRockBlastPatch.Prefix: stops the loop (break) because AllDestroyed(__instance) (line " +
-                            $"49) - __instance={RuleLog.Shown(__instance)}, hit={RuleLog.Shown(hit)}");
-                }
-
-                break;
+                view.InvokeRPC("RPC_Damage", hit, area);
+                done++;
             }
         }
 
-        ModLog.Decision("blast on mine rock", "all pieces",
-            $"{__instance.name}: {n} colliders in {hit.m_radius:0.#} m (the game's buffer holds " +
-                $"{BlastRockRules.GameBuffer}), {Pieces.Count} rock pieces found, {hitPieces} hit");
-        if (RuleLog.Due("MineRockBlastPatch.Prefix:done", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MineRockBlastPatch.Prefix:done", RuleLog.StatusSeconds,
-                $"MineRockBlastPatch.Prefix: returns false (the mod hit every piece) (line 52) - " +
-                    $"__instance={RuleLog.Shown(__instance)}, hit={RuleLog.Shown(hit)}");
-        }
-
-        return false;
+        ModLog.Verbose($"MineRockBlastPatch.HitPieces: {rock.name}, returns {done} of {pieces.Count}");
+        return done;
     }
 }

@@ -71,7 +71,8 @@ internal static class MobileCannonTowSlope
     internal static void KeepStraightBacking(Rigidbody b, Transform cannon, Transform ring, Transform animal,
         AsksvinReverse reverse)
     {
-        if (b == null || cannon == null || ring == null || animal == null || reverse == null || !reverse.IsBacking)
+        bool cart = b != null && cannon != null && ring != null;
+        if (!cart || animal == null || reverse == null || !reverse.IsBacking)
         {
             if (RuleLog.Due("MobileCannonTowSlope.KeepStraightBacking:none", RuleLog.StatusSeconds))
             {

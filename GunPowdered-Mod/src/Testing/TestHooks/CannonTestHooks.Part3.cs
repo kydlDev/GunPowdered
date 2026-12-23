@@ -17,6 +17,8 @@ namespace GunPowdered.Testing.TestHooks;
 
 internal static partial class CannonTestHooks
 {
+    private const float StockDropMetres = 4f;
+
     /// Removes the stock with the hammer's own remove (WearNTear.Remove: resources and the mounted cannon drop).
     /// Returns "removed".
     [TestHook("GunPowdered.cannonDismantle")]
@@ -53,7 +55,7 @@ internal static partial class CannonTestHooks
     [TestHook("GunPowdered.recoveredNearStock")]
     private static int RecoveredNearStock(string prefab)
     {
-        return Drops(prefab, _stockAt, 4f) + InvCount(prefab);
+        return Drops(prefab, _stockAt, StockDropMetres) + InvCount(prefab);
     }
 
     /// Puts a prefab (creature, tree or piece) on the shot line, distance metres in front of the stock, facing it.
@@ -92,8 +94,20 @@ internal static partial class CannonTestHooks
                 () => "AI off, stands on the shot line, health " + F(c.GetHealth()));
         }
 
-        string standing = c != null ? "creature" :
-            made.GetComponent<Piece>() != null ? StandOnGround(made, at.y) : "not a building piece, left as placed";
+        string standing;
+        if (c != null)
+        {
+            standing = "creature";
+        }
+        else if (made.GetComponent<Piece>() != null)
+        {
+            standing = StandOnGround(made, at.y);
+        }
+        else
+        {
+            standing = "not a building piece, left as placed";
+        }
+
         ModLog.Info("CannonTestHooks: placed " + prefab + " at " + F((float)distance) + " m on the line, " +
                     at.ToString("0.0") + ", " + standing);
         return "placed " + prefab;

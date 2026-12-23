@@ -15,6 +15,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal sealed class HitchCamFollow : MonoBehaviour
 {
+    private const float FollowLogSeconds = 2f;
+
     internal Vector3 Offset;
     internal Transform Ring;
     private float _logged;
@@ -29,7 +31,7 @@ internal sealed class HitchCamFollow : MonoBehaviour
 
         transform.position = Ring.position + Offset;
         transform.LookAt(Ring.position);
-        if (Time.time - _logged > 2f)
+        if (Time.time - _logged > FollowLogSeconds)
         {
             _logged = Time.time;
             ModLog.Verbose(

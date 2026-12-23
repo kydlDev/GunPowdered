@@ -1,5 +1,6 @@
 // StationPlacement.cs - The game side of the station placement rules (D-140, StationPlacementRules): turns an ...
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using GunPowdered.Core;
@@ -17,6 +18,8 @@ namespace GunPowdered.Integrations.Valheim;
 /// </summary>
 internal static class StationPlacement
 {
+    private const double PlaceLogSeconds = 5d;
+
     private static readonly AccessTools.FieldRef<Player, GameObject> Ghost =
         AccessTools.FieldRefAccess<Player, GameObject>("m_placementGhost");
 
@@ -78,9 +81,9 @@ internal static class StationPlacement
 
         Status(player) = Player.PlacementStatus.Invalid;
         SetGhostValid(player, false);
-        if (RuleLog.Due("station-placement-on-top", 5d))
+        if (RuleLog.Due("station-placement-on-top", PlaceLogSeconds))
         {
-            ModLog.Every("station-placement-on-top", 5d,
+            ModLog.Every("station-placement-on-top", PlaceLogSeconds,
                 $"StationPlacement: {ghost.name} would stand on {under.StationKey} at {under.transform.position:0.0} " +
                     $"- red (D-140)");
         }
@@ -93,73 +96,52 @@ internal static class StationPlacement
     internal static void FilterSnap(Player player, Transform ghost, float maxDistance, ref Transform a, ref Transform b,
         ref bool result)
     {
-        if (!result || b == null || ghost == null)
-        {
-            if (RuleLog.Due("StationPlacement.FilterSnap:none", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("StationPlacement.FilterSnap:none", RuleLog.StatusSeconds,
-                    $"StationPlacement.FilterSnap: no snap - returns - player={RuleLog.Shown(player)}, " +
-                        $"ghost={RuleLog.Shown(ghost)}, maxDistance={RuleLog.Shown(maxDistance)}, " +
-                        $"a={RuleLog.Shown(a)}, b={RuleLog.Shown(b)}, result={RuleLog.Shown(result)}");
-            }
-
-            return;
-        }
-
-        BatchStationExtension ext = ghost.GetComponent<BatchStationExtension>();
+        bool snapped = result && b != null && ghost != null;
+        BatchStationExtension ext = snapped ? ghost.GetComponent<BatchStationExtension>() : null;
         string ghostOf = ext != null ? ext.Station : null;
-        if (Allowed(ghostOf, b))
+        bool refused = snapped && !Allowed(ghostOf, b);
+        if (refused)
         {
-            if (RuleLog.Due("StationPlacement.FilterSnap:ok", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("StationPlacement.FilterSnap:ok", RuleLog.StatusSeconds,
-                    $"StationPlacement.FilterSnap: pair allowed - returns - player={RuleLog.Shown(player)}, " +
-                        $"ghost={RuleLog.Shown(ghost)}, maxDistance={RuleLog.Shown(maxDistance)}, " +
-                        $"a={RuleLog.Shown(a)}, b={RuleLog.Shown(b)}, result={RuleLog.Shown(result)}");
-            }
-
-            return;
+            result = NextBest(player, ghostOf, maxDistance, out a, out b);
         }
 
-        List<Transform> mine = GhostPoints(player), theirs = TargetPoints(player);
-        int manual = ManualPoint(player);
-        Transform bestA = null, bestB = null;
-        float best = float.MaxValue;
-        for (int i = 0; i < mine.Count; i++)
+        if (RuleLog.Due("StationPlacement.FilterSnap", RuleLog.StatusSeconds))
         {
-            if (manual >= 0 && i != manual)
-            {
-                if (RuleLog.Due("StationPlacement.FilterSnap:49", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("StationPlacement.FilterSnap:49", RuleLog.StatusSeconds,
-                        "StationPlacement.FilterSnap: skips to the next item (continue) because manual >= 0 && i != " +
-                            "manual (line 49)");
-                }
+            ModLog.Every("StationPlacement.FilterSnap", RuleLog.StatusSeconds,
+                $"StationPlacement.FilterSnap: the game snapped {snapped}, refused {refused}, snaps now {result}");
+        }
+    }
 
-                continue;
-            }
-
-            foreach (Transform t in theirs)
+    /// <summary>The nearest pair of snap points that may touch; false when there is none in reach.</summary>
+    private static bool NextBest(Player player, string ghostOf, float maxDistance, out Transform a, out Transform b)
+    {
+        List<Transform> mine = GhostPoints(player);
+        List<Transform> allowed = TargetPoints(player).FindAll(t => Allowed(ghostOf, t));
+        int manual = ManualPoint(player);
+        float best = maxDistance;
+        a = null;
+        b = null;
+        foreach (Transform m in manual >= 0 ? mine.Skip(manual).Take(1) : mine)
+        {
+            foreach (Transform t in allowed)
             {
-                float d = Vector3.Distance(mine[i].position, t.position);
-                if (d <= maxDistance && d < best && Allowed(ghostOf, t))
+                float d = Vector3.Distance(m.position, t.position);
+                if (d < best || (a == null && d <= maxDistance))
                 {
                     best = d;
-                    bestA = mine[i];
-                    bestB = t;
+                    a = m;
+                    b = t;
                 }
             }
         }
 
-        a = bestA;
-        b = bestB;
-        result = bestA != null;
-        if (RuleLog.Due("StationPlacement.FilterSnap:redo", RuleLog.StatusSeconds))
+        if (RuleLog.Due("StationPlacement.NextBest", RuleLog.StatusSeconds))
         {
-            ModLog.Every("StationPlacement.FilterSnap:redo", RuleLog.StatusSeconds,
-                $"StationPlacement.FilterSnap({ghost.name}): forbidden pair replaced, " +
-                    $"{(result ? "snaps to " + bestB.parent.name : "no snap")}");
+            ModLog.Every("StationPlacement.NextBest", RuleLog.StatusSeconds,
+                $"StationPlacement.NextBest: {mine.Count} own points, {allowed.Count} allowed, found {a != null}");
         }
+
+        return a != null;
     }
 
     private static bool Allowed(string ghostOf, Transform point)

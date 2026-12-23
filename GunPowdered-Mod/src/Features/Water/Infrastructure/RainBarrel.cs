@@ -24,6 +24,11 @@ namespace GunPowdered.Features.Water.Infrastructure;
 /// </summary>
 internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
 {
+    private const float FirstTickSeconds = 0.5f;
+    private const double MillisecondsPerSecond = 1000d;
+    private const float SmallestChange = 0.001f;
+    private const double StatusLogSeconds = 30d;
+
     private const string KeyWater = "gp_water", KeyTime = "gp_time", RpcTake = "GP_RainTake", RpcTaken = "GP_RainTaken";
     private const float TickSeconds = 2f;
 
@@ -56,7 +61,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
 
         _nview.Register<int>(RpcTake, OnTake);
         _nview.Register<int>(RpcTaken, OnTaken);
-        InvokeRepeating("Tick", Random.Range(0.5f, TickSeconds), TickSeconds);
+        InvokeRepeating("Tick", Random.Range(FirstTickSeconds, TickSeconds), TickSeconds);
     }
 
     public string GetHoverText()
@@ -158,56 +163,40 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
         return false;
     }
 
+    /// <summary>The rain since the last step; the first step only starts the clock.</summary>
+    private void Collect(ZDO zdo, double now)
+    {
+        long last = zdo.GetLong(KeyTime);
+        zdo.Set(KeyTime, (long)(now * MillisecondsPerSecond));
+        if (last != 0L)
+        {
+            bool wet = EnvMan.instance != null && EnvMan.IsWet();
+            OperationResponse<float> r = RainBarrelRules.Fill(Water, ModSettings.RainBarrelCapacity.Value,
+                ModSettings.RainBarrelRatePerMinute.Value, (float)(now - last / 1000d),
+                wet && ModSettings.FeatureOn(ModSettings.EnableWater), IsCovered());
+            if (r.Status == ResponseStatus.Success && Math.Abs(r.Value - Water) > SmallestChange)
+            {
+                zdo.Set(KeyWater, r.Value);
+            }
+        }
+
+        ModLog.Verbose($"RainBarrel.Collect: clock running {last != 0L}, water {Water:0.00}");
+    }
+
     private void Tick()
     {
         try
         {
-            if (!_nview.IsValid() || !_nview.IsOwner() || ZNet.instance == null)
+            bool ours = _nview.IsValid() && _nview.IsOwner() && ZNet.instance != null;
+            if (ours)
             {
-                if (RuleLog.Due("RainBarrel.Tick:41", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("RainBarrel.Tick:41", RuleLog.StatusSeconds,
-                        "RainBarrel.Tick: returns because !_nview.IsValid() || !_nview.IsOwner() || ZNet.instance == " +
-                            "null (line 41)");
-                }
-
-                return;
+                Collect(_nview.GetZDO(), ZNet.instance.GetTimeSeconds());
             }
 
-            double now = ZNet.instance.GetTimeSeconds();
-            ZDO zdo = _nview.GetZDO();
-            long last = zdo.GetLong(KeyTime);
-            zdo.Set(KeyTime, (long)(now * 1000d));
-            if (last == 0L)
+            if (RuleLog.Due("RainBarrel.Tick", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("RainBarrel.Tick:46", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("RainBarrel.Tick:46", RuleLog.StatusSeconds,
-                        $"RainBarrel.Tick: returns because last == 0L (line 46) - last={RuleLog.Shown(last)}");
-                }
-
-                return;
-            } // first step only starts the clock
-
-            bool wet = EnvMan.instance != null && EnvMan.IsWet();
-            OperationResponse<float> r = RainBarrelRules.Fill(Water, ModSettings.RainBarrelCapacity.Value,
-                ModSettings.RainBarrelRatePerMinute.Value,
-                (float)(now - last / 1000d), wet && ModSettings.FeatureOn(ModSettings.EnableWater), IsCovered());
-            if (r.Status == ResponseStatus.Success && Math.Abs(r.Value - Water) > 0.001f)
-            {
-                zdo.Set(KeyWater, r.Value);
-
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("rain-barrel-" + gameObject.GetInstanceID(), 30d,
-                        "rain barrel " + r.Value.ToString("0.#") + " water");
-                }
+                ModLog.Every("RainBarrel.Tick", RuleLog.StatusSeconds, $"RainBarrel.Tick: kept by this client {ours}");
             }
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn("RainBarrel.Tick: NullReferenceException - an object it used is not set or was taken away - " +
-                        e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
         }
         catch (MissingReferenceException e)
         {

@@ -16,6 +16,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class SpawnBlock
 {
+    private const double BlockLogSeconds = 5d;
+
     /// Longer than the longest test that arms it (mobilecannon-lava: 260 s).
     internal const float MaxSeconds = 300f;
 
@@ -85,9 +87,9 @@ internal static class SpawnBlock
         bool allowed = !Active || distance > _radius;
         if (allowed)
         {
-            if (RuleLog.Due("SpawnBlock.Allows:60", 5d))
+            if (RuleLog.Due("SpawnBlock.Allows:60", BlockLogSeconds))
             {
-                ModLog.Every("SpawnBlock.Allows:60", 5d,
+                ModLog.Every("SpawnBlock.Allows:60", BlockLogSeconds,
                     $"SpawnBlock.Allows: returns {allowed} because !Active || distance > _radius (line 60)");
             }
 

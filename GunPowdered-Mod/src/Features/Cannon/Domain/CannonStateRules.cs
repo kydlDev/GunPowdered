@@ -5,7 +5,7 @@ using GunPowdered.Core;
 namespace GunPowdered.Features.Cannon.Domain;
 
 /// <summary>What a Cannon Stock holds, as its network object stores it.</summary>
-internal readonly struct CannonStatus
+internal readonly record struct CannonStatus
 {
     internal CannonStatus(bool mounted, bool loaded, bool lit)
     {
@@ -131,7 +131,7 @@ internal static class CannonStateRules
 
         if (s.Loaded)
         {
-            string whyNotLoad = AlreadyLoaded;
+            const string whyNotLoad = AlreadyLoaded;
             if (RuleLog.Due("CannonStateRules.WhyNotLoad:53", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotLoad:53", RuleLog.StatusSeconds,
@@ -218,7 +218,7 @@ internal static class CannonStateRules
 
         if (s.Lit)
         {
-            string whyNotLightResult = FuseBurning;
+            const string whyNotLightResult = FuseBurning;
             if (RuleLog.Due("CannonStateRules.WhyNotLight:72", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotLight:72", RuleLog.StatusSeconds,

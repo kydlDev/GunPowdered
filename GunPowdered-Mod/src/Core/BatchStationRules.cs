@@ -248,8 +248,20 @@ internal static class BatchStationRules
     /// 0..2.</summary>
     internal static bool HasRoom(BatchAmounts have, BatchAmounts full, int slot)
     {
-        bool room = slot == 0 ? have.First < full.First :
-            slot == 1 ? have.Second < full.Second : slot == 2 && have.Third < full.Third;
+        bool room;
+        if (slot == 0)
+        {
+            room = have.First < full.First;
+        }
+        else if (slot == 1)
+        {
+            room = have.Second < full.Second;
+        }
+        else
+        {
+            room = slot == 2 && have.Third < full.Third;
+        }
+
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(

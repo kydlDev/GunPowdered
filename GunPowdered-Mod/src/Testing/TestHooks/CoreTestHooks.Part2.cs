@@ -38,7 +38,7 @@ internal static partial class CoreTestHooks
         {
             ZNetView view = d != null ? d.GetComponent<ZNetView>() : null;
             if (view == null || !view.IsValid() || Utils.GetPrefabName(d.gameObject) != prefab ||
-                Vector3.Distance(d.transform.position, p.transform.position) > 30f)
+                Vector3.Distance(d.transform.position, p.transform.position) > NearMetres)
             {
                 if (RuleLog.IsOn())
                 {

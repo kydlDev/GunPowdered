@@ -21,6 +21,12 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class CaveEntryRun
 {
+    private const float ArriveHeight = 3f;
+    private const float SlowPollSeconds = 0.5f;
+    private const float EntranceDistance = 1.5f;
+    private const float PollSeconds = 0.25f;
+    private const float DungeonHeight = 3000f;
+
     private const float WaitLocation = 20f,
         WaitFill = 25f,
         WaitBack = 3f,
@@ -80,15 +86,41 @@ internal static class CaveEntryRun
         int planned = CaveEntryPlacer.Stats.Planned - _plannedAtStart,
             placed = CaveEntryPlacer.Stats.Placed - _placedAtStart,
             filled = CaveEntryPlacer.Stats.Filled - _filledAtStart;
-        string why = _count == 0 ? "no cave run yet"
-            : Left > 0 ? "still running, " + Left + " left"
-            : _spawned < _count ? "location found at " + _spawned + " of " + _count + " known spots"
-            : _withEntrance < _count ? "entrance found in " + _withEntrance + " of " + _count + " caves"
-            : _entered < _count ? "entrance used in " + _entered + " of " + _count + " caves"
-            : filled + _filledBefore < _count ? "guano placement ran in " + filled + " of " + _count + " caves (" +
-                                                _filledBefore + " filled earlier)"
-            : placed < planned ? "placed " + placed + " of " + planned + " planned deposits"
-            : "";
+        string why;
+        if (_count == 0)
+        {
+            why = "no cave run yet";
+        }
+        else if (Left > 0)
+        {
+            why = "still running, " + Left + " left";
+        }
+        else if (_spawned < _count)
+        {
+            why = "location found at " + _spawned + " of " + _count + " known spots";
+        }
+        else if (_withEntrance < _count)
+        {
+            why = "entrance found in " + _withEntrance + " of " + _count + " caves";
+        }
+        else if (_entered < _count)
+        {
+            why = "entrance used in " + _entered + " of " + _count + " caves";
+        }
+        else if (filled + _filledBefore < _count)
+        {
+            why = "guano placement ran in " + filled + " of " + _count + " caves (" + _filledBefore
+                + " filled earlier)";
+        }
+        else if (placed < planned)
+        {
+            why = "placed " + placed + " of " + planned + " planned deposits";
+        }
+        else
+        {
+            why = "";
+        }
+
         string verdict = why.Length == 0 ? "ok" : "bad: " + why;
         ModLog.Verbose("CaveEntryRun: verdict " + verdict + " (" + Result() + ", this run filled " + filled +
                        ", planned " + planned + ", placed " + placed + ")");
@@ -171,7 +203,7 @@ internal static class CaveEntryRun
             Vector3 pos = known ? spots[i] : Vector3.zero;
             if (known)
             {
-                yield return TravelTo(tag + " spot", pos + Vector3.up * 3f);
+                yield return TravelTo(tag + " spot", pos + Vector3.up * ArriveHeight);
             }
 
             Teleport entrance = null;
@@ -181,7 +213,7 @@ internal static class CaveEntryRun
                 entrance = Entrance(pos);
                 if (entrance == null)
                 {
-                    waited += 0.5f;
+                    waited += SlowPollSeconds;
                     yield return new WaitForSeconds(0.5f);
                 }
             }
@@ -217,76 +249,78 @@ internal static class CaveEntryRun
         ZNetView proxy = loc != null ? loc.GetComponentInParent<ZNetView>() : null;
         CaveClaim claim = proxy != null ? proxy.GetComponent<CaveClaim>() : null;
         bool earlier = claim != null && claim.Placed;
-        if (earlier)
-        {
-            _filledBefore++;
-        }
-
-        yield return TravelTo(tag + " entrance", entrance.transform.position + entrance.transform.forward * 1.5f);
+        _filledBefore += earlier ? 1 : 0;
+        yield return TravelTo(tag + " entrance", entrance.transform.position
+            + entrance.transform.forward * EntranceDistance);
+        yield return WaitReady(WaitTeleport);
         Player p = Player.m_localPlayer;
-        float ready = 0f;
-        while (p != null && (p.IsTeleporting() || CooldownOf(p) < Cooldown) && ready < WaitTeleport)
-        {
-            ready += 0.25f;
-            yield return new WaitForSeconds(0.25f);
-        }
-
-        ModLog.Verbose("CaveEntryRun: " + tag + " before the entrance: player " + (p != null) + ", teleporting " +
-                       (p != null && p.IsTeleporting()) + ", cooldown " +
-                       (p != null ? CooldownOf(p).ToString("0.0") : "-") + " s (needs 2), waited " +
-                       ready.ToString("0.0") + " s, at " + (p != null ? p.transform.position.ToString("0") : "-"));
         bool used = p != null && entrance.Interact(p, false, false);
-        if (used)
-        {
-            _entered++;
-        }
-
+        _entered += used ? 1 : 0;
         float waited = 0f;
-        float
-            wait = earlier ? WaitBack : WaitFill; // a cave filled earlier is not filled again: only a short stay inside
+
+        // a cave filled earlier is not filled again: only a short stay inside
+        float wait = earlier ? WaitBack : WaitFill;
         while (used && waited < wait && (earlier || CaveEntryPlacer.Stats.Filled == filledBefore))
         {
-            waited += 0.25f;
+            waited += PollSeconds;
             yield return new WaitForSeconds(0.25f);
         }
 
-        ModLog.Verbose("CaveEntryRun: " + tag + " entrance used " + used + ", filled earlier " + earlier + ", filled " +
-                       (CaveEntryPlacer.Stats.Filled > filledBefore) + " after " + waited.ToString("0.0") +
-                       " s, player at " + (Player.m_localPlayer != null
-                           ? Player.m_localPlayer.transform.position.ToString("0")
-                           : "-"));
+        ModLog.Verbose($"CaveEntryRun: {tag} entrance used {used}, filled earlier {earlier}, filled now " +
+                       $"{CaveEntryPlacer.Stats.Filled > filledBefore} after {waited:0.0} s, player at " +
+                       $"{PlayerPlace()}");
+    }
+
+    private static string PlayerPlace()
+    {
+        Player p = Player.m_localPlayer;
+        string place = p != null ? p.transform.position.ToString("0") : "-";
+        ModLog.Verbose($"CaveEntryRun.PlayerPlace: returns {place}");
+        return place;
+    }
+
+    /// <summary>Waits until the player is there and the game takes a new teleport.</summary>
+    private static IEnumerator WaitReady(float longest)
+    {
+        float waited = 0f;
+        while (!IsReady() && waited < longest)
+        {
+            waited += PollSeconds;
+            yield return new WaitForSeconds(0.25f);
+        }
+
+        ModLog.Verbose($"CaveEntryRun.WaitReady: waited {waited:0.0} s, ready {IsReady()}, player at {PlayerPlace()}");
+    }
+
+    private static bool IsReady()
+    {
+        Player p = Player.m_localPlayer;
+        bool ready = p != null && !p.IsTeleporting() && CooldownOf(p) >= Cooldown;
+        if (RuleLog.Due("CaveEntryRun.IsReady", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CaveEntryRun.IsReady", RuleLog.StatusSeconds,
+                $"CaveEntryRun.IsReady: player {p != null}, returns {ready}");
+        }
+
+        return ready;
     }
 
     // The game's own teleport: it waits until the target area is loaded and has a floor. Waits for a player to exist
     // first (after a respawn).
     internal static IEnumerator TravelTo(string what, Vector3 to)
     {
-        float waited = 0f;
-        while (Player.m_localPlayer == null && waited < WaitPlayer)
-        {
-            waited += 0.5f;
-            yield return new WaitForSeconds(0.5f);
-        }
-
+        yield return WaitReady(WaitPlayer);
         Player p = Player.m_localPlayer;
-        while (p != null && (p.IsTeleporting() || CooldownOf(p) < Cooldown) && waited < WaitPlayer)
-        {
-            waited += 0.25f;
-            yield return new WaitForSeconds(0.25f);
-        }
-
         bool asked = p != null && p.TeleportTo(to, p.transform.rotation, true);
         float travel = 0f;
         while (asked && p != null && p.IsTeleporting() && travel < WaitTeleport)
         {
-            travel += 0.25f;
+            travel += PollSeconds;
             yield return new WaitForSeconds(0.25f);
         }
 
-        ModLog.Verbose("CaveEntryRun: travel to " + what + " " + to.ToString("0") + ": player " + (p != null) +
-                       ", teleport asked " + asked + ", took " + travel.ToString("0.0") + " s (waited " +
-                       waited.ToString("0.0") + " s before), now at " +
-                       (p != null ? p.transform.position.ToString("0") : "-"));
+        ModLog.Verbose($"CaveEntryRun: travel to {what} {to:0}: teleport asked {asked}, took {travel:0.0} s, now at " +
+                       PlayerPlace());
     }
 
     private static float CooldownOf(Player p)
@@ -329,8 +363,8 @@ internal static class CaveEntryRun
 
         foreach (Teleport t in loc.GetComponentsInChildren<Teleport>())
         {
-            if (t.m_targetPoint != null && t.transform.position.y < 3000f &&
-                t.m_targetPoint.transform.position.y > 3000f)
+            if (t.m_targetPoint != null && t.transform.position.y < DungeonHeight &&
+                t.m_targetPoint.transform.position.y > DungeonHeight)
             {
                 Teleport entranceResult = t;
                 if (RuleLog.Due("CaveEntryRun.Entrance:160", RuleLog.StatusSeconds))

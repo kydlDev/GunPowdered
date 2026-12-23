@@ -23,6 +23,17 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class ExtensionFireTestHooks
 {
+    private const double NoPicture = -2d;
+    private const double RedShare = 0.2126d;
+    private const double GreenShare = 0.7152d;
+    private const double BlueShare = 0.0722d;
+    private const float CameraView = 30f;
+    private const float CameraNear = 0.05f;
+    private const float CameraFar = 30f;
+    private const float ViewDistance = 0.9f;
+    private const int Quarter = 4;
+    private const int ThreeQuarters = 3;
+
     private const int Size = 128;
 
     // where the picture camera stands: in front of the panes and a little above them (m)
@@ -117,7 +128,7 @@ internal static class ExtensionFireTestHooks
                         "!Idle.TryGetValue(target.GetInstanceID(), out Color idle) (line 61)");
             }
 
-            return -2d;
+            return NoPicture;
         }
 
         Color now = Panes(target);
@@ -261,7 +272,7 @@ internal static class ExtensionFireTestHooks
 
     private static double Luma(Color c)
     {
-        return 0.2126d * c.r + 0.7152d * c.g + 0.0722d * c.b;
+        return RedShare * c.r + GreenShare * c.g + BlueShare * c.b;
     }
 
     // the mean colour of the middle half of a picture of the panes, taken by a test camera in front of them
@@ -285,10 +296,10 @@ internal static class ExtensionFireTestHooks
         {
             Camera cam = go.AddComponent<Camera>();
             cam.enabled = false;
-            cam.fieldOfView = 30f;
-            cam.nearClipPlane = 0.05f;
-            cam.farClipPlane = 30f;
-            cam.transform.position = centre + front * 0.9f;
+            cam.fieldOfView = CameraView;
+            cam.nearClipPlane = CameraNear;
+            cam.farClipPlane = CameraFar;
+            cam.transform.position = centre + front * ViewDistance;
             cam.transform.LookAt(centre);
             cam.targetTexture = rt;
             cam.Render();
@@ -305,9 +316,9 @@ internal static class ExtensionFireTestHooks
 
         float r0 = 0f, g0 = 0f, b0 = 0f;
         int n = 0;
-        for (int y = Size / 4; y < Size * 3 / 4; y++)
+        for (int y = Size / Quarter; y < Size * ThreeQuarters / Quarter; y++)
         {
-            for (int x = Size / 4; x < Size * 3 / 4; x++)
+            for (int x = Size / Quarter; x < Size * ThreeQuarters / Quarter; x++)
             {
                 Color c = tex.GetPixel(x, y);
                 r0 += c.r;

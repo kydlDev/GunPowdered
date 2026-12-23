@@ -33,7 +33,7 @@ internal enum ImpactOutcome
 ///     The facts that decide whether the ball hits a creature (D-055 addendum 2): its relation to the shooter and both
 ///     PvP switches.
 /// </summary>
-internal readonly struct HitCheck
+internal readonly record struct HitCheck
 {
     internal HitCheck(bool enemyOfShooter, bool shooterPvp, bool targetIsPlayer, bool targetPvp)
     {
@@ -81,6 +81,8 @@ internal readonly struct HitCheck
 /// </summary>
 internal static class CannonRules
 {
+    private const float StraightUpDegrees = 90f;
+
     /// <summary>
     ///     The launch speed (m/s) that carries a ball range metres on flat ground at pitchDegrees above the horizon
     ///     under gravity (m/s per second): range = v^2 sin(2 pitch) / g. Expected outcome: the speed; an
@@ -97,6 +99,7 @@ internal static class CannonRules
 
         if (range <= 0f)
         {
+            RuleLog.Verbose($"CannonRules: refuses range {RuleLog.Shown(range)}");
             throw new ArgumentOutOfRangeException(nameof(range), range, "the range must be above 0");
         }
 
@@ -109,10 +112,11 @@ internal static class CannonRules
                         "\"the gravity must be  because gravity <= 0f (line 66)");
             }
 
+            RuleLog.Verbose($"CannonRules: refuses gravity {RuleLog.Shown(gravity)}");
             throw new ArgumentOutOfRangeException(nameof(gravity), gravity, "the gravity must be above 0");
         }
 
-        if (pitchDegrees <= 0f || pitchDegrees >= 90f)
+        if (pitchDegrees <= 0f || pitchDegrees >= StraightUpDegrees)
         {
             if (RuleLog.IsOn())
             {
@@ -121,6 +125,7 @@ internal static class CannonRules
                         "pitchDegrees, \"the pitch  (line 68)");
             }
 
+            RuleLog.Verbose($"CannonRules: refuses pitchDegrees {RuleLog.Shown(pitchDegrees)}");
             throw new ArgumentOutOfRangeException(nameof(pitchDegrees), pitchDegrees,
                 "the pitch must be between 0 and 90 degrees");
         }
@@ -175,7 +180,7 @@ internal static class CannonRules
 
         if (kind == ImpactKind.Ground)
         {
-            ImpactOutcome onImpactResult2 = ImpactOutcome.Stop;
+            const ImpactOutcome onImpactResult2 = ImpactOutcome.Stop;
             if (RuleLog.Due("CannonRules.OnImpact:3", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonRules.OnImpact:3", RuleLog.StatusSeconds,
@@ -188,7 +193,7 @@ internal static class CannonRules
 
         if (kind == ImpactKind.Solid)
         {
-            ImpactOutcome onImpact = ImpactOutcome.StopWithDamage;
+            const ImpactOutcome onImpact = ImpactOutcome.StopWithDamage;
             if (RuleLog.Due("CannonRules.OnImpact:94", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonRules.OnImpact:94", RuleLog.StatusSeconds,
@@ -245,7 +250,20 @@ internal static class CannonRules
                 $"CannonRules.MomentumAfter(passed={RuleLog.Shown(passed)}, factor={RuleLog.Shown(factor)})");
         }
 
-        float f = factor < 0f ? 0f : factor > 1f ? 1f : factor;
+        float f;
+        if (factor < 0f)
+        {
+            f = 0f;
+        }
+        else if (factor > 1f)
+        {
+            f = 1f;
+        }
+        else
+        {
+            f = factor;
+        }
+
         float momentumAfter = passed <= 0 ? 1f : (float)Math.Pow(f, passed);
         if (RuleLog.Due("CannonRules.MomentumAfter:118", RuleLog.StatusSeconds))
         {

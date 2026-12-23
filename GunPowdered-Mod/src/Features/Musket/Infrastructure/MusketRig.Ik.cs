@@ -11,9 +11,19 @@ namespace GunPowdered.Features.Musket.Infrastructure;
 /// steadying.</summary>
 internal sealed partial class MusketRig
 {
+    private const float SmallestWeight = 0.001f;
+    private const int IkPasses = 3;
+    private const float PalmTurn = 0.15f;
+    private const float Half = 0.5f;
+    private const float SmallestSquare = 1e-6f;
+    private const int BlendZ = 2;
+    private const int BlendPitch = 3;
+    private const int BlendYaw = 4;
+    private const int BlendRoll = 5;
+
     private void SideArm(float weight)
     {
-        if (weight <= 0.001f)
+        if (weight <= SmallestWeight)
         {
             if (RuleLog.Due("MusketRig.SideArm:off", RuleLog.StatusSeconds))
             {
@@ -33,7 +43,8 @@ internal sealed partial class MusketRig
             _rThumb = _animator.GetBoneTransform(HumanBodyBones.RightThumbProximal);
         }
 
-        if (_rUpper == null || _rLower == null || _rHand == null || _rMid == null || _rThumb == null)
+        bool arm = _rUpper != null && _rLower != null && _rHand != null;
+        if (!arm || _rMid == null || _rThumb == null)
         {
             if (RuleLog.Due("MusketRig.SideArm:bones", RuleLog.StatusSeconds))
             {
@@ -52,9 +63,9 @@ internal sealed partial class MusketRig
         var palm = Vector3.Lerp(palmNow, palmSide, weight);
         Vector3 hint = _rUpper.position - u * 0.30f - f * 0.15f + r * 0.20f;
         Quaternion handNow = _rHand.rotation;
-        for (int it = 0; it < 3; it++)
+        for (int it = 0; it < IkPasses; it++)
         {
-            OrientHand(-u + f * 0.15f,
+            OrientHand(-u + f * PalmTurn,
                 -r); // trail arms: fingers down (curled under the stock), palm towards the thigh, wrist straight
             Quaternion side = _rHand.rotation;
             _rHand.rotation = Quaternion.Slerp(handNow, side, weight);
@@ -68,7 +79,7 @@ internal sealed partial class MusketRig
         {
             ModLog.Every("MusketRig.SideArm", RuleLog.StatusSeconds,
                 "MusketRig.SideArm: weight " + weight.ToString("0.00") + ", palm miss " +
-                ((_rMid.position + _rHand.position) * 0.5f - palm).magnitude.ToString("0.000") + " m");
+                ((_rMid.position + _rHand.position) * Half - palm).magnitude.ToString("0.000") + " m");
         }
     }
 
@@ -80,7 +91,7 @@ internal sealed partial class MusketRig
         Vector3 ct = (_rThumb.position - _rHand.position).normalized;
         Vector3 cn = Vector3.ProjectOnPlane(Vector3.Cross(cf, ct), cf).normalized;
         Vector3 dn = Vector3.ProjectOnPlane(palmNormal, fingers).normalized;
-        if (cf.sqrMagnitude < 1e-6f || cn.sqrMagnitude < 1e-6f || dn.sqrMagnitude < 1e-6f)
+        if (cf.sqrMagnitude < SmallestSquare || cn.sqrMagnitude < SmallestSquare || dn.sqrMagnitude < SmallestSquare)
         {
             if (RuleLog.Due("MusketRig.OrientHand:none", RuleLog.StatusSeconds))
             {
@@ -111,7 +122,7 @@ internal sealed partial class MusketRig
         float at = Mathf.Clamp(tt.magnitude, Mathf.Abs(ab - bc) + 0.001f, ab + bc - 0.001f);
         Vector3 dir = tt.normalized;
         Vector3 n = Vector3.Cross(dir, hint - a).normalized;
-        if (n.sqrMagnitude < 1e-6f)
+        if (n.sqrMagnitude < SmallestSquare)
         {
             if (RuleLog.Due("MusketRig.TwoBoneIk:none", RuleLog.StatusSeconds))
             {
@@ -152,8 +163,8 @@ internal sealed partial class MusketRig
         // shouldered -> at the side (D-155) by the carry, then -> the reload grip by the reload weight
         var p = Vector3.Lerp(new Vector3(a[0], a[1], a[2]), new Vector3(s[0], s[1], s[2]), _carry);
         var q = Quaternion.Slerp(Quaternion.Euler(a[3], a[4], a[5]), Quaternion.Euler(s[3], s[4], s[5]), _carry);
-        _model.localPosition = Vector3.Lerp(p, new Vector3(b[0], b[1], b[2]), w);
-        _model.localRotation = Quaternion.Slerp(q, Quaternion.Euler(b[3], b[4], b[5]), w);
+        _model.localPosition = Vector3.Lerp(p, new Vector3(b[0], b[1], b[BlendZ]), w);
+        _model.localRotation = Quaternion.Slerp(q, Quaternion.Euler(b[BlendPitch], b[BlendYaw], b[BlendRoll]), w);
         if (_rod == null)
         {
             if (RuleLog.Due("MusketRig.PlaceModel:75", RuleLog.StatusSeconds))
@@ -168,7 +179,7 @@ internal sealed partial class MusketRig
 
         var rammed = new Vector3(_rodHome.x, _rodHome.y - MusketPoses.RodPipeY,
             _rodHome.z + MusketPoses.MuzzleZ + MusketPoseRules.RodAboveMuzzle(seconds, _stroke) - MusketPoses.RodTopZ);
-        _rod.localPosition = w > 0.5f ? rammed : _rodHome;
+        _rod.localPosition = w > Half ? rammed : _rodHome;
     }
 
     // steadiness 0 = the animation's spine as it is, 1 = only its slow average (the breathing filtered out)

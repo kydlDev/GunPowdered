@@ -21,6 +21,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class DepositPersistTestHooks
 {
+    private const float FarHeight = 80f;
+
     private static readonly string[] Prefabs = { "GP_SulfurousMud", "GP_GuanoDeposit" };
 
     private static List<(string prefab, Vector3 pos)> _snap = new();
@@ -188,7 +190,7 @@ internal static class DepositPersistTestHooks
     private static IEnumerator Travel(float metres, float wait)
     {
         Vector3 far = TestArena.Spot + new Vector3(metres, 0f, 0f);
-        yield return CaveEntryRun.TravelTo("far away", far + Vector3.up * 80f);
+        yield return CaveEntryRun.TravelTo("far away", far + Vector3.up * FarHeight);
         yield return new WaitForSeconds(wait);
         TestArena.MovePlayer();
         yield return new WaitForSeconds(3f);

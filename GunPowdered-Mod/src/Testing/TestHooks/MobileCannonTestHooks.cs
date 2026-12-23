@@ -18,6 +18,9 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static partial class MobileCannonTestHooks
 {
+    private const float StandHeight = 0.05f;
+    private const float PullDistance = 0.1f;
+
     private static Vector3 _placedAt;
 
     private static GameObject _target;
@@ -97,7 +100,7 @@ internal static partial class MobileCannonTestHooks
         Vector3 at = p.transform.position + p.transform.forward * (float)metres;
         at.y = AshlandsTestHooks.Ground(at) +
                // the loaded heightmap first (a19ash2: GetGroundHeight answered 18 m low in a fresh Ashlands zone)
-               0.05f;
+               StandHeight;
         Cannon = Object.Instantiate(prefab, at, Quaternion.LookRotation(-p.transform.forward));
         _placedAt = at;
         TrackCannon(Cannon);
@@ -169,7 +172,7 @@ internal static partial class MobileCannonTestHooks
         Vector3 pull = vagon.m_attachPoint.position - vagon.m_attachOffset;
         Vector3 away = Cannon.transform.forward;
         Rigidbody body = p.GetComponent<Rigidbody>();
-        p.transform.position = pull + away * 0.1f;
+        p.transform.position = pull + away * PullDistance;
         p.transform.rotation = Quaternion.LookRotation(away);
         if (body != null)
         {

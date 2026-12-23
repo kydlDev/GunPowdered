@@ -29,6 +29,10 @@ namespace GunPowdered.Integrations.Valheim;
 /// </summary>
 internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interactable
 {
+    private const float FirstTickSeconds = 0.5f;
+    private const double StatusLogSeconds = 30d;
+    private const double MillisecondsPerSecond = 1000d;
+
     internal const int StateIdle = 0, StateRunning = 1;
     private const string UseKey = "[<color=yellow><b>$KEY_Use</b></color>] ";
     private const float TickSeconds = 2f;
@@ -94,7 +98,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
         _nview.Register(c.RpcCollect, OnCollect);
         _nview.Register<int>(c.RpcCollected, OnCollected);
         FindParts();
-        InvokeRepeating(nameof(Tick), Random.Range(0.5f, TickSeconds), TickSeconds);
+        InvokeRepeating(nameof(Tick), Random.Range(FirstTickSeconds, TickSeconds), TickSeconds);
     }
 
     private void OnEnable()
@@ -332,17 +336,11 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every(c.Label + "-" + gameObject.GetInstanceID(), 30d,
+                ModLog.Every(c.Label + "-" + gameObject.GetInstanceID(), StatusLogSeconds,
                     $"{c.Label} state {State}, step {Step}, holds {BatchStationRules.Text(Held)} of " +
                         $"{BatchStationRules.Text(BatchStationRules.FullBatch(c.Spec, c.Unit(), Step))}, pile " +
                         $"{Ready} {c.OutputName}");
             }
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                $"BatchStation.Tick({c.Label}): {e.GetType().FullName}: {e.Message} - the station skips this " +
-                $"tick\n" + e.StackTrace);
         }
         catch (MissingReferenceException e)
         {
@@ -373,7 +371,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
         else if (state == StateRunning)
         {
             double minutes = zdo.GetFloat(c.KeyMinutes, (float)c.MinutesAt(0));
-            if (!BatchStationRules.IsDone(zdo.GetLong(c.KeyStart) / 1000d, now, minutes))
+            if (!BatchStationRules.IsDone(zdo.GetLong(c.KeyStart) / MillisecondsPerSecond, now, minutes))
             {
                 if (RuleLog.IsOn())
                 {
@@ -450,7 +448,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
         zdo.Set(c.KeyThird, held.Third - used.Third);
         zdo.Set(c.KeyUnits, units);
         zdo.Set(c.KeyMinutes, (float)minutes);
-        zdo.Set(c.KeyStart, (long)(now * 1000d));
+        zdo.Set(c.KeyStart, (long)(now * MillisecondsPerSecond));
         zdo.Set(c.KeyOut, BatchStationRules.Output(units, c.OutputPerUnit()));
         zdo.Set(c.KeyState, StateRunning);
         ModLog.State(c.Label, "idle", "running",

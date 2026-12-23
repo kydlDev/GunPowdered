@@ -19,6 +19,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static partial class PackTestHooks
 {
+    private const float Diameter = 2f;
+
     private static readonly List<Target> Targets = new();
     private static readonly Dictionary<string, bool> KeysAtStart = new();
 
@@ -59,7 +61,7 @@ internal static partial class PackTestHooks
                      " radius " + creatures.m_radius.ToString("0.#")
                    : "none")
                + ", crater " + (dig != null
-                   ? (dig.m_settings.m_raiseRadius * 2f).ToString("0.0") + " x " +
+                   ? (dig.m_settings.m_raiseRadius * Diameter).ToString("0.0") + " x " +
                      (-dig.m_settings.m_raiseDelta).ToString("0.0")
                    : "none");
     }

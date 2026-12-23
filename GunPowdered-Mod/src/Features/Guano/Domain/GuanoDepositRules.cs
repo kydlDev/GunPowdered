@@ -23,6 +23,10 @@ public enum CaveKind
 /// </summary>
 internal static class GuanoDepositRules
 {
+    private const double AlmostOne = 0.999999d;
+    private const int MountainDeposits = 4;
+    private const int OtherDeposits = 2;
+
     // chance of exactly N deposits, index = N (index 0 unused: the chance of none is what is left over)
     private static readonly double[] TrollOrBurialCounts = { 0d, 0.10d, 0.05d };
 
@@ -63,7 +67,7 @@ internal static class GuanoDepositRules
 
         // a kind whose chances add up to 1 (mountain caves, D-151) always gets a count: a roll past the rounded sum
         // takes the last one, never 0
-        if (upTo >= 0.999999d)
+        if (upTo >= AlmostOne)
         {
             int last = chances.Length - 1;
             if (RuleLog.Due("GuanoDepositRules.DepositCount:sum1", RuleLog.StatusSeconds))
@@ -135,7 +139,7 @@ internal static class GuanoDepositRules
                 $"GuanoDepositRules.MaxGatherables(kind={RuleLog.Shown(kind)})");
         }
 
-        return kind == CaveKind.MountainCave ? 4 : 2;
+        return kind == CaveKind.MountainCave ? MountainDeposits : OtherDeposits;
     }
 
     /// <summary>

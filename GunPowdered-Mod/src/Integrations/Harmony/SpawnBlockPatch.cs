@@ -19,14 +19,16 @@ namespace GunPowdered.Integrations.HarmonyPatches;
 [HarmonyPatch(typeof(SpawnSystem), "Spawn")]
 internal static class SpawnBlockPatch
 {
+    private const double BlockLogSeconds = 5d;
+
     [HarmonyPrefix]
     private static bool Prefix(SpawnSystem.SpawnData critter, Vector3 spawnPoint)
     {
         if (!SpawnBlock.Active)
         {
-            if (RuleLog.Due("SpawnBlockPatch.Prefix:19", 5d))
+            if (RuleLog.Due("SpawnBlockPatch.Prefix:19", BlockLogSeconds))
             {
-                ModLog.Every("SpawnBlockPatch.Prefix:19", 5d,
+                ModLog.Every("SpawnBlockPatch.Prefix:19", BlockLogSeconds,
                     $"SpawnBlockPatch.Prefix: returns {!SpawnBlock.Active} because !SpawnBlock.Active (line 19)");
             }
 

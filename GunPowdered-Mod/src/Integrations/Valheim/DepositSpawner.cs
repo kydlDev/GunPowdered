@@ -43,13 +43,6 @@ internal static class DepositSpawner
             ModLog.Decision("deposit placed", prefabName + " x" + amount, "at " + position.ToString("0"));
             return go;
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "DepositSpawner.Spawn: NullReferenceException - an object it used is not set or was taken away - " +
-                e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
-            return null;
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("DepositSpawner.Spawn: MissingReferenceException - a destroyed Unity object was used - " +

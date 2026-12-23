@@ -1,5 +1,6 @@
 // AsksvinTowTestHooks.cs - TestLab hooks for the Asksvin harness and towing (D-116). The harness goes on through ...
 
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using GunPowdered.Core;
@@ -16,6 +17,9 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static partial class AsksvinTowTestHooks
 {
+    private const float SameZ = 0.06f;
+    private const float StandHeight = 0.1f;
+
     /// <summary>The lab's Asksvin (asksvinSpawn / asksvinFind), for the ground and obstacle hooks in
     /// TowGroundTestHooks.</summary>
     internal static GameObject Animal { get; private set; }
@@ -88,86 +92,62 @@ internal static partial class AsksvinTowTestHooks
     [TestHook("GunPowdered.asksvinSaddleFit")]
     private static string SaddleFit()
     {
-        if (Animal == null)
+        string answer = "no Asksvin";
+        if (Animal != null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "AsksvinTowTestHooks.SaddleFit: returns \"no Asksvin\" because _animal == null (line 53)");
-            }
-
-            return "no Asksvin";
+            string parts = string.Join("; ", Animal.GetComponentsInChildren<Renderer>(true).Where(IsAnimalPart)
+                .Select(PartLine));
+            SkinnedMeshRenderer saddle = Animal.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .LastOrDefault(s => s.name == "Sadel");
+            answer = parts + (saddle != null ? BakedSaddle(saddle) : " no saddle renderer");
         }
 
-        var sb = new StringBuilder();
-        foreach (Renderer r in Animal.GetComponentsInChildren<Renderer>(true))
-        {
-            string path = r.transform.name + "/" + (r.transform.parent != null ? r.transform.parent.name : "");
-            if (r is ParticleSystemRenderer ||
-                r.GetComponentsInParent<Transform>(true).Any(t => t.name == "gp_harness_model"))
-            {
-                ModLog.Verbose("AsksvinTowTestHooks.SaddleFit: skips renderer " + r.name +
-                               " (particles or the harness model)");
-                continue;
-            }
-
-            Bounds b = r.bounds;
-            Vector3 c = Animal.transform.InverseTransformPoint(b.center);
-            Vector3 up = Animal.transform.InverseTransformDirection(r.transform.up);
-            Vector3 lp = Animal.transform.InverseTransformPoint(r.transform.position);
-            sb.Append(path).Append(": bounds centre ").Append(c.ToString("0.00")).Append(" world size ")
-                .Append(b.size.ToString("0.00"))
-                .Append(", origin ").Append(lp.ToString("0.00")).Append(", up ").Append(up.ToString("0.00"))
-                .Append("; ");
-        }
-
-        SkinnedMeshRenderer saddle = null;
-        foreach (SkinnedMeshRenderer s in Animal.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-        {
-            if (s.name == "Sadel")
-            {
-                saddle = s;
-            }
-        }
-
-        if (saddle != null)
-        {
-            var baked = new Mesh();
-            saddle.BakeMesh(baked, true);
-            Matrix4x4 toAnimal = Animal.transform.worldToLocalMatrix *
-                                 Matrix4x4.TRS(saddle.transform.position, saddle.transform.rotation, Vector3.one);
-            Vector3 lo = new(9f, 9f, 9f), hi = -lo;
-            float[] zs = { -1.25f, -1.1f, -0.9f, -0.6f, -0.3f, -0.1f };
-            float[] xmax = new float[zs.Length];
-            float[] ytop = new float[zs.Length];
-            foreach (Vector3 v in baked.vertices)
-            {
-                Vector3 p = toAnimal.MultiplyPoint3x4(v);
-                lo = Vector3.Min(lo, p);
-                hi = Vector3.Max(hi, p);
-                for (int i = 0; i < zs.Length; i++)
-                {
-                    if (Mathf.Abs(p.z - zs[i]) < 0.06f)
-                    {
-                        xmax[i] = Mathf.Max(xmax[i], Mathf.Abs(p.x));
-                        ytop[i] = Mathf.Max(ytop[i], p.y);
-                    }
-                }
-            }
-
-            sb.Append(" BAKED saddle in Asksvin space: min ").Append(lo.ToString("0.00")).Append(" max ")
-                .Append(hi.ToString("0.00")).Append("; half-width / top by z:");
-            for (int i = 0; i < zs.Length; i++)
-            {
-                sb.Append(" z ").Append(zs[i].ToString("0.00")).Append(" -> x ").Append(xmax[i].ToString("0.00"))
-                    .Append(" y ").Append(ytop[i].ToString("0.00")).Append(";");
-            }
-
-            Object.Destroy(baked);
-        }
-
-        string answer = sb.Length == 0 ? "no saddle renderer" : sb.ToString();
         ModLog.Info("AsksvinTowTestHooks: saddle fit - " + answer);
+        return answer;
+    }
+
+    private static bool IsAnimalPart(Renderer r)
+    {
+        bool part = r is not ParticleSystemRenderer &&
+                    !r.GetComponentsInParent<Transform>(true).Any(t => t.name == "gp_harness_model");
+        ModLog.Verbose($"AsksvinTowTestHooks.IsAnimalPart: {r.name}, returns {part}");
+        return part;
+    }
+
+    private static string PartLine(Renderer r)
+    {
+        Transform a = Animal.transform;
+        string parent = r.transform.parent != null ? r.transform.parent.name : "";
+        string line =
+            $"{r.transform.name}/{parent}: bounds centre {a.InverseTransformPoint(r.bounds.center):0.00} world size " +
+                      $"{r.bounds.size:0.00}, origin {a.InverseTransformPoint(r.transform.position):0.00}, up " +
+                      $"{a.InverseTransformDirection(r.transform.up):0.00}";
+        ModLog.Verbose($"AsksvinTowTestHooks.PartLine: returns {line}");
+        return line;
+    }
+
+    /// <summary>The saddle's real shape now: its box, and its half width and top at some places along the
+    /// animal.</summary>
+    private static string BakedSaddle(SkinnedMeshRenderer saddle)
+    {
+        var baked = new Mesh();
+        saddle.BakeMesh(baked, true);
+        Matrix4x4 toAnimal = Animal.transform.worldToLocalMatrix *
+                             Matrix4x4.TRS(saddle.transform.position, saddle.transform.rotation, Vector3.one);
+        List<Vector3> points = baked.vertices.Select(v => toAnimal.MultiplyPoint3x4(v)).ToList();
+        Object.Destroy(baked);
+        Vector3 low = points.Aggregate(Vector3.positiveInfinity, Vector3.Min);
+        Vector3 high = points.Aggregate(Vector3.negativeInfinity, Vector3.Max);
+        var places = new[] { -1.25f, -1.1f, -0.9f, -0.6f, -0.3f, -0.1f };
+        string along = string.Join(";", places.Select(z =>
+        {
+            List<Vector3> there = points.FindAll(p => Mathf.Abs(p.z - z) < SameZ);
+            float half = there.Select(p => Mathf.Abs(p.x)).DefaultIfEmpty(0f).Max();
+            return $" z {z:0.00} -> x {half:0.00} y {there.Select(p => p.y).DefaultIfEmpty(0f).Max():0.00}";
+        }));
+        string answer =
+            $" BAKED saddle in Asksvin space: min {low:0.00} max {high:0.00}; half-width / top by z:{along}";
+        ModLog.Verbose($"AsksvinTowTestHooks.BakedSaddle: {points.Count} points, returns {answer}");
         return answer;
     }
 
@@ -210,7 +190,7 @@ internal static partial class AsksvinTowTestHooks
         float h;
         if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h))
         {
-            at.y = h + 0.1f;
+            at.y = h + StandHeight;
         }
 
         _driveTo = null; // a failed slope test must not steer the next Asksvin
@@ -411,21 +391,23 @@ internal static partial class AsksvinTowTestHooks
 
         AsksvinHarness h = Animal != null ? Animal.GetComponent<AsksvinHarness>() : null;
         float moved = Vector3.Distance(Flat(cannon.transform.position), Flat(CannonStart));
+        string gap = h != null && tow.Ring != null
+            ? Vector3.Distance(tow.Ring.position, h.transform.TransformPoint(tow.HookNow)).ToString("0.00")
+            : "?";
+        string places = Animal != null ? ", asksvin at " + Animal.transform.position.ToString("0.0") : "";
+        places += Player.m_localPlayer != null
+            ? ", player at " + Player.m_localPlayer.transform.position.ToString("0.0")
+            : "";
         string s = "towed " + tow.Towed + ", joint " + tow.Jointed + ", model " + (h != null && h.ModelShown) +
                    ", moved " + moved.ToString("0.0") + " m, max speed "
                    + tow.MaxSpeedSeen.ToString("0.0") + " m/s (asksvin " + tow.AnimalMaxSpeed.ToString("0.0") +
                    "), gap " +
-                   (h != null && tow.Ring != null
-                       ? Vector3.Distance(tow.Ring.position, h.transform.TransformPoint(tow.HookNow)).ToString("0.00")
-                       : "?") + " m, upright " + (cannon.transform.up.y > 0.7f) + ", tilt max roll " +
+                   gap + " m, upright " + (cannon.transform.up.y > 0.7f) + ", tilt max roll " +
                    tow.MaxRollSeen.ToString("0") + " pitch " + tow.MaxPitchSeen.ToString("0") + " spin " +
                    tow.MaxSpinSeen.ToString("0.0") + ", holds " + tow.Holds + ", flips " + tow.Flips + ", dodges " +
                    tow.Dodges + ", slip cuts " + tow.Slips + " (max relative " + tow.MaxSlipSeen.ToString("0.0") +
                    " m/s), cannon at " + cannon.transform.position.ToString("0.0") +
-                   (Animal != null ? ", asksvin at " + Animal.transform.position.ToString("0.0") : "") +
-                   (Player.m_localPlayer != null
-                       ? ", player at " + Player.m_localPlayer.transform.position.ToString("0.0")
-                       : "");
+                   places;
         ModLog.Info("AsksvinTowTestHooks: " + s + "; " + tow.ClevisReport(Animal != null ? Animal.transform : null));
         return s;
     }
@@ -434,6 +416,8 @@ internal static partial class AsksvinTowTestHooks
 /// <summary>Test only: the top horizontal speed of the lab's Asksvin.</summary>
 internal sealed class AsksvinSpeedProbe : MonoBehaviour
 {
+    private const double ProbeLogSeconds = 10d;
+
     internal float Top;
     private Rigidbody _body;
 
@@ -449,6 +433,7 @@ internal sealed class AsksvinSpeedProbe : MonoBehaviour
             Top = Mathf.Max(Top, Vector3.ProjectOnPlane(_body.linearVelocity, Vector3.up).magnitude);
         }
 
-        ModLog.Every("asksvin-probe-" + GetInstanceID(), 10d, "AsksvinSpeedProbe: top " + Top.ToString("0.0") + " m/s");
+        ModLog.Every("asksvin-probe-" + GetInstanceID(), ProbeLogSeconds, "AsksvinSpeedProbe: top "
+            + Top.ToString("0.0") + " m/s");
     }
 }

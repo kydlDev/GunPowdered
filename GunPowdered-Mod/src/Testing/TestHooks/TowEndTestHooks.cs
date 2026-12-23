@@ -15,6 +15,10 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class TowEndTestHooks
 {
+    private const float KillFactor = 10f;
+    private const float KillExtra = 10000f;
+    private const float DropMetres = 8f;
+
     private static Vector3 _lastAnimalPos;
 
     /// <summary>
@@ -64,7 +68,7 @@ internal static class TowEndTestHooks
 
         _lastAnimalPos = c.transform.position;
         var hit = new HitData { m_point = c.transform.position, m_dir = Vector3.down };
-        hit.m_damage.m_blunt = c.GetHealth() * 10f + 10000f;
+        hit.m_damage.m_blunt = c.GetHealth() * KillFactor + KillExtra;
         c.Damage(hit);
         ModLog.Info("TowEndTestHooks: asksvin hit for " + hit.m_damage.m_blunt.ToString("0") + ", dead " + c.IsDead());
         return "killed";
@@ -78,8 +82,20 @@ internal static class TowEndTestHooks
     [TestHook("GunPowdered.harnessItemsNear")]
     private static string HarnessItemsNear()
     {
-        Vector3 at = _lastAnimalPos != Vector3.zero ? _lastAnimalPos :
-            AsksvinTowTestHooks.Animal != null ? AsksvinTowTestHooks.Animal.transform.position : Vector3.zero;
+        Vector3 at;
+        if (_lastAnimalPos != Vector3.zero)
+        {
+            at = _lastAnimalPos;
+        }
+        else if (AsksvinTowTestHooks.Animal != null)
+        {
+            at = AsksvinTowTestHooks.Animal.transform.position;
+        }
+        else
+        {
+            at = Vector3.zero;
+        }
+
         int n = 0, elsewhere = 0;
         foreach (ItemDrop d in Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None))
         {
@@ -95,7 +111,7 @@ internal static class TowEndTestHooks
                 continue;
             }
 
-            if (Vector3.Distance(d.transform.position, at) < 8f)
+            if (Vector3.Distance(d.transform.position, at) < DropMetres)
             {
                 n += d.m_itemData.m_stack;
             }

@@ -216,67 +216,75 @@ internal sealed class AsksvinReverse : MonoBehaviour
     /// </summary>
     internal bool Drive(float dt)
     {
-        if (_character == null || _ai == null || !_nview.IsValid() || !_nview.IsOwner() || _character.IsDead())
-        {
-            StopBacking();
-            if (RuleLog.Due("AsksvinReverse.Drive:117", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("AsksvinReverse.Drive:117", RuleLog.StatusSeconds,
-                    "AsksvinReverse.Drive: returns false because _character == null || _ai == null || " +
-                        "!_nview.IsValid() || !_nview.IsOwner() || _character.IsDead() (line 117)");
-            }
-
-            return false;
-        }
-
-        if (_rideBack && Ridden())
+        bool ours = IsMoved();
+        bool ridden = ours && Ridden();
+        bool driven;
+        _rideBack = _rideBack && (ridden || !ours);
+        if (ours && _rideBack)
         {
             Back(dt, _rideTurn);
-            if (RuleLog.Due("AsksvinReverse.Drive:118", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("AsksvinReverse.Drive:118", RuleLog.StatusSeconds,
-                    $"AsksvinReverse.Drive: returns true because _rideBack && Ridden() (line 118) - " +
-                        $"dt={RuleLog.Shown(dt)}, _rideBack={RuleLog.Shown(_rideBack)}");
-            }
-
-            return true;
+            driven = true;
+        }
+        else if (ours && !ridden && Saddled && Leader != ZDOID.None)
+        {
+            driven = FollowLeader(Leader, dt);
+        }
+        else
+        {
+            StandDown(ours);
+            driven = false;
         }
 
-        _rideBack = _rideBack && Ridden();
-        ZDOID leader = Leader;
-        if (leader == ZDOID.None || !Saddled || Ridden())
+        if (RuleLog.Due("AsksvinReverse.Drive", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AsksvinReverse.Drive", RuleLog.StatusSeconds,
+                $"AsksvinReverse.Drive: moved here {ours}, ridden {ridden}, returns {driven}");
+        }
+
+        return driven;
+    }
+
+    /// <summary>True for a living animal that this client moves.</summary>
+    private bool IsMoved()
+    {
+        bool alive = _character != null && _ai != null && !_character.IsDead();
+        bool moved = alive && _nview.IsValid() && _nview.IsOwner();
+        if (RuleLog.Due("AsksvinReverse.IsMoved", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AsksvinReverse.IsMoved", RuleLog.StatusSeconds, $"AsksvinReverse.IsMoved: returns {moved}");
+        }
+
+        return moved;
+    }
+
+    private void StandDown(bool ours)
+    {
+        if (ours)
         {
             _ledBy = ZDOID.None;
             EndLeadWalk();
-            StopBacking();
-            if (RuleLog.Due("AsksvinReverse.Drive:ai", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("AsksvinReverse.Drive:ai", RuleLog.StatusSeconds,
-                    $"AsksvinReverse.Drive: not backed nor led - returns false - dt={RuleLog.Shown(dt)}");
-            }
-
-            return false;
         }
 
+        StopBacking();
+        if (RuleLog.Due("AsksvinReverse.StandDown", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AsksvinReverse.StandDown", RuleLog.StatusSeconds, $"AsksvinReverse.StandDown: ours {ours}");
+        }
+    }
+
+    private bool FollowLeader(ZDOID leader, float dt)
+    {
         GameObject go = ZNetScene.instance != null ? ZNetScene.instance.FindInstance(leader) : null;
+        bool led = go != null && Lead(leader, go.transform.position, dt);
         if (go == null)
         {
             LetGo("the leader is not loaded");
-            if (RuleLog.Due("AsksvinReverse.Drive:123", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("AsksvinReverse.Drive:123", RuleLog.StatusSeconds,
-                    $"AsksvinReverse.Drive: returns false because go == null (line 123) - dt={RuleLog.Shown(dt)}, " +
-                        $"go={RuleLog.Shown(go)}");
-            }
-
-            return false;
         }
 
-        bool led = Lead(leader, go.transform.position, dt);
-        if (RuleLog.Due("AsksvinReverse.Drive:lead", RuleLog.StatusSeconds))
+        if (RuleLog.Due("AsksvinReverse.FollowLeader", RuleLog.StatusSeconds))
         {
-            ModLog.Every("AsksvinReverse.Drive:lead", RuleLog.StatusSeconds, "AsksvinReverse.Drive: led - returns "
-                + led);
+            ModLog.Every("AsksvinReverse.FollowLeader", RuleLog.StatusSeconds,
+                $"AsksvinReverse.FollowLeader: leader loaded {go != null}, returns {led}");
         }
 
         return led;
@@ -297,14 +305,11 @@ internal sealed class AsksvinReverse : MonoBehaviour
         }
 
         string what = AsksvinReverseRules.Lead(ahead, _grabAhead, toPlayer.magnitude);
-        if (ModLog.IsDue("asksvin-lead-" + GetInstanceID(), RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && ModLog.IsDue("asksvin-lead-" + GetInstanceID(), RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("asksvin-lead-" + GetInstanceID(), RuleLog.StatusSeconds,
-                    $"AsksvinReverse: {name} led, player moved {ahead - _grabAhead:0.00} m along it since taking the " +
-                        $"rope - {what}");
-            }
+            ModLog.Every("asksvin-lead-" + GetInstanceID(), RuleLog.StatusSeconds,
+                $"AsksvinReverse: {name} led, player moved {ahead - _grabAhead:0.00} m along it since taking the " +
+                    $"rope - {what}");
         }
 
         if (what == "let go")

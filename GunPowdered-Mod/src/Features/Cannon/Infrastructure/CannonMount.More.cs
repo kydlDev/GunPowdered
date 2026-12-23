@@ -18,6 +18,9 @@ namespace GunPowdered.Features.Cannon.Infrastructure;
 /// <summary>Cannon mount, second half (G04 split).</summary>
 internal partial class CannonMount
 {
+    private const double MillisecondsPerSecond = 1000d;
+    private const float ShortestWait = 0.01f;
+
     private void GiveLoad(Player p)
     {
         if (RuleLog.Due("CannonMount.GiveLoad", RuleLog.StatusSeconds))
@@ -172,14 +175,6 @@ internal partial class CannonMount
 
             return true;
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "CannonMount: the ball could not be shown in the hand: NullReferenceException - an object it used is " +
-                    "not set or was taken away - " +
-                (e.InnerException ?? e).Message + "\n" + e.StackTrace);
-            return false;
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn(
@@ -216,7 +211,7 @@ internal partial class CannonMount
         }
 
         Claim();
-        _nview.GetZDO().Set(KeyFuse, (long)(ZNet.instance.GetTimeSeconds() * 1000d));
+        _nview.GetZDO().Set(KeyFuse, (long)(ZNet.instance.GetTimeSeconds() * MillisecondsPerSecond));
         _fireQueued = true;
         StartCoroutine(FireAfterFuse(p, velocity, targetFlat));
         ModLog.Verbose("CannonMount: fuse lit, " + Fmt(ModSettings.CannonFuseSeconds.Value) + " s to the shot");
@@ -242,7 +237,7 @@ internal partial class CannonMount
                 CannonEffects.PlayFuse(TouchHole.position);
             }
 
-            yield return new WaitForSeconds(Mathf.Min(FuseSparkEvery, Mathf.Max(0.01f, end - Time.time)));
+            yield return new WaitForSeconds(Mathf.Min(FuseSparkEvery, Mathf.Max(ShortestWait, end - Time.time)));
         }
 
         _fireQueued = false;
@@ -333,12 +328,6 @@ internal partial class CannonMount
 
             ModLog.Verbose("CannonMount: stock destroyed, dropped cannon " + s.Mounted + ", load " +
                            (s.Mounted && s.Loaded));
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "CannonMount.OnDestroyed: NullReferenceException - an object it used is not set or was taken away - " +
-                e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
         }
         catch (MissingReferenceException e)
         {

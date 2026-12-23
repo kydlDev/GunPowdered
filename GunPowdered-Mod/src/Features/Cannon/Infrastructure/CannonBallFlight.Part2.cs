@@ -93,7 +93,7 @@ internal sealed partial class CannonBallFlight
 
         if (passable)
         {
-            ImpactKind kindOfResult = ImpactKind.Passable;
+            const ImpactKind kindOfResult = ImpactKind.Passable;
             if (RuleLog.Due("CannonBallFlight.KindOf:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonBallFlight.KindOf:1", RuleLog.StatusSeconds,

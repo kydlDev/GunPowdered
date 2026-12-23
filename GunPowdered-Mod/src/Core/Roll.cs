@@ -50,7 +50,20 @@ internal static class Roll
         }
 
         // Stryker disable once Equality : roll01 == 0 maps to 0 on both paths
-        double clamped = roll01 < 0d ? 0d : roll01 >= 1d ? 0.9999999999d : roll01;
+        double clamped;
+        if (roll01 < 0d)
+        {
+            clamped = 0d;
+        }
+        else if (roll01 >= 1d)
+        {
+            clamped = 0.9999999999d;
+        }
+        else
+        {
+            clamped = roll01;
+        }
+
         int intInclusiveResult = min + (int)(clamped * (max - min + 1));
         if (RuleLog.Due("Roll.IntInclusive:27", RuleLog.StatusSeconds))
         {

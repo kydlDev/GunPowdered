@@ -35,7 +35,20 @@ internal static class MobileCannonAimRules
 
         float lo = Math.Min(min, max), hi = Math.Max(min, max);
         float next = pitch + notches * Math.Abs(step);
-        float turnResult = next < lo ? lo : next > hi ? hi : next;
+        float turnResult;
+        if (next < lo)
+        {
+            turnResult = lo;
+        }
+        else if (next > hi)
+        {
+            turnResult = hi;
+        }
+        else
+        {
+            turnResult = next;
+        }
+
         if (RuleLog.Due("MobileCannonAimRules.Turn:24", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonAimRules.Turn:24", RuleLog.StatusSeconds,
@@ -48,7 +61,20 @@ internal static class MobileCannonAimRules
     /// <summary>Wheel notches from the game's scroll value (one notch per sign; 0 when it did not move).</summary>
     internal static int Notches(float scroll)
     {
-        int notchesResult = scroll > 0.001f ? 1 : scroll < -0.001f ? -1 : 0;
+        int notchesResult;
+        if (scroll > 0.001f)
+        {
+            notchesResult = 1;
+        }
+        else if (scroll < -0.001f)
+        {
+            notchesResult = -1;
+        }
+        else
+        {
+            notchesResult = 0;
+        }
+
         if (RuleLog.Due("MobileCannonAimRules.Notches:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonAimRules.Notches:1", RuleLog.StatusSeconds,
@@ -64,7 +90,20 @@ internal static class MobileCannonAimRules
     /// </summary>
     internal static int PadNotches(bool up, bool down)
     {
-        int notches = up == down ? 0 : up ? 1 : -1;
+        int notches;
+        if (up == down)
+        {
+            notches = 0;
+        }
+        else if (up)
+        {
+            notches = 1;
+        }
+        else
+        {
+            notches = -1;
+        }
+
         if (RuleLog.Due("MobileCannonAimRules.PadNotches", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonAimRules.PadNotches", RuleLog.StatusSeconds,

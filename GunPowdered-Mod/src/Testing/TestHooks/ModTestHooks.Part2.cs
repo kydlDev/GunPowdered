@@ -1,5 +1,6 @@
 // ModTestHooks.Part2.cs - more members of ModTestHooks (class split: no class over 500 lines)
 
+using System.Linq;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -21,6 +22,13 @@ namespace GunPowdered.Testing.TestHooks;
 
 internal static partial class ModTestHooks
 {
+    private const int FirstNumber = 1000;
+    private const float RowStart = -3000f;
+    private const float RowStep = 300f;
+    private const float RowHeight = 5000f;
+    private const float RowDepth = 3000f;
+    private const float ArriveHeight = 3f;
+
     /// EXAMPLE: the same path as the hub slider (dispatcher -> handler -> rules -> executor). Returns the response,
     /// e.g. "Success: clamped into range".
     [TestHook("GunPowdered.example.set")]
@@ -51,113 +59,70 @@ internal static partial class ModTestHooks
     [TestHook("GunPowdered.spawnLocations")]
     private static string SpawnLocations(string name, int count)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModTestHooks.SpawnLocations(name={name}, count={count})");
-        }
-
         ZoneSystem zs = ZoneSystem.instance;
-        if (zs == null)
+        ZoneSystem.ZoneLocation loc = FindLocation(zs, name);
+        MethodInfo method = AccessTools.Method(typeof(ZoneSystem), "SpawnLocation");
+        string answer;
+        if (loc == null || method == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "ModTestHooks.SpawnLocations: returns \"FAIL: no ZoneSystem\" because zs == null (line 199)");
-            }
-
-            return "FAIL: no ZoneSystem";
+            answer = "FAIL: no location " + name + " or no ZoneSystem.SpawnLocation";
+        }
+        else
+        {
+            float height = HasRooms(loc) ? 5000f : 40f;
+            int ok = Enumerable.Range(0, count).Count(i =>
+                method.Invoke(zs, ArgumentsFor(method, loc, i,
+                    new Vector3(-6000f + i % 10 * 400f, height, -6000f + i / 10 * 400f))) != null);
+            answer = "spawned " + ok + " of " + count;
         }
 
-        ZoneSystem.ZoneLocation loc = zs.m_locations.Find(l => l.m_prefabName == name);
-        if (loc == null)
-        {
-            string spawnLocationsResult = "FAIL: no location " + name;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"ModTestHooks.SpawnLocations: returns {spawnLocationsResult} because loc == null (line 201)");
-            }
+        ModLog.Info($"ModTestHooks.SpawnLocations: {name}, returns {answer}");
+        return answer;
+    }
 
-            return spawnLocationsResult;
-        }
-
-        if (loc.m_prefab != null)
+    /// <summary>The game's location with its prefab loaded, or null.</summary>
+    private static ZoneSystem.ZoneLocation FindLocation(ZoneSystem zs, string name)
+    {
+        ZoneSystem.ZoneLocation loc = zs != null ? zs.m_locations.Find(l => l.m_prefabName == name) : null;
+        if (loc != null && loc.m_prefab != null)
         {
             loc.m_prefab.Load();
         }
 
-        MethodInfo method = AccessTools.Method(typeof(ZoneSystem), "SpawnLocation");
-        if (method == null)
+        ModLog.Verbose($"ModTestHooks.FindLocation: {name}, found {loc != null}");
+        return loc;
+    }
+
+    private static bool HasRooms(ZoneSystem.ZoneLocation loc)
+    {
+        bool rooms = loc.m_prefab != null && loc.m_prefab.IsLoaded &&
+                     loc.m_prefab.Asset.GetComponentInChildren<DungeonGenerator>(true) != null;
+        ModLog.Verbose($"ModTestHooks.HasRooms: {loc.m_prefabName}, returns {rooms}");
+        return rooms;
+    }
+
+    /// <summary>The arguments by their types, so a changed parameter order of the game does not matter.</summary>
+    private static object[] ArgumentsFor(MethodInfo method, ZoneSystem.ZoneLocation loc, int i, Vector3 pos)
+    {
+        var known = new Dictionary<Type, object>
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "ModTestHooks.SpawnLocations: returns \"FAIL: ZoneSystem.SpawnLocation not found\" because " +
-                        "method == null (line 204)");
-            }
+            { typeof(ZoneSystem.ZoneLocation), loc },
+            { typeof(int), FirstNumber + i },
+            { typeof(Vector3), pos },
+            { typeof(Quaternion), Quaternion.identity },
+            { typeof(ZoneSystem.SpawnMode), ZoneSystem.SpawnMode.Full },
+            { typeof(List<GameObject>), new List<GameObject>() }
+        };
+        ModLog.Verbose($"ModTestHooks.ArgumentsFor: {loc.m_prefabName} #{i} at {pos:0}");
+        return method.GetParameters().Select(p => ArgumentFor(known, p)).ToArray();
+    }
 
-            return "FAIL: ZoneSystem.SpawnLocation not found";
-        }
-
-        ParameterInfo[] pars = method.GetParameters();
-        bool interior = loc.m_prefab != null && loc.m_prefab.IsLoaded &&
-                        loc.m_prefab.Asset.GetComponentInChildren<DungeonGenerator>(true) != null;
-        int ok = 0;
-        for (int i = 0; i < count; i++)
-        {
-            object[] args = new object[pars.Length];
-            var pos = new Vector3(-6000f + i % 10 * 400f, interior ? 5000f : 40f, -6000f + i / 10 * 400f);
-            for (int p = 0; p < pars.Length; p++)
-            {
-                Type t = pars[p].ParameterType;
-                if (t == typeof(ZoneSystem.ZoneLocation))
-                {
-                    args[p] = loc;
-                }
-                else if (t == typeof(int))
-                {
-                    args[p] = 1000 + i;
-                }
-                else if (t == typeof(Vector3))
-                {
-                    args[p] = pos;
-                }
-                else if (t == typeof(Quaternion))
-                {
-                    args[p] = Quaternion.identity;
-                }
-                else if (t == typeof(ZoneSystem.SpawnMode))
-                {
-                    args[p] = ZoneSystem.SpawnMode.Full;
-                }
-                else if (t == typeof(List<GameObject>))
-                {
-                    args[p] = new List<GameObject>();
-                }
-                else
-                {
-                    args[p] = pars[p].HasDefaultValue ? pars[p].DefaultValue : null;
-                }
-            }
-
-            if (method.Invoke(zs, args) != null)
-            {
-                ok++;
-            }
-        }
-
-        string why = ok == 0
-            ? " (prefab loaded " + (loc.m_prefab != null && loc.m_prefab.IsLoaded) + ", valid " +
-              (loc.m_prefab != null && loc.m_prefab.IsValid) + ", method returns " + method.ReturnType.Name +
-              ", enabled " + loc.m_enable + ")"
-            : "";
-        string spawnLocationsValue = "spawned " + ok + " of " + count + why;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModTestHooks.SpawnLocations: returns {spawnLocationsValue} (line 226)");
-        }
-
-        return spawnLocationsValue;
+    private static object ArgumentFor(Dictionary<Type, object> known, ParameterInfo p)
+    {
+        object other = p.HasDefaultValue ? p.DefaultValue : null;
+        object value = known.TryGetValue(p.ParameterType, out object found) ? found : other;
+        ModLog.Verbose($"ModTestHooks.ArgumentFor: {p.Name}, returns {RuleLog.Shown(value)}");
+        return value;
     }
 
     /// Like spawnLocations, but one copy at a time with the player standing at it (objects far from every player are
@@ -196,81 +161,56 @@ internal static partial class ModTestHooks
     private static IEnumerator SpawnNearRun(string name, int count, float waitSeconds)
     {
         ZoneSystem zs = ZoneSystem.instance;
-        ZoneSystem.ZoneLocation loc = zs != null ? zs.m_locations.Find(l => l.m_prefabName == name) : null;
-        MethodInfo method = AccessTools.Method(typeof(ZoneSystem), "SpawnLocation");
-        if (loc == null || method == null)
-        {
-            ModLog.Warn("spawnNear: no location " + name + " or no SpawnLocation method");
-            _spawnLeft = 0;
-            yield break;
-        }
-
-        if (loc.m_prefab != null)
-        {
-            loc.m_prefab.Load();
-        }
-
-        bool interior = loc.m_prefab != null && loc.m_prefab.IsLoaded &&
-                        loc.m_prefab.Asset.GetComponentInChildren<DungeonGenerator>(true) != null;
-        Patches info = Harmony.GetPatchInfo(method);
-        if (info != null)
-        {
-            foreach (Patch pf in info.Prefixes)
-            {
-                ModLog.Verbose("spawnNear: SpawnLocation prefix " + pf.owner + " " + pf.PatchMethod.DeclaringType.Name +
-                               "." + pf.PatchMethod.Name + " prio " + pf.priority);
-            }
-
-            foreach (Patch pf in info.Postfixes)
-            {
-                ModLog.Verbose("spawnNear: SpawnLocation postfix " + pf.owner + " " +
-                               pf.PatchMethod.DeclaringType.Name + "." + pf.PatchMethod.Name);
-            }
-
-            foreach (Patch pf in info.Transpilers)
-            {
-                ModLog.Verbose("spawnNear: SpawnLocation transpiler " + pf.owner + " " +
-                               pf.PatchMethod.DeclaringType.Name + "." + pf.PatchMethod.Name);
-            }
-        }
-
+        ZoneSystem.ZoneLocation loc = FindLocation(zs, name);
         int made = 0;
-        Vector3 start = Player.m_localPlayer != null ? Player.m_localPlayer.transform.position : Vector3.zero;
-        for (int i = 0; i < count; i++)
+        if (loc != null)
         {
-            Vector3 pos;
-            if (interior)
+            bool interior = HasRooms(loc);
+            Vector3 start = Player.m_localPlayer != null ? Player.m_localPlayer.transform.position : Vector3.zero;
+            for (int i = 0; i < count; i++)
             {
-                pos = new Vector3(-3000f + i * 300f, 5000f, 3000f);
-                Player player = Player.m_localPlayer;
-                if (player != null)
-                {
-                    player.transform.position = pos + Vector3.up * 3f;
-                }
-            }
-            else
-            {
-                // outdoor locations: on the flat arena ground beside the player, where the terrain collider exists (the
-                // floor ray of the placers needs it)
-                Vector3 around = start + new Vector3(-30f + i % 6 * 12f, 0f, 25f + i / 6 * 14f);
-                float ground;
-                zs.GetGroundHeight(around, out ground);
-                pos = new Vector3(around.x, ground, around.z);
+                Vector3 pos = interior ? InTheRow(i) : OnTheArena(zs, start, i);
+                yield return new WaitForSeconds(1f);
+                made += zs.TestSpawnLocation(name, pos) ? 1 : 0;
+                yield return new WaitForSeconds(waitSeconds);
+                _spawnLeft = count - i - 1;
             }
 
-            yield return new WaitForSeconds(1f);
-            if (zs.TestSpawnLocation(name, pos))
-            {
-                made++;
-            }
-
-            yield return new WaitForSeconds(waitSeconds);
-            _spawnLeft = count - i - 1;
+            TestArena.MovePlayer();
+        }
+        else
+        {
+            ModLog.Warn("spawnNear: no location " + name);
         }
 
         ModLog.Verbose("spawnNear: " + name + " " + made + " of " + count + " created");
         _spawnLeft = 0;
-        TestArena.MovePlayer();
+    }
+
+    /// <summary>Locations with rooms stand in a row high up; the player goes along.</summary>
+    private static Vector3 InTheRow(int i)
+    {
+        var pos = new Vector3(RowStart + i * RowStep, RowHeight, RowDepth);
+        Player player = Player.m_localPlayer;
+        if (player != null)
+        {
+            player.transform.position = pos + Vector3.up * ArriveHeight;
+        }
+
+        ModLog.Verbose($"ModTestHooks.InTheRow: #{i}, returns {pos:0}");
+        return pos;
+    }
+
+    /// <summary>
+    ///     Outdoor locations: on the flat arena ground beside the player, where the terrain collider exists (the floor
+    ///     ray of the placers needs it).
+    /// </summary>
+    private static Vector3 OnTheArena(ZoneSystem zs, Vector3 start, int i)
+    {
+        Vector3 pos = start + new Vector3(-30f + i % 6 * 12f, 0f, 25f + i / 6 * 14f);
+        zs.GetGroundHeight(pos, out pos.y);
+        ModLog.Verbose($"ModTestHooks.OnTheArena: #{i}, returns {pos:0.0}");
+        return pos;
     }
 
     /// How many live game objects have a prefab name starting with the given text (counts the deposits the placement

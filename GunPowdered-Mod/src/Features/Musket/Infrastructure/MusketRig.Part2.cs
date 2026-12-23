@@ -11,6 +11,8 @@ namespace GunPowdered.Features.Musket.Infrastructure;
 
 internal sealed partial class MusketRig
 {
+    private const float SmallestFlatSquare = 1e-4f;
+
     // fast right now (one frame) - Running() adds the time it has lasted
     private bool FastNow()
     {
@@ -150,8 +152,8 @@ internal sealed partial class MusketRig
     private void MoveOffhandItem()
     {
         GameObject other = _vis != null ? RightInstance(_vis) : null;
-        if (other == null || _vis.m_leftHand == null || other.transform.parent == _vis.m_leftHand ||
-            (_model != null && _model.IsChildOf(other.transform)))
+        bool isMusket = other != null && _model != null && _model.IsChildOf(other.transform);
+        if (other == null || isMusket || _vis.m_leftHand == null || other.transform.parent == _vis.m_leftHand)
         {
             if (RuleLog.Due("MusketRig.MoveOffhandItem", RuleLog.StatusSeconds))
             {
@@ -183,7 +185,7 @@ internal sealed partial class MusketRig
                 $"MusketRig.AimChest - tick {System.Environment.TickCount}");
         }
 
-        if (CurrentAction == MusketAction.Reload || _carry > 0.5f)
+        if (CurrentAction == MusketAction.Reload || _carry > Half)
         {
             if (RuleLog.Due("MusketRig.AimChest:1", RuleLog.StatusSeconds))
             {
@@ -211,7 +213,7 @@ internal sealed partial class MusketRig
         Transform body = _character.transform;
         Vector3 look = _character.GetLookDir();
         var flat = Vector3.ProjectOnPlane(look, body.up);
-        if (flat.sqrMagnitude < 1e-4f)
+        if (flat.sqrMagnitude < SmallestFlatSquare)
         {
             if (RuleLog.Due("MusketRig.AimChest:346", RuleLog.StatusSeconds))
             {

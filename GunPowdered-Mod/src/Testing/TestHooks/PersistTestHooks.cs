@@ -153,10 +153,24 @@ internal static class PersistTestHooks
     {
         ZDO z = RecordAtSpot(prefab);
         float now = z != null ? z.GetFloat(ZDOVars.s_health, float.NaN) : float.NaN;
-        string s = float.IsNaN(_health) ? "bad: nothing remembered" :
-            z == null ? "bad: no record any more" :
-            Mathf.Abs(now - _health) <= 0.1f ? "same health " + now.ToString("0.0") :
-            "bad: health " + now.ToString("0.0") + ", was " + _health.ToString("0.0");
+        string s;
+        if (float.IsNaN(_health))
+        {
+            s = "bad: nothing remembered";
+        }
+        else if (z == null)
+        {
+            s = "bad: no record any more";
+        }
+        else if (Mathf.Abs(now - _health) <= 0.1f)
+        {
+            s = "same health " + now.ToString("0.0");
+        }
+        else
+        {
+            s = "bad: health " + now.ToString("0.0") + ", was " + _health.ToString("0.0");
+        }
+
         ModLog.Info("PersistTestHooks: " + prefab + " " + s);
         return s;
     }

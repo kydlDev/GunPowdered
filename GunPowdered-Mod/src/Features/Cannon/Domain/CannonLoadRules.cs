@@ -33,9 +33,20 @@ internal static class CannonLoadRules
     /// </summary>
     internal static CannonLoadStep Step(bool filledNow, float now, float nextAnim, float end, float animTail)
     {
-        CannonLoadStep step = filledNow ? CannonLoadStep.StopFilled
-            : now >= nextAnim && end - now > animTail ? CannonLoadStep.Animate
-            : CannonLoadStep.Wait;
+        CannonLoadStep step;
+        if (filledNow)
+        {
+            step = CannonLoadStep.StopFilled;
+        }
+        else if (now >= nextAnim && end - now > animTail)
+        {
+            step = CannonLoadStep.Animate;
+        }
+        else
+        {
+            step = CannonLoadStep.Wait;
+        }
+
         if (RuleLog.Due("CannonLoadRules.Step", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonLoadRules.Step", RuleLog.StatusSeconds,

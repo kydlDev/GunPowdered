@@ -8,7 +8,7 @@ namespace GunPowdered.Features.Grenades.Domain;
 ///     What the controls should be after one step: the next phase and, when Intercept is true, the values the game gets
 ///     instead of the player's own.
 /// </summary>
-internal readonly struct AimStep
+internal readonly record struct AimStep
 {
     internal AimStep(AimPhase next, bool intercept, bool attack, bool suppressBlock, AimEvent happened)
     {

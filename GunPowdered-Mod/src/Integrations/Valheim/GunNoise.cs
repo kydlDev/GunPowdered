@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using GunPowdered.Core;
 using HarmonyLib;
@@ -24,6 +25,8 @@ namespace GunPowdered.Integrations.Valheim;
 /// </summary>
 internal static class GunNoise
 {
+    private const double MissingLogSeconds = 600.0;
+
     private static readonly AccessTools.FieldRef<MonsterAI, Character> Target =
         AccessTools.FieldRefAccess<MonsterAI, Character>("m_targetCreature");
 
@@ -41,70 +44,13 @@ internal static class GunNoise
     /// <summary>Alerts the creatures around <paramref name="at" />. Expected outcome: how many were alerted.</summary>
     internal static int Alert(Vector3 at, float radius, Character culprit, string what)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose(
-                $"GunNoise.Alert(at={at:0.0}, radius={radius:0}, culprit={RuleLog.Shown(culprit)}, what={what})");
-        }
-
         int alerted = 0;
         foreach (BaseAI ai in BaseAI.BaseAIInstances)
         {
-            var monster = ai as MonsterAI;
-            Character c = ai != null ? ai.GetComponent<Character>() : null;
-            ZNetView view = ai != null ? ai.GetComponent<ZNetView>() : null;
-            if (monster == null || c == null || view == null || !view.IsValid() || !view.IsOwner())
+            if (ai is MonsterAI monster && Hears(monster, at, radius, culprit))
             {
-                if (RuleLog.Due("GunNoise.Alert:36", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("GunNoise.Alert:36", RuleLog.StatusSeconds,
-                        "GunNoise.Alert: skips to the next item (continue) because monster == null || c == null || " +
-                            "view == null || !view.IsValid() || !view.IsOwner() (line 36)");
-                }
-
-                continue;
-            }
-
-            bool hostile = culprit != null ? BaseAI.IsEnemy(c, culprit) : c.m_faction != Character.Faction.Players;
-            if (!NoiseRules.Reacts(Vector3.Distance(at, c.transform.position), radius, hostile, c.IsTamed(), c.IsDead(),
-                    Target(monster) != null))
-            {
-                if (RuleLog.Due("GunNoise.Alert:38", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("GunNoise.Alert:38", RuleLog.StatusSeconds,
-                        $"GunNoise.Alert: skips to the next item (continue) because " +
-                            $"!NoiseRules.Reacts(Vector3.Distance(at, c.transform.position), radius, hostile, " +
-                            $"c.IsTamed(), c.IsDead(), Target(monster) != null) (line 38) - at={RuleLog.Shown(at)}, " +
-                            $"radius={RuleLog.Shown(radius)}, culprit={RuleLog.Shown(culprit)}, " +
-                            $"what={RuleLog.Shown(what)}");
-                }
-
-                continue;
-            }
-
-            if (culprit != null)
-            {
-                Target(monster) = culprit;
-            }
-
-            LastKnown(monster) = at;
-            BeenAtLast(monster) = false;
-            monster.Alert();
-            alerted++;
-            if (RuleLog.IsOn() && !monster.IsAlerted() && ModLog.IsDue("GunNoise.AlertPatches", 600.0))
-            {
-                ModLog.Verbose("GunNoise: Alert() left it unalerted - Harmony patches on BaseAI.SetAlerted: " +
-                               PatchOwners(typeof(BaseAI), "SetAlerted") + "; on BaseAI.Alert: " +
-                               PatchOwners(typeof(BaseAI), "Alert"));
-            }
-
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"GunNoise: alerted {Utils.GetPrefabName(c.gameObject)} " +
-                        $"{Vector3.Distance(at, c.transform.position):0.0} m from it - alerted now " +
-                        $"{monster.IsAlerted()} (can be alerted {monster.m_canBeAlerted}), hunts players " +
-                        $"{monster.HuntPlayer()}");
+                Rouse(monster, at, culprit);
+                alerted++;
             }
         }
 
@@ -115,53 +61,75 @@ internal static class GunNoise
         return alerted;
     }
 
+    /// <summary>True for a creature this client moves that reacts to the noise (NoiseRules.Reacts).</summary>
+    private static bool Hears(MonsterAI monster, Vector3 at, float radius, Character culprit)
+    {
+        Character c = monster != null ? monster.GetComponent<Character>() : null;
+        ZNetView view = c != null ? c.GetComponent<ZNetView>() : null;
+        bool ours = view != null && view.IsValid() && view.IsOwner();
+        bool hears = ours && NoiseRules.Reacts(Vector3.Distance(at, c.transform.position), radius,
+            IsHostile(c, culprit), c.IsTamed(), c.IsDead(), Target(monster) != null);
+        if (RuleLog.Due("GunNoise.Hears", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("GunNoise.Hears", RuleLog.StatusSeconds,
+                $"GunNoise.Hears: {(c != null ? c.name : "a destroyed creature")}, moved here {ours}, returns {hears}");
+        }
+
+        return hears;
+    }
+
+    private static bool IsHostile(Character c, Character culprit)
+    {
+        bool hostile = culprit != null ? BaseAI.IsEnemy(c, culprit) : c.m_faction != Character.Faction.Players;
+        if (RuleLog.Due("GunNoise.IsHostile", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("GunNoise.IsHostile", RuleLog.StatusSeconds,
+                $"GunNoise.IsHostile: {c.name}, returns {hostile}");
+        }
+
+        return hostile;
+    }
+
+    private static void Rouse(MonsterAI monster, Vector3 at, Character culprit)
+    {
+        if (culprit != null)
+        {
+            Target(monster) = culprit;
+        }
+
+        LastKnown(monster) = at;
+        BeenAtLast(monster) = false;
+        monster.Alert();
+        bool roused = monster.IsAlerted();
+        if (!roused && RuleLog.Due("GunNoise.AlertPatches", MissingLogSeconds))
+        {
+            ModLog.Every("GunNoise.AlertPatches", MissingLogSeconds,
+                "GunNoise: Alert() left it unalerted - Harmony patches on BaseAI.SetAlerted: " +
+                PatchOwners(typeof(BaseAI), "SetAlerted") + "; on BaseAI.Alert: "
+                    + PatchOwners(typeof(BaseAI), "Alert"));
+        }
+
+        ModLog.Verbose($"GunNoise.Rouse: {monster.name}, {Vector3.Distance(at, monster.transform.position):0.0} m " +
+                       $"from it, alerted now {roused} (can be alerted {monster.m_canBeAlerted}), hunts players " +
+                       monster.HuntPlayer());
+    }
+
     // Diagnostics (user 2026-11-23: the Brute never stayed alerted): which mods patch a method. Expected outcome:
     // "owner (prefix|postfix), ..." or "none".
     private static string PatchOwners(Type type, string method)
     {
-        if (RuleLog.Due("GunNoise.PatchOwners", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("GunNoise.PatchOwners", RuleLog.StatusSeconds,
-                $"GunNoise.PatchOwners(type={type}, method={method})");
-        }
-
         MethodBase m = AccessTools.Method(type, method);
         Patches info = m != null ? Harmony.GetPatchInfo(m) : null;
-        if (info == null)
-        {
-            if (RuleLog.Due("GunNoise.PatchOwners:59", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("GunNoise.PatchOwners:59", RuleLog.StatusSeconds,
-                    $"GunNoise.PatchOwners: returns \"none\" because info == null (line 59) - " +
-                        $"type={RuleLog.Shown(type)}, method={RuleLog.Shown(method)}, info={RuleLog.Shown(info)}");
-            }
-
-            return "none";
-        }
-
         var parts = new List<string>();
-        foreach (Patch p in info.Prefixes)
+        if (info != null)
         {
-            parts.Add(p.owner + " prefix " + p.PatchMethod.DeclaringType?.FullName);
+            parts.AddRange(info.Prefixes.Select(p => p.owner + " prefix " + p.PatchMethod.Name));
+            parts.AddRange(info.Postfixes.Select(p => p.owner + " postfix " + p.PatchMethod.Name));
+            parts.AddRange(info.Transpilers.Select(p => p.owner + " transpiler " + p.PatchMethod.Name));
         }
 
-        foreach (Patch p in info.Postfixes)
-        {
-            parts.Add(p.owner + " postfix " + p.PatchMethod.DeclaringType?.FullName);
-        }
-
-        foreach (Patch p in info.Transpilers)
-        {
-            parts.Add(p.owner + " transpiler " + p.PatchMethod.DeclaringType?.FullName);
-        }
-
-        string patchOwners = parts.Count == 0 ? "none" : string.Join(", ", parts.ToArray());
-        if (RuleLog.Due("GunNoise.PatchOwners:64", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("GunNoise.PatchOwners:64", RuleLog.StatusSeconds,
-                $"GunNoise.PatchOwners: returns {patchOwners} (line 64)");
-        }
-
-        return patchOwners;
+        string owners = parts.Count == 0 ? "none" : string.Join(", ", parts);
+        ModLog.Verbose($"GunNoise.PatchOwners: {type.Name}.{method}, returns {owners}");
+        return owners;
     }
 }

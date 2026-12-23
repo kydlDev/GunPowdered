@@ -19,6 +19,17 @@ namespace GunPowdered.Features.Musket.Infrastructure;
 /// </summary>
 internal sealed partial class MusketRig : MonoBehaviour
 {
+    /// <summary>The bones whose positions the game sets; the hips come first.</summary>
+    private static readonly HumanBodyBones[] KeptBones =
+    {
+        HumanBodyBones.Hips, HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder
+    };
+
+    private readonly Transform[] _kept = new Transform[KeptBones.Length];
+    private readonly Vector3[] _keptAt = new Vector3[KeptBones.Length];
+
+    private const float RigLogSeconds = 2f;
+
     /// <summary>How far the chest turns the musket up or down with the look, at most (degrees).</summary>
     internal const float MaxAimPitch = 40f;
 
@@ -136,20 +147,33 @@ internal sealed partial class MusketRig : MonoBehaviour
         }
 
         bool holding = _character != null && _vis != null && _vis.m_rightHand != null && FindModel();
-        if (holding != _wasHolding)
+        NoteHolding(holding);
+        if (holding && EnsureHandler())
         {
-            ModLog.Verbose($"MusketRig: {_character?.name} {(holding ? "holds" : "no longer holds")} the musket");
+            PoseMusket();
+        }
+        else
+        {
+            ForgetPose(holding ? "no pose handler" : "not holding");
         }
 
-        // the equipped musket ITEM (not its model: the game rebuilds the model when a torch or shield is equipped next
-        // to it)
+        if (RuleLog.Due("MusketRig.LateUpdate", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MusketRig.LateUpdate", RuleLog.StatusSeconds, $"MusketRig.LateUpdate: holding {holding}");
+        }
+    }
+
+    /// <summary>
+    ///     A musket taken in hand starts raised, also when it was put away while it hung at the side (lab a17full1: the
+    ///     next test found it lowered). The equipped ITEM counts, not its model: the game rebuilds the model when a
+    ///     torch or shield is equipped next to it.
+    /// </summary>
+    private void NoteHolding(bool holding)
+    {
         bool itemHeld = IsOwnRig && _character is Player owner && MusketGun.Held(owner) != null;
         bool takenUp = itemHeld && !_itemWasHeld;
-        _itemWasHeld = itemHeld;
         if (takenUp && !Raised)
         {
-            // a musket taken in hand starts raised, also when it was put away while it hung at the side (lab a17full1:
-            // the next test found it lowered)
             Raised = true;
             _carry = 0f;
             _runningFor = 0f;
@@ -157,21 +181,28 @@ internal sealed partial class MusketRig : MonoBehaviour
             ModLog.Info("MusketRig: " + _character.name + " took the musket in hand - raised");
         }
 
-        _wasHolding = holding;
-        if (!holding || !EnsureHandler())
+        if (holding != _wasHolding || takenUp)
         {
-            Trace(holding ? "no pose handler" : "not holding");
-            _wrote = false;
-            _spineSet = false;
-            if (RuleLog.Due("MusketRig.LateUpdate:271", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketRig.LateUpdate:271", RuleLog.StatusSeconds,
-                    $"MusketRig.LateUpdate: returns (line 271) - tick {System.Environment.TickCount}");
-            }
-
-            return;
+            ModLog.Verbose($"MusketRig.NoteHolding: model in hand {holding}, item taken in hand {takenUp}");
         }
 
+        _itemWasHeld = itemHeld;
+        _wasHolding = holding;
+    }
+
+    private void ForgetPose(string why)
+    {
+        Trace(why);
+        _wrote = false;
+        _spineSet = false;
+        if (RuleLog.Due("MusketRig.ForgetPose", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MusketRig.ForgetPose", RuleLog.StatusSeconds, $"MusketRig.ForgetPose: {why}");
+        }
+    }
+
+    private void PoseMusket()
+    {
         // the action, the raised / lowered state and the carry follow the owner every frame, also in frames the pose
         // itself is skipped below
         FollowOwner();
@@ -179,123 +210,130 @@ internal sealed partial class MusketRig : MonoBehaviour
         _carry = MusketPoseRules.NextCarry(_carry, Raised, Time.deltaTime);
         MoveOffhandItem();
         bool dodging = _character.InDodge();
+
         // getting up: the game's own 1 s wakeup timer (the animator bool "wakeup" stayed on after a kneel emote in lab
         // a17full2 and froze the pose)
         bool wakingUp = _character is Player sleeper && WakeupTimer(sleeper) >= 0f;
-        if (MusketPoseRules.GameOwnsPose(wakingUp, _character.InCutscene(), dodging))
+        float seconds = Time.time - _actionStarted;
+        bool game = MusketPoseRules.GameOwnsPose(wakingUp, _character.InCutscene(), dodging);
+        bool skip = !game && !NoSkipGuard && AnimatorDidNotRun();
+        if (game)
         {
             // getting up after joining / spawning (about 1 s), a cutscene or a dodge roll: the game's own animation
             // keeps the arms; the musket stays in the right hand where it was (its grip is under the hand), so it turns
             // with the hand through the roll
-            if (dodging)
-            {
-                LastReport = "game pose (dodge), " + (Raised ? "raised" : "lowered") + ", carry " +
-                             _carry.ToString("0.00");
-            }
-
-            _wrote = false;
-            _spineSet = false;
-            Trace("game pose (wakeup / cutscene)");
-            if (RuleLog.Due("MusketRig.LateUpdate:wakeup", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketRig.LateUpdate:wakeup", RuleLog.StatusSeconds,
-                    $"MusketRig.LateUpdate: the game's own pose (getting up or cutscene) - returns - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return;
+            LastReport = dodging
+                ? $"game pose (dodge), {(Raised ? "raised" : "lowered")}, carry {_carry:0.00}"
+                : LastReport;
+            ForgetPose("game pose (wakeup / cutscene)");
         }
-
-        if (!NoSkipGuard && AnimatorDidNotRun())
+        else if (skip)
         {
-            SkippedFrames++;
             // the pose is skipped, but the model is placed again: something resets it on such frames (lab a17bjc2: 34.7
             // mm jump on every first skipped frame)
-            float skipSeconds = Time.time - _actionStarted;
-            PlaceModel(MusketPoseRules.ReloadWeight(CurrentAction, skipSeconds), skipSeconds);
+            SkippedFrames++;
+            PlaceModel(MusketPoseRules.ReloadWeight(CurrentAction, seconds), seconds);
             Trace("skip");
-            if (RuleLog.Due("MusketRig.LateUpdate:298", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketRig.LateUpdate:298", RuleLog.StatusSeconds,
-                    $"MusketRig.LateUpdate: returns (line 298) - tick {System.Environment.TickCount}");
-            }
-
-            return;
+        }
+        else
+        {
+            WritePose(seconds);
         }
 
-        float seconds = Time.time - _actionStarted;
+        if (RuleLog.Due("MusketRig.PoseMusket", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MusketRig.PoseMusket", RuleLog.StatusSeconds,
+                $"MusketRig.PoseMusket: the game's pose {game}, skipped {skip}, {LastReport}");
+        }
+    }
+
+    private void WritePose(float seconds)
+    {
         if (CurrentAction == MusketAction.Fire && seconds > MusketPoseRules.FireSeconds)
         {
             CurrentAction = MusketAction.Hold;
         }
 
-        if (!MusketPoseRules.Evaluate(CurrentAction, seconds, _carry, _muscles, _stroke))
+        bool posed = MusketPoseRules.Evaluate(CurrentAction, seconds, _carry, _muscles, _stroke);
+        if (posed)
         {
-            if (RuleLog.Due("MusketRig.LateUpdate:303", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MusketRig.LateUpdate:303", RuleLog.StatusSeconds,
-                    $"MusketRig.LateUpdate: returns because !MusketPoseRules.Evaluate(_action, seconds, _carry, " +
-                        $"_muscles, _stroke) (line 303) - tick {System.Environment.TickCount}");
-            }
-
-            return;
+            float w = MusketPoseRules.ReloadWeight(CurrentAction, seconds);
+            float leftWeight = MusketPoseRules.LeftArmWeight(_carry, w);
+            _handler.GetHumanPose(ref _pose);
+            FillMuscles(leftWeight);
+            SteadySpine(MusketPoseRules.SpineSteadiness(CurrentAction, _carry));
+            SetPoseInPlace();
+            float pitch = AimChest();
+            SideArm(_carry * (1f - w));
+            PlaceModel(w, seconds);
+            RememberWrite();
+            Measure();
+            Trace("write");
+            LastReport =
+                $"{CurrentAction} {seconds:0.00} s, {(Raised ? "raised" : "lowered")}, carry {_carry:0.00}, chest " +
+                $"pitch {pitch:0.0}, reload grip {w:0.00}, left arm {leftWeight:0.00}";
         }
 
-        float w = MusketPoseRules.ReloadWeight(CurrentAction, seconds);
-        float leftWeight = MusketPoseRules.LeftArmWeight(_carry, w);
-        _handler.GetHumanPose(ref _pose);
+        if (RuleLog.Due("MusketRig.WritePose", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MusketRig.WritePose", RuleLog.StatusSeconds, $"MusketRig.WritePose: posed {posed}");
+        }
+    }
+
+    /// <summary>
+    ///     D-155: the left arm keeps the game's animation while the musket hangs at the side (the left hand is free).
+    /// </summary>
+    private void FillMuscles(float leftWeight)
+    {
         for (int i = 0; i < MusketPoses.Count; i++)
         {
             int m = MusketPoses.First + i;
-            // D-155: the left arm keeps the game's animation while the musket hangs at the side (the left hand is free)
             _pose.muscles[m] =
                 LeftMask[i] ? _pose.muscles[m] + (_muscles[i] - _pose.muscles[m]) * leftWeight : _muscles[i];
         }
 
-        SteadySpine(MusketPoseRules.SpineSteadiness(CurrentAction, _carry));
-        // SetHumanPose also puts bone POSITIONS back to the avatar's: the hips (bodyPosition round-trip error that
-        // piled up where the animator did not set them again, lab a17bjc2: 10-33 mm per write) and the shoulders - the
-        // game moves both shoulders sideways every frame for a female character (CharacterAnimEvent.m_femaleHack);
-        // undoing that moved her arms ~35 mm and, on frames her animator skipped, back again: the vibration the user
-        // saw on Bjornita (user 2026-11-22). Those positions stay where the game put them.
-        Transform hipsBone = _animator.GetBoneTransform(HumanBodyBones.Hips),
-            lShoulder = _animator.GetBoneTransform(HumanBodyBones.LeftShoulder),
-            rShoulder = _animator.GetBoneTransform(HumanBodyBones.RightShoulder);
-        Vector3 hipsPos = hipsBone != null ? hipsBone.localPosition : Vector3.zero,
-            lsPos = lShoulder != null ? lShoulder.localPosition : Vector3.zero,
-            rsPos = rShoulder != null ? rShoulder.localPosition : Vector3.zero;
-        Quaternion hipsRot = hipsBone != null ? hipsBone.localRotation : Quaternion.identity;
+        if (RuleLog.Due("MusketRig.FillMuscles", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MusketRig.FillMuscles", RuleLog.StatusSeconds,
+                $"MusketRig.FillMuscles: left arm weight {leftWeight:0.00}");
+        }
+    }
+
+    /// <summary>
+    ///     SetHumanPose also puts bone POSITIONS back to the avatar's: the hips (bodyPosition round-trip error that
+    ///     piled up where the animator did not set them again, lab a17bjc2: 10-33 mm per write) and the shoulders - the
+    ///     game moves both shoulders sideways every frame for a female character (CharacterAnimEvent.m_femaleHack);
+    ///     undoing that moved her arms ~35 mm and, on frames her animator skipped, back again: the vibration the user
+    ///     saw on Bjornita (user 2026-11-22). Those positions stay where the game put them.
+    /// </summary>
+    private void SetPoseInPlace()
+    {
+        for (int i = 0; i < KeptBones.Length; i++)
+        {
+            Transform bone = _animator.GetBoneTransform(KeptBones[i]);
+            _kept[i] = bone;
+            _keptAt[i] = bone != null ? bone.localPosition : Vector3.zero;
+        }
+
+        Quaternion hipsRot = _kept[0] != null ? _kept[0].localRotation : Quaternion.identity;
         _handler.SetHumanPose(ref _pose);
-        if (hipsBone != null)
+        for (int i = 0; i < KeptBones.Length; i++)
         {
-            hipsBone.localPosition = hipsPos;
-            hipsBone.localRotation = hipsRot;
+            if (_kept[i] != null)
+            {
+                _kept[i].localPosition = _keptAt[i];
+            }
         }
 
-        if (lShoulder != null)
+        if (_kept[0] != null)
         {
-            lShoulder.localPosition = lsPos;
+            _kept[0].localRotation = hipsRot;
         }
 
-        if (rShoulder != null)
+        if (RuleLog.Due("MusketRig.SetPoseInPlace", RuleLog.StatusSeconds))
         {
-            rShoulder.localPosition = rsPos;
-        }
-
-        float pitch = AimChest();
-        SideArm(_carry * (1f - w));
-        PlaceModel(w, seconds);
-        RememberWrite();
-        Measure();
-        Trace("write");
-        LastReport =
-            $"{CurrentAction} {seconds:0.00} s, {(Raised ? "raised" : "lowered")}, carry {_carry:0.00}, chest pitch " +
-                $"{pitch:0.0}, reload grip {w:0.00}, left arm {leftWeight:0.00}";
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("musket-rig-" + _character.GetInstanceID(), 2f,
-                "MusketRig: " + _character.name + " " + LastReport);
+            ModLog.Every("MusketRig.SetPoseInPlace", RuleLog.StatusSeconds,
+                $"MusketRig.SetPoseInPlace: hips at {_keptAt[0]:0.000}");
         }
     }
 

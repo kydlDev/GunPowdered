@@ -2,6 +2,7 @@
 
 // kydl:read-only-observer - test-only: reads the world's placed locations near the user's spot list; changes nothing
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using GunPowdered.Core;
@@ -19,6 +20,11 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class WorldSpotsTestHooks
 {
+    private const float SameSpotMetres = 20f;
+    private const float SearchRadius = 40f;
+    private const float SearchStep = 4f;
+    private const float SearchRadiusSquare = 1600f;
+
     private static readonly (string kind, float x, float z)[] Spots =
     {
         // user 2026-11-23, seed TestWorld (the lab world; KydlFlat is the template name)
@@ -44,7 +50,21 @@ internal static class WorldSpotsTestHooks
     // the location name a kind should match (bone piles and swamp areas are not locations: they never count)
     private static string Want(string kind)
     {
-        return kind.StartsWith("Bone") || kind.StartsWith("Bat") ? "\u0000" : kind == "Crypt" ? "Crypt" : kind;
+        string wantChoice;
+        if (kind.StartsWith("Bone") || kind.StartsWith("Bat"))
+        {
+            wantChoice = "\u0000";
+        }
+        else if (kind == "Crypt")
+        {
+            wantChoice = "Crypt";
+        }
+        else
+        {
+            wantChoice = kind;
+        }
+
+        return wantChoice;
     }
 
     /// <summary>
@@ -55,70 +75,55 @@ internal static class WorldSpotsTestHooks
     [TestHook("GunPowdered.surveySpots")]
     private static string Survey()
     {
-        ModLog.Verbose("WorldSpotsTestHooks.Survey()");
         var world = AccessTools.Field(typeof(ZNet), "m_world")?.GetValue(null) as World;
-        string head = "world " + (world != null ? world.m_name : "?") + " seed " +
-                      (world != null ? world.m_seedName : "?");
-        ZoneSystem zs = ZoneSystem.instance;
+        string answer = world != null ? $"world {world.m_name} seed {world.m_seedName}: " : "no world: ";
+        if (ZoneSystem.instance != null && WorldGenerator.instance != null)
+        {
+            var all = new List<ZoneSystem.LocationInstance>(ZoneSystem.instance.GetLocationList());
+            int near = Spots.Count(s => HasLocation(all, s));
+            answer += $"{Spots.Length} spots, {near} with the expected location within 20 m (of {all.Count} locations)";
+        }
+        else
+        {
+            answer += "no zone system";
+        }
+
+        ModLog.Info("WorldSpotsTestHooks.Survey: returns " + answer);
+        return answer;
+    }
+
+    private static bool HasLocation(List<ZoneSystem.LocationInstance> all, (string kind, float x, float z) s)
+    {
+        var at = new Vector2(s.x, s.z);
+        ZoneSystem.LocationInstance best = all
+            .OrderBy(li => Vector2.Distance(new Vector2(li.m_position.x, li.m_position.z), at)).FirstOrDefault();
+        float distance = Vector2.Distance(new Vector2(best.m_position.x, best.m_position.z), at);
+        string name = best.m_location != null ? best.m_location.m_prefabName : "none";
+        bool expected = distance <= SameSpotMetres &&
+                        name.IndexOf(Want(s.kind), StringComparison.OrdinalIgnoreCase) >= 0;
         WorldGenerator wg = WorldGenerator.instance;
-        if (zs == null || wg == null)
-        {
-            string surveyResult = head + ": no zone system";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"WorldSpotsTestHooks.Survey: returns {surveyResult} because zs == null || wg == null (line 47)");
-            }
+        ModLog.Info($"WorldSpots: {s.kind} ({s.x}, {s.z}): nearest location {name} {distance:0} m away, expected " +
+                    $"{expected}, generator height {wg.GetHeight(s.x, s.z):0.0}, lowest within 40 m " +
+                    $"{LowestAround(wg, s.x, s.z):0.0}, biome {wg.GetBiome(new Vector3(s.x, 0f, s.z))}");
+        return expected;
+    }
 
-            return surveyResult;
-        }
-
-        var all = new List<ZoneSystem.LocationInstance>(zs.GetLocationList());
-        int near = 0;
-        foreach ((string kind, float x, float z) s in Spots)
+    /// <summary>The lowest generated ground within 40 m: below the water level (30 m) = water nearby.</summary>
+    private static float LowestAround(WorldGenerator wg, float x, float z)
+    {
+        float low = float.MaxValue;
+        for (float dx = -SearchRadius; dx <= SearchRadius; dx += SearchStep)
         {
-            var at = new Vector3(s.x, 0f, s.z);
-            ZoneSystem.LocationInstance best = default;
-            float bestD = float.MaxValue;
-            foreach (ZoneSystem.LocationInstance li in all)
+            for (float dz = -SearchRadius; dz <= SearchRadius; dz += SearchStep)
             {
-                float d = Vector2.Distance(new Vector2(li.m_position.x, li.m_position.z), new Vector2(s.x, s.z));
-                if (d < bestD)
+                if (dx * dx + dz * dz <= SearchRadiusSquare)
                 {
-                    bestD = d;
-                    best = li;
+                    low = Mathf.Min(low, wg.GetHeight(x + dx, z + dz));
                 }
             }
-
-            string name = best.m_location != null ? best.m_location.m_prefabName : "none";
-            if (bestD <= 20f && name.IndexOf(Want(s.kind), StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                near++;
-            }
-
-            float
-                // lowest generated ground within 40 m: below the water level (30 m) = water nearby
-                low = float.MaxValue;
-            for (float dx = -40f; dx <= 40f; dx += 4f)
-            {
-                for (float dz = -40f; dz <= 40f; dz += 4f)
-                {
-                    if (dx * dx + dz * dz <= 1600f)
-                    {
-                        low = Mathf.Min(low, wg.GetHeight(s.x + dx, s.z + dz));
-                    }
-                }
-            }
-
-            ModLog.Info("WorldSpots: " + s.kind + " (" + s.x + ", " + s.z + "): nearest location " + name + " at " +
-                        best.m_position.ToString("0") + " " + bestD.ToString("0") + " m away, generator height " +
-                        wg.GetHeight(s.x, s.z).ToString("0.0") + ", lowest within 40 m " + low.ToString("0.0") +
-                        ", biome " + wg.GetBiome(at));
         }
 
-        string r = head + ": " + Spots.Length + " spots, " + near + " with the expected location within 20 m (of " +
-                   all.Count + " locations)";
-        ModLog.Info("WorldSpotsTestHooks.Survey: returns " + r);
-        return r;
+        ModLog.Verbose($"WorldSpotsTestHooks.LowestAround: ({x}, {z}), returns {low:0.0}");
+        return low;
     }
 }

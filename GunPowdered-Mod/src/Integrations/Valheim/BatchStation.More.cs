@@ -116,8 +116,8 @@ internal partial class BatchStation
         int slot = c.HeldInputSharedName == null || item == null
             ? -1
             : Array.IndexOf(c.InputSharedNames, item.m_shared.m_name);
-        if (user == null || item == null || slot < 0 || item.m_shared.m_name != c.HeldInputSharedName ||
-            !_nview.IsValid())
+        bool held = user != null && item != null && item.m_shared.m_name == c.HeldInputSharedName;
+        if (!held || slot < 0 || !_nview.IsValid())
         {
             if (RuleLog.IsOn())
             {
@@ -209,14 +209,15 @@ internal partial class BatchStation
         int before = inv.CountItems(sharedName);
         int give = Mathf.Min(Mathf.Max(wanted, 0), before);
         int sent = 0;
-        for (int i = 0; i < give; i++)
+        bool removed = true;
+        for (int i = 0; i < give && removed; i++)
         {
             // the item itself is removed (like the game's Smelter does for ore): removing by name left every item in
             // the inventory in the test profile (run core4, another mod may patch that overload), and an item is only
             // announced when it really left the inventory
             ItemDrop.ItemData stack = FirstStack(inv, sharedName);
             int stackBefore = stack != null ? stack.m_stack : -1;
-            bool removed = stack != null && inv.RemoveItem(stack, 1);
+            removed = stack != null && inv.RemoveItem(stack, 1);
             if (i == 0 || !removed)
             {
                 ModLog.Verbose(
@@ -225,13 +226,11 @@ internal partial class BatchStation
                         $"{inv.CountItems(sharedName)}, user is the local player {user == Player.m_localPlayer}");
             }
 
-            if (!removed)
+            if (removed)
             {
-                break;
+                _nview.InvokeRPC(c.RpcAdd, prefab);
+                sent++;
             }
-
-            _nview.InvokeRPC(c.RpcAdd, prefab);
-            sent++;
         }
 
         int after = inv.CountItems(sharedName);

@@ -18,6 +18,16 @@ namespace GunPowdered.Integrations.Valheim;
 /// </summary>
 internal sealed class ExtensionFire : MonoBehaviour
 {
+    private const float SeedRange = 100f;
+    private const float FlameHeight = 0.25f;
+    private const float WidthLeast = 0.95f;
+    private const float WidthNoise = 0.1f;
+    private const float HeightLeast = 0.8f;
+    private const float HeightNoise = 0.4f;
+    private const float LightLeast = 0.75f;
+    private const float LightNoise = 0.5f;
+    private const double StatusLogSeconds = 30d;
+
     private const float CheckSeconds = 1f, LightRange = 3f, LightIntensity = 2.2f;
     private static readonly Color FireColour = new(1f, 0.55f, 0.18f);
 
@@ -42,7 +52,7 @@ internal sealed class ExtensionFire : MonoBehaviour
         BatchStationExtension extension = GetComponent<BatchStationExtension>();
         _station = extension != null ? extension.Station : null;
         _fire = FindFire(transform);
-        _seed = Random.value * 100f;
+        _seed = Random.value * SeedRange;
         if (_fire != null)
         {
             _fireScale = _fire.transform.localScale;
@@ -85,12 +95,6 @@ internal sealed class ExtensionFire : MonoBehaviour
             {
                 Flicker();
             }
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                $"ExtensionFire.Update: {e.GetType().FullName}: {e.Message} - the fire keeps its last state this " +
-                    $"frame\n" + e.StackTrace);
         }
         catch (MissingReferenceException e)
         {
@@ -163,7 +167,7 @@ internal sealed class ExtensionFire : MonoBehaviour
     {
         var go = new GameObject("fire_light");
         go.transform.SetParent(_fire.transform.parent, false);
-        go.transform.position = _fire.transform.position + Vector3.up * 0.25f;
+        go.transform.position = _fire.transform.position + Vector3.up * FlameHeight;
         Light light = go.AddComponent<Light>();
         light.type = LightType.Point;
         light.color = FireColour;
@@ -182,16 +186,17 @@ internal sealed class ExtensionFire : MonoBehaviour
     private void Flicker()
     {
         float n = Mathf.PerlinNoise(_seed, Time.time * 3.5f);
-        _fire.transform.localScale = new Vector3(_fireScale.x * (0.95f + 0.1f * n), _fireScale.y * (0.8f + 0.4f * n),
+        _fire.transform.localScale = new Vector3(_fireScale.x * (WidthLeast + WidthNoise * n),
+            _fireScale.y * (HeightLeast + HeightNoise * n),
             _fireScale.z);
         if (_light != null)
         {
-            _light.intensity = LightIntensity * (0.75f + 0.5f * n);
+            _light.intensity = LightIntensity * (LightLeast + LightNoise * n);
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("extension-fire-" + gameObject.GetInstanceID(), 30d,
+            ModLog.Every("extension-fire-" + gameObject.GetInstanceID(), StatusLogSeconds,
                 $"extension fire {Utils.GetPrefabName(gameObject)} burning, flicker {n:0.00}, light " +
                     $"{(_light != null ? _light.intensity : 0f):0.00}");
         }

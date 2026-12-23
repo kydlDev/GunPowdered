@@ -17,6 +17,10 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static partial class DynamiteTestHooks
 {
+    private const float Diameter = 2f;
+    private const float SmallestWalk = 0.01f;
+    private const float NearMetres = 20f;
+
     private static Vector3? _placed;
     private static float _ground = float.NaN;
     private static int _blastsAtLight;
@@ -48,7 +52,7 @@ internal static partial class DynamiteTestHooks
                      creatures.m_hitProps
                    : "none")
                + ", crater " + (dig != null
-                   ? (dig.m_settings.m_raiseRadius * 2f).ToString("0.0") + " x " +
+                   ? (dig.m_settings.m_raiseRadius * Diameter).ToString("0.0") + " x " +
                      (-dig.m_settings.m_raiseDelta).ToString("0.0")
                    : "none");
     }
@@ -62,80 +66,46 @@ internal static partial class DynamiteTestHooks
     {
         Player p = Player.m_localPlayer;
         VisEquipment vis = p != null ? p.GetComponent<VisEquipment>() : null;
-        if (vis == null)
+        GameObject inst = vis != null ? HandItem(vis, "m_rightItemInstance") : null;
+        if (inst == null && vis != null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("DynamiteTestHooks.HandState: returns \"no player\" because vis == null (line 41)");
-            }
-
-            return "no player";
+            inst = HandItem(vis, "m_leftItemInstance");
         }
 
-        var inst = AccessTools.Field(typeof(VisEquipment), "m_rightItemInstance")
-            ?.GetValue(vis) as GameObject; // private in the game
-        if (inst == null)
+        string answer = vis != null ? "nothing in the hand" : "no player";
+        if (inst != null)
         {
-            inst = AccessTools.Field(typeof(VisEquipment), "m_leftItemInstance")?.GetValue(vis) as GameObject;
+            Transform hand = inst.transform.parent;
+            Transform model = inst.transform.Find("gp_model");
+            answer = $"hand item {inst.name}, on {(hand != null ? hand.name : "?")} local " +
+                     $"{inst.transform.localPosition:0.000} rot {inst.transform.localEulerAngles:0}, model " +
+                     (model != null && hand != null ? ModelInHand(model, hand) : "none");
         }
 
-        if (inst == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "DynamiteTestHooks.HandState: returns \"nothing in the hand\" because inst == null (line 44)");
-            }
+        ModLog.Info("DynamiteTestHooks.HandState: returns " + answer);
+        return answer;
+    }
 
-            return "nothing in the hand";
-        }
+    /// <summary>The instance is private in the game.</summary>
+    private static GameObject HandItem(VisEquipment vis, string field)
+    {
+        var item = AccessTools.Field(typeof(VisEquipment), field)?.GetValue(vis) as GameObject;
+        ModLog.Verbose($"DynamiteTestHooks.HandItem: {field}, found {item != null}");
+        return item;
+    }
 
-        Transform model = inst.transform.Find("gp_model");
-        if (model == null)
-        {
-            model = inst.GetComponentInChildren<Renderer>() != null
-                ? inst.GetComponentInChildren<Renderer>().transform
-                : null;
-        }
-
-        Transform hand = inst.transform.parent;
-        string s = "hand item " + inst.name + ", on " + (hand != null ? hand.name : "?") + " local " +
-                   inst.transform.localPosition.ToString("0.000") + " rot " +
-                   inst.transform.localEulerAngles.ToString("0")
-                   + ", model " + (model != null ? model.name : "none");
-        if (model != null)
-        {
-            Bounds b = default;
-            bool any = false;
-            foreach (Renderer r in model.GetComponentsInChildren<Renderer>())
-            {
-                if (r.enabled)
-                {
-                    if (any)
-                    {
-                        b.Encapsulate(r.bounds);
-                    }
-                    else
-                    {
-                        b = r.bounds;
-                        any = true;
-                    }
-                }
-            }
-
-            Vector3 fore = hand != null && hand.parent != null
-                ? (hand.position - hand.parent.position).normalized
-                : Vector3.zero;
-            Vector3 axis = model.up;
-            s += ", model local " + model.localPosition.ToString("0.000") + ", centre in hand space " +
-                 (any && hand != null ? hand.InverseTransformPoint(b.center).ToString("0.000") : "?")
-                 + ", length axis " + axis.ToString("0.00") + ", angle to forearm " +
-                 (fore != Vector3.zero ? Vector3.Angle(axis, fore).ToString("0") : "?") + " deg, hand world " +
-                 (hand != null ? hand.position.ToString("0.00") : "?");
-        }
-
-        ModLog.Info("DynamiteTestHooks: " + s);
-        return s;
+    private static string ModelInHand(Transform model, Transform hand)
+    {
+        Renderer[] shown = System.Array.FindAll(model.GetComponentsInChildren<Renderer>(), r => r.enabled);
+        Bounds b = shown.Length > 0 ? shown[0].bounds : default;
+        System.Array.ForEach(shown, r => b.Encapsulate(r.bounds));
+        Vector3 forearm = hand.parent != null ? hand.position - hand.parent.position : Vector3.zero;
+        string line = $"{model.name}, model local {model.localPosition:0.000}, centre in hand space " +
+                      $"{(shown.Length > 0 ? hand.InverseTransformPoint(b.center).ToString("0.000") : "?")}, length " +
+                      $"axis {model.up:0.00}, angle to forearm {Vector3.Angle(model.up, forearm):0} deg, hand world " +
+                      $"{hand.position:0.00}";
+        ModLog.Verbose($"DynamiteTestHooks.ModelInHand: returns {line}");
+        return line;
     }
 
     /// <summary>
@@ -163,7 +133,7 @@ internal static partial class DynamiteTestHooks
 
         Vector3 start = p.transform.position, fwd = Vector3.ProjectOnPlane(p.transform.forward, Vector3.up).normalized;
         float walk = Mathf.Max(0f, (float)metres - DynamiteRules.PlaceDistance);
-        if (walk > 0.01f)
+        if (walk > SmallestWalk)
         {
             StepTo(p, start + fwd * walk);
         }
@@ -175,7 +145,7 @@ internal static partial class DynamiteTestHooks
             : "the attack did not reach the placement (dynamite not in hand?)";
         DynamiteCharge c = Nearest(p.transform.position + fwd * DynamiteRules.PlaceDistance);
         _placed = c != null ? c.transform.position : null;
-        if (!stay && walk > 0.01f)
+        if (!stay && walk > SmallestWalk)
         {
             StepTo(p, start);
         }
@@ -280,7 +250,7 @@ internal static partial class DynamiteTestHooks
         int n = 0;
         foreach (DynamiteCharge c in Object.FindObjectsByType<DynamiteCharge>(FindObjectsSortMode.None))
         {
-            if (!_placed.HasValue || Vector3.Distance(c.transform.position, _placed.Value) < 20f)
+            if (!_placed.HasValue || Vector3.Distance(c.transform.position, _placed.Value) < NearMetres)
             {
                 n++;
             }

@@ -13,6 +13,8 @@ namespace GunPowdered.Features.Cannon.Infrastructure;
 /// </summary>
 internal static class CannonInventory
 {
+    private const float DropDistance = 0.6f;
+
     /// <summary>How many items of the prefab the inventory holds (all stacks). Expected outcome: 0 for a null
     /// inventory.</summary>
     internal static int Count(Inventory inv, string prefab)
@@ -191,7 +193,7 @@ internal static class CannonInventory
             }
             else
             {
-                Drop(prefab, 1, p.transform.position + p.transform.forward * 0.6f + Vector3.up);
+                Drop(prefab, 1, p.transform.position + p.transform.forward * DropDistance + Vector3.up);
             }
         }
 

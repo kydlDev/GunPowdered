@@ -64,14 +64,6 @@ internal static class MusketAnimationStatePatch
             ModLog.Verbose("MusketAnimationStatePatch: " + player.GetPlayerName() +
                            " musket at the side - animation state " + state);
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "MusketAnimationStatePatch: NullReferenceException - an object it used is not set or was taken away " +
-                    "- " +
-                e.GetType().FullName + ": " + e.Message + " - the game's own animation state stays" + "\n" +
-                e.StackTrace);
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("MusketAnimationStatePatch: MissingReferenceException - a destroyed Unity object was used - " +
@@ -101,14 +93,6 @@ internal static class MusketAnimationStatePatch
             SetupAnimationState(human);
             ModLog.Verbose("MusketAnimationStatePatch.Refresh: applied for " + human.name);
             return true;
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "MusketAnimationStatePatch.Refresh: NullReferenceException - an object it used is not set or was " +
-                    "taken away - " +
-                e.GetType().FullName + ": " + e.Message + "\n" + e.StackTrace);
-            return false;
         }
         catch (MissingReferenceException e)
         {

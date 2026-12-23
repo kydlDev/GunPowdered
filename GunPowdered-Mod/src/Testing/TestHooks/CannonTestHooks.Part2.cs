@@ -17,6 +17,11 @@ namespace GunPowdered.Testing.TestHooks;
 
 internal static partial class CannonTestHooks
 {
+    private const float SmallestLift = 0.01f;
+    private const float HurtHealth = 0.5f;
+    private const float RayStartHeight = 50f;
+    private const float RayLength = 120f;
+
     /// Lifts a placed piece whose colliders reach below the ground (a pivot in the middle, like the wood wall) so it
     /// stands on the ground. Returns the collider bounds for the log.
     private static string StandOnGround(GameObject made, float groundY)
@@ -45,7 +50,7 @@ internal static partial class CannonTestHooks
         }
 
         float lift = groundY - b.min.y;
-        if (lift > 0.01f)
+        if (lift > SmallestLift)
         {
             made.transform.position += Vector3.up * lift;
         }
@@ -74,7 +79,7 @@ internal static partial class CannonTestHooks
         {
             Character c = g != null ? g.GetComponent<Character>() : null;
             if (c != null && Utils.GetPrefabName(g) == prefab &&
-                (c.IsDead() || c.GetHealth() < c.GetMaxHealth() - 0.5f))
+                (c.IsDead() || c.GetHealth() < c.GetMaxHealth() - HurtHealth))
             {
                 n++;
             }
@@ -380,7 +385,7 @@ internal static partial class CannonTestHooks
         }
 
         RaycastHit h;
-        if (Physics.Raycast(at + Vector3.up * 50f, Vector3.down, out h, 120f,
+        if (Physics.Raycast(at + Vector3.up * RayStartHeight, Vector3.down, out h, RayLength,
                 LayerMask.GetMask("Default", "static_solid", "terrain"), QueryTriggerInteraction.Ignore))
         {
             float groundResult = h.point.y;

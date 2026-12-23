@@ -58,13 +58,6 @@ internal static class GrenadeAimDirPatch
                 __result = aim;
             }
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "GrenadeAimDirPatch: NullReferenceException - an object it used is not set or was taken away - " +
-                e.GetType().FullName + " aiming the grenade: " + e.Message +
-                " - the grenade goes along the look direction" + "\n" + e.StackTrace);
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("GrenadeAimDirPatch: MissingReferenceException - a destroyed Unity object was used - " +

@@ -56,12 +56,6 @@ internal static class BucketPatch
 
             return false;
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn("BucketPatch: NullReferenceException - an object it used is not set or was taken away - " +
-                        e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
-            return true;
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("BucketPatch: MissingReferenceException - a destroyed Unity object was used - " +

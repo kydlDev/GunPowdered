@@ -18,6 +18,11 @@ namespace GunPowdered.Features.Dynamite.Infrastructure;
 /// </summary>
 internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
 {
+    private const double MillisecondsPerSecond = 1000d;
+    private const float HoverHeight = 0.2f;
+    private const float ShortestFuseSeconds = 0.5f;
+    private const float TimerStepSeconds = 0.1f;
+
     internal const string LitKey = "gp_dyn_lit", LighterKey = "gp_dyn_lighter", FuseKey = "gp_dyn_fuse";
     private const string LightRpc = "GP_DynamiteLight";
     private const float SparkEvery = 0.35f;
@@ -52,7 +57,8 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     internal static Vector3 LastBlast { get; private set; }
 
     /// <summary>When the stick was lit (game seconds), or -1 when it is not burning.</summary>
-    internal double LitAt => _nview != null && _nview.IsValid() ? _nview.GetZDO().GetLong(LitKey, -1L) / 1000d : -1d;
+    internal double LitAt => _nview != null && _nview.IsValid()
+        ? _nview.GetZDO().GetLong(LitKey, -1L) / MillisecondsPerSecond : -1d;
 
     internal bool IsLit => LitAt >= 0d;
 
@@ -86,54 +92,25 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
 
     private void Update()
     {
-        if (_blown || _nview == null || !_nview.IsValid())
+        bool alive = !_blown && _nview != null && _nview.IsValid();
+        if (alive)
         {
-            if (RuleLog.Due("DynamiteCharge.Update:126", RuleLog.StatusSeconds))
+            Countdown();
+            UpdateSparkle();
+            if (_nview.IsOwner() && IsLit)
             {
-                ModLog.Every("DynamiteCharge.Update:126", RuleLog.StatusSeconds,
-                    $"DynamiteCharge.Update: returns because _blown || _nview == null || !_nview.IsValid() (line " +
-                        $"126) - _blown={RuleLog.Shown(_blown)}, _nview={RuleLog.Shown(_nview)}");
+                Burn(LitAt, Now());
             }
-
-            return;
         }
 
-        Countdown();
-        UpdateSparkle();
-        if (!_nview.IsOwner())
+        if (RuleLog.Due("DynamiteCharge.Update", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("DynamiteCharge.Update:129", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("DynamiteCharge.Update:129", RuleLog.StatusSeconds,
-                    $"DynamiteCharge.Update: returns because !_nview.IsOwner() (line 129) - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return;
+            ModLog.Every("DynamiteCharge.Update", RuleLog.StatusSeconds, $"DynamiteCharge.Update: alive {alive}");
         }
+    }
 
-        double lit = LitAt;
-        if (lit < 0d)
-        {
-            if (RuleLog.Due("DynamiteCharge.Update:131", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("DynamiteCharge.Update:131", RuleLog.StatusSeconds,
-                    $"DynamiteCharge.Update: returns because lit < 0d (line 131) - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return;
-        }
-
-        double now = Now();
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("dynamite-fuse", 1f,
-                "DynamiteCharge: fuse at " + transform.position.ToString("0.0") + ", " +
-                DynamiteRules.FuseLeft(lit, now, Fuse).ToString("0.0") + " s left");
-        }
-
+    private void Burn(double lit, double now)
+    {
         if (Time.time >= _nextSpark)
         {
             _nextSpark = Time.time + SparkEvery;
@@ -143,6 +120,13 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         if (DynamiteRules.Blows(lit, now, Fuse))
         {
             Blow();
+        }
+
+        if (RuleLog.Due("dynamite-fuse", 1d))
+        {
+            ModLog.Every("dynamite-fuse", 1d,
+                $"DynamiteCharge.Burn: fuse at {transform.position:0.0}, " +
+                $"{DynamiteRules.FuseLeft(lit, now, Fuse):0.0} s left");
         }
     }
 
@@ -166,7 +150,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
                 $"DynamiteCharge.GetHoverOffset: returns 0.2f - tick {System.Environment.TickCount}");
         }
 
-        return 0.2f;
+        return HoverHeight;
     }
 
     public string GetHoverText()
@@ -340,9 +324,9 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         }
 
         ZDO zdo = _nview.GetZDO();
-        zdo.Set(LitKey, (long)(Now() * 1000d));
+        zdo.Set(LitKey, (long)(Now() * MillisecondsPerSecond));
         zdo.Set(LighterKey, playerId);
-        zdo.Set(FuseKey, fuse > 0.5f ? fuse : DynamiteRules.FuseSeconds);
+        zdo.Set(FuseKey, fuse > ShortestFuseSeconds ? fuse : DynamiteRules.FuseSeconds);
         GunNoise.Alert(transform.position, NoiseRules.FuseRadius, Player.GetPlayer(playerId),
             "dynamite fuse lit"); // D-149: a little, like a pickaxe hit
     }
@@ -352,56 +336,27 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     // a second.
     private void Countdown()
     {
+        DynamiteSetup.ChargeKind kind = Kind;
+        Player me = Player.m_localPlayer;
+        bool screen = me != null && MessageHud.instance != null;
+        bool due = screen && kind.ShowsTimer && IsLit && Time.time >= _nextTimer;
+        if (due)
+        {
+            _nextTimer = Time.time + TimerStepSeconds;
+            float d = Vector3.Distance(me.transform.position, transform.position);
+            if (DynamiteRules.ShowsTimer(d, kind.Radius()))
+            {
+                LastTimerText = DynamiteRules.TimerText(kind.Name, DynamiteRules.FuseLeft(LitAt, Now(), Fuse));
+                TimerShows++;
+                MessageHud.instance.ShowMessage(MessageHud.MessageType.Center, LastTimerText);
+            }
+        }
+
         if (RuleLog.Due("DynamiteCharge.Countdown", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteCharge.Countdown", RuleLog.StatusSeconds,
-                $"DynamiteCharge.Countdown - tick {System.Environment.TickCount}");
+                $"DynamiteCharge.Countdown: {kind.Name}, due {due}, shown {TimerShows} time(s)");
         }
-
-        DynamiteSetup.ChargeKind kind = Kind;
-        if (!kind.ShowsTimer || Time.time < _nextTimer)
-        {
-            if (RuleLog.Due("DynamiteCharge.Countdown:152", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("DynamiteCharge.Countdown:152", RuleLog.StatusSeconds,
-                    $"DynamiteCharge.Countdown: returns because !kind.ShowsTimer || Time.time < _nextTimer (line " +
-                        $"152) - _nextTimer={RuleLog.Shown(_nextTimer)}");
-            }
-
-            return;
-        }
-
-        double lit = LitAt;
-        Player me = Player.m_localPlayer;
-        if (lit < 0d || me == null || MessageHud.instance == null)
-        {
-            if (RuleLog.Due("DynamiteCharge.Countdown:155", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("DynamiteCharge.Countdown:155", RuleLog.StatusSeconds,
-                    "DynamiteCharge.Countdown: returns because lit < 0d || me == null || MessageHud.instance == null " +
-                        "(line 155)");
-            }
-
-            return;
-        }
-
-        _nextTimer = Time.time + 0.1f;
-        float d = Vector3.Distance(me.transform.position, transform.position);
-        if (!DynamiteRules.ShowsTimer(d, kind.Radius()))
-        {
-            if (RuleLog.Due("DynamiteCharge.Countdown:158", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("DynamiteCharge.Countdown:158", RuleLog.StatusSeconds,
-                    $"DynamiteCharge.Countdown: returns because !DynamiteRules.ShowsTimer(d, kind.Radius()) (line " +
-                        $"158) - d={RuleLog.Shown(d)}");
-            }
-
-            return;
-        }
-
-        LastTimerText = DynamiteRules.TimerText(kind.Name, DynamiteRules.FuseLeft(lit, Now(), Fuse));
-        TimerShows++;
-        MessageHud.instance.ShowMessage(MessageHud.MessageType.Center, LastTimerText);
     }
 
     private void Blow()
@@ -424,102 +379,35 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     // everyone sees them)
     private void Sparks()
     {
-        if (RuleLog.Due("DynamiteCharge.Sparks", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("DynamiteCharge.Sparks", RuleLog.StatusSeconds,
-                $"DynamiteCharge.Sparks - tick {System.Environment.TickCount}");
-        }
-
-        if (ZNetScene.instance == null)
-        {
-            if (RuleLog.Due("DynamiteCharge.Sparks:8", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("DynamiteCharge.Sparks:8", RuleLog.StatusSeconds,
-                    $"DynamiteCharge.Sparks: returns because ZNetScene.instance == null - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return;
-        }
-
         Vector3 top = transform.position + Vector3.up * 0.35f;
+        int made = 0;
         _sparks++;
         foreach (string n in SparkEffects)
         {
-            GameObject fx = ZNetScene.instance.GetPrefab(n);
-            if (fx == null)
+            GameObject fx = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(n) : null;
+            bool sound = fx != null && fx.GetComponentInChildren<ZSFX>(true) != null;
+            if (fx != null && (!sound || _sparks % FuseSoundEvery == 0))
             {
-                if (RuleLog.Due("DynamiteCharge.Sparks:187", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("DynamiteCharge.Sparks:187", RuleLog.StatusSeconds,
-                        $"DynamiteCharge.Sparks: skips to the next item (continue) because fx == null (line 187) - " +
-                            $"fx={RuleLog.Shown(fx)}");
-                }
-
-                continue;
+                Instantiate(fx, top, Quaternion.LookRotation(Vector3.up));
+                made++;
             }
+        }
 
-            bool sound = fx.GetComponentInChildren<ZSFX>(true) != null;
-            if (sound && _sparks % FuseSoundEvery != 0)
-            {
-                if (RuleLog.Due("DynamiteCharge.Sparks:189", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("DynamiteCharge.Sparks:189", RuleLog.StatusSeconds,
-                        "DynamiteCharge.Sparks: skips to the next item (continue) because sound && _sparks % " +
-                            "FuseSoundEvery != 0 (line 189)");
-                }
-
-                continue;
-            }
-
-            Instantiate(fx, top, Quaternion.LookRotation(Vector3.up));
+        if (RuleLog.Due("DynamiteCharge.Sparks", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("DynamiteCharge.Sparks", RuleLog.StatusSeconds,
+                $"DynamiteCharge.Sparks: spark {_sparks}, {made} effect(s) made");
         }
     }
 
     // a Torch type item equipped in either hand (the hand cannon's rule, CannonInventory.HoldsTorch)
     internal static bool TorchInHand(Humanoid user)
     {
-        if (RuleLog.Due("DynamiteCharge.TorchInHand", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("DynamiteCharge.TorchInHand", RuleLog.StatusSeconds,
-                $"DynamiteCharge.TorchInHand(user={RuleLog.Shown(user)})");
-        }
-
         Inventory inv = user != null ? user.GetInventory() : null;
-        if (inv == null)
-        {
-            if (RuleLog.Due("DynamiteCharge.TorchInHand:203", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("DynamiteCharge.TorchInHand:203", RuleLog.StatusSeconds,
-                    $"DynamiteCharge.TorchInHand: returns false because inv == null (line 203) - " +
-                        $"user={RuleLog.Shown(user)}, inv={RuleLog.Shown(inv)}");
-            }
-
-            return false;
-        }
-
-        foreach (ItemDrop.ItemData i in inv.GetAllItems())
-        {
-            if (i.m_equipped && i.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Torch)
-            {
-                if (RuleLog.Due("DynamiteCharge.TorchInHand:205", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("DynamiteCharge.TorchInHand:205", RuleLog.StatusSeconds,
-                        "DynamiteCharge.TorchInHand: returns true because i.m_equipped && i.m_shared.m_itemType == " +
-                            "ItemDrop.ItemData.ItemType.Torch (line 205)");
-                }
-
-                return true;
-            }
-        }
-
-        if (RuleLog.Due("DynamiteCharge.TorchInHand:206", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("DynamiteCharge.TorchInHand:206", RuleLog.StatusSeconds,
-                $"DynamiteCharge.TorchInHand: returns false (line 206) - user={RuleLog.Shown(user)}");
-        }
-
-        return false;
+        bool torch = inv != null && inv.GetAllItems()
+            .Exists(i => i.m_equipped && i.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Torch);
+        ModLog.Verbose($"DynamiteCharge.TorchInHand: inventory {inv != null}, returns {torch}");
+        return torch;
     }
 
     private static double Now()

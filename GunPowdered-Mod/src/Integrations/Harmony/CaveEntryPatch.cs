@@ -49,12 +49,6 @@ internal static class CaveEntryPatch
             CaveEntryPlacer.OnEntered(character as Player, __instance.GetComponentInParent<Location>(),
                 __instance.m_targetPoint.transform.position, __state);
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn("CaveEntryPatch: NullReferenceException - an object it used is not set or was taken away - " +
-                        e.GetType().FullName + " after a cave teleport: " + e.Message + " - no guano placed this " +
-                        "time\n" + e.StackTrace);
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("CaveEntryPatch: MissingReferenceException - a destroyed Unity object was used - " +

@@ -28,7 +28,8 @@ internal sealed class ExampleValueExecutor
 
         if (owner == null)
         {
-            throw new ArgumentNullException("owner");
+            RuleLog.Verbose($"ExampleValueExecutor: refuses owner {RuleLog.Shown(owner)}");
+            throw new ArgumentNullException(nameof(owner));
         }
 
         if (apply == null)
@@ -40,7 +41,8 @@ internal sealed class ExampleValueExecutor
                         "apply == null (line 21)");
             }
 
-            throw new ArgumentNullException("apply");
+            RuleLog.Verbose($"ExampleValueExecutor: refuses apply {RuleLog.Shown(apply)}");
+            throw new ArgumentNullException(nameof(apply));
         }
 
         _owner = owner;

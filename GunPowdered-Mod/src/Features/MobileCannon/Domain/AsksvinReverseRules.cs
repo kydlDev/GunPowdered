@@ -50,7 +50,20 @@ public static class AsksvinReverseRules
     /// 0.5).</summary>
     public static int TurnInput(float moveX)
     {
-        int turnInputResult = moveX > 0.5f ? 1 : moveX < -0.5f ? -1 : 0;
+        int turnInputResult;
+        if (moveX > 0.5f)
+        {
+            turnInputResult = 1;
+        }
+        else if (moveX < -0.5f)
+        {
+            turnInputResult = -1;
+        }
+        else
+        {
+            turnInputResult = 0;
+        }
+
         if (RuleLog.Due("AsksvinReverseRules.TurnInput:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinReverseRules.TurnInput:3", RuleLog.StatusSeconds,
@@ -72,7 +85,20 @@ public static class AsksvinReverseRules
                 $"AsksvinReverseRules.TurnStep(turn={RuleLog.Shown(turn)}, dt={RuleLog.Shown(dt)})");
         }
 
-        float t = turn > 1f ? 1f : turn < -1f ? -1f : turn;
+        float t;
+        if (turn > 1f)
+        {
+            t = 1f;
+        }
+        else if (turn < -1f)
+        {
+            t = -1f;
+        }
+        else
+        {
+            t = turn;
+        }
+
         float step = t * BackTurnRate * dt;
         if (RuleLog.Due("AsksvinReverseRules.TurnStep:end", RuleLog.StatusSeconds))
         {
@@ -102,9 +128,24 @@ public static class AsksvinReverseRules
         }
 
         float moved = ahead - grabAhead;
-        string what = distance > LeadLetGo ? "let go" :
-            moved < -LeadBand ? "back" :
-            moved > LeadBand ? "forward" : "stay";
+        string what;
+        if (distance > LeadLetGo)
+        {
+            what = "let go";
+        }
+        else if (moved < -LeadBand)
+        {
+            what = "back";
+        }
+        else if (moved > LeadBand)
+        {
+            what = "forward";
+        }
+        else
+        {
+            what = "stay";
+        }
+
         if (RuleLog.Due("AsksvinReverseRules.Lead:end", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinReverseRules.Lead:end", RuleLog.StatusSeconds,
@@ -130,7 +171,8 @@ public static class AsksvinReverseRules
 
         float m = Math.Abs(maxSpin);
         float spin = angleDeg * 0.0174533f * 3f;
-        spin = spin > m ? m : spin < -m ? -m : spin;
+        spin = Math.Max(-m, Math.Min(m, spin));
+
         if (RuleLog.Due("AsksvinReverseRules.StraightSpin:end", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinReverseRules.StraightSpin:end", RuleLog.StatusSeconds,

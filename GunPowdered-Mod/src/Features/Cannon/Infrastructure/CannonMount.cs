@@ -25,6 +25,10 @@ namespace GunPowdered.Features.Cannon.Infrastructure;
 /// </summary>
 internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactable
 {
+    private const double StatusLogSeconds = 30d;
+    private const float SmallestSquare = 0.0001f;
+    private const int AimPasses = 2;
+
     internal const string KeyMounted = "gp_cannon_mounted",
         KeyLoaded = "gp_cannon_loaded",
         KeyFuse = "gp_cannon_fuse",
@@ -105,18 +109,13 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("cannon-mount-" + GetInstanceID(), 30d, "CannonMount: mounted " + mounted + ", loaded " +
+                ModLog.Every("cannon-mount-" + GetInstanceID(), StatusLogSeconds, "CannonMount: mounted " + mounted
+                    + ", loaded " +
                                                                      z.GetBool(KeyLoaded)
                                                                      + ", aiming " + (CannonAim.Current == this) +
                                                                      ", yaw " + Fmt(z.GetFloat(KeyYaw)) + ", pitch " +
                                                                      Fmt(z.GetFloat(KeyPitch)));
             }
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "CannonMount.Update: NullReferenceException - an object it used is not set or was taken away - " +
-                e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
         }
         catch (MissingReferenceException e)
         {
@@ -167,29 +166,25 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
     public string GetHoverText()
     {
-        if (RuleLog.IsOn())
+        string text = IsValid ? HoverTextOf(Status()) : "";
+        string shown = Localization.instance != null ? Localization.instance.Localize(text) : text;
+        if (RuleLog.Due("CannonMount.GetHoverText", RuleLog.StatusSeconds))
         {
-            ModLog.Verbose($"CannonMount.GetHoverText - tick {System.Environment.TickCount}");
+            ModLog.Every("CannonMount.GetHoverText", RuleLog.StatusSeconds,
+                $"CannonMount.GetHoverText: returns '{shown}'");
         }
 
-        if (!IsValid)
-        {
-            if (RuleLog.Due("CannonMount.GetHoverText:4", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonMount.GetHoverText:4", RuleLog.StatusSeconds,
-                    $"CannonMount.GetHoverText: returns '' because !IsValid - tick {System.Environment.TickCount}");
-            }
+        return shown;
+    }
 
-            return "";
-        }
-
-        CannonStatus s = Status();
-        string use = "[<color=yellow><b>$KEY_Use</b></color>] ",
-            alt = "[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] ";
+    private string HoverTextOf(CannonStatus s)
+    {
+        const string Use = "[<color=yellow><b>$KEY_Use</b></color>] ";
+        const string TakeOff = "\n[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] Take the cannon off";
         string text;
         if (!s.Mounted)
         {
-            text = ItemCatalog.CannonStock.Name + "\n" + use + "Mount " + ItemCatalog.Cannon.Name;
+            text = ItemCatalog.CannonStock.Name + "\n" + Use + "Mount " + ItemCatalog.Cannon.Name;
         }
         else if (Loading)
         {
@@ -201,148 +196,76 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         }
         else if (!s.Loaded)
         {
-            text = ItemCatalog.Cannon.Name + " (empty)\n" + use + "Load (" + PowderPerShot() + " Gunpowder + 1 " +
-                   ItemCatalog.CannonBall.Name + " or better)\n" + alt + "Take the cannon off";
+            text = ItemCatalog.Cannon.Name + " (empty)\n" + Use + "Load (" + PowderPerShot() + " Gunpowder + 1 " +
+                   ItemCatalog.CannonBall.Name + " or better)" + TakeOff;
         }
         else
         {
-            text = ItemCatalog.Cannon.Name + " (loaded)\n" + use + (CannonAim.Current == this ? "Stop aiming" : "Aim") +
-                   "\n" + alt + "Take the cannon off";
+            text = ItemCatalog.Cannon.Name + " (loaded)\n" + Use +
+                   (CannonAim.Current == this ? "Stop aiming" : "Aim") + TakeOff;
         }
 
-        string getHoverText = Localization.instance != null ? Localization.instance.Localize(text) : text;
-        if (RuleLog.Due("CannonMount.GetHoverText:162", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CannonMount.HoverTextOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CannonMount.GetHoverText:162", RuleLog.StatusSeconds,
-                $"CannonMount.GetHoverText: returns {getHoverText} (line 162)");
+            ModLog.Every("CannonMount.HoverTextOf", RuleLog.StatusSeconds,
+                $"CannonMount.HoverTextOf: returns '{text}'");
         }
 
-        return getHoverText;
+        return text;
     }
 
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
+        var p = user as Player;
+        bool ours = !hold && p != null && p == Player.m_localPlayer && IsValid;
+        bool done = ours && Use(p, Status(), alt);
         if (RuleLog.Due("CannonMount.Interact", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Interact", RuleLog.StatusSeconds,
-                $"CannonMount.Interact(user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, " +
-                    $"alt={RuleLog.Shown(alt)})");
+                $"CannonMount.Interact: a press of this client's player {ours}, take off {alt}, returns {done}");
         }
 
-        var p = user as Player;
-        if (hold || p == null || p != Player.m_localPlayer || !IsValid)
-        {
-            if (RuleLog.Due("CannonMount.Interact:169", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonMount.Interact:169", RuleLog.StatusSeconds,
-                    "CannonMount.Interact: returns false because hold || p == null || p != Player.m_localPlayer || " +
-                        "!IsValid (line 169)");
-            }
+        return done;
+    }
 
-            return false;
-        }
-
-        CannonStatus s = Status();
+    /// <summary>One press: take off, mount, load or aim. The aim itself ends on the next Use press.</summary>
+    private bool Use(Player p, CannonStatus s, bool alt)
+    {
+        bool done;
         if (alt)
         {
-            bool unmount = Unmount(p, s);
-            if (RuleLog.Due("CannonMount.Interact:171", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonMount.Interact:171", RuleLog.StatusSeconds,
-                    $"CannonMount.Interact: returns {unmount} because alt (line 171)");
-            }
-
-            return unmount;
+            done = Unmount(p, s);
+        }
+        else if (!s.Mounted)
+        {
+            done = Mount(p, s);
+        }
+        else if (Loading || CannonAim.Current == this)
+        {
+            done = false;
+        }
+        else if (!s.Loaded)
+        {
+            done = Load(p, s);
+        }
+        else
+        {
+            string why = CannonStateRules.WhyNotAim(s);
+            done = why != null ? Tell(p, why) : CannonAim.Begin(this, p);
         }
 
-        if (!s.Mounted)
-        {
-            bool interactResult = Mount(p, s);
-            if (RuleLog.Due("CannonMount.Interact:172", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonMount.Interact:172", RuleLog.StatusSeconds,
-                    $"CannonMount.Interact: returns {interactResult} because !s.Mounted (line 172)");
-            }
-
-            return interactResult;
-        }
-
-        if (Loading || CannonAim.Current == this)
-        {
-            if (RuleLog.Due("CannonMount.Interact:173", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonMount.Interact:173", RuleLog.StatusSeconds,
-                    $"CannonMount.Interact: returns false because _loading || CannonAim.Current == this (line 173) - " +
-                        $"user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}, " +
-                        $"loading={RuleLog.Shown(Loading)}");
-            }
-
-            return false;
-        } // the aim itself ends on the next Use press
-
-        if (!s.Loaded)
-        {
-            bool loadResult = Load(p, s);
-            if (RuleLog.Due("CannonMount.Interact:174", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonMount.Interact:174", RuleLog.StatusSeconds,
-                    $"CannonMount.Interact: returns {loadResult} because !s.Loaded (line 174)");
-            }
-
-            return loadResult;
-        }
-
-        string why = CannonStateRules.WhyNotAim(s);
-        if (why != null)
-        {
-            bool tell = Tell(p, why);
-            if (RuleLog.Due("CannonMount.Interact:176", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonMount.Interact:176", RuleLog.StatusSeconds,
-                    $"CannonMount.Interact: returns {tell} because why != null (line 176)");
-            }
-
-            return tell;
-        }
-
-        bool begin = CannonAim.Begin(this, p);
-        if (RuleLog.Due("CannonMount.Interact:177", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonMount.Interact:177", RuleLog.StatusSeconds,
-                $"CannonMount.Interact: returns {begin} (line 177)");
-        }
-
-        return begin;
+        ModLog.Verbose($"CannonMount.Use: {s}, take off {alt}, returns {done}");
+        return done;
     }
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"CannonMount.UseItem(user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)})");
-        }
-
         var p = user as Player;
-        if (p == null || item == null || item.m_dropPrefab == null ||
-            item.m_dropPrefab.name != GunPowderedPrefabs.Cannon || !IsValid)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "CannonMount.UseItem: returns false because p == null || item == null || item.m_dropPrefab == " +
-                        "null || item.m_dropPrefab.name != GunPowderedPrefabs.Cannon || !IsValid (line 184)");
-            }
-
-            return false;
-        }
-
-        bool useItem = Mount(p, Status());
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"CannonMount.UseItem: returns {useItem} (line 185)");
-        }
-
-        return useItem;
+        bool cannon = item != null && item.m_dropPrefab != null &&
+                      item.m_dropPrefab.name == GunPowderedPrefabs.Cannon;
+        bool mounted = cannon && p != null && IsValid && Mount(p, Status());
+        ModLog.Verbose($"CannonMount.UseItem: a Hand Cannon {cannon}, returns {mounted}");
+        return mounted;
     }
 
     internal CannonStatus Status()
@@ -463,14 +386,15 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
         Vector3 flat = spot - transform.position;
         flat.y = 0f;
-        if (flat.sqrMagnitude > 0.0001f)
+        if (flat.sqrMagnitude > SmallestSquare)
         {
             _localYaw = Mathf.DeltaAngle(transform.eulerAngles.y, Quaternion.LookRotation(flat).eulerAngles.y);
         }
 
         float speed = Speed();
         var s = default(LaunchSolution);
-        for (int i = 0; i < 2; i++) // the muzzle moves with the pitch: solve, turn, solve again from where it is now
+        for (int i =
+            0; i < AimPasses; i++) // the muzzle moves with the pitch: solve, turn, solve again from where it is now
         {
             ShowAim(_localYaw, _localPitch);
             s = LaunchSolver.Solve(ToArc(Muzzle.position), ToArc(spot), speed, ModSettings.CannonGravity.Value,

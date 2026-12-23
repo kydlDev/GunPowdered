@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GunPowdered.Core;
 
 namespace GunPowdered.Features.Guano.Domain;
@@ -28,47 +29,17 @@ internal static class GuanoSpreadRules
     /// </summary>
     internal static int[] FloorOrder(IList<double> heights, Func<double> next01)
     {
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose(
-                $"GuanoSpreadRules.FloorOrder(heights={RuleLog.Shown(heights == null ? 0 : heights.Count)} spot(s))");
-        }
-
-        if (heights == null || heights.Count == 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"GuanoSpreadRules.FloorOrder: no spots - returns an empty order - " +
-                    $"heights={RuleLog.Shown(heights)}, next01={RuleLog.Shown(next01)}");
-            }
-
-            return new int[0];
-        }
-
         List<List<int>> floors = Floors(heights);
-        foreach (List<int> floor in floors)
-        {
-            Shuffle(floor, next01);
-        }
-
-        var order = new List<int>(heights.Count);
-        for (int round = 0; order.Count < heights.Count; round++)
-        {
-            foreach (List<int> floor in floors)
-            {
-                if (round < floor.Count)
-                {
-                    order.Add(floor[round]);
-                }
-            }
-        }
-
+        floors.ForEach(floor => Shuffle(floor, next01));
+        int rounds = floors.Count > 0 ? floors.Max(floor => floor.Count) : 0;
+        int[] order = Enumerable.Range(0, rounds)
+            .SelectMany(round => floors.Where(floor => round < floor.Count).Select(floor => floor[round])).ToArray();
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"GuanoSpreadRules.FloorOrder: {floors.Count} floor(s) - returns {order.Count} index(es)");
+            RuleLog.Verbose($"GuanoSpreadRules.FloorOrder: {floors.Count} floor(s), returns {order.Length} index(es)");
         }
 
-        return order.ToArray();
+        return order;
     }
 
     /// <summary>
@@ -77,42 +48,10 @@ internal static class GuanoSpreadRules
     /// </summary>
     internal static List<List<int>> Floors(IList<double> heights)
     {
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"GuanoSpreadRules.Floors({RuleLog.Shown(heights == null ? 0 : heights.Count)} spot(s))");
-        }
-
         var floors = new List<List<int>>();
-        if (heights == null || heights.Count == 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"GuanoSpreadRules.Floors: no spots - returns none - heights={RuleLog.Shown(heights)}");
-            }
-
-            return floors;
-        }
-
-        var byHeight = new List<int>(heights.Count);
-        for (int i = 0; i < heights.Count; i++)
-        {
-            byHeight.Add(i);
-        }
-
-        byHeight.Sort((a, b) =>
-        {
-            int byY = heights[a].CompareTo(heights[b]);
-            var floorsResult = byY != 0 ? byY : a.CompareTo(b);
-            if (RuleLog.Due("GuanoSpreadRules.Floors:1", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("GuanoSpreadRules.Floors:1", RuleLog.StatusSeconds,
-                    $"GuanoSpreadRules.Floors: returns {RuleLog.Shown(floorsResult)}");
-            }
-
-            return floorsResult;
-        }); // Sonar S1244: no exact float compare
+        int count = heights == null ? 0 : heights.Count;
         double previous = double.NegativeInfinity;
-        foreach (int i in byHeight)
+        foreach (int i in Enumerable.Range(0, count).OrderBy(i => heights[i]).ThenBy(i => i))
         {
             if (floors.Count == 0 || heights[i] - previous > FloorGap)
             {
@@ -125,7 +64,7 @@ internal static class GuanoSpreadRules
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"GuanoSpreadRules.Floors: returns {floors.Count} floor(s)");
+            RuleLog.Verbose($"GuanoSpreadRules.Floors: {count} spot(s), returns {floors.Count} floor(s)");
         }
 
         return floors;

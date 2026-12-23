@@ -1,5 +1,6 @@
 // ExplosiveArrowSetup.cs - The Explosive Arrow as real ammunition (D-100): the item is cloned from the vanilla ...
 
+using System.Linq;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using KydlCore.Common;
@@ -38,13 +39,25 @@ internal static class ExplosiveArrowSetup
         Item = itemPrefab;
         ItemDrop drop = itemPrefab.GetComponent<ItemDrop>();
         GameObject baseFlight = drop != null ? drop.m_itemData.m_shared.m_attack.m_attackProjectile : null;
-        if (baseFlight == null)
+        bool made = false;
+        if (baseFlight != null)
         {
-            ModLog.Error($"ExplosiveArrowSetup: the arrow has no vanilla flight to copy - it cannot be shot - " +
-                $"itemPrefab={RuleLog.Shown(itemPrefab)}");
-            return false;
+            MakeParts(baseFlight);
+            made = ArrowLook(itemPrefab, Projectile) && Apply();
+        }
+        else
+        {
+            ModLog.Error("ExplosiveArrowSetup: the arrow has no vanilla flight to copy (item " + (drop != null)
+                + ") - it cannot be shot");
         }
 
+        ModLog.Verbose($"ExplosiveArrowSetup.Configure: flight {Projectile != null}, burst {Explosion != null}, look " +
+                       $"and values applied {made}");
+        return Projectile != null && Explosion != null && made;
+    }
+
+    private static void MakeParts(GameObject baseFlight)
+    {
         if (Projectile == null)
         {
             Projectile = KyPrefabs.Clone(ProjectileId, baseFlight);
@@ -66,12 +79,8 @@ internal static class ExplosiveArrowSetup
             KyPrefabs.Add(Explosion);
         }
 
-        bool look = ArrowLook(itemPrefab, Projectile);
-        bool applied = Apply();
-        ModLog.Verbose("ExplosiveArrowSetup: configured - flight " + (Projectile != null) + " (from " +
-                       baseFlight.name + "), burst " + (Explosion != null) + ", arrow look " + look + ", applied " +
-                       applied);
-        return Projectile != null && Explosion != null && applied;
+        ModLog.Verbose($"ExplosiveArrowSetup.MakeParts: from {baseFlight.name}, flight {Projectile != null}, burst " +
+                       (Explosion != null));
     }
 
     /// <summary>
@@ -80,53 +89,36 @@ internal static class ExplosiveArrowSetup
     /// </summary>
     internal static bool Apply()
     {
-        if (RuleLog.Due("ExplosiveArrowSetup.Apply", RuleLog.StatusSeconds))
+        Projectile flight = Projectile != null ? Projectile.GetComponent<Projectile>() : null;
+        Aoe blast = Explosion != null ? Explosion.GetComponent<Aoe>() : null;
+        bool ready = Item != null && flight != null && blast != null;
+        if (ready)
         {
-            ModLog.Every("ExplosiveArrowSetup.Apply", RuleLog.StatusSeconds,
-                $"ExplosiveArrowSetup.Apply - tick {System.Environment.TickCount}");
+            ItemDrop.ItemData.SharedData shared = Item.GetComponent<ItemDrop>().m_itemData.m_shared;
+            shared.m_damages = new HitData.DamageTypes { m_pierce = ModSettings.ExplosiveArrowPierce.Value };
+            shared.m_attack.m_attackProjectile = Projectile; // a bow shoots the flight of its ammunition
+            ShapeFlight(flight);
+            ShapeBlast(blast);
         }
 
-        if (Item == null || Projectile == null || Explosion == null)
-        {
-            if (RuleLog.Due("ExplosiveArrowSetup.Apply:1", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("ExplosiveArrowSetup.Apply:1", RuleLog.StatusSeconds,
-                    $"ExplosiveArrowSetup.Apply: returns false because Item == null || Projectile == null || " +
-                        $"Explosion == null - tick {System.Environment.TickCount}");
-            }
+        ModLog.Verbose($"ExplosiveArrowSetup.Apply: returns {ready}");
+        return ready;
+    }
 
-            return false;
-        }
+    private static void ShapeFlight(Projectile flight)
+    {
+        flight.m_spawnOnHit = Explosion;
+        flight.m_spawnOnHitChance = 1f;
+        flight.m_spawnCount = 1;
+        flight.m_respawnItemOnHit = false; // used up: the burst destroys it
+        flight.m_stayAfterHitStatic = false;
+        flight.m_stayAfterHitDynamic = false;
+        flight.m_spawnOnTtl = false;
+        ModLog.Verbose($"ExplosiveArrowSetup.ShapeFlight: {flight.name}");
+    }
 
-        ItemDrop.ItemData.SharedData shared = Item.GetComponent<ItemDrop>().m_itemData.m_shared;
-        shared.m_damages = new HitData.DamageTypes { m_pierce = ModSettings.ExplosiveArrowPierce.Value };
-        shared.m_attack.m_attackProjectile = Projectile; // a bow shoots the flight of its ammunition
-
-        Projectile flight = Projectile.GetComponent<Projectile>();
-        if (flight != null)
-        {
-            flight.m_spawnOnHit = Explosion;
-            flight.m_spawnOnHitChance = 1f;
-            flight.m_spawnCount = 1;
-            flight.m_respawnItemOnHit = false; // used up: the burst destroys it
-            flight.m_stayAfterHitStatic = false;
-            flight.m_stayAfterHitDynamic = false;
-            flight.m_spawnOnTtl = false;
-        }
-
-        Aoe blast = Explosion.GetComponent<Aoe>();
-        if (blast == null)
-        {
-            if (RuleLog.Due("ExplosiveArrowSetup.Apply:74", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("ExplosiveArrowSetup.Apply:74", RuleLog.StatusSeconds,
-                    $"ExplosiveArrowSetup.Apply: returns false because blast == null (line 74) - " +
-                        $"blast={RuleLog.Shown(blast)}");
-            }
-
-            return false;
-        }
-
+    private static void ShapeBlast(Aoe blast)
+    {
         blast.m_useAttackSettings = false;
         blast.m_radius = ModSettings.ExplosiveArrowRadius.Value;
         blast.m_damage = new HitData.DamageTypes
@@ -135,72 +127,47 @@ internal static class ExplosiveArrowSetup
             m_fire = BurnRules.Total(ModSettings.ExplosiveArrowFire.Value)
         };
         blast.m_toolTier = 0;
-        blast.m_hitProps =
-            true; // buildings, trees and rocks take the normal damage (D-100: only the dynamite is special)
-        blast.m_hitTerrain = false; // no holes in the ground: that is the dynamite's
+
+        // buildings, trees and rocks take the normal damage (D-100: only the dynamite is special); no holes in the
+        // ground: that is the dynamite's
+        blast.m_hitProps = true;
+        blast.m_hitTerrain = false;
         blast.m_spawnOnHitTerrain = null;
         blast.m_statusEffect = "";
-        blast.m_hitOwner = false; // the game's friendly-fire rule: never the archer,
-        blast.m_hitFriendly = false; // not tamed animals / players without PvP
+
+        // the game's friendly-fire rule: never the archer, not tamed animals / players without PvP
+        blast.m_hitOwner = false;
+        blast.m_hitFriendly = false;
         blast.m_ignorePVP = false;
         blast.m_hitAfterTtl = false; // hit WITH the burst (the dynamite base would hit only when its 3 s life ends)
-        {
-            bool apply = flight != null && blast.m_hitProps &&
-                         Mathf.Approximately(blast.m_radius, ModSettings.ExplosiveArrowRadius.Value);
-            if (RuleLog.Due("ExplosiveArrowSetup.Apply:87", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("ExplosiveArrowSetup.Apply:87", RuleLog.StatusSeconds,
-                    $"ExplosiveArrowSetup.Apply: returns {apply} (line 87)");
-            }
-
-            return apply;
-        }
+        ModLog.Verbose($"ExplosiveArrowSetup.ShapeBlast: {blast.name}, radius {blast.m_radius:0.0} m");
     }
 
     // the flight shows the arrow's own model (the bundle's gp_model) instead of the iron arrow's
     private static bool ArrowLook(GameObject item, GameObject flightPrefab)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose(
-                $"ExplosiveArrowSetup.ArrowLook(item={RuleLog.Shown(item)}, " +
-                    $"flightPrefab={RuleLog.Shown(flightPrefab)})");
-        }
-
         Transform model = item.transform.Find("gp_model");
         Projectile flight = flightPrefab != null ? flightPrefab.GetComponent<Projectile>() : null;
-        if (model == null || flight == null)
+        bool possible = model != null && flight != null;
+        if (possible)
         {
-            if (RuleLog.IsOn())
+            Transform parent = flight.m_visual != null ? flight.m_visual.transform : flightPrefab.transform;
+            if (parent.Find("gp_model") == null)
             {
-                ModLog.Verbose(
-                    $"ExplosiveArrowSetup.ArrowLook: returns false because model == null || flight == null (line 96) " +
-                        $"- item={RuleLog.Shown(item)}, flightPrefab={RuleLog.Shown(flightPrefab)}, " +
-                        $"model={RuleLog.Shown(model)}, flight={RuleLog.Shown(flight)}");
+                PutLook(model, parent);
             }
-
-            return false;
         }
 
-        Transform parent = flight.m_visual != null ? flight.m_visual.transform : flightPrefab.transform;
-        if (parent.Find("gp_model") != null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"ExplosiveArrowSetup.ArrowLook: returns true because parent.Find(\"gp_model\") != null (line " +
-                        $"98) - item={RuleLog.Shown(item)}, flightPrefab={RuleLog.Shown(flightPrefab)}");
-            }
+        ModLog.Verbose($"ExplosiveArrowSetup.ArrowLook: model {model != null}, flight {flight != null}");
+        return possible;
+    }
 
-            return true;
-        }
-
-        foreach (Renderer r in parent.GetComponentsInChildren<Renderer>(true))
+    private static void PutLook(Transform model, Transform parent)
+    {
+        foreach (Renderer r in parent.GetComponentsInChildren<Renderer>(true)
+                     .Where(r => r is not ParticleSystemRenderer && r is not TrailRenderer))
         {
-            if (!(r is ParticleSystemRenderer) && !(r is TrailRenderer))
-            {
-                r.enabled = false;
-            }
+            r.enabled = false;
         }
 
         GameObject copy = Object.Instantiate(model.gameObject, parent);
@@ -222,47 +189,20 @@ internal static class ExplosiveArrowSetup
             r.enabled = true;
         }
 
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ExplosiveArrowSetup.ArrowLook: returns true (line 107) - item={RuleLog.Shown(item)}, " +
-                $"flightPrefab={RuleLog.Shown(flightPrefab)}");
-        }
-
-        return true;
+        ModLog.Verbose($"ExplosiveArrowSetup.PutLook: the arrow's model is on {parent.name}");
     }
 
     private static GameObject CloneFirst(string id, string[] bases)
     {
-        foreach (string b in bases)
+        GameObject clone = bases.Where(b => KyPrefabs.Get(b) != null).Select(b => KyPrefabs.Clone(id, b))
+            .FirstOrDefault(made => made != null);
+        if (clone == null)
         {
-            if (KyPrefabs.Get(b) == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "ExplosiveArrowSetup.CloneFirst: skips to the next item (continue) because KyPrefabs.Get(b) " +
-                            "== null (line 114)");
-                }
-
-                continue;
-            }
-
-            GameObject clone = KyPrefabs.Clone(id, b);
-            if (clone != null)
-            {
-                GameObject cloneFirst = clone;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ExplosiveArrowSetup.CloneFirst: returns {cloneFirst} because clone != null (line 116)");
-                }
-
-                return cloneFirst;
-            }
+            ModLog.Error("ExplosiveArrowSetup: no vanilla base for " + id);
         }
 
-        ModLog.Error("ExplosiveArrowSetup: no vanilla base for " + id);
-        return null;
+        ModLog.Verbose($"ExplosiveArrowSetup.CloneFirst: {id}, made {clone != null}");
+        return clone;
     }
 
     private static void StripTerrainWork(GameObject explosion)

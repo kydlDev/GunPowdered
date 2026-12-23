@@ -15,6 +15,13 @@ namespace GunPowdered.Features.Dynamite.Infrastructure;
 
 internal static partial class DynamiteSetup
 {
+    private const float PlacePauseSeconds = 0.5f;
+    private const int PlaceTries = 4;
+    private const float CloserStep = 0.2f;
+    private const float ExtraRayLength = 0.5f;
+    private const float ProbeHeight = 0.18f;
+    private const float ProbeRadius = 0.06f;
+
     /// <summary>The dynamite or pack the player holds, and its kind (null when neither).</summary>
     internal static ItemDrop.ItemData HeldKind(Player player, out ChargeKind kind)
     {
@@ -106,7 +113,7 @@ internal static partial class DynamiteSetup
             return placeStick;
         }
 
-        if (Time.time - _lastPlaced < 0.5f)
+        if (Time.time - _lastPlaced < PlacePauseSeconds)
         {
             if (RuleLog.Due("ChargeKind.PlaceStick:243", RuleLog.StatusSeconds))
             {
@@ -121,7 +128,7 @@ internal static partial class DynamiteSetup
         if (!FindSpot(player, metres, out Vector3 spot))
         {
             player.Message(MessageHud.MessageType.Center, DynamiteRules.NoGround);
-            string placeStickResult = DynamiteRules.NoGround;
+            const string placeStickResult = DynamiteRules.NoGround;
             if (RuleLog.Due("ChargeKind.PlaceStick:247", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ChargeKind.PlaceStick:247", RuleLog.StatusSeconds,
@@ -195,11 +202,11 @@ internal static partial class DynamiteSetup
             : -1f;
         float d = DynamiteRules.ClearDistance(metres, blockedAt);
         var why = new StringBuilder();
-        for (int tries = 0; tries < 4; tries++, d = Mathf.Max(DynamiteRules.NearestPlace, d - 0.2f))
+        for (int tries = 0; tries < PlaceTries; tries++, d = Mathf.Max(DynamiteRules.NearestPlace, d - CloserStep))
         {
             Vector3 from = chest + fwd * d;
             if (!Physics.Raycast(from, Vector3.down, out RaycastHit ground,
-                    DynamiteRules.ChestHeight + DynamiteRules.SurfaceBelow + 0.5f, PlaceMask,
+                    DynamiteRules.ChestHeight + DynamiteRules.SurfaceBelow + ExtraRayLength, PlaceMask,
                     QueryTriggerInteraction.Ignore))
             {
                 why.Append($"; {d:0.00} m: no surface below {from:0.00}{DeepBelow(from)}");
@@ -230,7 +237,7 @@ internal static partial class DynamiteSetup
                 continue;
             }
 
-            if (Physics.CheckSphere(ground.point + Vector3.up * 0.18f, 0.06f, PlaceMask,
+            if (Physics.CheckSphere(ground.point + Vector3.up * ProbeHeight, ProbeRadius, PlaceMask,
                     QueryTriggerInteraction.Ignore))
             {
                 why.Append($"; {d:0.00} m: space taken at {ground.point:0.00}");

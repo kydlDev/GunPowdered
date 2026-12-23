@@ -47,13 +47,6 @@ internal static class CannonAttackPatch
 
             return false;
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "CannonAttackPatch: NullReferenceException - an object it used is not set or was taken away - " +
-                e.GetType().FullName + ": " + e.Message + " - the attack goes on as usual" + "\n" + e.StackTrace);
-            return true;
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("CannonAttackPatch: MissingReferenceException - a destroyed Unity object was used - " +

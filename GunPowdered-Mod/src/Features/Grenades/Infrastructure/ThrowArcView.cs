@@ -21,6 +21,16 @@ namespace GunPowdered.Features.Grenades.Infrastructure;
 /// </summary>
 internal sealed class ThrowArcView : MonoBehaviour
 {
+    private const float RingWidthShare = 1.6f;
+    private const int RoundCapVertices = 2;
+    private const int DashPixels = 8;
+    private const int DashOnPixels = 5;
+    private const int LineEnds = 2;
+    private const float ArcLogSeconds = 3f;
+    private const float SmallestSquare = 1e-6f;
+    private const float RayStartHeight = 3f;
+    private const float RayLength = 8f;
+
     private const int RingSegments = 48;
     private const float RingLift = 0.08f, LineWidth = 0.05f;
     private static readonly Color Safe = new(1f, 0.85f, 0.45f, 0.9f), Danger = new(1f, 0.2f, 0.15f, 0.95f);
@@ -53,37 +63,31 @@ internal sealed class ThrowArcView : MonoBehaviour
         var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = DashTexture() };
         _line = MakeLine("GP_ArcLine", mat, LineWidth, false);
         _line.textureMode = LineTextureMode.Tile;
-        _ring = MakeLine("GP_ArcRing", new Material(Shader.Find("Sprites/Default")), LineWidth * 1.6f, true);
+        _ring = MakeLine("GP_ArcRing", new Material(Shader.Find("Sprites/Default")), LineWidth * RingWidthShare, true);
         Show(false);
     }
 
     private void LateUpdate()
     {
         Player player = Player.m_localPlayer;
-        ItemDrop.ItemData held = player != null ? player.GetCurrentWeapon() : null;
-        bool want = ModSettings.FeatureOn(ModSettings.EnableGrenades) && player != null && !player.IsDead() &&
-                    GrenadeSetup.IsGrenade(held)
-                    && !InventoryGui.IsVisible() && !Menu.IsVisible();
-        if (!want)
+        ItemDrop.ItemData held = player != null && !player.IsDead() ? player.GetCurrentWeapon() : null;
+        bool want = GrenadeSetup.IsGrenade(held) && ModSettings.FeatureOn(ModSettings.EnableGrenades) &&
+                    !InventoryGui.IsVisible() && !Menu.IsVisible();
+        if (want)
         {
-            if (_shown)
-            {
-                ModLog.Verbose("ThrowArcView: hidden (" + (player == null ? "no player" :
-                    !GrenadeSetup.IsGrenade(held) ? "no grenade in hand" : "menu open, dead or feature off") + ")");
-            }
-
+            GrenadeSetup.ApplyIfChanged(); // the flight always has the values the arc is drawn with
+            Draw(player, held.m_shared.m_attack);
+        }
+        else
+        {
             Show(false);
-            if (RuleLog.Due("ThrowArcView.LateUpdate:91", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("ThrowArcView.LateUpdate:91", RuleLog.StatusSeconds,
-                    $"ThrowArcView.LateUpdate: returns (line 91) - tick {System.Environment.TickCount}");
-            }
-
-            return;
         }
 
-        GrenadeSetup.ApplyIfChanged(); // the flight always has the values the arc is drawn with
-        Draw(player, held.m_shared.m_attack);
+        if (RuleLog.Due("ThrowArcView.LateUpdate", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("ThrowArcView.LateUpdate", RuleLog.StatusSeconds,
+                $"ThrowArcView.LateUpdate: player alive with an item in hand {held != null}, arc shown {want}");
+        }
     }
 
     private void OnDestroy()
@@ -119,7 +123,7 @@ internal sealed class ThrowArcView : MonoBehaviour
         lr.useWorldSpace = true;
         lr.shadowCastingMode = ShadowCastingMode.Off;
         lr.receiveShadows = false;
-        lr.numCapVertices = 2;
+        lr.numCapVertices = RoundCapVertices;
         LineRenderer makeLine = lr;
         if (RuleLog.Due("ThrowArcView.MakeLine:68", RuleLog.StatusSeconds))
         {
@@ -140,9 +144,9 @@ internal sealed class ThrowArcView : MonoBehaviour
 
         var tex = new Texture2D(8, 1, TextureFormat.RGBA32, false)
             { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
-        for (int x = 0; x < 8; x++)
+        for (int x = 0; x < DashPixels; x++)
         {
-            tex.SetPixel(x, 0, x < 5 ? Color.white : Color.clear);
+            tex.SetPixel(x, 0, x < DashOnPixels ? Color.white : Color.clear);
         }
 
         tex.Apply();
@@ -157,16 +161,44 @@ internal sealed class ThrowArcView : MonoBehaviour
 
     private void Draw(Player player, Attack attack)
     {
-        Vector3 spawn, aim;
-        SpawnAndAim(player, attack, out spawn, out aim);
+        SpawnAndAim(player, attack, out Vector3 spawn, out Vector3 aim);
         ArcResult r = ThrowArcRules.Simulate(ToArc(spawn),
             ThrowArcRules.LaunchVelocity(ToArc(aim), ModSettings.GrenadeSpeed.Value),
             ModSettings.GrenadeGravity.Value, 0f, Time.fixedDeltaTime, ModSettings.GrenadeFuseSeconds.Value,
             HitFraction, _points);
+        DrawLine();
+        float radius = ModSettings.GrenadeRadius.Value;
+        Vector3 landing = ToUnity(r.Landing);
+        bool inBlast = ThrowArcRules.InBlast(ToArc(player.GetCenterPoint()), r.Landing, radius);
+        Paint(inBlast ? Danger : Safe);
+        if (r.Landed)
+        {
+            PlaceRing(landing, radius);
+        }
 
+        Show(true);
+        _ring.enabled = r.Landed; // no landing within the fuse: the line ends in the air and there is no ring
+        if (inBlast != LastInBlast)
+        {
+            ModLog.State("grenade arc ring", LastInBlast ? "red" : "normal", inBlast ? "red" : "normal",
+                $"thrower {player.GetCenterPoint():0.0}, landing {landing:0.0}, radius {radius} m");
+        }
+
+        LastLanding = r.Landed ? landing : null;
+        LastInBlast = inBlast;
+        if (RuleLog.Due("grenade arc", ArcLogSeconds))
+        {
+            ModLog.Every("grenade arc", ArcLogSeconds,
+                $"ThrowArcView.Draw: spawn {spawn:0.00}, aim {aim:0.00}, lands {r.Landed} at {landing:0.0} after " +
+                $"{r.Seconds:0.00} s, {_points.Count} points, in the blast {inBlast}, last stopped by {_stoppedBy}");
+        }
+    }
+
+    private void DrawLine()
+    {
         if (_linePositions.Length < _points.Count)
         {
-            _linePositions = new Vector3[_points.Count * 2];
+            _linePositions = new Vector3[_points.Count * LineEnds];
         }
 
         for (int i = 0; i < _points.Count; i++)
@@ -176,48 +208,22 @@ internal sealed class ThrowArcView : MonoBehaviour
 
         _line.positionCount = _points.Count;
         _line.SetPositions(_linePositions);
+        if (RuleLog.Due("ThrowArcView.DrawLine", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("ThrowArcView.DrawLine", RuleLog.StatusSeconds,
+                $"ThrowArcView.DrawLine: {_points.Count} points");
+        }
+    }
 
-        float radius = ModSettings.GrenadeRadius.Value;
-        Vector3 landing = ToUnity(r.Landing);
-        bool inBlast = ThrowArcRules.InBlast(ToArc(player.GetCenterPoint()), r.Landing, radius);
-        Color c = inBlast ? Danger : Safe;
+    private void Paint(Color c)
+    {
         _line.startColor = c;
         _line.endColor = c;
         _ring.startColor = c;
         _ring.endColor = c;
-        if (r.Landed)
+        if (RuleLog.Due("ThrowArcView.Paint", RuleLog.StatusSeconds))
         {
-            PlaceRing(landing, radius);
-        }
-
-        Show(true);
-        _ring.enabled = r.Landed; // no landing within the fuse: the line ends in the air and there is no ring
-
-        if (inBlast != LastInBlast)
-        {
-            ModLog.State("grenade arc ring", LastInBlast ? "red" : "normal", inBlast ? "red" : "normal",
-                "thrower " + player.GetCenterPoint().ToString("0.0") + " is " +
-                Vector3.Distance(player.GetCenterPoint(), landing).ToString("0.0") + " m from the landing, radius " +
-                radius + " m");
-        }
-
-        LastLanding = r.Landed ? landing : null;
-        LastInBlast = inBlast;
-        if (ModLog.IsDue("grenade arc", 3f))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("grenade arc", 3f, "spawn " + spawn.ToString("0.00") + ", aim " + aim.ToString("0.00") +
-                                                ", speed " + ModSettings.GrenadeSpeed.Value
-                                                + " m/s, " + (r.Landed
-                                                    ? "lands at " + landing.ToString("0.0") + " after " +
-                                                      r.Seconds.ToString("0.00") + " s, " +
-                                                      Vector3.Distance(spawn, landing).ToString("0.0") + " m"
-                                                    : "no landing within the fuse")
-                                                + ", " + _points.Count + " points, ring "
-                                                    + (inBlast ? "red" : "normal") +
-                                                ", last stopped by " + _stoppedBy);
-            }
+            ModLog.Every("ThrowArcView.Paint", RuleLog.StatusSeconds, $"ThrowArcView.Paint: {c}");
         }
     }
 
@@ -244,7 +250,7 @@ internal sealed class ThrowArcView : MonoBehaviour
         }
 
         var forward = new Vector3(aim.x, 0f, aim.z);
-        forward = forward.sqrMagnitude > 1e-6f ? forward.normalized : player.transform.forward;
+        forward = forward.sqrMagnitude > SmallestSquare ? forward.normalized : player.transform.forward;
         var right = Vector3.Cross(Vector3.up, forward);
         spawn = origin.position + Vector3.up * attack.m_attackHeight + forward * attack.m_attackRange +
                 right * attack.m_attackOffset;
@@ -380,7 +386,8 @@ internal sealed class ThrowArcView : MonoBehaviour
             float a = i * Mathf.PI * 2f / RingSegments;
             Vector3 p = centre + new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
             RaycastHit hit;
-            if (Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 8f, _mask, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(p + Vector3.up * RayStartHeight, Vector3.down, out hit, RayLength, _mask,
+                QueryTriggerInteraction.Ignore))
             {
                 p.y = hit.point.y;
             }

@@ -1,5 +1,6 @@
 // DynamiteSetup.Prefabs.cs - DynamiteSetup, part 2 (G04 class size): the charge, sparkle, explosion and crater ...
 
+using GunPowdered.Integrations.Valheim;
 using System.Collections.Generic;
 using System.Linq;
 using GunPowdered.Core;
@@ -12,6 +13,9 @@ namespace GunPowdered.Features.Dynamite.Infrastructure;
 /// model.</summary>
 internal static partial class DynamiteSetup
 {
+    private const float SmoothShare = 1.4f;
+    private const float PaintShare = 1.5f;
+
     /// <summary>D-158: the child that holds the placed stick's sparkle (DynamiteCharge hides it once the fuse
     /// burns).</summary>
     internal const string SparkleName = "gp_sparkle";
@@ -28,45 +32,35 @@ internal static partial class DynamiteSetup
 
     private static GameObject MakeCharge(ChargeKind kind, GameObject item)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ChargeKind.MakeCharge(kind={RuleLog.Shown(kind)}, item={RuleLog.Shown(item)})");
-        }
-
-        Transform model = item.transform.Find("gp_model");
         GameObject stick = KyPrefabs.CreateEmpty(kind.ChargeId, true);
-        if (stick == null)
+        if (stick != null)
         {
-            if (RuleLog.IsOn())
+            ZNetView nv = stick.GetComponent<ZNetView>();
+            if (nv != null)
             {
-                ModLog.Verbose($"DynamiteSetup.MakeCharge: returns null because stick == null (line 20) - " +
-                    $"kind={RuleLog.Shown(kind)}, item={RuleLog.Shown(item)}, stick={RuleLog.Shown(stick)}");
+                nv.m_persistent = true;
             }
 
-            return null;
+            PrefabParts.RemoveAll<Collider>(stick);
+            PrefabParts.RemoveAll<Renderer>(stick);
+            PrefabParts.RemoveAll<MeshFilter>(stick);
+            Bounds b = AddLook(stick, item.transform.Find("gp_model"));
+            AddSparkle(stick, b);
+            BoxCollider box = stick.AddComponent<BoxCollider>(); // for the hover and the use key
+            box.center = b.center;
+            box.size = Vector3.Max(b.size, new Vector3(0.12f, 0.12f, 0.12f));
+            PrefabParts.SetLayer(stick, LayerMask.NameToLayer("piece_nonsolid"));
+            stick.AddComponent<DynamiteCharge>().m_kindId = kind.ChargeId;
+            KyPrefabs.Add(stick);
         }
 
-        ZNetView nv = stick.GetComponent<ZNetView>();
-        if (nv != null)
-        {
-            nv.m_persistent = true;
-        }
+        ModLog.Verbose($"DynamiteSetup.MakeCharge: {kind.ChargeId}, made {stick != null}");
+        return stick;
+    }
 
-        foreach (Collider c in stick.GetComponentsInChildren<Collider>(true))
-        {
-            Object.DestroyImmediate(c);
-        }
-
-        foreach (Renderer r in stick.GetComponentsInChildren<Renderer>(true))
-        {
-            Object.DestroyImmediate(r);
-        }
-
-        foreach (MeshFilter f in stick.GetComponentsInChildren<MeshFilter>(true))
-        {
-            Object.DestroyImmediate(f);
-        }
-
+    /// <summary>Puts a copy of the item's model on the stick; returns its size in the stick's space.</summary>
+    private static Bounds AddLook(GameObject stick, Transform model)
+    {
         var b = new Bounds(Vector3.up * 0.15f, new Vector3(0.1f, 0.3f, 0.1f));
         if (model != null)
         {
@@ -74,56 +68,31 @@ internal static partial class DynamiteSetup
             look.name = "gp_model";
             look.transform.localPosition = Vector3.zero;
             look.transform.localRotation = Quaternion.identity;
-            foreach (Collider c in look.GetComponentsInChildren<Collider>(true))
+            PrefabParts.RemoveAll<Collider>(look);
+            PrefabParts.RemoveAll<Rigidbody>(look);
+            if (ShowAll(look, out Bounds shown))
             {
-                Object.DestroyImmediate(c);
-            }
-
-            foreach (Rigidbody rb in look.GetComponentsInChildren<Rigidbody>(true))
-            {
-                Object.DestroyImmediate(rb);
-            }
-
-            bool any = false;
-            foreach (Renderer r in look.GetComponentsInChildren<Renderer>(true))
-            {
-                r.enabled = true;
-                Bounds rb = r.bounds;
-                rb.center = stick.transform.InverseTransformPoint(rb.center);
-                if (!any)
-                {
-                    b = rb;
-                    any = true;
-                }
-                else
-                {
-                    b.Encapsulate(rb);
-                }
+                b = new Bounds(stick.transform.InverseTransformPoint(shown.center), shown.size);
             }
         }
 
-        AddSparkle(stick, b);
-        BoxCollider box = stick.AddComponent<BoxCollider>(); // for the hover and the use key
-        box.center = b.center;
-        box.size = Vector3.Max(b.size, new Vector3(0.12f, 0.12f, 0.12f));
-        int layer = LayerMask.NameToLayer("piece_nonsolid");
-        if (layer >= 0)
+        ModLog.Verbose($"DynamiteSetup.AddLook: {stick.name}, model there {model != null}, size {b.size:0.00}");
+        return b;
+    }
+
+    /// <summary>Switches every renderer on; true with their bounds in the world when there is one.</summary>
+    private static bool ShowAll(GameObject look, out Bounds bounds)
+    {
+        Renderer[] renderers = look.GetComponentsInChildren<Renderer>(true);
+        bounds = renderers.Length > 0 ? renderers[0].bounds : default;
+        foreach (Renderer r in renderers)
         {
-            foreach (Transform t in stick.GetComponentsInChildren<Transform>(true))
-            {
-                t.gameObject.layer = layer;
-            }
+            r.enabled = true;
+            bounds.Encapsulate(r.bounds);
         }
 
-        stick.AddComponent<DynamiteCharge>().m_kindId = kind.ChargeId;
-        KyPrefabs.Add(stick);
-        GameObject makeCharge = stick;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"DynamiteSetup.MakeCharge: returns {makeCharge} (line 52)");
-        }
-
-        return makeCharge;
+        ModLog.Verbose($"DynamiteSetup.ShowAll: {look.name}, {renderers.Length} renderer(s)");
+        return renderers.Length > 0;
     }
 
     /// <summary>
@@ -136,57 +105,47 @@ internal static partial class DynamiteSetup
     private static bool AddSparkle(GameObject stick, Bounds bounds)
     {
         GameObject wood = KyPrefabs.Asset<GameObject>("Wood");
-        if (wood == null || wood.GetComponent<ParticleSystem>() == null)
+        bool there = wood != null && wood.GetComponent<ParticleSystem>() != null;
+        if (there)
         {
-            ModLog.Warn($"DynamiteSetup: no Wood item sparkle found - the placed dynamite shows none - " +
-                $"stick={RuleLog.Shown(stick)}, bounds={RuleLog.Shown(bounds)}");
-            return false;
+            // the charge prefab lies under the inactive prefab root (KyPrefabs), so the copy's game scripts (ItemDrop,
+            // ZNetView ...) never wake up before they go
+            GameObject sparkle = Object.Instantiate(wood, stick.transform);
+            sparkle.name = SparkleName;
+            KeepOnlyParticles(sparkle);
+            sparkle.transform.localPosition = bounds.center;
+            sparkle.transform.localRotation = Quaternion.identity;
+            sparkle.transform.localScale = Vector3.one;
+            ParticleSystem.MainModule main = sparkle.GetComponent<ParticleSystem>().main;
+            main.startColor = SparkleColor;
+            ModLog.Info("DynamiteSetup: light red sparkle added to " + stick.name + " (copied from the Wood item)");
+        }
+        else
+        {
+            ModLog.Warn("DynamiteSetup: no Wood item sparkle found - the placed " + stick.name + " shows none");
         }
 
-        // the charge prefab lies under the inactive prefab root (KyPrefabs), so the copy's game scripts (ItemDrop,
-        // ZNetView ...) never wake up before they go
-        GameObject sparkle = Object.Instantiate(wood, stick.transform);
-        sparkle.name = SparkleName;
+        ModLog.Verbose($"DynamiteSetup.AddSparkle: {stick.name}, returns {there}");
+        return there;
+    }
+
+    /// <summary>
+    ///     Scripts first (they need the rest), then physics, then everything but the transform and the particles.
+    /// </summary>
+    private static void KeepOnlyParticles(GameObject sparkle)
+    {
         foreach (Transform child in sparkle.transform.Cast<Transform>().ToList())
         {
             Object.DestroyImmediate(child.gameObject);
         }
 
-        Component[] parts = sparkle.GetComponents<Component>();
-        // scripts first (they need the rest), then physics, then everything but the transform and the particles
-        foreach (Component c in parts)
-        {
-            if (c is MonoBehaviour)
-            {
-                Object.DestroyImmediate(c);
-            }
-        }
-
-        foreach (Component c in sparkle.GetComponents<Component>())
-        {
-            if (c is Collider || c is Rigidbody)
-            {
-                Object.DestroyImmediate(c);
-            }
-        }
-
-        foreach (Component c in sparkle.GetComponents<Component>())
-        {
-            if (!(c is Transform) && !(c is ParticleSystem) && !(c is ParticleSystemRenderer))
-            {
-                Object.DestroyImmediate(c);
-            }
-        }
-
-        sparkle.transform.localPosition = bounds.center;
-        sparkle.transform.localRotation = Quaternion.identity;
-        sparkle.transform.localScale = Vector3.one;
-        ParticleSystem ps = sparkle.GetComponent<ParticleSystem>();
-        ParticleSystem.MainModule main = ps.main;
-        main.startColor = SparkleColor;
-        ModLog.Info("DynamiteSetup: light red sparkle added to " + stick.name + " (copied from the Wood item, " +
-                    sparkle.GetComponents<Component>().Length + " components)");
-        return true;
+        PrefabParts.RemoveAll<MonoBehaviour>(sparkle);
+        PrefabParts.RemoveAll<Collider>(sparkle);
+        PrefabParts.RemoveAll<Rigidbody>(sparkle);
+        List<Component> others = sparkle.GetComponents<Component>()
+            .Where(c => c is not Transform && c is not ParticleSystem && c is not ParticleSystemRenderer).ToList();
+        others.ForEach(Object.DestroyImmediate);
+        ModLog.Verbose($"DynamiteSetup.KeepOnlyParticles: {others.Count} other part(s) removed");
     }
 
     private static GameObject MakeExplosion(ChargeKind kind)
@@ -293,10 +252,10 @@ internal static partial class DynamiteSetup
         s.m_raiseDelta = -depth;
         s.m_square = false; // round
         s.m_smooth = true;
-        s.m_smoothRadius = radius * 1.4f;
+        s.m_smoothRadius = radius * SmoothShare;
         s.m_paintCleared = true;
         s.m_paintType = TerrainModifier.PaintType.Dirt; // the burnt, bare ground around the hole
-        s.m_paintRadius = radius * 1.5f;
+        s.m_paintRadius = radius * PaintShare;
         dig.m_settings = s; // the same object (Settings is a class); kept explicit
         bool shaped = Mathf.Approximately(s.m_raiseRadius, radius) && Mathf.Approximately(s.m_raiseDelta, -depth);
         if (RuleLog.Due("DynamiteSetup.ShapeCrater:" + crater.name, RuleLog.StatusSeconds))
@@ -336,25 +295,29 @@ internal static partial class DynamiteSetup
     {
         Transform attach = item.transform.Find("attach");
         Transform model = item.transform.Find("gp_model");
-        if (attach == null || model == null)
+        bool possible = attach != null && model != null;
+        if (!possible)
         {
             ModLog.Warn("DynamiteSetup: no hand model - attach " + (attach != null) + ", bundle model " +
                         (model != null));
-            return false;
         }
-
-        if (attach.Find("gp_model") != null)
+        else if (attach.Find("gp_model") == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"DynamiteSetup.AttachHandModel: returns true because attach.Find(\"gp_model\") != null (line " +
-                        $"122) - item={RuleLog.Shown(item)}, stickGrip={RuleLog.Shown(stickGrip)}");
-            }
-
-            return true;
+            PutInHand(attach, model, stickGrip);
+        }
+        else
+        {
+            // the hand model is there already
         }
 
+        ModLog.Verbose($"DynamiteSetup.AttachHandModel: {item.name}, returns {possible}");
+        return possible;
+    }
+
+    /// <summary>The grip values are fitted on the vanilla Player + Club attach in the AssetRipper project
+    /// (T-009j).</summary>
+    private static void PutInHand(Transform attach, Transform model, bool stickGrip)
+    {
         foreach (Renderer old in attach.GetComponentsInChildren<Renderer>(true))
         {
             old.enabled = false;
@@ -362,50 +325,15 @@ internal static partial class DynamiteSetup
 
         GameObject copy = Object.Instantiate(model.gameObject, attach);
         copy.name = "gp_model";
-        copy.transform.localPosition =
-            stickGrip
-                ? HandGripPosition
-                // values fitted on the vanilla Player + Club attach in the AssetRipper project (T-009j)
-                : PackGripPosition;
+        copy.transform.localPosition = stickGrip ? HandGripPosition : PackGripPosition;
         copy.transform.localRotation = Quaternion.Euler(stickGrip ? HandGripEuler : PackGripEuler);
         copy.transform.localScale = Vector3.one;
-        foreach (Collider c in copy.GetComponentsInChildren<Collider>(true))
-        {
-            Object.DestroyImmediate(c);
-        }
-
-        foreach (Transform t in copy.GetComponentsInChildren<Transform>(true))
-        {
-            t.gameObject.layer = attach.gameObject.layer;
-        }
-
-        Bounds b = default;
-        bool any = false;
-        foreach (Renderer r in copy.GetComponentsInChildren<Renderer>(true))
-        {
-            r.enabled = true;
-            if (any)
-            {
-                b.Encapsulate(r.bounds);
-            }
-            else
-            {
-                b = r.bounds;
-                any = true;
-            }
-        }
-
-        ModLog.Info("DynamiteSetup: hand model on the attach point, local position " +
-                    copy.transform.localPosition.ToString("0.000") + " rot " + HandGripEuler.ToString("0") +
-                    " (expected: centre near (0, 0, 0.02), long axis along +Z), bounds centre in attach space " +
-                    (any ? attach.InverseTransformPoint(b.center).ToString("0.000") : "none") + ", size " +
-                    (any ? b.size.ToString("0.000") : "none"));
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"DynamiteSetup.AttachHandModel: returns true (line 140) - item={RuleLog.Shown(item)}, " +
-                $"stickGrip={RuleLog.Shown(stickGrip)}");
-        }
-
-        return true;
+        PrefabParts.RemoveAll<Collider>(copy);
+        PrefabParts.SetLayer(copy, attach.gameObject.layer);
+        bool shown = ShowAll(copy, out Bounds b);
+        ModLog.Info($"DynamiteSetup: hand model on the attach point, local position " +
+                    $"{copy.transform.localPosition:0.000}, stick grip {stickGrip} (expected: centre near (0, 0, " +
+                    $"0.02), long axis along +Z), shown {shown}, bounds centre in attach space " +
+                    $"{attach.InverseTransformPoint(b.center):0.000}, size {b.size:0.000}");
     }
 }

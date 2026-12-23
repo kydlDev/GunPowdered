@@ -57,7 +57,7 @@ internal static class LeachingVatRules
 
         if (string.IsNullOrEmpty(prefab))
         {
-            Feed acceptResult2 = Feed.Refused;
+            const Feed acceptResult2 = Feed.Refused;
             if (RuleLog.Due("LeachingVatRules.Accept:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("LeachingVatRules.Accept:1", RuleLog.StatusSeconds,
@@ -101,7 +101,7 @@ internal static class LeachingVatRules
             return acceptValue;
         }
 
-        Feed accept2 = Feed.Refused;
+        const Feed accept2 = Feed.Refused;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"VatAmounts.Accept: returns {accept2} (line 51)");
@@ -234,7 +234,7 @@ internal static class LeachingVatRules
 
     /// <summary>Guano and water in the barrel and wood in the hearth (what the station holds, or what one batch
     /// needs).</summary>
-    internal readonly struct VatAmounts
+    internal readonly record struct VatAmounts
     {
         internal VatAmounts(int guano, int water, int fuel)
         {

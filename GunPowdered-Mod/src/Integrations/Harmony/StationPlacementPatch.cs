@@ -22,14 +22,6 @@ internal static class StationPlacementGhostPatch
         {
             StationPlacement.CheckGhost(__instance);
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "StationPlacementGhostPatch: NullReferenceException - an object it used is not set or was taken away " +
-                    "- " +
-                e.GetType().FullName + ": " + e.Message + " - the ghost keeps the game's verdict" + "\n" +
-                e.StackTrace);
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("StationPlacementGhostPatch: MissingReferenceException - a destroyed Unity object was used - " +

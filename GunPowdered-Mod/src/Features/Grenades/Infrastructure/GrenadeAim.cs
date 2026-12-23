@@ -17,6 +17,11 @@ namespace GunPowdered.Features.Grenades.Infrastructure;
 /// </summary>
 internal static class GrenadeAim
 {
+    private const float OutOfReachLogSeconds = 2f;
+    private const float SmallestSquare = 1e-6f;
+    private const float RayStartHeight = 30f;
+    private const float RayLength = 80f;
+
     /// How long the chosen spot stays the aim after the release: the throw animation delays the real launch by a
     /// moment.
     private const float LatchSeconds = 2f;
@@ -255,16 +260,13 @@ internal static class GrenadeAim
             aim = Quaternion.AngleAxis(-launchAngle, Vector3.Cross(Vector3.up, aim)) * aim;
         }
 
-        if (!s.Reachable && ModLog.IsDue("grenade aim out of reach", 2f))
+        if (RuleLog.IsOn() && !s.Reachable && ModLog.IsDue("grenade aim out of reach", OutOfReachLogSeconds))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("grenade aim out of reach", 2f,
-                    "the spot " + target.Value.ToString("0.0") +
-                    " is beyond the throw; aiming as far towards it as possible ("
-                        + s.ElevationDegrees.ToString("0.0") +
-                    " deg)");
-            }
+            ModLog.Every("grenade aim out of reach", OutOfReachLogSeconds,
+                "the spot " + target.Value.ToString("0.0") +
+                " is beyond the throw; aiming as far towards it as possible ("
+                    + s.ElevationDegrees.ToString("0.0") +
+                " deg)");
         }
 
         return true;
@@ -306,7 +308,7 @@ internal static class GrenadeAim
     {
         Vector3 look = player.GetLookDir();
         _forward = new Vector3(look.x, 0f, look.z);
-        _forward = _forward.sqrMagnitude > 1e-6f ? _forward.normalized : player.transform.forward;
+        _forward = _forward.sqrMagnitude > SmallestSquare ? _forward.normalized : player.transform.forward;
         Vector3? landing = ThrowArcView.LastLanding;
         float distance = DefaultStartDistance;
         if (landing.HasValue)
@@ -387,7 +389,8 @@ internal static class GrenadeAim
         Vector3 dir = Quaternion.AngleAxis(spot.SideDegrees, Vector3.up) * _forward;
         Vector3 p = player.transform.position + dir * spot.Distance;
         RaycastHit hit;
-        if (Physics.Raycast(p + Vector3.up * 30f, Vector3.down, out hit, 80f, ThrowArcView.SolidsMask(),
+        if (Physics.Raycast(p + Vector3.up * RayStartHeight, Vector3.down, out hit, RayLength,
+            ThrowArcView.SolidsMask(),
                 QueryTriggerInteraction.Ignore))
         {
             p.y = hit.point.y;

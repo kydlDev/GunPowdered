@@ -16,6 +16,8 @@ namespace GunPowdered.Integrations.Items;
 /// </summary>
 internal static class BundleVisuals
 {
+    private const double MissingLogSeconds = 600d;
+
     private const string ModelChild = "gp_model";
     private const string CollidersChild = "colliders";
 
@@ -31,7 +33,7 @@ internal static class BundleVisuals
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("visual-missing-" + id, 600d,
+                ModLog.Every("visual-missing-" + id, MissingLogSeconds,
                     "BundleVisuals: no bundle model for " + id + ", the placeholder look stays");
             }
 

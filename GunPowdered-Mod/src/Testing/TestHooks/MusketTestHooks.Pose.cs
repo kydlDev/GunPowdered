@@ -1,5 +1,7 @@
 // MusketTestHooks.Pose.cs - Musket test hooks, part 2 (G04 class size): hands, lift, dodge, grip, trace and blocker
 
+using System.Collections.Generic;
+using System.Linq;
 using GunPowdered.Core;
 using GunPowdered.Features.Musket.Infrastructure;
 using GunPowdered.Integrations.HarmonyPatches;
@@ -12,6 +14,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// <summary>Musket test hooks, part 2 (G04 class size): hands, lift, dodge, grip, trace and blocker.</summary>
 internal static partial class MusketTestHooks
 {
+    private const float FullStamina = 100f;
+
     /// <summary>The local player's hands: "right R, left L, musket held M, other item in the left hand T".</summary>
     [TestHook("GunPowdered.musketHands")]
     private static string Hands()
@@ -68,9 +72,24 @@ internal static partial class MusketTestHooks
         }
 
         Transform tr = go.transform;
-        string hand = tr.IsChildOf(vis.m_leftHand) ? "left hand" :
-            tr.IsChildOf(vis.m_rightHand) ? "right hand" :
-            tr.parent != null ? tr.parent.name : "no parent";
+        string hand;
+        if (tr.IsChildOf(vis.m_leftHand))
+        {
+            hand = "left hand";
+        }
+        else if (tr.IsChildOf(vis.m_rightHand))
+        {
+            hand = "right hand";
+        }
+        else if (tr.parent != null)
+        {
+            hand = tr.parent.name;
+        }
+        else
+        {
+            hand = "no parent";
+        }
+
         string s = go.name.Replace("(Clone)", "") + " in the " + hand + " (" +
                    (tr.parent != null ? tr.parent.name : "-") + ") at " + tr.localPosition.ToString("0.000") + " rot " +
                    tr.localEulerAngles.ToString("0");
@@ -121,7 +140,7 @@ internal static partial class MusketTestHooks
             return "no player";
         }
 
-        p.AddStamina(100f);
+        p.AddStamina(FullStamina);
         Traverse.Create(p).Method("Dodge", new[] { typeof(Vector3) }).GetValue(p.transform.forward);
         ModLog.Info("MusketTestHooks.Dodge: returns dodge queued");
         return "dodge queued";
@@ -134,51 +153,35 @@ internal static partial class MusketTestHooks
     [TestHook("GunPowdered.musketGrip")]
     private static string Grip()
     {
-        ModLog.Verbose("MusketTestHooks.Grip()");
         Player p = Player.m_localPlayer;
-        if (p == null)
+        VisEquipment vis = p != null ? p.GetComponent<VisEquipment>() : null;
+        string answer = "no player";
+        if (vis != null)
         {
-            ModLog.Verbose("MusketTestHooks.Grip: no player - returns why");
-            return "no player";
+            Transform model = vis.m_rightHand != null
+                ? vis.m_rightHand.GetComponentsInChildren<Transform>(true).FirstOrDefault(t =>
+                    t.name == "gp_model" && t.parent.name.StartsWith("attach"))
+                : null;
+            GameObject other = Traverse.Create(vis).Field("m_rightItemInstance").GetValue<GameObject>();
+            answer = $"dodging {p.InDodge()}; musket " +
+                     (model != null ? HandDistances(p, model) : "not in the right hand") + "; offhand " +
+                     (other != null && other.transform.parent != null ? "under " + other.transform.parent.name
+                         : "none");
         }
 
+        ModLog.Info("MusketTestHooks.Grip: returns " + answer);
+        return answer;
+    }
+
+    private static string HandDistances(Player p, Transform model)
+    {
         Animator anim = p.GetComponentInChildren<Animator>();
-        Transform right = anim != null ? anim.GetBoneTransform(HumanBodyBones.RightHand) : null,
-            left = anim != null ? anim.GetBoneTransform(HumanBodyBones.LeftHand) : null;
-        VisEquipment vis = p.GetComponent<VisEquipment>();
-        Transform model = null;
-        if (vis != null && vis.m_rightHand != null)
-        {
-            foreach (Transform t in vis.m_rightHand.GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name == "gp_model" && t.parent != null && t.parent.name.StartsWith("attach"))
-                {
-                    model = t;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            "MusketTestHooks.Grip: leaves the loop / case (break) because t.name == \"gp_model\" && " +
-                                "t.parent != null && t.parent.name.StartsWith(\"attach\") (line 97)");
-                    }
-
-                    break;
-                }
-            }
-        }
-
-        GameObject other =
-            vis != null ? Traverse.Create(vis).Field("m_rightItemInstance").GetValue<GameObject>() : null;
-        string s = "dodging " + p.InDodge() + "; musket " + (model == null
-            ? "not in the right hand"
-            : "under " + model.parent.parent?.name + ", " +
-              (right != null ? Vector3.Distance(model.position, right.position).ToString("0.00") : "?") +
-              " m from the right hand, "
-              + (left != null ? Vector3.Distance(model.position, left.position).ToString("0.00") : "?") +
-              " m from the left hand") + "; offhand " + (other != null && other.transform.parent != null
-            ? "under " + other.transform.parent.name
-            : "none");
-        ModLog.Info("MusketTestHooks.Grip: returns " + s);
-        return s;
+        float right = Vector3.Distance(model.position, anim.GetBoneTransform(HumanBodyBones.RightHand).position);
+        float left = Vector3.Distance(model.position, anim.GetBoneTransform(HumanBodyBones.LeftHand).position);
+        string answer =
+            $"under {model.parent.parent.name}, {right:0.00} m from the right hand, {left:0.00} m from the left hand";
+        ModLog.Verbose($"MusketTestHooks.HandDistances: returns {answer}");
+        return answer;
     }
 
     /// <summary>Diagnostic: logs the next N frames of every other player's musket rig (MusketRig.Trace): "tracing N

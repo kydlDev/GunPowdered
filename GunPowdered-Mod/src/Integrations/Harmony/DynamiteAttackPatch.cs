@@ -39,50 +39,24 @@ internal static class DynamiteAttackPatch
         try
         {
             var player = __instance as Player;
-            if (player != null && player == Player.m_localPlayer && DynamiteSetup.Held(player) == null
-                && DynamiteRules.SwallowsPunch(Time.time - _placedAt,
-                    RightItem(player) == null && LeftItem(player) == null))
-            {
-                __result = false;
-                ModLog.Decision("attack after setting a charge down", "swallowed",
-                    $"empty hands {Time.time - _placedAt:0.00} s after the charge was set down - no punch (D-183)");
-                return false;
-            }
-
-            if (player == null || player != Player.m_localPlayer || DynamiteSetup.Held(player) == null)
-            {
-                if (RuleLog.Due("DynamiteAttackPatch.Prefix:22", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("DynamiteAttackPatch.Prefix:22", RuleLog.StatusSeconds,
-                        "DynamiteAttackPatch.Prefix: returns true because player == null || player != " +
-                            "Player.m_localPlayer || DynamiteSetup.Held(player) == null (line 22)");
-                }
-
-                return true;
-            }
-
-            if (!secondaryAttack)
+            bool mine = player != null && player == Player.m_localPlayer;
+            bool held = mine && DynamiteSetup.Held(player) != null;
+            bool swallowed = mine && !held && SwallowsPunch(player);
+            if (held && !secondaryAttack)
             {
                 DynamiteSetup.Place(player);
                 _placedAt = Time.time;
             }
 
-            __result = false;
-            if (RuleLog.Due("DynamiteAttackPatch.Prefix:25", RuleLog.StatusSeconds))
+            bool ours = held || swallowed;
+            __result = !ours && __result;
+            if (RuleLog.Due("DynamiteAttackPatch.Prefix", RuleLog.StatusSeconds))
             {
-                ModLog.Every("DynamiteAttackPatch.Prefix:25", RuleLog.StatusSeconds,
-                    $"DynamiteAttackPatch.Prefix: returns false (line 25) - __instance={RuleLog.Shown(__instance)}, " +
-                        $"secondaryAttack={RuleLog.Shown(secondaryAttack)}, __result={RuleLog.Shown(__result)}");
+                ModLog.Every("DynamiteAttackPatch.Prefix", RuleLog.StatusSeconds,
+                    $"DynamiteAttackPatch.Prefix: a charge in hand {held}, punch swallowed {swallowed}");
             }
 
-            return false;
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                "DynamiteAttackPatch: NullReferenceException - an object it used is not set or was taken away - " +
-                e.GetType().FullName + ": " + e.Message + " - the attack goes on as usual" + "\n" + e.StackTrace);
-            return true;
+            return !ours;
         }
         catch (MissingReferenceException e)
         {
@@ -97,5 +71,20 @@ internal static class DynamiteAttackPatch
                         " - the attack goes on as usual" + "\n" + e.StackTrace);
             return true;
         }
+    }
+
+    /// <summary>D-183: no punch with the hands that just set a charge down.</summary>
+    private static bool SwallowsPunch(Player player)
+    {
+        float since = Time.time - _placedAt;
+        bool swallows = DynamiteRules.SwallowsPunch(since, RightItem(player) == null && LeftItem(player) == null);
+        if (swallows)
+        {
+            ModLog.Decision("attack after setting a charge down", "swallowed",
+                $"empty hands {since:0.00} s after the charge was set down - no punch (D-183)");
+        }
+
+        ModLog.Verbose($"DynamiteAttackPatch.SwallowsPunch: returns {swallows}");
+        return swallows;
     }
 }

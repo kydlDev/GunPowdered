@@ -8,7 +8,7 @@ namespace GunPowdered.Features.Grenades.Domain;
 
 /// <summary>What a simulated throw found: where it lands, after how long, and whether the thrower stands inside the
 /// blast.</summary>
-internal readonly struct ArcResult
+internal readonly record struct ArcResult
 {
     internal ArcResult(bool landed, ArcVector landing, float seconds, int steps)
     {
@@ -80,6 +80,7 @@ internal static class ThrowArcRules
     {
         if (dt <= 0f)
         {
+            RuleLog.Verbose($"ThrowArcRules: refuses dt {RuleLog.Shown(dt)}");
             throw new ArgumentOutOfRangeException(nameof(dt), dt, "the step must be above 0");
         }
 
@@ -161,7 +162,20 @@ internal static class ThrowArcRules
 
     private static float Clamp01(float f)
     {
-        float clamp01Result = f < 0f ? 0f : f > 1f ? 1f : f;
+        float clamp01Result;
+        if (f < 0f)
+        {
+            clamp01Result = 0f;
+        }
+        else if (f > 1f)
+        {
+            clamp01Result = 1f;
+        }
+        else
+        {
+            clamp01Result = f;
+        }
+
         if (RuleLog.Due("ThrowArcRules.Clamp01:7", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ThrowArcRules.Clamp01:7", RuleLog.StatusSeconds,

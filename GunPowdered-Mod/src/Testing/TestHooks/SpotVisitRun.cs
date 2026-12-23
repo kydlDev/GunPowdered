@@ -3,6 +3,7 @@
 // kydl:read-only-observer - test-only: walks the player to real world spots and counts the mud the mod placed there;
 // places nothing itself
 
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using GunPowdered.Bootstrap;
@@ -18,11 +19,14 @@ namespace GunPowdered.Testing.TestHooks;
 ///     geysers / piles. The player visits real spots of the lab world (seed TestWorld,
 ///     Claude\shared\TestLab\templates\README.md "Known spots"). They lie far outside the baked area, so the first
 ///     visit makes the game generate the zone (ZoneSystem.SpawnLocation, Full) - the same path a player triggers, where
-///     LocationSpawnPatch places the mud. After each visit it counts GP_SulfurousMud within <see cref="CountMetres" />
-///     and how many lie under the water level.
+///     LocationMud places the mud. After each visit it counts GP_SulfurousMud within <see cref="CountMetres" /> and how
+///     many lie under the water level.
 /// </summary>
 internal static class SpotVisitRun
 {
+    private const float ArriveHeight = 3f;
+    private const float PollSeconds = 0.5f;
+
     private const float WaitLocation = 20f, WaitPlace = 6f, WaitBack = 3f, CountMetres = 25f;
 
     private static readonly Dictionary<string, Vector3[]> Spots = new()
@@ -104,37 +108,45 @@ internal static class SpotVisitRun
     [TestHook("GunPowdered.visitVerdict")]
     private static string Verdict(string rule)
     {
-        string why = _left > 0 ? "still visiting, " + _left + " left" : _seen.Count == 0 ? "no spot visited" : "";
-        for (int i = 0; why.Length == 0 && i < _seen.Count; i++)
+        string why = _seen.Select((s, i) => SpotFault(rule, i, s)).FirstOrDefault(fault => fault != null);
+        if (_seen.Count == 0)
         {
-            (string location, int mud, int wet) s = _seen[i];
-            if (s.location == "none")
-            {
-                why = "spot " + i + ": no location found";
-            }
-            else if (rule == "noMud" && s.mud > 0)
-            {
-                why = "spot " + i + " (" + s.location + "): " + s.mud + " mud";
-            }
-            else if (rule != "noMud" && s.mud == 0)
-            {
-                why = "spot " + i + " (" + s.location + "): no mud";
-            }
-            else if (rule == "mudEachWet" && s.wet < s.mud)
-            {
-                why = "spot " + i + " (" + s.location + "): " + (s.mud - s.wet) + " of " + s.mud +
-                      " mud not under water";
-            }
-            else
-            {
-                // nothing else to do for this case
-            }
+            why = "no spot visited";
+        }
+
+        if (_left > 0)
+        {
+            why = "still visiting, " + _left + " left";
         }
 
         string all = string.Join("; ", _seen.ConvertAll(s => s.location + " mud " + s.mud + " wet " + s.wet));
-        string verdict = why.Length == 0 ? "ok" : "bad: " + why;
+        string verdict = why == null ? "ok" : "bad: " + why;
         ModLog.Info("SpotVisitRun: " + _kind + " verdict " + rule + " -> " + verdict + " (" + all + ")");
         return verdict;
+    }
+
+    private static string SpotFault(string rule, int i, (string location, int mud, int wet) s)
+    {
+        string fault = null;
+        if (s.location == "none")
+        {
+            fault = "no location found";
+        }
+        else if ((rule == "noMud") != (s.mud == 0))
+        {
+            fault = s.mud + " mud";
+        }
+        else if (rule == "mudEachWet" && s.wet < s.mud)
+        {
+            fault = (s.mud - s.wet) + " of " + s.mud + " mud not under water";
+        }
+        else
+        {
+            // as the rule asks
+        }
+
+        ModLog.Verbose($"SpotVisitRun.SpotFault: spot {i}, {rule}, returns {fault ?? "none"}");
+        return fault == null ? null : "spot " + i + " (" + s.location + "): " + fault;
     }
 
     private static IEnumerator Run(Vector3[] spots, int n)
@@ -143,61 +155,44 @@ internal static class SpotVisitRun
         {
             Vector3 pos = spots[i];
             string tag = _kind + " #" + i;
-            object generated = ZoneSystem.instance != null
-                ? AccessTools.Field(typeof(ZoneSystem), "m_generatedZones")?.GetValue(ZoneSystem.instance)
-                : null;
-            bool before = generated != null && (bool)generated.GetType().GetMethod("Contains")
-                .Invoke(generated, new object[] { ZoneSystem.GetZone(pos) });
-            ModLog.Info("SpotVisitRun: " + tag + " zone generated before the visit: " + before +
-                        (before ? " (generated while the player was elsewhere - its mud was placed then)" : ""));
-            yield return CaveEntryRun.TravelTo(tag, pos + Vector3.up * 3f);
-            Location loc = null;
-            float waited = 0f;
-            while (loc == null && waited < WaitLocation)
+            ModLog.Info($"SpotVisitRun: {tag} zone generated before the visit: {WasGenerated(pos)}");
+            yield return CaveEntryRun.TravelTo(tag, pos + Vector3.up * ArriveHeight);
+            Location loc = Location.GetLocation(pos, false);
+            for (float waited = 0f; loc == null && waited < WaitLocation; waited += PollSeconds)
             {
+                yield return new WaitForSeconds(0.5f);
                 loc = Location.GetLocation(pos, false);
-                if (loc == null)
-                {
-                    waited += 0.5f;
-                    yield return new WaitForSeconds(0.5f);
-                }
             }
 
-            yield return new WaitForSeconds(WaitPlace); // LocationSpawnPatch places 2 s after the location is generated
-            int mud = 0, wet = 0;
-            float sea = ZoneSystem.instance != null ? ZoneSystem.instance.m_waterLevel : 30f;
-            foreach (ZNetView nv in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
-            {
-                if (nv == null || !nv.name.StartsWith("GP_SulfurousMud") ||
-                    Vector3.Distance(nv.transform.position, pos) > CountMetres)
-                {
-                    if (RuleLog.Due("SpotVisitRun.Run:90", RuleLog.StatusSeconds))
-                    {
-                        ModLog.Every("SpotVisitRun.Run:90", RuleLog.StatusSeconds,
-                            "SpotVisitRun.Run: skips to the next item (continue) because nv == null || " +
-                                "!nv.name.StartsWith(\"GP_SulfurousMud\") || Vector3.Distance(nv.transform.position, " +
-                                "pos) > CountMetres (line 90)");
-                    }
-
-                    continue;
-                }
-
-                mud++;
-                if (nv.transform.position.y < sea)
-                {
-                    wet++;
-                }
-            }
-
-            _seen.Add((loc != null ? Utils.GetPrefabName(loc.gameObject) : "none", mud, wet));
-            ModLog.Info("SpotVisitRun: " + tag + " at " + pos.ToString("0") + ": location " +
-                        (loc != null ? loc.name : "none") + " after " + waited.ToString("0.0") + " s, mud " + mud +
-                        " (under water " + wet + ") within " + CountMetres + " m");
+            yield return new WaitForSeconds(WaitPlace); // LocationMud places 2 s after the location is generated
+            Count(tag, pos, loc);
             TestArena.MovePlayer();
             yield return new WaitForSeconds(WaitBack);
             _left = n - i - 1;
         }
 
         _left = 0;
+    }
+
+    /// <summary>True when the player was elsewhere while the zone was generated.</summary>
+    private static bool WasGenerated(Vector3 pos)
+    {
+        bool generated = ZoneSystem.instance != null && Traverse.Create(ZoneSystem.instance).Field("m_generatedZones")
+            .Method("Contains", ZoneSystem.GetZone(pos)).GetValue<bool>();
+        ModLog.Verbose($"SpotVisitRun.WasGenerated: {pos:0}, returns {generated}");
+        return generated;
+    }
+
+    private static void Count(string tag, Vector3 pos, Location loc)
+    {
+        float sea = ZoneSystem.instance != null ? ZoneSystem.instance.m_waterLevel : 30f;
+        List<float> mud = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None).Where(nv =>
+                nv.name.StartsWith("GP_SulfurousMud") && Vector3.Distance(nv.transform.position, pos) <= CountMetres)
+            .Select(nv => nv.transform.position.y).ToList();
+        int wet = mud.Count(y => y < sea);
+        string location = loc != null ? Utils.GetPrefabName(loc.gameObject) : "none";
+        _seen.Add((location, mud.Count, wet));
+        ModLog.Info($"SpotVisitRun: {tag} at {pos:0}: location {location}, mud {mud.Count} (under water {wet}) " +
+                    $"within {CountMetres} m");
     }
 }

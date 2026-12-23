@@ -22,12 +22,6 @@ internal static class GrenadeLookPatch
         {
             GrenadeAim.FilterLook(__instance, ref mouseLook);
         }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn("GrenadeLookPatch: NullReferenceException - an object it used is not set or was taken away - " +
-                        e.GetType().FullName + " filtering the mouse look: " + e.Message +
-                        " - the camera turns as usual" + "\n" + e.StackTrace);
-        }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("GrenadeLookPatch: MissingReferenceException - a destroyed Unity object was used - " +

@@ -17,6 +17,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class AsksvinBackTestHooks
 {
+    private const float UprightLimit = 0.7f;
+
     private static Vector3 _start, _startFwd;
 
     private static GameObject Animal => AsksvinTowTestHooks.Animal;
@@ -65,7 +67,8 @@ internal static class AsksvinBackTestHooks
         Character c = Animal.GetComponent<Character>();
         AsksvinBackProbe probe = Animal.GetComponent<AsksvinBackProbe>();
         float back = Vector3.Dot(_start - Animal.transform.position, _startFwd);
-        float walk = c != null ? c.m_walkSpeed : 0f, top = probe != null ? probe.TopBack : 0f;
+        float walk = c != null ? c.m_walkSpeed : 0f;
+        float top = probe != null ? probe.TopBack : 0f;
         float turned = Vector3.SignedAngle(_startFwd, Flat(Animal.transform.forward), Vector3.up);
         GameObject cannon = MobileCannonTestHooks.Cannon;
         MobileCannonTow tow = cannon != null ? cannon.GetComponent<MobileCannonTow>() : null;
@@ -76,7 +79,7 @@ internal static class AsksvinBackTestHooks
                 Flat(Animal.transform.forward));
             cannonPart =
                 $"cannon off straight {off:0} deg (worst {(probe != null ? probe.WorstOff : 0f):0}), upright " +
-                    $"{cannon.transform.up.y > 0.7f}";
+                    $"{cannon.transform.up.y > UprightLimit}";
         }
 
         string s =

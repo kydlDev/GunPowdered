@@ -15,6 +15,21 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class TowGroundTestHooks
 {
+    private const float SlopeProbe = 4f;
+    private const float ProbeSpan = 8f;
+    private const float TowLength = 12f;
+    private const float SmallestSquare = 0.0001f;
+    private const float FirstRing = 10f;
+    private const float Diameter = 2f;
+    private const float RingStep = 5f;
+    private const int SpotsPerRing = 24;
+    private const float WidestRing = 90f;
+    private const float WideRingStep = 15f;
+    private const int Directions = 8;
+    private const int DirectionDegrees = 45;
+    private const float ArriveHeight = 0.5f;
+    private const float ArenaHeight = 0.3f;
+
     // ---- slopes: the KydlFlat template's baked cliffs ---- The test world is levelled on purpose (KydlFlat,
     // Claude\shared\TestLab\templates\README.md: "tests do not build terrain ... they use the flat ground and the baked
     // cliffs"). a9slope5..8 built a tilted slab instead: the game's grass threw ~800 NullReferenceExceptions on it
@@ -39,65 +54,75 @@ internal static class TowGroundTestHooks
     private static string FollowSlope(string mode, double metres)
     {
         Player p = Player.m_localPlayer;
-        MonsterAI ai = AsksvinTowTestHooks.Animal != null ? AsksvinTowTestHooks.Animal.GetComponent<MonsterAI>() : null;
-        if (p == null || ai == null || ZoneSystem.instance == null)
+        GameObject animal = AsksvinTowTestHooks.Animal;
+        MonsterAI ai = animal != null ? animal.GetComponent<MonsterAI>() : null;
+        string answer = "no player or no asksvin";
+        if (p != null && ai != null && ZoneSystem.instance != null)
         {
-            if (RuleLog.IsOn())
+            Vector3 from = animal.transform.position;
+            Vector3 at = mode == "across"
+                ? Across(from, animal.transform.forward, (float)metres, out float rise)
+                : Uphill(from, (float)metres, out rise);
+            at.y = GroundY(at);
+            PutPlayer(p, at);
+            GameObject cannon = MobileCannonTestHooks.Cannon;
+            if (cannon != null)
             {
-                ModLog.Verbose(
-                    "TowGroundTestHooks.FollowSlope: returns \"no player or no asksvin\" because p == null || ai == " +
-                        "null || ZoneSystem.instance == null (line 24)");
+                AsksvinTowTestHooks.CannonStart = cannon.transform.position;
             }
 
-            return "no player or no asksvin";
+            ai.SetFollowTarget(p.gameObject);
+            float way = Vector3.Distance(AsksvinTowTestHooks.Flat(at), AsksvinTowTestHooks.Flat(from));
+            answer = $"slope {mode}, rise {at.y - GroundY(from):0.0} m over {way:0} m, gradient as rise per 12 m " +
+                     $"{rise:0.0} m ({Mathf.Atan2(rise, 12f) * Mathf.Rad2Deg:0} deg), asksvin {from:0.0} facing " +
+                     $"{animal.transform.forward:0.0} -> player {at:0.0}";
         }
 
-        Vector3 from = AsksvinTowTestHooks.Animal.transform.position;
-        float h0, best = -1f;
-        h0 = GroundY(from);
-        Vector3 up = Vector3.forward, at;
-        if (mode == "across")
-        {
-            // the local fall line from height differences 4 m around the animal; run along the contour (90 degrees to
-            // it)
-            float hx1, hx0, hz1, hz0;
-            hx1 = GroundY(from + Vector3.right * 4f);
-            hx0 = GroundY(from - Vector3.right * 4f);
-            hz1 = GroundY(from + Vector3.forward * 4f);
-            hz0 = GroundY(from - Vector3.forward * 4f);
-            var grad = new Vector3(hx1 - hx0, 0f, hz1 - hz0);
-            best = grad.magnitude / 8f * 12f;
-            up = grad.sqrMagnitude > 0.0001f ? grad.normalized : Vector3.forward;
-            Vector3 along = Vector3.Cross(Vector3.up, up).normalized;
-            if (Vector3.Dot(along, AsksvinTowTestHooks.Animal.transform.forward) < 0f)
-            {
-                along = -along; // the contour way the animal already faces, not back past the cannon (a9slope5)
-            }
+        ModLog.Info("TowGroundTestHooks.FollowSlope: returns " + answer);
+        return answer;
+    }
 
-            at = from + along * (float)metres;
-        }
-        else
+    /// <summary>
+    ///     The local fall line from height differences 4 m around the animal; along the contour (90 degrees to it), the
+    ///     way the animal already faces, not back past the cannon (a9slope5).
+    /// </summary>
+    private static Vector3 Across(Vector3 from, Vector3 facing, float metres, out float rise)
+    {
+        var grad = new Vector3(
+            GroundY(from + Vector3.right * SlopeProbe) - GroundY(from - Vector3.right * SlopeProbe), 0f,
+            GroundY(from + Vector3.forward * SlopeProbe) - GroundY(from - Vector3.forward * SlopeProbe));
+        rise = grad.magnitude / ProbeSpan * TowLength;
+        Vector3 up = grad.sqrMagnitude > SmallestSquare ? grad.normalized : Vector3.forward;
+        Vector3 along = Vector3.Cross(Vector3.up, up).normalized;
+        along *= Vector3.Dot(along, facing) < 0f ? -1f : 1f;
+        ModLog.Verbose($"TowGroundTestHooks.Across: along {along:0.00}, rise {rise:0.0} m per 12 m");
+        return from + along * metres;
+    }
+
+    /// <summary>The highest ground within 2x metres (the arena itself is flat): the animal runs there,
+    /// uphill.</summary>
+    private static Vector3 Uphill(Vector3 from, float metres, out float rise)
+    {
+        float h0 = GroundY(from);
+        Vector3 at = from + Vector3.forward * metres;
+        rise = -1f;
+        for (float r = FirstRing; r <= Diameter * metres; r += RingStep)
         {
-            // the highest ground within 2x metres (the arena itself is flat): the animal runs there, uphill
-            at = from + Vector3.forward * (float)metres;
-            for (float r = 10f; r <= 2f * (float)metres; r += 5f)
+            for (int i = 0; i < SpotsPerRing; i++)
             {
-                for (int i = 0; i < 24; i++)
-                {
-                    Vector3 d = Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward;
-                    float h;
-                    h = GroundY(from + d * r);
-                    if ((h - h0) / r * 12f > best)
-                    {
-                        best = (h - h0) / r * 12f;
-                        up = d;
-                        at = from + d * r;
-                    }
-                }
+                Vector3 spot = from + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * r;
+                float here = (GroundY(spot) - h0) / r * TowLength;
+                at = here > rise ? spot : at;
+                rise = Mathf.Max(rise, here);
             }
         }
 
-        at.y = GroundY(at);
+        ModLog.Verbose($"TowGroundTestHooks.Uphill: to {at:0.0}, rise {rise:0.0} m per 12 m");
+        return at;
+    }
+
+    private static void PutPlayer(Player p, Vector3 at)
+    {
         Rigidbody body = p.GetComponent<Rigidbody>();
         p.transform.position = at;
         if (body != null)
@@ -106,21 +131,7 @@ internal static class TowGroundTestHooks
             body.linearVelocity = Vector3.zero;
         }
 
-        GameObject cannon = MobileCannonTestHooks.Cannon;
-        if (cannon != null)
-        {
-            AsksvinTowTestHooks.CannonStart = cannon.transform.position;
-        }
-
-        ai.SetFollowTarget(p.gameObject);
-        string s = "slope " + mode + ", rise " + (at.y - h0).ToString("0.0") + " m over " +
-                   Vector3.Distance(AsksvinTowTestHooks.Flat(at), AsksvinTowTestHooks.Flat(from)).ToString("0") +
-                   " m, gradient as rise per 12 m " + best.ToString("0.0") + " m ("
-                   + (Mathf.Atan2(best, 12f) * Mathf.Rad2Deg).ToString("0") + " deg), asksvin " + from.ToString("0.0") +
-                   " facing " + AsksvinTowTestHooks.Animal.transform.forward.ToString("0.0") + " -> player " +
-                   at.ToString("0.0");
-        ModLog.Info("TowGroundTestHooks: " + s);
-        return s;
+        ModLog.Verbose($"TowGroundTestHooks.PutPlayer: at {at:0.0}");
     }
 
 
@@ -171,9 +182,9 @@ internal static class TowGroundTestHooks
         Vector3 o = p.transform.position;
         var sb = new StringBuilder("ground profile at " + o.ToString("0") + ":");
         int mask = LayerMask.GetMask("terrain");
-        for (float r = 0f; r <= 90f; r += 15f)
+        for (float r = 0f; r <= WidestRing; r += WideRingStep)
         {
-            for (int i = 0; i < (r == 0f ? 1 : 8); i++)
+            for (int i = 0; i < (r == 0f ? 1 : Directions); i++)
             {
                 Vector3 c = o + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * r;
                 float zs;
@@ -182,7 +193,8 @@ internal static class TowGroundTestHooks
                 string ray = Physics.Raycast(new Vector3(c.x, 1000f, c.z), Vector3.down, out hit, 2000f, mask)
                     ? hit.point.y.ToString("0.0")
                     : "-";
-                sb.Append(" [r" + r.ToString("0") + " a" + i * 45 + " zs " + (ok ? zs.ToString("0.0") : "-") + " ray " +
+                sb.Append(" [r" + r.ToString("0") + " a" + i * DirectionDegrees + " zs "
+                    + (ok ? zs.ToString("0.0") : "-") + " ray " +
                           ray + " gen " + WorldGenerator.instance.GetHeight(c.x, c.z).ToString("0.0") + "]");
             }
         }
@@ -252,7 +264,7 @@ internal static class TowGroundTestHooks
         _arenaSpot = p.transform.position;
         _arenaRot = p.transform.rotation;
         Vector3 at = MountainCliffTop + Vector3.back * (float)metres;
-        p.TeleportTo(at + Vector3.up * 0.5f, p.transform.rotation, true);
+        p.TeleportTo(at + Vector3.up * ArriveHeight, p.transform.rotation, true);
         ModLog.Info("TowGroundTestHooks: teleport to " + at.ToString("0") + ", " + metres.ToString("0") +
                     " m behind the mountain cliff's edge");
         return "on the mountain cliff top, " + metres.ToString("0") + " m from the edge";
@@ -305,7 +317,7 @@ internal static class TowGroundTestHooks
             return "no player or no arena spot";
         }
 
-        p.TeleportTo(_arenaSpot + Vector3.up * 0.3f, _arenaRot, true);
+        p.TeleportTo(_arenaSpot + Vector3.up * ArenaHeight, _arenaRot, true);
         ModLog.Info("TowGroundTestHooks: back to the arena spot " + _arenaSpot.ToString("0"));
         return "back to the arena spot";
     }

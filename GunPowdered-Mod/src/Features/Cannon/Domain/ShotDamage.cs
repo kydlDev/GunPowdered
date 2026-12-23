@@ -10,7 +10,7 @@ namespace GunPowdered.Features.Cannon.Domain;
 ///     part are each one of these, the shot deals their sum. Fire is per second of the burning the hit sets (5 s,
 ///     BurnRules); the tool tier is the toughest material the part breaks.
 /// </summary>
-internal readonly struct ShotDamage
+internal readonly record struct ShotDamage
 {
     internal ShotDamage(float pierce, float blunt, float pickaxe, float firePerSecond, int toolTier)
     {

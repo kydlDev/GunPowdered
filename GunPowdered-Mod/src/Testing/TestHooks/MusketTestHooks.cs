@@ -1,5 +1,7 @@
 // MusketTestHooks.cs - TestLab hooks for the Iron Musket's hand look (D-088 step 0): set the hand pose and ...
 
+using System.Collections.Generic;
+using System.Linq;
 using System;
 using System.IO;
 using System.Text;
@@ -277,115 +279,70 @@ internal static partial class MusketTestHooks
     [TestHook("GunPowdered.musketAnimatorDump")]
     private static string AnimatorDump(string file)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"MusketTestHooks.AnimatorDump(file={file})");
-        }
-
         Player p = Player.m_localPlayer;
         Animator anim = p != null ? p.GetComponentInChildren<Animator>() : null;
-        if (anim == null)
+        string answer = "no animator";
+        if (anim != null)
         {
-            if (RuleLog.IsOn())
+            RuntimeAnimatorController controller = anim.runtimeAnimatorController;
+            List<string> bones = BoneLines(anim);
+            var lines = new List<string>
             {
-                ModLog.Verbose("MusketTestHooks.AnimatorDump: returns \"no animator\" because anim == null (line 122)");
-            }
-
-            return "no animator";
+                $"controller {(controller != null ? controller.name : "none")}, avatar " +
+                $"{(anim.avatar != null ? anim.avatar.name : "none")}, humanoid {anim.isHuman}, root " +
+                $"{anim.transform.name}",
+                "layers " + anim.layerCount
+            };
+            lines.AddRange(Enumerable.Range(0, anim.layerCount).Select(i =>
+                $"  layer {i} {anim.GetLayerName(i)} weight {anim.GetLayerWeight(i)} state " +
+                $"{anim.GetCurrentAnimatorStateInfo(i).shortNameHash} length " +
+                $"{anim.GetCurrentAnimatorStateInfo(i).length:0.00}"));
+            lines.Add("parameters");
+            lines.AddRange(anim.parameters.Select(prm => "  " + prm.type + " " + prm.name));
+            lines.Add("clips");
+            AnimationClip[] clips = controller != null ? controller.animationClips : Array.Empty<AnimationClip>();
+            lines.AddRange(clips.Select(c =>
+                $"  {c.name} {c.length:0.00} s, loop {c.isLooping}, humanMotion {c.humanMotion}"));
+            lines.Add("bones (HumanBodyBones -> path from the animator root)");
+            lines.AddRange(bones);
+            File.WriteAllLines(CacheFile(file), lines);
+            answer = "animator dump written, " + anim.layerCount + " layers, " + bones.Count + " bones";
         }
 
-        var sb = new StringBuilder();
-        sb.AppendLine("controller " +
-                      (anim.runtimeAnimatorController != null ? anim.runtimeAnimatorController.name : "none") +
-                      ", avatar " + (anim.avatar != null ? anim.avatar.name : "none") + ", humanoid " + anim.isHuman +
-                      ", root " + anim.transform.name);
-        sb.AppendLine("layers " + anim.layerCount);
-        for (int i = 0; i < anim.layerCount; i++)
+        ModLog.Info("MusketTestHooks.AnimatorDump: returns " + answer);
+        return answer;
+    }
+
+    /// <summary>A relative file name lands in BepInEx/cache/GunPowdered (suites carry no PC paths).</summary>
+    private static string CacheFile(string file)
+    {
+        string dir = Path.Combine(Paths.CachePath, "GunPowdered");
+        Directory.CreateDirectory(dir);
+        ModLog.Verbose("MusketTestHooks.CacheFile: " + Path.GetFileName(file));
+        return Path.Combine(dir, file); // a rooted name stays as it is
+    }
+
+    private static List<string> BoneLines(Animator anim)
+    {
+        List<string> lines = Enumerable.Range(0, anim.isHuman ? (int)HumanBodyBones.LastBone : 0)
+            .Select(b => (HumanBodyBones)b).Where(b => anim.GetBoneTransform(b) != null)
+            .Select(b => BoneLine(anim, b)).ToList();
+        ModLog.Verbose($"MusketTestHooks.BoneLines: returns {lines.Count} bone(s)");
+        return lines;
+    }
+
+    private static string BoneLine(Animator anim, HumanBodyBones b)
+    {
+        Transform bone = anim.GetBoneTransform(b);
+        string path = bone.name;
+        for (Transform up = bone.parent; up != null && up != anim.transform; up = up.parent)
         {
-            sb.AppendLine("  layer " + i + " " + anim.GetLayerName(i) + " weight " + anim.GetLayerWeight(i) +
-                          " state " + anim.GetCurrentAnimatorStateInfo(i).shortNameHash + " length " +
-                          anim.GetCurrentAnimatorStateInfo(i).length.ToString("0.00"));
+            path = up.name + "/" + path;
         }
 
-        sb.AppendLine("parameters");
-        foreach (AnimatorControllerParameter prm in anim.parameters)
-        {
-            sb.AppendLine("  " + prm.type + " " + prm.name);
-        }
-
-        sb.AppendLine("clips");
-        if (anim.runtimeAnimatorController != null)
-        {
-            foreach (AnimationClip c in anim.runtimeAnimatorController.animationClips)
-            {
-                sb.AppendLine("  " + c.name + " " + c.length.ToString("0.00") + " s, loop " + c.isLooping +
-                              ", humanMotion " + c.humanMotion);
-            }
-        }
-
-        sb.AppendLine("bones (HumanBodyBones -> path from the animator root)");
-        int bones = 0;
-        if (anim.isHuman)
-        {
-            foreach (HumanBodyBones b in Enum.GetValues(typeof(HumanBodyBones)))
-            {
-                if (b == HumanBodyBones.LastBone)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            "MusketTestHooks.AnimatorDump: skips to the next item (continue) because b == " +
-                                "HumanBodyBones.LastBone (line 136)");
-                    }
-
-                    continue;
-                }
-
-                Transform bt = anim.GetBoneTransform(b);
-                if (bt == null)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            "MusketTestHooks.AnimatorDump: skips to the next item (continue) because bt == null " +
-                                "(line 138)");
-                    }
-
-                    continue;
-                }
-
-                string path = bt.name;
-                for (Transform up = bt.parent; up != null && up != anim.transform; up = up.parent)
-                {
-                    path = up.name + "/" + path;
-                }
-
-                sb.AppendLine("  " + b + " = " + path + " local " + bt.localPosition.ToString("0.000") + " " +
-                              bt.localEulerAngles.ToString("0"));
-                bones++;
-            }
-        }
-
-        // a relative file name lands in BepInEx/cache/GunPowdered (suites carry no PC paths)
-        if (!Path.IsPathRooted(file))
-        {
-            string dir = Path.Combine(Paths.CachePath, "GunPowdered");
-            Directory.CreateDirectory(dir);
-            file = Path.Combine(dir, file);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"MusketTestHooks.AnimatorDump: writes to {file}");
-            }
-        }
-
-        File.WriteAllText(file, sb.ToString());
-        string animatorDump = "animator dump written, " + anim.layerCount + " layers, " + bones + " bones";
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"MusketTestHooks.AnimatorDump: returns {animatorDump} (line 145)");
-        }
-
-        return animatorDump;
+        string line = $"  {b} = {path} local {bone.localPosition:0.000} {bone.localEulerAngles:0}";
+        ModLog.Verbose($"MusketTestHooks.BoneLine: returns {line}");
+        return line;
     }
 
     /// <summary>Plays a musket action on the local player's arms (hold / fire / reload) and returns what the rig

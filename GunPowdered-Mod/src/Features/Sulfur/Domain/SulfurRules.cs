@@ -25,6 +25,11 @@ public enum SulfurSource
 /// 1).</summary>
 internal static class SulfurRules
 {
+    private const int WrithanLeast = 3;
+    private const int WrithanMost = 5;
+    private const int MudMost = 3;
+    private const int OtherMost = 2;
+
     internal const int Min = 1;
 
     /// Chance that a killed Blob or Oozer drops sulfur at all: 10 % each (D-016).
@@ -59,8 +64,20 @@ internal static class SulfurRules
                     $"blobOozerChance={RuleLog.Shown(blobOozerChance)}, writhanChance={RuleLog.Shown(writhanChance)})");
         }
 
-        double chance = source == SulfurSource.SulfurousMud ? 1d :
-            source == SulfurSource.Writhan ? writhanChance : blobOozerChance;
+        double chance;
+        if (source == SulfurSource.SulfurousMud)
+        {
+            chance = 1d;
+        }
+        else if (source == SulfurSource.Writhan)
+        {
+            chance = writhanChance;
+        }
+        else
+        {
+            chance = blobOozerChance;
+        }
+
         double max = Math.Max(0d, Math.Min(1d, chance));
         if (RuleLog.Due("SulfurRules.KillChance:45", RuleLog.StatusSeconds))
         {
@@ -95,7 +112,7 @@ internal static class SulfurRules
                 $"SulfurRules.MinOf(source={RuleLog.Shown(source)})");
         }
 
-        return source == SulfurSource.Writhan ? 3 : Min;
+        return source == SulfurSource.Writhan ? WrithanLeast : Min;
     }
 
     internal static int Max(SulfurSource source)
@@ -105,6 +122,25 @@ internal static class SulfurRules
             RuleLog.Every("SulfurRules.Max", RuleLog.StatusSeconds, $"SulfurRules.Max(source={RuleLog.Shown(source)})");
         }
 
-        return source == SulfurSource.Writhan ? 5 : source == SulfurSource.SulfurousMud ? 3 : 2;
+        int maxChoice;
+        if (source == SulfurSource.Writhan)
+        {
+            maxChoice = WrithanMost;
+        }
+        else if (source == SulfurSource.SulfurousMud)
+        {
+            maxChoice = MudMost;
+        }
+        else
+        {
+            maxChoice = OtherMost;
+        }
+
+        if (RuleLog.Due("SulfurRules.Max", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("SulfurRules.Max", RuleLog.StatusSeconds, $"SulfurRules.Max: returns {maxChoice}");
+        }
+
+        return maxChoice;
     }
 }

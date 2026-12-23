@@ -22,6 +22,12 @@ namespace GunPowdered.Features.Cannon.Infrastructure;
 /// </summary>
 internal static class CannonAim
 {
+    private const float LongestFlightSeconds = 2f;
+    private const float LineEndShare = 0.4f;
+    private const int RoundCapVertices = 2;
+    private const float RayStartHeight = 60f;
+    private const float GroundRayLength = 200f;
+
     private const float LeaveRange = 4f, RayLength = 200f, LineWidth = 0.035f;
     private static readonly List<ArcVector> Points = new();
     private static readonly RaycastHit[] Hits = new RaycastHit[24];
@@ -335,7 +341,8 @@ internal static class CannonAim
 
         ArcVector start = ToArc(mount.Muzzle.position);
         float len = 0f;
-        ThrowArcRules.Simulate(start, ToArc(_velocity), ModSettings.CannonGravity.Value, 0f, Time.fixedDeltaTime, 2f,
+        ThrowArcRules.Simulate(start, ToArc(_velocity), ModSettings.CannonGravity.Value, 0f, Time.fixedDeltaTime,
+            LongestFlightSeconds,
             (a, b) =>
             {
                 len += a.DistanceTo(b);
@@ -370,11 +377,11 @@ internal static class CannonAim
         LineRenderer lr = go.AddComponent<LineRenderer>();
         lr.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
         lr.startWidth = LineWidth;
-        lr.endWidth = LineWidth * 0.4f;
+        lr.endWidth = LineWidth * LineEndShare;
         lr.startColor = new Color(1f, 0.75f, 0.3f, 0.9f);
         lr.endColor = new Color(1f, 0.55f, 0.2f, 0.2f);
         lr.useWorldSpace = true;
-        lr.numCapVertices = 2;
+        lr.numCapVertices = RoundCapVertices;
         lr.enabled = false;
         LineRenderer makeLine = lr;
         if (RuleLog.Due("CannonAim.MakeLine:174", RuleLog.StatusSeconds))
@@ -395,7 +402,8 @@ internal static class CannonAim
 
         RaycastHit h;
         int ground = LayerMask.GetMask("Default", "static_solid", "terrain", "piece");
-        if (Physics.Raycast(spot + Vector3.up * 60f, Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(spot + Vector3.up * RayStartHeight, Vector3.down, out h, GroundRayLength, ground,
+            QueryTriggerInteraction.Ignore))
         {
             float groundY = h.point.y;
             if (RuleLog.Due("CannonAim.GroundY:182", RuleLog.StatusSeconds))

@@ -18,6 +18,9 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// </summary>
 internal sealed partial class MobileCannonTow : MonoBehaviour
 {
+    private const float SearchPauseSeconds = 0.5f;
+    private const double TowLogSeconds = 5d;
+
     internal const string
         // the towing Asksvin's harness key (AsksvinHarness.TowKey), not a ZDOID: ZDOIDs change on world load
         KeyTow = "gp_mc_towkey";
@@ -75,43 +78,65 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
 
     private void Update()
     {
-        if (!IsValid)
+        long key = IsValid ? _nview.GetZDO().GetLong(KeyTow) : 0L;
+        if (key != 0L)
         {
-            if (RuleLog.Due("MobileCannonTow.Update:198", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.Update:198", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.Update: returns because !IsValid (line 198) - tick " +
-                        $"{System.Environment.TickCount}");
-            }
-
-            return;
+            Follow(key);
         }
-
-        long key = _nview.GetZDO().GetLong(KeyTow);
-        if (key == 0L)
+        else if (IsValid)
         {
-            if (_joint != null)
-            {
-                DropJoint();
-            }
-
+            LoseJoint();
             Animal = null;
-            if (RuleLog.Due("MobileCannonTow.Update:204", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.Update:204", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.Update: returns (line 204) - tick {System.Environment.TickCount}");
-            }
-
-            return;
+        }
+        else
+        {
+            // no network view: a preview of the piece, nothing is towed
         }
 
+        if (RuleLog.Due("MobileCannonTow.Update", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonTow.Update", RuleLog.StatusSeconds,
+                $"MobileCannonTow.Update: valid {IsValid}, tow key {key}");
+        }
+    }
+
+    private void Follow(long key)
+    {
+        FindAnimal(key);
+        if (Animal != null)
+        {
+            Animal.ShowHitched(Ring);
+        }
+
+        LogOwners();
+        TakeOver();
+        if (_nview.IsOwner())
+        {
+            OwnerTick();
+        }
+        else
+        {
+            LoseJoint();
+        }
+
+        string logKey = "mc-tow-" + GetInstanceID();
+        if (RuleLog.Due(logKey, TowLogSeconds))
+        {
+            ModLog.Every(logKey, TowLogSeconds,
+                $"MobileCannonTow.Follow: {name} towed by key {key} " +
+                $"({(Animal != null ? Animal.name : "not loaded")}), joint {_joint != null}, speed {Speed():0.0} m/s");
+        }
+    }
+
+    private void FindAnimal(long key)
+    {
         if ((Animal == null || Animal.TowKey != key) && Time.time >= _nextSearch)
         {
-            _nextSearch = Time.time + 0.5f; // searching all characters is cheap, but not every frame
+            _nextSearch = Time.time + SearchPauseSeconds; // searching all characters is cheap, but not every frame
             var found = AsksvinHarness.WithKey(key);
-            if (found != Animal && _joint != null)
+            if (found != Animal)
             {
-                DropJoint();
+                LoseJoint();
             }
 
             Animal = found;
@@ -122,48 +147,48 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
             Animal = null;
         }
 
-        if (Animal != null)
+        if (RuleLog.Due("MobileCannonTow.FindAnimal", RuleLog.StatusSeconds))
         {
-            Animal.ShowHitched(Ring);
+            ModLog.Every("MobileCannonTow.FindAnimal", RuleLog.StatusSeconds,
+                $"MobileCannonTow.FindAnimal: key {key}, found {Animal != null}");
         }
+    }
 
-        LogOwners();
-        if (!_nview.IsOwner() && Animal != null && Animal.View != null && Animal.View.IsValid()
-            && AsksvinTowRules.OwnerMove(ZDOMan.GetSessionID(), _nview.GetZDO().GetOwner(),
-                Animal.View.GetZDO().GetOwner()) == "pull")
+    /// <summary>
+    ///     This client moves the animal: it takes the cannon too, also when the client that had it never hands it back
+    ///     (left, lagging, a lab puppet).
+    /// </summary>
+    private void TakeOver()
+    {
+        bool animalKnown = Animal != null && Animal.View != null && Animal.View.IsValid();
+        bool take = animalKnown && !_nview.IsOwner() && AsksvinTowRules.OwnerMove(ZDOMan.GetSessionID(),
+            _nview.GetZDO().GetOwner(), Animal.View.GetZDO().GetOwner()) == "pull";
+        if (take)
         {
-            // this client moves the animal: it takes the cannon too, also when the client that had it never hands it
-            // back (left, lagging, a lab puppet)
             _nview.ClaimOwnership();
             ModLog.Info("MobileCannonTow: " + name + " taken over from " + _lastCannonOwner +
                         " because this client owns the towing animal");
         }
 
-        if (!_nview.IsOwner())
+        if (RuleLog.Due("MobileCannonTow.TakeOver", RuleLog.StatusSeconds))
         {
-            if (_joint != null)
-            {
-                DropJoint();
-            }
+            ModLog.Every("MobileCannonTow.TakeOver", RuleLog.StatusSeconds,
+                $"MobileCannonTow.TakeOver: animal known {animalKnown}, taken over {take}");
+        }
+    }
 
-            if (RuleLog.Due("MobileCannonTow.Update:226", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.Update:226", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.Update: returns (line 226) - tick {System.Environment.TickCount}");
-            }
-
-            return;
+    private void LoseJoint()
+    {
+        bool had = _joint != null;
+        if (had)
+        {
+            DropJoint();
         }
 
-        OwnerTick();
-
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("MobileCannonTow.LoseJoint", RuleLog.StatusSeconds))
         {
-            ModLog.Every("mc-tow-" + GetInstanceID(), 5d,
-                "MobileCannonTow: " + name + " towed by key " + key +
-                (Animal != null ? " (" + Animal.name + ")" : " (not loaded)") + ", joint " + (_joint != null)
-                    + ", speed " +
-                Speed().ToString("0.0") + " m/s");
+            ModLog.Every("MobileCannonTow.LoseJoint", RuleLog.StatusSeconds,
+                $"MobileCannonTow.LoseJoint: there was a joint {had}");
         }
     }
 
@@ -204,95 +229,80 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
     /// </summary>
     internal bool Use(Player p)
     {
-        if (p == null || !IsValid)
+        bool sent = false;
+        if (p != null && IsValid)
         {
-            if (RuleLog.Due("MobileCannonTow.Use:78", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.Use:78", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.Use: returns false because p == null || !IsValid (line 78) - " +
-                        $"p={RuleLog.Shown(p)}");
-            }
-
-            return false;
+            sent = Towed ? AskUnhitch(p) : AskHitch(p);
         }
 
-        if (Towed)
-        {
-            _nview.InvokeRPC(RpcUnhitch);
-            p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_unhitched"));
-            if (RuleLog.Due("MobileCannonTow.Use:83", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.Use:83", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.Use: returns true (line 83) - p={RuleLog.Shown(p)}");
-            }
+        ModLog.Verbose($"MobileCannonTow.Use: player there {p != null}, valid {IsValid}, returns {sent}");
+        return sent;
+    }
 
-            return true;
-        }
+    private bool AskUnhitch(Player p)
+    {
+        _nview.InvokeRPC(RpcUnhitch);
+        p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_unhitched"));
+        ModLog.Verbose($"MobileCannonTow.AskUnhitch: {name}, returns true");
+        return true;
+    }
 
+    private bool AskHitch(Player p)
+    {
         AsksvinHarness near = Nearest();
-        string why = AsksvinTowRules.WhyNotHitch(false, _vagon != null && _vagon.IsAttached(), near != null, Range());
-        if (why != null)
+        string why = AsksvinTowRules.WhyNotHitch(false, HeldByHand(), near != null, Range());
+        if (why == null)
+        {
+            _nview.InvokeRPC(RpcHitch, near.View.GetZDO().m_uid);
+            p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_hitched", near.Animal.GetHoverName()));
+        }
+        else
         {
             p.Message(MessageHud.MessageType.Center, why);
             ModLog.Decision("mobile cannon hitch", "refused", why + "; " + Candidates());
-            return false;
         }
 
-        _nview.InvokeRPC(RpcHitch, near.View.GetZDO().m_uid);
-        p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_hitched", near.Animal.GetHoverName()));
-        if (RuleLog.Due("MobileCannonTow.Use:95", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTow.Use:95", RuleLog.StatusSeconds,
-                $"MobileCannonTow.Use: returns true (line 95) - p={RuleLog.Shown(p)}");
-        }
+        ModLog.Verbose($"MobileCannonTow.AskHitch: {name}, returns {why == null}");
+        return why == null;
+    }
 
-        return true;
+    private bool HeldByHand()
+    {
+        bool held = _vagon != null && _vagon.IsAttached();
+        ModLog.Verbose($"MobileCannonTow.HeldByHand: {name}, returns {held}");
+        return held;
     }
 
     private AsksvinHarness Nearest()
     {
-        if (RuleLog.Due("MobileCannonTow.Nearest", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTow.Nearest", RuleLog.StatusSeconds,
-                $"MobileCannonTow.Nearest - tick {System.Environment.TickCount}");
-        }
-
         AsksvinHarness best = null;
         float bestDist = -1f;
         foreach (Character c in Character.GetAllCharacters())
         {
             AsksvinHarness h = c != null ? c.GetComponent<AsksvinHarness>() : null;
-            if (h == null || !h.Harnessed || !c.IsTamed() || c.IsDead())
-            {
-                if (RuleLog.Due("MobileCannonTow.Nearest:106", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("MobileCannonTow.Nearest:106", RuleLog.StatusSeconds,
-                        "MobileCannonTow.Nearest: skips to the next item (continue) because h == null || " +
-                            "!h.Harnessed || !c.IsTamed() || c.IsDead() (line 106)");
-                }
-
-                continue;
-            }
-
-            // the nearer of the hook behind the tail and the body: the player need not line the tail up, the cannon
-            // snaps behind it
-            float d = Mathf.Min(Vector3.Distance(Ring.position, c.transform.TransformPoint(AsksvinHarness.HookLocal)),
-                Vector3.Distance(Ring.position, c.transform.position));
-            if (AsksvinTowRules.Nearer(d, bestDist, Range()))
+            bool fits = h != null && h.Harnessed && c.IsTamed() && !c.IsDead();
+            float d = fits ? RingDistance(c.transform) : -1f;
+            if (d >= 0f && AsksvinTowRules.Nearer(d, bestDist, Range()))
             {
                 best = h;
                 bestDist = d;
             }
         }
 
-        AsksvinHarness nearestResult = best;
-        if (RuleLog.Due("MobileCannonTow.Nearest:111", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTow.Nearest:111", RuleLog.StatusSeconds,
-                $"MobileCannonTow.Nearest: returns {nearestResult} (line 111)");
-        }
+        ModLog.Verbose($"MobileCannonTow.Nearest: returns {(best != null ? best.name : "none")} at {bestDist:0.0} m");
+        return best;
+    }
 
-        return nearestResult;
+    /// <summary>
+    ///     The nearer of the hook behind the tail and the body: the player need not line the tail up, the cannon snaps
+    ///     behind it.
+    /// </summary>
+    private float RingDistance(Transform animal)
+    {
+        float hook = Vector3.Distance(Ring.position, animal.TransformPoint(AsksvinHarness.HookLocal));
+        float body = Vector3.Distance(Ring.position, animal.position);
+        ModLog.Verbose($"MobileCannonTow.RingDistance: {animal.name}, hook {hook:0.0} m, body {body:0.0} m");
+        return Mathf.Min(hook, body);
     }
 
     /// <summary>
@@ -301,43 +311,20 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
     /// </summary>
     private string Candidates()
     {
-        if (RuleLog.Due("MobileCannonTow.Candidates", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTow.Candidates", RuleLog.StatusSeconds,
-                $"MobileCannonTow.Candidates - tick {System.Environment.TickCount}");
-        }
-
-        var sb = new StringBuilder("ring at " + (Ring != null ? Ring.position.ToString("0.0") : "?") + ", cart held " +
-                                   (_vagon != null && _vagon.IsAttached()));
+        var sb = new StringBuilder($"ring at {(Ring != null ? Ring.position.ToString("0.0") : "?")}, cart held " +
+                                   HeldByHand());
         foreach (Character c in Character.GetAllCharacters())
         {
             AsksvinHarness h = c != null ? c.GetComponent<AsksvinHarness>() : null;
-            if (h == null || Ring == null)
+            if (h != null && Ring != null)
             {
-                if (RuleLog.Due("MobileCannonTow.Candidates:122", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("MobileCannonTow.Candidates:122", RuleLog.StatusSeconds,
-                        "MobileCannonTow.Candidates: skips to the next item (continue) because h == null || _ring == " +
-                            "null (line 122)");
-                }
-
-                continue;
+                sb.Append($"; {c.name} harnessed {h.Harnessed} tamed {c.IsTamed()} dead {c.IsDead()} distance " +
+                          $"{RingDistance(c.transform):0.0} m up {c.transform.up.y:0.00}");
             }
-
-            sb.Append("; " + c.name + " harnessed " + h.Harnessed + " tamed " + c.IsTamed() + " dead " + c.IsDead() +
-                      " hook " + Vector3.Distance(Ring.position, c.transform.TransformPoint(AsksvinHarness.HookLocal))
-                          .ToString("0.0")
-                      + " m body " + Vector3.Distance(Ring.position, c.transform.position).ToString("0.0") + " m up " +
-                      c.transform.up.y.ToString("0.00"));
         }
 
         string candidates = sb.ToString();
-        if (RuleLog.Due("MobileCannonTow.Candidates:126", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTow.Candidates:126", RuleLog.StatusSeconds,
-                $"MobileCannonTow.Candidates: returns {candidates} (line 126)");
-        }
-
+        ModLog.Verbose($"MobileCannonTow.Candidates: returns {candidates.Length} characters");
         return candidates;
     }
 
@@ -355,35 +342,20 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
 
     private void RPC_Hitch(long sender, ZDOID animal)
     {
-        if (!_nview.IsOwner() || Towed)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"MobileCannonTow.RPC_Hitch: returns because !_nview.IsOwner() || Towed (line 133) - " +
-                    $"sender={RuleLog.Shown(sender)}, animal={RuleLog.Shown(animal)}");
-            }
-
-            return;
-        }
-
-        GameObject go = ZNetScene.instance.FindInstance(animal);
+        bool free = _nview.IsOwner() && !Towed && !HeldByHand();
+        GameObject go = free ? ZNetScene.instance.FindInstance(animal) : null;
         AsksvinHarness h = go != null ? go.GetComponent<AsksvinHarness>() : null;
-        if (h == null || !h.Harnessed || h.TowKey == 0L || (_vagon != null && _vagon.IsAttached()))
+        bool hitch = h != null && h.Harnessed && h.TowKey != 0L;
+        if (hitch)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "MobileCannonTow.RPC_Hitch: returns because h == null || !h.Harnessed || h.TowKey == 0L || " +
-                        "(_vagon != null && _vagon.IsAttached()) (line 136)");
-            }
-
-            return;
+            _nview.GetZDO().Set(KeyTow, h.TowKey);
+            Animal = h;
+            PlaceBehind(h);
+            ModLog.Info("MobileCannonTow: " + name + " hitched to " + go.name + " " + animal + ", tow key " + h.TowKey);
         }
 
-        _nview.GetZDO().Set(KeyTow, h.TowKey);
-        Animal = h;
-        PlaceBehind(h);
-        ModLog.Info("MobileCannonTow: " + name + " hitched to " + go.name + " " + animal + ", tow key " + h.TowKey);
+        ModLog.Verbose($"MobileCannonTow.RPC_Hitch: from {sender}, cannon free here {free}, animal loaded " +
+                       $"{go != null}, hitched {hitch}");
     }
 
     private void RPC_Unhitch(long sender)
@@ -415,49 +387,34 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
     /// </summary>
     internal static void AnimalGone(long key, string why)
     {
-        if (RuleLog.Due("MobileCannonTow.AnimalGone", RuleLog.StatusSeconds))
+        MobileCannonTow[] all = key != 0L
+            ? FindObjectsByType<MobileCannonTow>(FindObjectsSortMode.None)
+            : System.Array.Empty<MobileCannonTow>();
+        foreach (MobileCannonTow t in all)
         {
-            ModLog.Every("MobileCannonTow.AnimalGone", RuleLog.StatusSeconds,
-                $"MobileCannonTow.AnimalGone(key={RuleLog.Shown(key)}, why={RuleLog.Shown(why)})");
+            if (t != null && t.IsValid && t._nview.GetZDO().GetLong(KeyTow) == key)
+            {
+                t.LetGo(why);
+            }
         }
 
-        if (key == 0L)
-        {
-            if (RuleLog.Due("MobileCannonTow.AnimalGone:5", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.AnimalGone:5", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.AnimalGone: returns because key == 0L - key={RuleLog.Shown(key)}, " +
-                        $"why={RuleLog.Shown(why)}");
-            }
+        ModLog.Verbose($"MobileCannonTow.AnimalGone: key {key} ({why}), {all.Length} cannon(s) looked at");
+    }
 
-            return;
+    private void LetGo(string why)
+    {
+        bool owner = _nview.IsOwner();
+        if (owner)
+        {
+            Unhitch(why);
+        }
+        else
+        {
+            DropJoint();
+            _nview.InvokeRPC(RpcUnhitch);
         }
 
-        foreach (MobileCannonTow t in FindObjectsByType<MobileCannonTow>(FindObjectsSortMode.None))
-        {
-            if (t == null || !t.IsValid || t._nview.GetZDO().GetLong(KeyTow) != key)
-            {
-                if (RuleLog.Due("MobileCannonTow.AnimalGone:161", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("MobileCannonTow.AnimalGone:161", RuleLog.StatusSeconds,
-                        $"MobileCannonTow.AnimalGone: skips to the next item (continue) because t == null || " +
-                            $"!t.IsValid || t._nview.GetZDO().GetLong(KeyTow, 0L) != key (line 161) - " +
-                            $"key={RuleLog.Shown(key)}, why={RuleLog.Shown(why)}");
-                }
-
-                continue;
-            }
-
-            if (t._nview.IsOwner())
-            {
-                t.Unhitch(why);
-            }
-            else
-            {
-                t.DropJoint();
-                t._nview.InvokeRPC(RpcUnhitch);
-            }
-        }
+        ModLog.Verbose($"MobileCannonTow.LetGo: {name}, {why}, owner {owner}");
     }
 
     private void Unhitch(string why)

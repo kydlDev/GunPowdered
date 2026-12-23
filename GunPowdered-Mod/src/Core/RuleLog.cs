@@ -14,6 +14,10 @@ namespace GunPowdered.Core;
 /// </summary>
 public static class RuleLog
 {
+    private const double MillisecondsPerSecond = 1000d;
+    private const int MostKeys = 4000;
+    private const int LongestText = 160;
+
     /// <summary>Seconds between two lines of the same key in code that runs often.</summary>
     internal const double StatusSeconds = 2d;
 
@@ -66,7 +70,7 @@ public static class RuleLog
         long now = Clock.ElapsedMilliseconds;
         lock (LastWritten)
         {
-            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * 1000d)
+            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * MillisecondsPerSecond)
             {
                 return false;
             }
@@ -95,12 +99,12 @@ public static class RuleLog
         long now = Clock.ElapsedMilliseconds;
         lock (DueLast)
         {
-            if (DueLast.TryGetValue(key, out long last) && now - last < seconds * 1000d)
+            if (DueLast.TryGetValue(key, out long last) && now - last < seconds * MillisecondsPerSecond)
             {
                 return false;
             }
 
-            if (DueLast.Count > 4000)
+            if (DueLast.Count > MostKeys)
             {
                 DueLast.Clear();
             }
@@ -120,6 +124,6 @@ public static class RuleLog
     {
         string text = value == null ? "null" : value.ToString();
         text = text.Replace("\r\n", " | ").Replace("\n", " | ").Replace("\r", " | ").Replace("CHECK OFF", "CHECK_OFF");
-        return text.Length <= 160 ? text : text.Substring(0, 160) + "... (" + text.Length + " chars)";
+        return text.Length <= LongestText ? text : text.Substring(0, LongestText) + "... (" + text.Length + " chars)";
     }
 }

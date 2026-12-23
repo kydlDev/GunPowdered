@@ -32,6 +32,12 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static partial class ModTestHooks
 {
+    private const double ArenaSeconds = 10.0;
+    private const double ArenaTolerance = 20.0;
+    private const float RayStartHeight = 5f;
+    private const float RayLength = 20f;
+    private const float DropMetres = 80f;
+
     /// <summary>Longest time (s) the player is held on the arena spot while the ground loads (user 2026-11-28: 15
     /// s).</summary>
     internal const float HoldSeconds = 15f;
@@ -107,7 +113,8 @@ internal static partial class ModTestHooks
         {
             _arenaGroundReported = true;
             ModLog.Info($"ModTestHooks.ArenaGround: the arena ground was level {since:0.0} s after the arena step");
-            ModLog.Check("TestArena: seconds until the arena ground was level", since, 10.0, 20.0, "s");
+            ModLog.Check("TestArena: seconds until the arena ground was level", since, ArenaSeconds, ArenaTolerance,
+                "s");
         }
 
         ModLog.Verbose("ModTestHooks.ArenaGround: returns " + s);
@@ -182,7 +189,20 @@ internal static partial class ModTestHooks
     private static string PlayerAlive()
     {
         Player p = Player.m_localPlayer;
-        string s = p == null ? "no player" : p.IsDead() ? "player dead" : "player alive";
+        string s;
+        if (p == null)
+        {
+            s = "no player";
+        }
+        else if (p.IsDead())
+        {
+            s = "player dead";
+        }
+        else
+        {
+            s = "player alive";
+        }
+
         if (RuleLog.Due("ModTestHooks.PlayerAlive", RuleLog.StatusSeconds))
         {
             ModLog.Every("ModTestHooks.PlayerAlive", RuleLog.StatusSeconds, "ModTestHooks.PlayerAlive: returns " + s);
@@ -201,66 +221,50 @@ internal static partial class ModTestHooks
     /// </summary>
     private static string GroundCheck(out bool flat)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose("ModTestHooks.GroundCheck()");
-        }
-
         Player p = Player.m_localPlayer;
+
         // q2gunp1: no player used to count as "flat" - the ground wait passed while the player was dead and the next
         // hook found no player. Not checked = not flat.
         flat = false;
-        if (p == null)
+        string answer = "ground not checked (" + (p == null ? "no player" : "player dead") + ")";
+        if (p != null && !p.IsDead())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "ModTestHooks.GroundCheck: returns \"ground not checked (no player)\" because p == null (line 63)");
-            }
-
-            return "ground not checked (no player)";
+            // a20ash1 rep05 / rep07: back from the Ashlands the arena zone first showed the unlevelled world (44 m,
+            // flat too) and the lab's levelled terrain (53 m) came ~7 s later - it pushed the cannon up 24 m, broke the
+            // wall and pushed the player through the ground. Flat is not enough: the ground must also be at the level
+            // the arena spot was chosen at (TestArena.Spot.y is that ground + 0.2 m).
+            Vector3 here = p.transform.position, ahead = here + Vector3.forward * 6f;
+            float h0 = Heightmap.GetHeight(here, out float a) ? a : float.NaN;
+            float h6 = Heightmap.GetHeight(ahead, out float b) ? b : float.NaN;
+            float r0 = Ray(here), r6 = Ray(ahead);
+            float level = TestArena.Spot == default ? r0 : TestArena.Spot.y - 0.2f;
+            flat = Near(r0, level, LevelTolerance) && Near(h0, h6, GroundTolerance) && Near(r0, h0, GroundTolerance) &&
+                   Near(r6, h6, GroundTolerance);
+            answer =
+                $"ground y {h0:0.00} here, {h6:0.00} 6 m ahead (ray {r0:0.00}, {r6:0.00}), arena level {level:0.00}";
         }
 
-        if (p.IsDead())
+        if (RuleLog.Due("ModTestHooks.GroundCheck", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "ModTestHooks.GroundCheck: returns \"ground not checked (player dead)\" because p.IsDead()");
-            }
-
-            return "ground not checked (player dead)";
+            ModLog.Every("ModTestHooks.GroundCheck", RuleLog.StatusSeconds,
+                $"ModTestHooks.GroundCheck: flat {flat}, returns {answer}");
         }
 
-        Vector3 here = p.transform.position, ahead = here + Vector3.forward * 6f;
-        float h0 = Heightmap.GetHeight(here, out float a) ? a : float.NaN,
-            h6 = Heightmap.GetHeight(ahead, out float b) ? b : float.NaN;
-        float r0 = Ray(here), r6 = Ray(ahead);
-        // a20ash1 rep05 / rep07: back from the Ashlands the arena zone first showed the unlevelled world (44 m, flat
-        // too) and the lab's levelled terrain (53 m) came ~7 s later - it pushed the cannon up 24 m, broke the wall and
-        // pushed the player through the ground. Flat is not enough: the ground must also be at the level the arena spot
-        // was chosen at (TestArena.Spot.y is that ground + 0.2 m).
-        float level = TestArena.Spot == default ? float.NaN : TestArena.Spot.y - 0.2f;
-        bool atLevel = float.IsNaN(level) || Mathf.Abs(r0 - level) <= LevelTolerance;
-        flat = atLevel && !float.IsNaN(r0) && !float.IsNaN(r6) && Mathf.Abs(h0 - h6) <= GroundTolerance &&
-               Mathf.Abs(r0 - h0) <= GroundTolerance && Mathf.Abs(r6 - h6) <= GroundTolerance;
-        string groundCheck =
-            $"ground y {h0:0.00} here, {h6:0.00} 6 m ahead (ray " +
-                $"{(float.IsNaN(r0) ? "no hit" : r0.ToString("0.00"))}, " +
-                $"{(float.IsNaN(r6) ? "no hit" : r6.ToString("0.00"))}), arena level " +
-                $"{(float.IsNaN(level) ? "unknown" : level.ToString("0.00"))}";
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModTestHooks.GroundCheck: returns {groundCheck} (line 73)");
-        }
+        return answer;
+    }
 
-        return groundCheck;
+    /// <summary>False also when one of the two was not found (NaN).</summary>
+    private static bool Near(float one, float other, float tolerance)
+    {
+        bool near = Mathf.Abs(one - other) <= tolerance;
+        ModLog.Verbose($"ModTestHooks.Near: {one:0.00} and {other:0.00}, returns {near}");
+        return near;
     }
 
     private static float Ray(Vector3 at)
     {
-        return Physics.Raycast(at + Vector3.up * 5f, Vector3.down,
-            out RaycastHit hit, 20f, LayerMask.GetMask("terrain"),
+        return Physics.Raycast(at + Vector3.up * RayStartHeight, Vector3.down,
+            out RaycastHit hit, RayLength, LayerMask.GetMask("terrain"),
             QueryTriggerInteraction.Ignore)
             ? hit.point.y
             : float.NaN;
@@ -285,7 +289,7 @@ internal static partial class ModTestHooks
         int items = 0;
         foreach (ItemDrop drop in Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None))
         {
-            if (drop == null || Vector3.Distance(drop.transform.position, p.transform.position) > 80f)
+            if (drop == null || Vector3.Distance(drop.transform.position, p.transform.position) > DropMetres)
             {
                 if (RuleLog.IsOn())
                 {

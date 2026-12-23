@@ -24,6 +24,9 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static partial class GrenadeTestHooks
 {
+    private const float StandHeight = 0.1f;
+    private const float ArrivedMetres = 0.5f;
+
     /// How far the real blast may be from the drawn landing point (the attack starts a few frames after the arc was
     /// read; the player turns to the aim).
     private const float Tolerance = 0.75f, WaitBlast = 10f;
@@ -326,10 +329,10 @@ internal static partial class GrenadeTestHooks
             return false;
         }
 
-        best.transform.position = l.Value + Vector3.up * 0.1f;
+        best.transform.position = l.Value + Vector3.up * StandHeight;
         best.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
         ModLog.Verbose("GrenadeTestHooks: " + prefab + " moved onto the landing " + l.Value.ToString("0.00"));
-        return Vector3.Distance(best.transform.position, l.Value) < 0.5f;
+        return Vector3.Distance(best.transform.position, l.Value) < ArrivedMetres;
     }
 
     /// Places a prefab (a piece, through the game's own ZNetScene prefab) on the drawn landing point. Returns "placed

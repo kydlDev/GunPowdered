@@ -15,6 +15,8 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class TowSlopeTestHooks
 {
+    private const float RingHeight = 0.3f;
+
     /// <summary>
     ///     D-143: the free camera close beside the hitch (the cannon's tow ring, where the harness chain ends),
     ///     <paramref name="metres" /> m out to the Asksvin's side at <paramref name="azimuth" /> degrees, level with
@@ -54,7 +56,7 @@ internal static class TowSlopeTestHooks
         follow.Ring = tow.Ring;
         follow.Offset =
             dir * (float)metres +
-            Vector3.up * 0.3f; // follows the ring every frame: the hitch moves on before the picture is taken
+            Vector3.up * RingHeight; // follows the ring every frame: the hitch moves on before the picture is taken
         go.transform.position = centre + follow.Offset;
         go.transform.LookAt(centre);
         string s = "free camera on the hitch at " + go.transform.position.ToString("0.0") + ", ring " +
