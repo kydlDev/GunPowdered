@@ -29,7 +29,7 @@ internal partial class CannonMount
         }
 
         CannonInventory.Give(p, LoadedBall(), 1);
-        CannonInventory.Give(p, GunPowderedPrefabs.Gunpowder, PowderPerShot());
+        CannonInventory.Give(p, GunPowderedPrefabs.Gunpowder, CannonLoading.PowderPerShot());
     }
 
     private bool Load(Player p, CannonStatus s)
@@ -40,13 +40,10 @@ internal partial class CannonMount
                 $"CannonMount.Load(p={RuleLog.Shown(p)}, s={RuleLog.Shown(s)})");
         }
 
-        Inventory inv = p.GetInventory();
-        string why = CannonStateRules.WhyNotLoad(s, CannonInventory.Count(inv, GunPowderedPrefabs.Gunpowder),
-            PowderPerShot(),
-            CannonAmmoRules.CountTaken(CannonAmmoRules.HandCannonMinTier, CannonInventory.BallsCarried(inv)));
+        string why = CannonLoading.WhyNotLoad(p, s);
         if (why != null)
         {
-            bool tell = Tell(p, why);
+            bool tell = CannonMountText.Tell(p, why);
             if (RuleLog.Due("CannonMount.Load:236", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.Load:236", RuleLog.StatusSeconds,
@@ -72,13 +69,12 @@ internal partial class CannonMount
     {
         Loading = true;
         float seconds =
-                SkillRules.CannonLoadSeconds(ModSettings.CannonLoadSeconds.Value,
-                    GunSkills.Level(p, GunSkills.Cannons)),
+                CannonLoading.LoadSeconds(p),
             end = Time.time + seconds,
             nextAnim = Time.time + AnimEvery;
         bool shown = CannonBallInHand.ShowBallInHand(p, seconds,
             CannonAmmoRules.Choose(CannonAmmoRules.HandCannonMinTier, CannonInventory.BallsCarried(p.GetInventory())));
-        ModLog.Verbose("CannonMount: loading for " + Fmt(seconds) + " s, ball in hand " + shown);
+        ModLog.Verbose("CannonMount: loading for " + CannonMountText.Fmt(seconds) + " s, ball in hand " + shown);
         while (Time.time < end)
         {
             if (p == null || p.IsDead() || !IsValid ||
@@ -100,7 +96,7 @@ internal partial class CannonMount
             if (step == CannonLoadStep.StopFilled)
             {
                 Loading = false;
-                Tell(p, CannonStateRules.AlreadyLoaded);
+                CannonMountText.Tell(p, CannonStateRules.AlreadyLoaded);
                 ModLog.Decision("hand cannon", "loading stopped",
                     "the cannon is already filled - no more fill animation");
                 yield break;
@@ -122,12 +118,10 @@ internal partial class CannonMount
     private void FinishLoad(Player p)
     {
         Inventory inv = p.GetInventory();
-        string why = CannonStateRules.WhyNotLoad(Status(), CannonInventory.Count(inv, GunPowderedPrefabs.Gunpowder),
-            PowderPerShot(),
-            CannonAmmoRules.CountTaken(CannonAmmoRules.HandCannonMinTier, CannonInventory.BallsCarried(inv)));
+        string why = CannonLoading.WhyNotLoad(p, Status());
         if (why != null)
         {
-            Tell(p, why);
+            CannonMountText.Tell(p, why);
             if (RuleLog.Due("CannonMount.LoadAtMuzzle:268", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.LoadAtMuzzle:268", RuleLog.StatusSeconds,
@@ -138,7 +132,7 @@ internal partial class CannonMount
             return;
         }
 
-        CannonInventory.Take(inv, GunPowderedPrefabs.Gunpowder, PowderPerShot());
+        CannonInventory.Take(inv, GunPowderedPrefabs.Gunpowder, CannonLoading.PowderPerShot());
         string ball = CannonAmmoRules.Choose(CannonAmmoRules.HandCannonMinTier, CannonInventory.BallsCarried(inv));
         CannonInventory.Take(inv, ball, 1);
         Claim();
@@ -146,7 +140,7 @@ internal partial class CannonMount
         _nview.GetZDO().Set(KeyBall, ball);
         _nview.GetZDO().Set(KeyFuse, 0L);
         ModLog.Verbose("CannonMount: loaded with " + ball);
-        p.Message(MessageHud.MessageType.TopLeft, PlayerText.Shown(ItemCatalog.Cannon.Name + " loaded"));
+        CannonMountText.TellLoaded(p);
     }
 
     /// <summary>
@@ -172,7 +166,8 @@ internal partial class CannonMount
         _nview.GetZDO().Set(KeyFuse, (long)(ZNet.instance.GetTimeSeconds() * MillisecondsPerSecond));
         _fireQueued = true;
         StartCoroutine(FireAfterFuse(p, velocity, targetFlat));
-        ModLog.Verbose("CannonMount: fuse lit, " + Fmt(ModSettings.CannonFuseSeconds.Value) + " s to the shot");
+        ModLog.Verbose("CannonMount: fuse lit, " + CannonMountText.Fmt(ModSettings.CannonFuseSeconds.Value)
+            + " s to the shot");
         return null;
     }
 
@@ -240,7 +235,7 @@ internal partial class CannonMount
         }
 
         ModLog.Verbose("CannonMount: fired, ball flies " + flies + ", velocity " + velocity.ToString("0.0") +
-                       ", aimed " + Fmt(targetFlat) + " m");
+                       ", aimed " + CannonMountText.Fmt(targetFlat) + " m");
         if (CannonAim.Current == this)
         {
             CannonAim.End("fired");
@@ -273,7 +268,7 @@ internal partial class CannonMount
             if (s.Mounted && s.Loaded)
             {
                 CannonInventory.Drop(LoadedBall(), 1, at);
-                CannonInventory.Drop(GunPowderedPrefabs.Gunpowder, PowderPerShot(), at);
+                CannonInventory.Drop(GunPowderedPrefabs.Gunpowder, CannonLoading.PowderPerShot(), at);
             }
 
             ModLog.Verbose("CannonMount: stock destroyed, dropped cannon " + s.Mounted + ", load " +
@@ -304,57 +299,4 @@ internal partial class CannonMount
         }
     }
 
-    private static bool Tell(Player p, string why)
-    {
-        if (RuleLog.Due("CannonMount.Tell", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonMount.Tell", RuleLog.StatusSeconds,
-                $"CannonMount.Tell(p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)})");
-        }
-
-        p.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
-        if (RuleLog.Due("CannonMount.Tell:397", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonMount.Tell:397", RuleLog.StatusSeconds,
-                $"CannonMount.Tell: returns false (line 397) - p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)}");
-        }
-
-        return false;
-    }
-
-    internal static int PowderPerShot()
-    {
-        int powderPerShotResult = Mathf.Max(1, Mathf.RoundToInt(ModSettings.CannonPowderPerShot.Value));
-        if (RuleLog.Due("CannonMount.PowderPerShot:1", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonMount.PowderPerShot:1", RuleLog.StatusSeconds,
-                $"CannonMount.PowderPerShot: returns {RuleLog.Shown(powderPerShotResult)}");
-        }
-
-        return powderPerShotResult;
-    }
-
-    private static ArcVector ToArc(Vector3 v)
-    {
-        ArcVector toArcResult = new ArcVector(v.x, v.y, v.z);
-        if (RuleLog.Due("CannonMount.ToArc:4", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonMount.ToArc:4", RuleLog.StatusSeconds,
-                $"CannonMount.ToArc: returns {RuleLog.Shown(toArcResult)}");
-        }
-
-        return toArcResult;
-    }
-
-    private static string Fmt(float f)
-    {
-        string fmtResult = f.ToString("0.0", CultureInfo.InvariantCulture);
-        if (RuleLog.Due("CannonMount.Fmt:6", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonMount.Fmt:6", RuleLog.StatusSeconds,
-                $"CannonMount.Fmt: returns {RuleLog.Shown(fmtResult)}");
-        }
-
-        return fmtResult;
-    }
 }

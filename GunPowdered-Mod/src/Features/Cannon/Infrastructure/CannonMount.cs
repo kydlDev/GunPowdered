@@ -113,8 +113,9 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
                     + ", loaded " +
                                                                      z.GetBool(KeyLoaded)
                                                                      + ", aiming " + (CannonAim.Current == this) +
-                                                                     ", yaw " + Fmt(z.GetFloat(KeyYaw)) + ", pitch " +
-                                                                     Fmt(z.GetFloat(KeyPitch)));
+                                                                     ", yaw " + CannonMountText.Fmt(z.GetFloat(KeyYaw))
+                                                                         + ", pitch " +
+                                                                     CannonMountText.Fmt(z.GetFloat(KeyPitch)));
             }
         }
         catch (MissingReferenceException e)
@@ -143,7 +144,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
     public string GetHoverName()
     {
-        string getHoverNameResult = ItemCatalog.CannonStock.Name;
+        string getHoverNameResult = CannonMountText.StockName;
         if (RuleLog.Due("CannonMount.GetHoverName:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.GetHoverName:1", RuleLog.StatusSeconds,
@@ -166,8 +167,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
     public string GetHoverText()
     {
-        string text = IsValid ? HoverTextOf(Status()) : "";
-        string shown = Localization.instance != null ? Localization.instance.Localize(PlayerText.Shown(text)) : text;
+        string shown = IsValid ? CannonMountText.Hover(Status(), Loading, CannonAim.Current == this) : "";
         if (RuleLog.Due("CannonMount.GetHoverText", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.GetHoverText", RuleLog.StatusSeconds,
@@ -175,43 +175,6 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         }
 
         return shown;
-    }
-
-    private string HoverTextOf(CannonStatus s)
-    {
-        const string Use = "[<color=yellow><b>$KEY_Use</b></color>] ";
-        const string TakeOff = "\n[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] Take the cannon off";
-        string text;
-        if (!s.Mounted)
-        {
-            text = ItemCatalog.CannonStock.Name + "\n" + Use + "Mount " + ItemCatalog.Cannon.Name;
-        }
-        else if (Loading)
-        {
-            text = ItemCatalog.Cannon.Name + " (loading ...)";
-        }
-        else if (s.Lit)
-        {
-            text = ItemCatalog.Cannon.Name + " (the fuse burns!)";
-        }
-        else if (!s.Loaded)
-        {
-            text = ItemCatalog.Cannon.Name + " (empty)\n" + Use + "Load (" + PowderPerShot() + " Gunpowder + 1 " +
-                   ItemCatalog.CannonBall.Name + " or better)" + TakeOff;
-        }
-        else
-        {
-            text = ItemCatalog.Cannon.Name + " (loaded)\n" + Use +
-                   (CannonAim.Current == this ? "Stop aiming" : "Aim") + TakeOff;
-        }
-
-        if (RuleLog.Due("CannonMount.HoverTextOf", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonMount.HoverTextOf", RuleLog.StatusSeconds,
-                $"CannonMount.HoverTextOf: returns '{text}'");
-        }
-
-        return text;
     }
 
     public bool Interact(Humanoid user, bool hold, bool alt)
@@ -251,7 +214,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         else
         {
             string why = CannonStateRules.WhyNotAim(s);
-            done = why != null ? Tell(p, why) : CannonAim.Begin(this, p);
+            done = why != null ? CannonMountText.Tell(p, why) : CannonAim.Begin(this, p);
         }
 
         ModLog.Verbose($"CannonMount.Use: {s}, take off {alt}, returns {done}");
@@ -290,7 +253,8 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
         ZDO z = _nview.GetZDO();
         bool loaded = z.GetBool(KeyLoaded);
-        var status = new CannonStatus(z.GetBool(KeyMounted), loaded, loaded && FuseBurning(z.GetLong(KeyFuse)));
+        var status = new CannonStatus(z.GetBool(KeyMounted), loaded, loaded
+            && CannonLoading.FuseBurning(z.GetLong(KeyFuse)));
         if (RuleLog.Due("CannonMount.Status:65", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Status:65", RuleLog.StatusSeconds,
@@ -298,37 +262,6 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         }
 
         return status;
-    }
-
-    private static bool FuseBurning(long fuse)
-    {
-        if (RuleLog.Due("CannonMount.FuseBurning", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonMount.FuseBurning", RuleLog.StatusSeconds,
-                $"CannonMount.FuseBurning(fuse={RuleLog.Shown(fuse)})");
-        }
-
-        if (fuse == 0L || ZNet.instance == null)
-        {
-            if (RuleLog.Due("CannonMount.FuseBurning:7", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("CannonMount.FuseBurning:7", RuleLog.StatusSeconds,
-                    $"CannonMount.FuseBurning: returns false because fuse == 0L || ZNet.instance == null - " +
-                        $"fuse={RuleLog.Shown(fuse)}");
-            }
-
-            return false;
-        }
-
-        double since = ZNet.instance.GetTimeSeconds() - fuse / 1000d;
-        bool fuseBurning = since >= 0d && since < ModSettings.CannonFuseSeconds.Value;
-        if (RuleLog.Due("CannonMount.FuseBurning:100", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonMount.FuseBurning:100", RuleLog.StatusSeconds,
-                $"CannonMount.FuseBurning: returns {fuseBurning} (line 100)");
-        }
-
-        return fuseBurning;
     }
 
     /// <summary>
@@ -391,19 +324,16 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
             _localYaw = Mathf.DeltaAngle(transform.eulerAngles.y, Quaternion.LookRotation(flat).eulerAngles.y);
         }
 
-        float speed = Speed();
-        var s = default(LaunchSolution);
+        float speed = CannonLaunch.Speed();
+        Vector3 direction = Vector3.zero;
         for (int i =
             0; i < AimPasses; i++) // the muzzle moves with the pitch: solve, turn, solve again from where it is now
         {
             ShowAim(_localYaw, _localPitch);
-            s = LaunchSolver.Solve(ToArc(Muzzle.position), ToArc(spot), speed, ModSettings.CannonGravity.Value,
-                Time.fixedDeltaTime);
-            _localPitch = s.ElevationDegrees;
+            direction = CannonLaunch.Aim(Muzzle.position, spot, speed, out _localPitch, out reachable);
         }
 
         ShowAim(_localYaw, _localPitch);
-        reachable = s.Reachable;
         if (Time.time - _lastSync >= SyncEvery && _nview.IsOwner())
         {
             _lastSync = Time.time;
@@ -411,7 +341,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
             _nview.GetZDO().Set(KeyPitch, _localPitch);
         }
 
-        Vector3 aimAtResult = new Vector3(s.Direction.X, s.Direction.Y, s.Direction.Z) * speed;
+        Vector3 aimAtResult = direction * speed;
         if (RuleLog.Due("CannonMount.AimAt:140", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.AimAt:140", RuleLog.StatusSeconds,
@@ -421,17 +351,4 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         return aimAtResult;
     }
 
-    /// <summary>The ball's launch speed: the one that carries it the range at the stock's tilt (D-052).</summary>
-    internal static float Speed()
-    {
-        float speedResult = CannonRules.SpeedForRange(ModSettings.CannonRange.Value, ModSettings.CannonGravity.Value,
-            ModSettings.CannonPitch.Value);
-        if (RuleLog.Due("CannonMount.Speed:9", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("CannonMount.Speed:9", RuleLog.StatusSeconds,
-                $"CannonMount.Speed: returns {RuleLog.Shown(speedResult)}");
-        }
-
-        return speedResult;
-    }
 }

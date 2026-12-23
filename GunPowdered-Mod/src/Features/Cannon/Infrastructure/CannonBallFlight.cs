@@ -283,7 +283,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
     private bool FliesThrough(Collider c)
     {
         Character ch = c.GetComponentInParent<Character>();
-        bool friend = ch != null && !HitsCreature(ch);
+        bool friend = ch != null && !CannonBallTargets.HitsCreature(_shooter, ch);
         bool ownLog = _passedTreeAt.HasValue && c.GetComponentInParent<TreeLog>() != null &&
                       Flat(_passedTreeAt.Value, c.transform.position) < TreeLogReach;
         if (RuleLog.Due("CannonBallFlight.FliesThrough", RuleLog.StatusSeconds))
@@ -293,30 +293,6 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
         }
 
         return friend || ownLog;
-    }
-
-    // the game's own friendly-fire rule for a player's projectile (Projectile.OnHit + Character.RPC_Damage, 1.0.21),
-    // decided by CannonRules
-    private bool HitsCreature(Character ch)
-    {
-        bool pvp = _shooter != null && _shooter.IsPVPEnabled();
-        var check = new HitCheck(IsEnemy(ch), pvp, ch.IsPlayer(), ch.IsPVPEnabled());
-        bool hits = CannonRules.HitsCreature(check);
-        ModLog.Decision("cannon ball target", hits ? "hit" : "flies through",
-            $"{Utils.GetPrefabName(ch.gameObject.name)} ({check}, tamed {ch.IsTamed()})");
-        return hits;
-    }
-
-    private bool IsEnemy(Character ch)
-    {
-        BaseAI ai = ch.GetBaseAI();
-        bool provoked = ai != null && ai.IsAggravatable();
-        bool wild = !ch.IsPlayer() && !ch.IsTamed();
-        bool enemy = _shooter != null
-            ? BaseAI.IsEnemy(_shooter, ch) || (provoked && _shooter.IsPlayer())
-            : wild;
-        ModLog.Verbose($"CannonBallFlight.IsEnemy: {ch.name}, can be provoked {provoked}, returns {enemy}");
-        return enemy;
     }
 
     // one impact; true when the step ends here (the ball stopped or flies on along a new arc)

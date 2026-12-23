@@ -30,7 +30,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
     internal const string
         KeyLoaded = "gp_mc_loaded", KeyFuse = "gp_mc_fuse", KeyBall = "gp_mc_ball"; // D-145: which ball is loaded
 
-    private const string Barrel = "cannon_barrel", MuzzleName = "Muzzle", TouchHoleName = "TouchHole";
+    private const string Barrel = "cannon_barrel";
     private const float UseRange = 3.5f, AnimEvery = 1.2f, AnimTail = 0.9f, SparkEvery = 0.12f;
     private Transform _barrel;
     private Rigidbody _body;
@@ -79,14 +79,8 @@ internal sealed class MobileCannonGun : MonoBehaviour
         _barrel = model != null ? model.Find(Barrel) : null;
         if (_barrel != null && model != null)
         {
-            // the muzzle and touch hole are empties of the model; they ride on the barrel so they follow the crank
-            MuzzlePoint = Point(model.Find(MuzzleName), "gp_muzzle");
-            TouchHolePoint = Point(model.Find(TouchHoleName), "gp_touchhole");
-            // D-182: the muzzle keeps its small box - a 0.7 m solid box is part of the cart's body and tipped its nose
-            // down (a19play1 mobilecannon-fire: the ball landed 2 m away); looking anywhere on the cannon but its
-            // handle loads it instead (MobileCannonUsePatch)
-            Handle<MobileCannonMuzzle>(MuzzlePoint, new Vector3(0.3f, 0.3f, 0.35f));
-            Handle<MobileCannonTouchHole>(TouchHolePoint, new Vector3(0.2f, 0.2f, 0.2f));
+            MuzzlePoint = MobileCannonHandles.Muzzle(this, model, _barrel);
+            TouchHolePoint = MobileCannonHandles.TouchHole(this, model, _barrel);
         }
 
         WearNTear wnt = GetComponent<WearNTear>();
@@ -102,11 +96,8 @@ internal sealed class MobileCannonGun : MonoBehaviour
     /// <summary>D-182: what the player sees looking at the muzzle - or anywhere on the cannon but its handle.</summary>
     internal string LoadHoverText()
     {
-        string loadHoverTextResult = Localization.instance.Localize(PlayerText.Shown("Mobile Cannon (" + StateText + ")"
-                                              + (CannonLoadRules.OffersLoad(Loaded, Lit, Loading)
-                                                  ? "\n[<color=yellow><b>$KEY_Use</b></color>] Load gunpowder and a " +
-                                                      "Flametal Cannon Ball"
-                                                  : "")));
+        string loadHoverTextResult = MobileCannonHandles.HoverText(StateText, CannonLoadRules.OffersLoad(Loaded, Lit,
+            Loading));
         if (RuleLog.Due("MobileCannonGun.LoadHoverText:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.LoadHoverText:1", RuleLog.StatusSeconds,
@@ -114,48 +105,6 @@ internal sealed class MobileCannonGun : MonoBehaviour
         }
 
         return loadHoverTextResult;
-        // no refill prompt until it is empty (user 2026-11-26)
-    }
-
-    private Transform Point(Transform empty, string name)
-    {
-        Transform point = null;
-        if (empty != null)
-        {
-            point = new GameObject(name).transform;
-            point.SetParent(_barrel, false);
-            point.position = empty.position;
-            point.rotation = _barrel.rotation;
-        }
-
-        ModLog.Verbose($"MobileCannonGun.Point: {name}, the model has it {empty != null}");
-        return point;
-    }
-
-    private void Handle<T>(Transform at, Vector3 size) where T : MobileCannonPart
-    {
-        if (RuleLog.Due("MobileCannonGun.Handle", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonGun.Handle", RuleLog.StatusSeconds,
-                $"MobileCannonGun.Handle(at={RuleLog.Shown(at)}, size={RuleLog.Shown(size)})");
-        }
-
-        if (at == null)
-        {
-            if (RuleLog.Due("MobileCannonGun.Handle:4", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonGun.Handle:4", RuleLog.StatusSeconds,
-                    $"MobileCannonGun.Handle: returns because at == null - at={RuleLog.Shown(at)}, " +
-                        $"size={RuleLog.Shown(size)}");
-            }
-
-            return;
-        }
-
-        at.gameObject.layer = gameObject.layer;
-        BoxCollider box = at.gameObject.AddComponent<BoxCollider>();
-        box.size = size;
-        at.gameObject.AddComponent<T>().Gun = this;
     }
 
     /// <summary>

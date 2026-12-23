@@ -26,6 +26,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     internal const string LitKey = "gp_dyn_lit", LighterKey = "gp_dyn_lighter", FuseKey = "gp_dyn_fuse";
     private const string LightRpc = "GP_DynamiteLight";
     private const float SparkEvery = 0.35f;
+    private const float SparkHeight = 0.35f;
 
     /// <summary>
     ///     The charge prefab this one was made from (ChargeKind): the stick or the Deep North Dynamite Pack.
@@ -113,7 +114,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         {
             _nextSpark = Time.time + SparkEvery;
             _sparks++;
-            DynamiteSparkle.FuseSparks(transform.position + Vector3.up * 0.35f, _sparks);
+            DynamiteSparkle.FuseSparks(transform.position + Vector3.up * SparkHeight, _sparks);
         }
 
         if (DynamiteRules.Blows(lit, now, Fuse))

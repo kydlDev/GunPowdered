@@ -26,7 +26,6 @@ internal sealed class ThrowArcView : MonoBehaviour
     private const int RoundCapVertices = 2;
     private const int LineEnds = 2;
     private const float ArcLogSeconds = 3f;
-    private const float SmallestSquare = 1e-6f;
     private const float RayStartHeight = 3f;
     private const float RayLength = 8f;
 
@@ -57,10 +56,10 @@ internal sealed class ThrowArcView : MonoBehaviour
             ModLog.Verbose($"ThrowArcView.Awake - tick {System.Environment.TickCount}");
         }
 
-        var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = ThrowArcLook.DashTexture() };
+        var mat = ThrowArcLook.LineMaterial(true);
         _line = MakeLine("GP_ArcLine", mat, LineWidth, false);
         _line.textureMode = LineTextureMode.Tile;
-        _ring = MakeLine("GP_ArcRing", new Material(Shader.Find("Sprites/Default")), LineWidth * RingWidthShare, true);
+        _ring = MakeLine("GP_ArcRing", ThrowArcLook.LineMaterial(false), LineWidth * RingWidthShare, true);
         Show(false);
     }
 
@@ -133,7 +132,7 @@ internal sealed class ThrowArcView : MonoBehaviour
 
     private void Draw(Player player, Attack attack)
     {
-        SpawnAndAim(player, attack, out Vector3 spawn, out Vector3 aim);
+        ThrowStart.SpawnAndAim(player, attack, out Vector3 spawn, out Vector3 aim);
         ArcResult r = ThrowArcRules.Simulate(ToArc(spawn),
             ThrowArcRules.LaunchVelocity(ToArc(aim), ModSettings.GrenadeSpeed.Value),
                 new FlightStep(ModSettings.GrenadeGravity.Value, 0f, Time.fixedDeltaTime,
@@ -197,45 +196,6 @@ internal sealed class ThrowArcView : MonoBehaviour
         if (RuleLog.Due("ThrowArcView.Paint", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowArcView.Paint", RuleLog.StatusSeconds, $"ThrowArcView.Paint: {c}");
-        }
-    }
-
-    /// <summary>
-    ///     The spawn point and aim of the throw as Attack.GetProjectileSpawnPoint computes them (1.0.21). The player
-    ///     turns to the look direction when the attack starts, so forward is the flat look direction rather than the
-    ///     body's current facing.
-    /// </summary>
-    internal static void SpawnAndAim(Player player, Attack attack, out Vector3 spawn, out Vector3 aim)
-    {
-        if (RuleLog.Due("ThrowArcView.SpawnAndAim", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("ThrowArcView.SpawnAndAim", RuleLog.StatusSeconds,
-                $"ThrowArcView.SpawnAndAim(player={RuleLog.Shown(player)}, attack={RuleLog.Shown(attack)})");
-        }
-
-        aim = player.GetLookDir();
-        Transform origin = string.IsNullOrEmpty(attack.m_attackOriginJoint)
-            ? player.transform
-            : Utils.FindChild(player.GetVisual().transform, attack.m_attackOriginJoint);
-        if (origin == null)
-        {
-            origin = player.transform;
-        }
-
-        var forward = new Vector3(aim.x, 0f, aim.z);
-        forward = forward.sqrMagnitude > SmallestSquare ? forward.normalized : player.transform.forward;
-        var right = Vector3.Cross(Vector3.up, forward);
-        spawn = origin.position + Vector3.up * attack.m_attackHeight + forward * attack.m_attackRange +
-                right * attack.m_attackOffset;
-        Vector3 chosen;
-        if (GrenadeAim.AimFor(spawn, attack.m_launchAngle, out chosen))
-        {
-            aim = chosen; // D-050: aiming (or just thrown) = the direction onto the chosen spot
-        }
-
-        if (attack.m_launchAngle != 0f)
-        {
-            aim = Quaternion.AngleAxis(attack.m_launchAngle, Vector3.Cross(Vector3.up, aim)) * aim;
         }
     }
 

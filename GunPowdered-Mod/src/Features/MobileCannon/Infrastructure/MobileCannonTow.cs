@@ -55,7 +55,8 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
     {
         _nview = GetComponent<ZNetView>();
         _vagon = GetComponent<Vagon>();
-        Transform point = _vagon != null && _vagon.m_attachPoint != null ? FindPoint() : null;
+        Transform point = _vagon != null && _vagon.m_attachPoint != null
+            ? MobileCannonTowSearch.FindPoint(this, _vagon.m_attachPoint) : null;
         if (point != null)
         {
             var go = new GameObject(RingName);
@@ -193,37 +194,6 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
         }
     }
 
-    private Transform FindPoint()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"MobileCannonTow.FindPoint - tick {System.Environment.TickCount}");
-        }
-
-        foreach (Transform t in GetComponentsInChildren<Transform>(true))
-        {
-            if (t.name == MobileCannonSetup.TrailName)
-            {
-                if (RuleLog.Due("MobileCannonTow.FindPoint:1", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("MobileCannonTow.FindPoint:1", RuleLog.StatusSeconds,
-                        $"MobileCannonTow.FindPoint: returns {RuleLog.Shown(t)} because t.name == " +
-                            $"MobileCannonSetup.TrailName");
-                }
-
-                return t;
-            }
-        }
-
-        Transform findPoint = _vagon.m_attachPoint;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"MobileCannonTow.FindPoint: returns {findPoint} (line 72)");
-        }
-
-        return findPoint;
-    }
-
     /// <summary>
     ///     E on the tow ring: unhitches a towed cannon, else hitches it to the nearest harnessed Asksvin. Expected
     ///     outcome: true when a request was sent.
@@ -250,8 +220,8 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
 
     private bool AskHitch(Player p)
     {
-        AsksvinHarness near = Nearest();
-        string why = AsksvinTowRules.WhyNotHitch(false, HeldByHand(), near != null, Range());
+        AsksvinHarness near = MobileCannonTowSearch.Nearest(Ring);
+        string why = AsksvinTowRules.WhyNotHitch(false, HeldByHand(), near != null, MobileCannonTowSearch.Range());
         if (why == null)
         {
             _nview.InvokeRPC(RpcHitch, near.View.GetZDO().m_uid);
@@ -272,38 +242,6 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
         bool held = _vagon != null && _vagon.IsAttached();
         ModLog.Verbose($"MobileCannonTow.HeldByHand: {name}, returns {held}");
         return held;
-    }
-
-    private AsksvinHarness Nearest()
-    {
-        AsksvinHarness best = null;
-        float bestDist = -1f;
-        foreach (Character c in Character.GetAllCharacters())
-        {
-            AsksvinHarness h = c != null ? c.GetComponent<AsksvinHarness>() : null;
-            bool fits = h != null && h.Harnessed && c.IsTamed() && !c.IsDead();
-            float d = fits ? TowRing.Distance(Ring, c.transform) : -1f;
-            if (d >= 0f && AsksvinTowRules.Nearer(d, bestDist, Range()))
-            {
-                best = h;
-                bestDist = d;
-            }
-        }
-
-        ModLog.Verbose($"MobileCannonTow.Nearest: returns {(best != null ? best.name : "none")} at {bestDist:0.0} m");
-        return best;
-    }
-
-    private static float Range()
-    {
-        float rangeResult = ModSettings.MobileCannonHitchRange.Value;
-        if (RuleLog.Due("MobileCannonTow.Range:2", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTow.Range:2", RuleLog.StatusSeconds,
-                $"MobileCannonTow.Range: returns {RuleLog.Shown(rangeResult)}");
-        }
-
-        return rangeResult;
     }
 
     private void RPC_Hitch(long sender, ZDOID animal)
@@ -426,84 +364,5 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
         }
 
         return clevisReportResult;
-    }
-
-    // ---- upright keeper (T-009: no flips at full speed or in 90 degree turns) ---- The hook sits 3.5 m behind the
-    // Asksvin's root, 0.4 m up: when the animal turns, the hook swings sideways fast and yanks the trail end above the
-    // wheels' contact, which rolls the cannon over. While towed, the owner holds roll (about the cannon's length)
-    // towards the ground's sideways tilt and pitch inside a band: a spring and damper first, a hard limit (the excess
-    // turned back, the rate taken out) when a yank still gets past it. Every hard hold is logged.
-}
-
-/// <summary>The cannon's tow ring at the end of the trail: E hitches the cannon to a harnessed Asksvin or unhitches
-/// it.</summary>
-internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactable
-{
-    internal MobileCannonTow Tow { get; set; }
-
-    public string GetHoverName()
-    {
-        if (RuleLog.Due("MobileCannonTowRing.GetHoverName:8", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTowRing.GetHoverName:8", RuleLog.StatusSeconds,
-                $"MobileCannonTowRing.GetHoverName: returns 'Mobile Cannon tow ring' - tick " +
-                    $"{System.Environment.TickCount}");
-        }
-
-        return PlayerText.Shown("Mobile Cannon tow ring");
-    }
-
-    public string GetHoverText()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"MobileCannonTowRing.GetHoverText - tick {System.Environment.TickCount}");
-        }
-
-        string what = Tow != null && Tow.Towed ? "Unhitch from the Asksvin" : "Hitch to a harnessed Asksvin";
-        string getHoverText =
-            Localization.instance.Localize(
-                PlayerText.Shown("Mobile Cannon tow ring\n[<color=yellow><b>$KEY_Use</b></color>] " + what));
-        if (RuleLog.Due("MobileCannonTowRing.GetHoverText:420", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTowRing.GetHoverText:420", RuleLog.StatusSeconds,
-                $"MobileCannonTowRing.GetHoverText: returns {getHoverText} (line 420)");
-        }
-
-        return getHoverText;
-    }
-
-    public float GetHoverOffset()
-    {
-        if (RuleLog.Due("MobileCannonTowRing.GetHoverOffset:9", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTowRing.GetHoverOffset:9", RuleLog.StatusSeconds,
-                $"MobileCannonTowRing.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
-        }
-
-        return 0f;
-    }
-
-    public bool Interact(Humanoid user, bool hold, bool alt)
-    {
-        bool interactResult = !hold && Tow != null && Tow.Use(user as Player);
-        if (RuleLog.Due("MobileCannonTowRing.Interact:10", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTowRing.Interact:10", RuleLog.StatusSeconds,
-                $"MobileCannonTowRing.Interact: returns {RuleLog.Shown(interactResult)}");
-        }
-
-        return interactResult;
-    }
-
-    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
-    {
-        if (RuleLog.Due("MobileCannonTowRing.UseItem:12", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTowRing.UseItem:12", RuleLog.StatusSeconds,
-                $"MobileCannonTowRing.UseItem: returns false - user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}");
-        }
-
-        return false;
     }
 }

@@ -21,7 +21,7 @@ internal sealed partial class CannonMount
             CannonStateRules.WhyNotMount(s, CannonInventory.Count(p.GetInventory(), GunPowderedPrefabs.Cannon) > 0);
         if (why != null)
         {
-            bool tell = Tell(p, why);
+            bool tell = CannonMountText.Tell(p, why);
             if (RuleLog.Due("CannonMount.Mount:191", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.Mount:191", RuleLog.StatusSeconds,
@@ -33,7 +33,7 @@ internal sealed partial class CannonMount
 
         if (!CannonInventory.Take(p.GetInventory(), GunPowderedPrefabs.Cannon, 1))
         {
-            bool mountResult = Tell(p, CannonStateRules.NeedCannon);
+            bool mountResult = CannonMountText.Tell(p, CannonStateRules.NeedCannon);
             if (RuleLog.Due("CannonMount.Mount:192", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.Mount:192", RuleLog.StatusSeconds,
@@ -63,7 +63,7 @@ internal sealed partial class CannonMount
         string why = CannonStateRules.WhyNotUnmount(s);
         if (why != null || Loading)
         {
-            bool unmount = Tell(p, why ?? "Wait for the loading to finish");
+            bool unmount = CannonMountText.Tell(p, why ?? "Wait for the loading to finish");
             if (RuleLog.Due("CannonMount.Unmount:204", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.Unmount:204", RuleLog.StatusSeconds,

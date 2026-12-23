@@ -44,4 +44,17 @@ internal static class ThrowArcLook
 
         return dashTexture;
     }
+
+    /// <summary>The material of a drawn line: with dashes (the arc) or plain (the ring).</summary>
+    internal static Material LineMaterial(bool dashed)
+    {
+        var material = new Material(Shader.Find("Sprites/Default"));
+        if (dashed)
+        {
+            material.mainTexture = DashTexture();
+        }
+
+        ModLog.Verbose($"ThrowArcLook.LineMaterial: made, dashed {dashed}");
+        return material;
+    }
 }

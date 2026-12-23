@@ -19,12 +19,6 @@ internal partial class MobileCannonTow
     private const float HoldLogSeconds = 0.5f;
     private const double SlipLogSeconds = 0.5d;
     private const float LostGraceSeconds = 10f;
-    private const float DefaultBreakForce = 40000f;
-    private const float ForceShare = 4f;
-    private const float JointSlack = 0.001f;
-    private const float DefaultSpring = 5000f;
-    private const float DefaultDamping = 1000f;
-    private const float DampingShare = 2f;
 
     private Rigidbody _body;
     private float _hookDrop;
@@ -113,6 +107,11 @@ internal partial class MobileCannonTow
         return normal;
     }
 
+    // ---- upright keeper (T-009: no flips at full speed or in 90 degree turns) ---- The hook sits 3.5 m behind the
+    // Asksvin's root, 0.4 m up: when the animal turns, the hook swings sideways fast and yanks the trail end above the
+    // wheels' contact, which rolls the cannon over. While towed, the owner holds roll (about the cannon's length)
+    // towards the ground's sideways tilt and pitch inside a band: a spring and damper first, a hard limit (the excess
+    // turned back, the rate taken out) when a yank still gets past it. Every hard hold is logged.
     /// <summary>A spring and damper towards the ground's tilt first, then the hard limit.</summary>
     private void KeepUpright(Tilt tilt)
     {
@@ -405,8 +404,8 @@ internal partial class MobileCannonTow
 
         Rigidbody b = GetComponent<Rigidbody>();
         MobileCannonTowSlope.KeepStraightBacking(b, transform, Ring, Animal.transform, _reverse); // D-144
-        MaxSpeedSeen = Mathf.Max(MaxSpeedSeen, FlatSpeed(b));
-        AnimalMaxSpeed = Mathf.Max(AnimalMaxSpeed, FlatSpeed(Animal.GetComponent<Rigidbody>()));
+        MaxSpeedSeen = Mathf.Max(MaxSpeedSeen, MobileCannonTowJoint.FlatSpeed(b));
+        AnimalMaxSpeed = Mathf.Max(AnimalMaxSpeed, MobileCannonTowJoint.FlatSpeed(Animal.GetComponent<Rigidbody>()));
         string logKey = "tow-align-" + GetInstanceID();
         if (Ring != null && RuleLog.Due(logKey, RuleLog.StatusSeconds))
         {
@@ -414,18 +413,6 @@ internal partial class MobileCannonTow
             ModLog.Every(logKey, RuleLog.StatusSeconds,
                 $"MobileCannonTow.Tow: {name} {Animal.AlignReport(Ring.position)}");
         }
-    }
-
-    private static float FlatSpeed(Rigidbody body)
-    {
-        float speed = body != null ? Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up).magnitude : 0f;
-        if (RuleLog.Due("MobileCannonTow.FlatSpeed", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTow.FlatSpeed", RuleLog.StatusSeconds,
-                $"MobileCannonTow.FlatSpeed: returns {speed:0.0} m/s");
-        }
-
-        return speed;
     }
 
     private void MakeJoint()
@@ -448,21 +435,7 @@ internal partial class MobileCannonTow
         _joint.anchor = transform.InverseTransformPoint(Ring.position);
         _hookDrop = 0f;
         _joint.connectedAnchor = HookNow;
-        _joint.breakForce = _vagon != null ? _vagon.m_breakForce * ForceShare : DefaultBreakForce;
-        // x and y stay Limited with the cart's soft spring (Locked was tried in a9fix1: the snap's 0.15 m correction
-        // kicked the cannon over at the hitch). The few cm of sag are hidden: the harness model's hook ring and chain
-        // end ride the cannon's tow ring (AsksvinHarness skin, third bone).
-        _joint.xMotion = ConfigurableJointMotion.Limited;
-        _joint.yMotion = ConfigurableJointMotion.Limited;
-        _joint.zMotion = ConfigurableJointMotion.Locked;
-        _joint.linearLimit = new SoftJointLimit { limit = JointSlack };
-        // 4x the cart's spring: with the cart's own the ring stretched up to 1 m off the hook in 90 degree turns at
-        // full speed (a9fix2 log)
-        _joint.linearLimitSpring = new SoftJointLimitSpring
-        {
-            spring = (_vagon != null ? _vagon.m_spring : DefaultSpring) * ForceShare,
-            damper = (_vagon != null ? _vagon.m_springDamping : DefaultDamping) * DampingShare
-        };
+        MobileCannonTowJoint.Loosen(_joint, _vagon);
         _joint.connectedBody = animalBody;
         Rigidbody own = GetComponent<Rigidbody>();
         if (own != null)
@@ -529,4 +502,5 @@ internal partial class MobileCannonTow
 
         return speedResult;
     }
+
 }
