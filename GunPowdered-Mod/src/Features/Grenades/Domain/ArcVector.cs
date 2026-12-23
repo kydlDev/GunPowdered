@@ -2,7 +2,6 @@
 
 using System;
 using System.Globalization;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Grenades.Domain;
 
@@ -14,7 +13,7 @@ internal readonly record struct ArcVector
 {
     internal ArcVector(float x, float y, float z)
     {
-        if (RuleLog.Due("ArcVector.ArcVector", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ArcVector.ArcVector", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ArcVector.ArcVector", RuleLog.StatusSeconds,
                 $"ArcVector.ArcVector: x={RuleLog.Shown(x)}, y={RuleLog.Shown(y)}, z={RuleLog.Shown(z)}");
@@ -34,7 +33,7 @@ internal readonly record struct ArcVector
     /// <summary>Distance on the ground plane (y ignored).</summary>
     internal float FlatDistanceTo(ArcVector other)
     {
-        if (RuleLog.Due("ArcVector.FlatDistanceTo", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ArcVector.FlatDistanceTo", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ArcVector.FlatDistanceTo", RuleLog.StatusSeconds,
                 $"ArcVector.FlatDistanceTo(other={RuleLog.Shown(other)})");
@@ -42,7 +41,7 @@ internal readonly record struct ArcVector
 
         float dx = other.X - X, dz = other.Z - Z;
         float flatDistanceTo = (float)Math.Sqrt(dx * dx + dz * dz);
-        if (RuleLog.Due("ArcVector.FlatDistanceTo:23", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ArcVector.FlatDistanceTo:23", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ArcVector.FlatDistanceTo:23", RuleLog.StatusSeconds,
                 $"ArcVector.FlatDistanceTo: returns {flatDistanceTo} (line 23)");
@@ -54,7 +53,7 @@ internal readonly record struct ArcVector
     internal float DistanceTo(ArcVector other)
     {
         float distanceToResult = (other - this).Length;
-        if (RuleLog.Due("ArcVector.DistanceTo:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ArcVector.DistanceTo:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ArcVector.DistanceTo:1", RuleLog.StatusSeconds,
                 $"ArcVector.DistanceTo: returns {RuleLog.Shown(distanceToResult)}");
@@ -81,7 +80,7 @@ internal readonly record struct ArcVector
     public override string ToString()
     {
         string toStringResult = string.Format(CultureInfo.InvariantCulture, "({0:0.00}, {1:0.00}, {2:0.00})", X, Y, Z);
-        if (RuleLog.Due("ArcVector.ToString:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ArcVector.ToString:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ArcVector.ToString:3", RuleLog.StatusSeconds,
                 $"ArcVector.ToString: returns {RuleLog.Shown(toStringResult)}");

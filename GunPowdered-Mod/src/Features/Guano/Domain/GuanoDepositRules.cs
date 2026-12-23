@@ -40,7 +40,7 @@ internal static class GuanoDepositRules
     /// <summary>Expected outcome: 0 or more deposits; never more than <see cref="MaxDeposits" /> of the kind.</summary>
     internal static int DepositCount(CaveKind kind, Func<double> next01)
     {
-        if (RuleLog.Due("GuanoDepositRules.DepositCount", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GuanoDepositRules.DepositCount", RuleLog.StatusSeconds))
         {
             RuleLog.Every("GuanoDepositRules.DepositCount", RuleLog.StatusSeconds,
                 $"GuanoDepositRules.DepositCount(kind={RuleLog.Shown(kind)}, next01={RuleLog.Shown(next01)})");
@@ -55,7 +55,7 @@ internal static class GuanoDepositRules
             if (roll < upTo)
             {
                 int depositCount = count;
-                if (RuleLog.Due("GuanoDepositRules.DepositCount:39", RuleLog.StatusSeconds))
+                if (RuleLog.Take("GuanoDepositRules.DepositCount:39", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("GuanoDepositRules.DepositCount:39", RuleLog.StatusSeconds,
                         $"GuanoDepositRules.DepositCount: returns {depositCount} because roll < upTo (line 39)");
@@ -70,7 +70,7 @@ internal static class GuanoDepositRules
         if (upTo >= AlmostOne)
         {
             int last = chances.Length - 1;
-            if (RuleLog.Due("GuanoDepositRules.DepositCount:sum1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GuanoDepositRules.DepositCount:sum1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("GuanoDepositRules.DepositCount:sum1", RuleLog.StatusSeconds,
                     $"GuanoDepositRules.DepositCount: returns {last} (the chances add up to 1)");
@@ -79,7 +79,7 @@ internal static class GuanoDepositRules
             return last;
         }
 
-        if (RuleLog.Due("GuanoDepositRules.DepositCount:43", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GuanoDepositRules.DepositCount:43", RuleLog.StatusSeconds))
         {
             RuleLog.Every("GuanoDepositRules.DepositCount:43", RuleLog.StatusSeconds,
                 $"GuanoDepositRules.DepositCount: returns 0 (line 43) - kind={RuleLog.Shown(kind)}, " +
@@ -92,7 +92,7 @@ internal static class GuanoDepositRules
     /// <summary>Expected outcome: a whole number from 1 to <see cref="MaxGatherables" /> of the kind.</summary>
     internal static int GatherablesPerDeposit(CaveKind kind, Func<double> next01)
     {
-        if (RuleLog.Due("GuanoDepositRules.GatherablesPerDeposit", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GuanoDepositRules.GatherablesPerDeposit", RuleLog.StatusSeconds))
         {
             RuleLog.Every("GuanoDepositRules.GatherablesPerDeposit", RuleLog.StatusSeconds,
                 $"GuanoDepositRules.GatherablesPerDeposit(kind={RuleLog.Shown(kind)}, next01={RuleLog.Shown(next01)})");
@@ -107,7 +107,7 @@ internal static class GuanoDepositRules
     /// </summary>
     internal static int[] Plan(CaveKind kind, Func<double> next01)
     {
-        if (RuleLog.Due("GuanoDepositRules.Plan", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GuanoDepositRules.Plan", RuleLog.StatusSeconds))
         {
             RuleLog.Every("GuanoDepositRules.Plan", RuleLog.StatusSeconds,
                 $"GuanoDepositRules.Plan(kind={RuleLog.Shown(kind)}, next01={RuleLog.Shown(next01)})");
@@ -121,7 +121,7 @@ internal static class GuanoDepositRules
         }
 
         int[] planResult = plan;
-        if (RuleLog.Due("GuanoDepositRules.Plan:60", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GuanoDepositRules.Plan:60", RuleLog.StatusSeconds))
         {
             RuleLog.Every("GuanoDepositRules.Plan:60", RuleLog.StatusSeconds,
                 $"GuanoDepositRules.Plan: returns {planResult} (line 60)");
@@ -133,7 +133,7 @@ internal static class GuanoDepositRules
     /// <summary>Most gatherables one deposit holds: 1-4 in mountain caves, 1-2 elsewhere.</summary>
     internal static int MaxGatherables(CaveKind kind)
     {
-        if (RuleLog.Due("GuanoDepositRules.MaxGatherables", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GuanoDepositRules.MaxGatherables", RuleLog.StatusSeconds))
         {
             RuleLog.Every("GuanoDepositRules.MaxGatherables", RuleLog.StatusSeconds,
                 $"GuanoDepositRules.MaxGatherables(kind={RuleLog.Shown(kind)})");
@@ -158,7 +158,7 @@ internal static class GuanoDepositRules
 
     private static double[] CountChances(CaveKind kind)
     {
-        if (RuleLog.Due("GuanoDepositRules.CountChances", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GuanoDepositRules.CountChances", RuleLog.StatusSeconds))
         {
             RuleLog.Every("GuanoDepositRules.CountChances", RuleLog.StatusSeconds,
                 $"GuanoDepositRules.CountChances(kind={RuleLog.Shown(kind)})");
@@ -169,7 +169,7 @@ internal static class GuanoDepositRules
             case CaveKind.MountainCave:
             {
                 double[] countChances = MountainCounts;
-                if (RuleLog.Due("GuanoDepositRules.CountChances:82", RuleLog.StatusSeconds))
+                if (RuleLog.Take("GuanoDepositRules.CountChances:82", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("GuanoDepositRules.CountChances:82", RuleLog.StatusSeconds,
                         $"GuanoDepositRules.CountChances: returns {countChances} (line 82)");
@@ -180,7 +180,7 @@ internal static class GuanoDepositRules
             case CaveKind.SwampBatArea:
             {
                 double[] countChancesResult = SwampCounts;
-                if (RuleLog.Due("GuanoDepositRules.CountChances:83", RuleLog.StatusSeconds))
+                if (RuleLog.Take("GuanoDepositRules.CountChances:83", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("GuanoDepositRules.CountChances:83", RuleLog.StatusSeconds,
                         $"GuanoDepositRules.CountChances: returns {countChancesResult} (line 83)");
@@ -191,7 +191,7 @@ internal static class GuanoDepositRules
             default:
             {
                 double[] countChancesValue = TrollOrBurialCounts;
-                if (RuleLog.Due("GuanoDepositRules.CountChances:84", RuleLog.StatusSeconds))
+                if (RuleLog.Take("GuanoDepositRules.CountChances:84", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("GuanoDepositRules.CountChances:84", RuleLog.StatusSeconds,
                         $"GuanoDepositRules.CountChances: returns {countChancesValue} (line 84)");

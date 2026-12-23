@@ -4,7 +4,6 @@ using HarmonyLib;
 using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -20,8 +19,6 @@ namespace GunPowdered.Configuration;
 /// </summary>
 internal static partial class ModSettings
 {
-    private const int PairSize = 2;
-
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; set; }
 
@@ -79,51 +76,13 @@ internal static partial class ModSettings
     internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
         bool featureOnResult = On && (ownEnable == null || ownEnable.Value);
-        if (RuleLog.Due("ModSettings.FeatureOn:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ModSettings.FeatureOn:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("ModSettings.FeatureOn:1", RuleLog.StatusSeconds,
                 $"ModSettings.FeatureOn: returns {RuleLog.Shown(featureOnResult)}");
         }
 
         return featureOnResult;
-    }
-
-    /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
-    /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
-    private static bool Old(ConfigFile c, params string[] sectionAndKey)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.Old(c={RuleLog.Shown(c)})");
-        }
-
-        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
-        // way)
-        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += PairSize)
-        {
-            var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            bool b;
-            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
-            {
-                bool oldResult = b;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"ModSettings.Old: returns {oldResult} (line 57)");
-                }
-
-                return oldResult;
-            }
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.Old: returns true (line 61) - c={RuleLog.Shown(c)}, " +
-                $"sectionAndKey={RuleLog.Shown(sectionAndKey)}");
-        }
-
-        return true;
     }
 
     /// Expected outcome: every player entry is bound (returns that check).
@@ -133,7 +92,8 @@ internal static partial class ModSettings
             savedLines =
                 ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed
 
-        EnableMod = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+        EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
+            "EnableAll"),
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
                     "stay in the world."));
@@ -154,7 +114,7 @@ internal static partial class ModSettings
         EnableGrenades = c.Bind("General", "Enable Grenades", true,
             "The Spiked Grenade and its throwing arc. Off: grenades cannot be crafted and no arc is drawn; grenades " +
                 "you already have stay.");
-        EnableCannon = c.Bind("General", "Enable Cannons", Old(c, "General", "Enable Cannon"),
+        EnableCannon = c.Bind("General", "Enable Cannons", KyMovedSettings.Old(c, true, "General", "Enable Cannon"),
             "Both cannon types: the Hand Cannon with its wooden Cannon Stock and the Cannon Ball, and the Mobile " +
                 "Cannon with the Asksvin Harness. Off: none of them can be crafted or built and mounted cannons do " +
                 "not fire; what you already own or built stays.");

@@ -2,10 +2,6 @@
 
 using System.Collections.Generic;
 using System.Globalization;
-using GunPowdered.Configuration;
-using GunPowdered.Core;
-using GunPowdered.Features.Cannon.Domain;
-using GunPowdered.Features.Grenades.Domain;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -22,7 +18,7 @@ internal static class CannonAimLine
 
     internal static LineRenderer MakeLine()
     {
-        if (RuleLog.Due("CannonAimLine.MakeLine", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAimLine.MakeLine", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAimLine.MakeLine", RuleLog.StatusSeconds,
                 $"CannonAimLine.MakeLine - tick {System.Environment.TickCount}");
@@ -40,7 +36,7 @@ internal static class CannonAimLine
         lr.numCapVertices = RoundCapVertices;
         lr.enabled = false;
         LineRenderer makeLine = lr;
-        if (RuleLog.Due("CannonAimLine.MakeLine:174", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAimLine.MakeLine:174", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAimLine.MakeLine:174", RuleLog.StatusSeconds,
                 $"CannonAimLine.MakeLine: returns {makeLine} (line 174)");

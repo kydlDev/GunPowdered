@@ -74,7 +74,7 @@ internal sealed class PowderMill : BatchStation
     // the arm turns by itself (PowderMillSpin); nothing else of the model changes with the state
     protected override void ShowState(bool running, BatchAmounts held, int ready)
     {
-        if (RuleLog.Due("PowderMill.ShowState", RuleLog.StatusSeconds))
+        if (RuleLog.Take("PowderMill.ShowState", RuleLog.StatusSeconds))
         {
             ModLog.Every("PowderMill.ShowState", RuleLog.StatusSeconds,
                 $"PowderMill.ShowState(running={running}, held={BatchStationRules.Text(held)}, ready={ready})");

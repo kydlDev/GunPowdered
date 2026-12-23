@@ -1,6 +1,5 @@
 // SpawnBlock.cs - TEST ONLY (D-185, after lessons\examples\TestHooks\MobSpawnBlock). While armed, the ...
 
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -87,7 +86,7 @@ internal static class SpawnBlock
         bool allowed = !Active || distance > _radius;
         if (allowed)
         {
-            if (RuleLog.Due("SpawnBlock.Allows:60", BlockLogSeconds))
+            if (RuleLog.Take("SpawnBlock.Allows:60", BlockLogSeconds))
             {
                 ModLog.Every("SpawnBlock.Allows:60", BlockLogSeconds,
                     $"SpawnBlock.Allows: returns {allowed} because !Active || distance > _radius (line 60)");
@@ -155,7 +154,7 @@ internal static class SpawnBlock
     {
         bool near = nv != null && nv.IsValid() && Utils.GetPrefabName(nv.gameObject) == LavaRockPrefab &&
                     Flat(nv.transform.position - to) <= radius;
-        if (RuleLog.Due("SpawnBlock.IsLavaRockNear", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SpawnBlock.IsLavaRockNear", RuleLog.StatusSeconds))
         {
             ModLog.Every("SpawnBlock.IsLavaRockNear", RuleLog.StatusSeconds,
                 $"SpawnBlock.IsLavaRockNear: {RuleLog.Shown(nv)}, returns {near}");

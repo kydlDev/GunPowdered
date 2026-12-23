@@ -1,8 +1,5 @@
 // MobileCannonTowJoint.cs - The values of the joint between a Mobile Cannon and its Asksvin
 
-using GunPowdered.Configuration;
-using GunPowdered.Core;
-using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -23,7 +20,7 @@ internal static class MobileCannonTowJoint
     internal static float FlatSpeed(Rigidbody body)
     {
         float speed = body != null ? Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up).magnitude : 0f;
-        if (RuleLog.Due("MobileCannonTowJoint.FlatSpeed", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowJoint.FlatSpeed", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowJoint.FlatSpeed", RuleLog.StatusSeconds,
                 $"MobileCannonTowJoint.FlatSpeed: returns {speed:0.0} m/s");

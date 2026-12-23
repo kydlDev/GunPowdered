@@ -4,7 +4,6 @@
 
 using System.Collections;
 using GunPowdered.Bootstrap;
-using GunPowdered.Core;
 using GunPowdered.Features.Guano.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -129,7 +128,7 @@ internal static class CaveEntryRun
 
     internal static string Start(string name, int count)
     {
-        if (RuleLog.Due("CaveEntryRun.Start", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRun.Start", RuleLog.StatusSeconds))
         {
             ModLog.Every("CaveEntryRun.Start", RuleLog.StatusSeconds,
                 $"CaveEntryRun.Start(name={name}, count={count})");
@@ -152,7 +151,7 @@ internal static class CaveEntryRun
         _filledAtStart = CaveEntryPlacer.Stats.Filled;
         Plugin.Instance.StartCoroutine(Run(name, count));
         string startResult = "started " + count;
-        if (RuleLog.Due("CaveEntryRun.Start:63", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRun.Start:63", RuleLog.StatusSeconds))
         {
             ModLog.Every("CaveEntryRun.Start:63", RuleLog.StatusSeconds,
                 $"CaveEntryRun.Start: returns {startResult} (line 63)");
@@ -263,7 +262,7 @@ internal static class CaveEntryRun
     {
         Player p = Player.m_localPlayer;
         bool ready = p != null && !p.IsTeleporting() && CooldownOf(p) >= Cooldown;
-        if (RuleLog.Due("CaveEntryRun.IsReady", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRun.IsReady", RuleLog.StatusSeconds))
         {
             ModLog.Every("CaveEntryRun.IsReady", RuleLog.StatusSeconds,
                 $"CaveEntryRun.IsReady: player {p != null}, returns {ready}");
@@ -292,14 +291,14 @@ internal static class CaveEntryRun
 
     private static float CooldownOf(Player p)
     {
-        if (RuleLog.Due("CaveEntryRun.CooldownOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRun.CooldownOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("CaveEntryRun.CooldownOf", RuleLog.StatusSeconds, $"CaveEntryRun.CooldownOf(p={p})");
         }
 
         object v = AccessTools.Field(typeof(Player), "m_teleportCooldown")?.GetValue(p);
         float cooldownOf = v is float f ? f : 0f;
-        if (RuleLog.Due("CaveEntryRun.CooldownOf:150", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRun.CooldownOf:150", RuleLog.StatusSeconds))
         {
             ModLog.Every("CaveEntryRun.CooldownOf:150", RuleLog.StatusSeconds,
                 $"CaveEntryRun.CooldownOf: returns {cooldownOf} (line 150)");
@@ -311,7 +310,7 @@ internal static class CaveEntryRun
     // The ground entrance of the cave at that spot: a Teleport whose target point is in the interior band (~5000 m up).
     private static Teleport Entrance(Vector3 pos)
     {
-        if (RuleLog.Due("CaveEntryRun.Entrance", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRun.Entrance", RuleLog.StatusSeconds))
         {
             ModLog.Every("CaveEntryRun.Entrance", RuleLog.StatusSeconds, $"CaveEntryRun.Entrance(pos={pos})");
         }
@@ -319,7 +318,7 @@ internal static class CaveEntryRun
         var loc = Location.GetLocation(pos, false);
         if (loc == null)
         {
-            if (RuleLog.Due("CaveEntryRun.Entrance:158", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CaveEntryRun.Entrance:158", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CaveEntryRun.Entrance:158", RuleLog.StatusSeconds,
                     "CaveEntryRun.Entrance: returns null because loc == null (line 158)");
@@ -334,7 +333,7 @@ internal static class CaveEntryRun
                 t.m_targetPoint.transform.position.y > DungeonHeight)
             {
                 Teleport entranceResult = t;
-                if (RuleLog.Due("CaveEntryRun.Entrance:160", RuleLog.StatusSeconds))
+                if (RuleLog.Take("CaveEntryRun.Entrance:160", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("CaveEntryRun.Entrance:160", RuleLog.StatusSeconds,
                         $"CaveEntryRun.Entrance: returns {entranceResult} because t.m_targetPoint != null && " +
@@ -346,7 +345,7 @@ internal static class CaveEntryRun
             }
         }
 
-        if (RuleLog.Due("CaveEntryRun.Entrance:161", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRun.Entrance:161", RuleLog.StatusSeconds))
         {
             ModLog.Every("CaveEntryRun.Entrance:161", RuleLog.StatusSeconds,
                 "CaveEntryRun.Entrance: returns null (line 161)");

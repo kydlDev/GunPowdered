@@ -30,7 +30,7 @@ internal static partial class PackTestHooks
     [TestHook("GunPowdered.packInfo")]
     private static string Info()
     {
-        if (RuleLog.Due("Target.Info", RuleLog.StatusSeconds))
+        if (RuleLog.Take("Target.Info", RuleLog.StatusSeconds))
         {
             ModLog.Every("Target.Info", RuleLog.StatusSeconds, "Target.Info()");
         }
@@ -38,7 +38,7 @@ internal static partial class PackTestHooks
         ChargeKind k = DynamiteSetup.PackKind;
         if (k.Explosion == null)
         {
-            if (RuleLog.Due("Target.Info:27", RuleLog.StatusSeconds))
+            if (RuleLog.Take("Target.Info:27", RuleLog.StatusSeconds))
             {
                 ModLog.Every("Target.Info:27", RuleLog.StatusSeconds,
                     "Target.Info: returns \"no pack blast\" because k.Explosion == null (line 27)");

@@ -72,7 +72,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
         string line = Localization.instance.Localize(PlayerText.Shown(UseKey + Loc.T("gunpowdered_use_take_water")));
         string getHoverText = ItemCatalog.RainBarrel.Name + " (" + Mathf.FloorToInt(Water) + "/" +
                               Mathf.FloorToInt(ModSettings.RainBarrelCapacity.Value) + ")\n" + line;
-        if (RuleLog.Due("RainBarrel.GetHoverText:85", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrel.GetHoverText:85", RuleLog.StatusSeconds))
         {
             ModLog.Every("RainBarrel.GetHoverText:85", RuleLog.StatusSeconds,
                 $"RainBarrel.GetHoverText: returns {getHoverText} (line 85)");
@@ -84,7 +84,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
     public string GetHoverName()
     {
         string getHoverNameResult = ItemCatalog.RainBarrel.Name;
-        if (RuleLog.Due("RainBarrel.GetHoverName:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrel.GetHoverName:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("RainBarrel.GetHoverName:1", RuleLog.StatusSeconds,
                 $"RainBarrel.GetHoverName: returns {RuleLog.Shown(getHoverNameResult)}");
@@ -95,7 +95,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
 
     public float GetHoverOffset()
     {
-        if (RuleLog.Due("RainBarrel.GetHoverOffset:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrel.GetHoverOffset:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("RainBarrel.GetHoverOffset:3", RuleLog.StatusSeconds,
                 $"RainBarrel.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
@@ -106,7 +106,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
 
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
-        if (RuleLog.Due("RainBarrel.Interact", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrel.Interact", RuleLog.StatusSeconds))
         {
             ModLog.Every("RainBarrel.Interact", RuleLog.StatusSeconds,
                 $"RainBarrel.Interact(user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, " +
@@ -115,7 +115,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
 
         if (hold || user == null || !_nview.IsValid())
         {
-            if (RuleLog.Due("RainBarrel.Interact:4", RuleLog.StatusSeconds))
+            if (RuleLog.Take("RainBarrel.Interact:4", RuleLog.StatusSeconds))
             {
                 ModLog.Every("RainBarrel.Interact:4", RuleLog.StatusSeconds,
                     $"RainBarrel.Interact: returns false because hold || user == null || !_nview.IsValid() - " +
@@ -129,7 +129,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
         if (fits <= 0)
         {
             user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_inventory_full"));
-            if (RuleLog.Due("RainBarrel.Interact:97", RuleLog.StatusSeconds))
+            if (RuleLog.Take("RainBarrel.Interact:97", RuleLog.StatusSeconds))
             {
                 ModLog.Every("RainBarrel.Interact:97", RuleLog.StatusSeconds,
                     $"RainBarrel.Interact: returns true because fits <= 0 (line 97) - user={RuleLog.Shown(user)}, " +
@@ -140,7 +140,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
         }
 
         _nview.InvokeRPC(RpcTake, fits);
-        if (RuleLog.Due("RainBarrel.Interact:99", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrel.Interact:99", RuleLog.StatusSeconds))
         {
             ModLog.Every("RainBarrel.Interact:99", RuleLog.StatusSeconds,
                 $"RainBarrel.Interact: returns true (line 99) - user={RuleLog.Shown(user)}, " +
@@ -152,7 +152,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
     {
-        if (RuleLog.Due("RainBarrel.UseItem:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrel.UseItem:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("RainBarrel.UseItem:5", RuleLog.StatusSeconds,
                 $"RainBarrel.UseItem: returns false - user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}");
@@ -191,7 +191,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
                 Collect(_nview.GetZDO(), ZNet.instance.GetTimeSeconds());
             }
 
-            if (RuleLog.Due("RainBarrel.Tick", RuleLog.StatusSeconds))
+            if (RuleLog.Take("RainBarrel.Tick", RuleLog.StatusSeconds))
             {
                 ModLog.Every("RainBarrel.Tick", RuleLog.StatusSeconds, $"RainBarrel.Tick: kept by this client {ours}");
             }
@@ -217,7 +217,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
 
         if (!_nview.IsOwner())
         {
-            if (RuleLog.Due("RainBarrel.OnTake:6", RuleLog.StatusSeconds))
+            if (RuleLog.Take("RainBarrel.OnTake:6", RuleLog.StatusSeconds))
             {
                 ModLog.Every("RainBarrel.OnTake:6", RuleLog.StatusSeconds,
                     $"RainBarrel.OnTake: returns because !_nview.IsOwner() - sender={RuleLog.Shown(sender)}, " +

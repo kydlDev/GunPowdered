@@ -3,7 +3,6 @@
 using GunPowdered.Integrations.Valheim;
 using System.Collections.Generic;
 using System.Linq;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -168,7 +167,7 @@ internal static partial class DynamiteSetup
         s.m_paintRadius = radius * PaintShare;
         dig.m_settings = s; // the same object (Settings is a class); kept explicit
         bool shaped = Mathf.Approximately(s.m_raiseRadius, radius) && Mathf.Approximately(s.m_raiseDelta, -depth);
-        if (RuleLog.Due("DynamiteSetup.ShapeCrater:" + crater.name, RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteSetup.ShapeCrater:" + crater.name, RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteSetup.ShapeCrater:" + crater.name, RuleLog.StatusSeconds,
                 $"DynamiteSetup.ShapeCrater: {crater.name} radius {radius:0.##} m, depth {depth:0.##} m - returns " +

@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using GunPowdered.Core;
 using GunPowdered.Integrations.Valheim;
 using HarmonyLib;
 using KydlCore.Common;

@@ -2,7 +2,6 @@
 
 using System.Globalization;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Grenades.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -130,7 +129,7 @@ internal static class GrenadeAim
     internal static void FilterControls(Player player, ref bool attack, ref bool attackHold, ref bool block,
         ref bool blockHold)
     {
-        if (RuleLog.Due("GrenadeAim.FilterControls", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeAim.FilterControls", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeAim.FilterControls", RuleLog.StatusSeconds,
                 $"GrenadeAim.FilterControls(player={RuleLog.Shown(player)}, attack={RuleLog.Shown(attack)}, " +
@@ -145,7 +144,7 @@ internal static class GrenadeAim
                 Reset("no grenade in hand, menu open or feature off");
             }
 
-            if (RuleLog.Due("GrenadeAim.FilterControls:86", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeAim.FilterControls:86", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeAim.FilterControls:86", RuleLog.StatusSeconds,
                     $"GrenadeAim.FilterControls: returns (line 86) - player={RuleLog.Shown(player)}, " +
@@ -168,7 +167,7 @@ internal static class GrenadeAim
         _phase = step.Next;
         if (!step.Intercept)
         {
-            if (RuleLog.Due("GrenadeAim.FilterControls:98", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeAim.FilterControls:98", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeAim.FilterControls:98", RuleLog.StatusSeconds,
                     $"GrenadeAim.FilterControls: returns because !step.Intercept (line 98) - " +
@@ -198,7 +197,7 @@ internal static class GrenadeAim
             block = _testBlock;
             blockHold = _testBlock;
         }
-        if (RuleLog.Due("GrenadeAim.UseTestButtons", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeAim.UseTestButtons", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeAim.UseTestButtons", RuleLog.StatusSeconds,
                 $"GrenadeAim.UseTestButtons: test buttons {_testActive}, attack {attack}, hold {attackHold}, block " +
@@ -213,7 +212,7 @@ internal static class GrenadeAim
     /// </summary>
     internal static void FilterLook(Player player, ref Vector2 look)
     {
-        if (RuleLog.Due("GrenadeAim.FilterLook", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeAim.FilterLook", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeAim.FilterLook", RuleLog.StatusSeconds,
                 $"GrenadeAim.FilterLook(player={RuleLog.Shown(player)}, look={RuleLog.Shown(look)})");
@@ -221,7 +220,7 @@ internal static class GrenadeAim
 
         if (_phase != AimPhase.Aiming || player != Player.m_localPlayer)
         {
-            if (RuleLog.Due("GrenadeAim.FilterLook:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeAim.FilterLook:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeAim.FilterLook:1", RuleLog.StatusSeconds,
                     $"GrenadeAim.FilterLook: returns because _phase != AimPhase.Aiming || player != " +
@@ -253,7 +252,7 @@ internal static class GrenadeAim
         Vector3? target = Target;
         if (!target.HasValue)
         {
-            if (RuleLog.Due("GrenadeAim.AimFor:130", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeAim.AimFor:130", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeAim.AimFor:130", RuleLog.StatusSeconds,
                     $"GrenadeAim.AimFor: returns false because !target.HasValue (line 130) - " +
@@ -289,7 +288,7 @@ internal static class GrenadeAim
         {
             case AimEvent.Started:
                 Begin(player);
-            if (RuleLog.Due("GrenadeAim.Handle:145", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeAim.Handle:145", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeAim.Handle:145", RuleLog.StatusSeconds,
                     $"GrenadeAim.Handle: leaves the loop / case (break) (line 145) - player={RuleLog.Shown(player)}, " +
@@ -336,7 +335,7 @@ internal static class GrenadeAim
 
     private static bool Applies(Player player)
     {
-        if (RuleLog.Due("GrenadeAim.Applies", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeAim.Applies", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeAim.Applies", RuleLog.StatusSeconds,
                 $"GrenadeAim.Applies(player={RuleLog.Shown(player)})");
@@ -344,7 +343,7 @@ internal static class GrenadeAim
 
         if (!IsLivingLocal(player))
         {
-            if (RuleLog.Due("GrenadeAim.Applies:2", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeAim.Applies:2", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeAim.Applies:2", RuleLog.StatusSeconds,
                     $"GrenadeAim.Applies: returns false because player == null || player != Player.m_localPlayer || " +
@@ -356,7 +355,7 @@ internal static class GrenadeAim
 
         if (!ModSettings.FeatureOn(ModSettings.EnableGrenades))
         {
-            if (RuleLog.Due("GrenadeAim.Applies:183", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeAim.Applies:183", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeAim.Applies:183", RuleLog.StatusSeconds,
                     "GrenadeAim.Applies: returns false because !ModSettings.FeatureOn(ModSettings.EnableGrenades) " +
@@ -368,7 +367,7 @@ internal static class GrenadeAim
 
         if (InventoryGui.IsVisible() || Menu.IsVisible())
         {
-            if (RuleLog.Due("GrenadeAim.Applies:184", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeAim.Applies:184", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeAim.Applies:184", RuleLog.StatusSeconds,
                     "GrenadeAim.Applies: returns false because InventoryGui.IsVisible() || Menu.IsVisible() (line " +
@@ -379,7 +378,7 @@ internal static class GrenadeAim
         }
 
         bool isGrenade = GrenadeSetup.IsGrenade(player.GetCurrentWeapon());
-        if (RuleLog.Due("GrenadeAim.Applies:185", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeAim.Applies:185", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeAim.Applies:185", RuleLog.StatusSeconds,
                 $"GrenadeAim.Applies: returns {isGrenade} (line 185)");
@@ -394,7 +393,7 @@ internal static class GrenadeAim
     // the landing spot dropped onto the ground below it, so the solver aims at the floor and not at the air
     private static Vector3 TargetPoint(Player player, AimSpot spot)
     {
-        if (RuleLog.Due("GrenadeAim.TargetPoint", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeAim.TargetPoint", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeAim.TargetPoint", RuleLog.StatusSeconds,
                 $"GrenadeAim.TargetPoint(player={RuleLog.Shown(player)}, spot={RuleLog.Shown(spot)})");
@@ -411,7 +410,7 @@ internal static class GrenadeAim
         }
 
         Vector3 targetPoint = p;
-        if (RuleLog.Due("GrenadeAim.TargetPoint:196", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeAim.TargetPoint:196", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeAim.TargetPoint:196", RuleLog.StatusSeconds,
                 $"GrenadeAim.TargetPoint: returns {targetPoint} (line 196)");
@@ -426,7 +425,7 @@ internal static class GrenadeAim
             ModSettings.GrenadeAimDegreesPerUnit.Value,
             ModSettings.GrenadeAimMinDistance.Value, ModSettings.GrenadeAimMaxDistance.Value,
             ModSettings.GrenadeAimMaxSide.Value);
-        if (RuleLog.Due("GrenadeAim.Tuning:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeAim.Tuning:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeAim.Tuning:3", RuleLog.StatusSeconds,
                 $"GrenadeAim.Tuning: returns {RuleLog.Shown(tuningResult)}");
@@ -438,7 +437,7 @@ internal static class GrenadeAim
     private static ArcVector ToArc(Vector3 v)
     {
         ArcVector toArcResult = new ArcVector(v.x, v.y, v.z);
-        if (RuleLog.Due("GrenadeAim.ToArc:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeAim.ToArc:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeAim.ToArc:5", RuleLog.StatusSeconds,
                 $"GrenadeAim.ToArc: returns {RuleLog.Shown(toArcResult)}");

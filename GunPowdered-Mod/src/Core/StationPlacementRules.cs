@@ -38,7 +38,7 @@ internal static class StationPlacementRules
     internal static bool InRange(float dx, float dy, float dz, float range)
     {
         bool inside = dx * dx + dy * dy + dz * dz <= range * range;
-        if (RuleLog.Due("StationPlacementRules.InRange", RuleLog.StatusSeconds))
+        if (RuleLog.Take("StationPlacementRules.InRange", RuleLog.StatusSeconds))
         {
             RuleLog.Every("StationPlacementRules.InRange", RuleLog.StatusSeconds,
                 $"StationPlacementRules.InRange({dx:0.00}, {dy:0.00}, {dz:0.00}, {range}): returns {inside}");
@@ -59,7 +59,7 @@ internal static class StationPlacementRules
         (float minX, float maxX, float minZ, float maxZ, float topY) = box;
         bool inside = x > minX + EdgeMargin && x < maxX - EdgeMargin && z > minZ + EdgeMargin && z < maxZ - EdgeMargin;
         bool on = inside && y > GroundTolerance && y <= topY + AboveTopTolerance;
-        if (RuleLog.Due("StationPlacementRules.IsOnStation", RuleLog.StatusSeconds))
+        if (RuleLog.Take("StationPlacementRules.IsOnStation", RuleLog.StatusSeconds))
         {
             RuleLog.Every("StationPlacementRules.IsOnStation", RuleLog.StatusSeconds,
                 $"StationPlacementRules.IsOnStation(({x:0.00}, {y:0.00}, {z:0.00}) in x {minX:0.00}..{maxX:0.00}, z " +
@@ -92,7 +92,7 @@ internal static class StationPlacementRules
             allowed = ghostExtensionOf == null;
         }
 
-        if (RuleLog.Due("StationPlacementRules.SnapAllowed", RuleLog.StatusSeconds))
+        if (RuleLog.Take("StationPlacementRules.SnapAllowed", RuleLog.StatusSeconds))
         {
             RuleLog.Every("StationPlacementRules.SnapAllowed", RuleLog.StatusSeconds,
                 $"StationPlacementRules.SnapAllowed(ghost of {ghostExtensionOf ?? "-"}, station " +
@@ -111,7 +111,7 @@ internal static class StationPlacementRules
     {
         float cx = (minX + maxX) / 2f, cz = (minZ + maxZ) / 2f;
         float[] points = new[] { minX, cz, maxX, cz, cx, minZ, cx, maxZ };
-        if (RuleLog.Due("StationPlacementRules.SideSnapPoints", RuleLog.StatusSeconds))
+        if (RuleLog.Take("StationPlacementRules.SideSnapPoints", RuleLog.StatusSeconds))
         {
             RuleLog.Every("StationPlacementRules.SideSnapPoints", RuleLog.StatusSeconds,
                 $"StationPlacementRules.SideSnapPoints(x {minX:0.00}..{maxX:0.00}, z {minZ:0.00}..{maxZ:0.00}): " +

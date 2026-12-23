@@ -4,7 +4,6 @@
 // commanded or spawned
 
 using System;
-using GunPowdered.Core;
 using GunPowdered.Features.Grenades.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -27,7 +26,7 @@ internal static class GrenadeAimDirPatch
         {
             if (__instance != Player.m_localPlayer)
             {
-                if (RuleLog.Due("GrenadeAimDirPatch.Postfix:22", RuleLog.StatusSeconds))
+                if (RuleLog.Take("GrenadeAimDirPatch.Postfix:22", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("GrenadeAimDirPatch.Postfix:22", RuleLog.StatusSeconds,
                         $"GrenadeAimDirPatch.Postfix: returns because __instance != Player.m_localPlayer (line 22) - " +
@@ -41,7 +40,7 @@ internal static class GrenadeAimDirPatch
             ItemDrop.ItemData weapon = Player.m_localPlayer.GetCurrentWeapon();
             if (!GrenadeSetup.IsGrenade(weapon))
             {
-                if (RuleLog.Due("GrenadeAimDirPatch.Postfix:24", RuleLog.StatusSeconds))
+                if (RuleLog.Take("GrenadeAimDirPatch.Postfix:24", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("GrenadeAimDirPatch.Postfix:24", RuleLog.StatusSeconds,
                         $"GrenadeAimDirPatch.Postfix: returns because !GrenadeSetup.IsGrenade(weapon) (line 24) - " +

@@ -4,7 +4,6 @@
 // spawned
 
 using System;
-using GunPowdered.Core;
 using GunPowdered.Features.Water.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -24,7 +23,7 @@ internal static class BucketPatch
             var player = __instance as Player;
             if (player == null || player != Player.m_localPlayer)
             {
-                if (RuleLog.Due("BucketPatch.Prefix:19", RuleLog.StatusSeconds))
+                if (RuleLog.Take("BucketPatch.Prefix:19", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("BucketPatch.Prefix:19", RuleLog.StatusSeconds,
                         "BucketPatch.Prefix: returns true because player == null || player != Player.m_localPlayer " +
@@ -36,7 +35,7 @@ internal static class BucketPatch
 
             if (!BucketUse.Use(player, player.GetCurrentWeapon()))
             {
-                if (RuleLog.Due("BucketPatch.Prefix:20", RuleLog.StatusSeconds))
+                if (RuleLog.Take("BucketPatch.Prefix:20", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("BucketPatch.Prefix:20", RuleLog.StatusSeconds,
                         $"BucketPatch.Prefix: returns true because !BucketUse.Use(player, player.GetCurrentWeapon()) " +
@@ -47,7 +46,7 @@ internal static class BucketPatch
             }
 
             __result = false;
-            if (RuleLog.Due("BucketPatch.Prefix:22", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BucketPatch.Prefix:22", RuleLog.StatusSeconds))
             {
                 ModLog.Every("BucketPatch.Prefix:22", RuleLog.StatusSeconds,
                     $"BucketPatch.Prefix: returns false (line 22) - __instance={RuleLog.Shown(__instance)}, " +

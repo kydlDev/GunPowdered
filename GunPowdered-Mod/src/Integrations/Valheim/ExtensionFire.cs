@@ -1,7 +1,6 @@
 // ExtensionFire.cs - The fire behind the see-through panes of the Flametal Heater (Leaching Station) and ...
 
 using System;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -75,7 +74,7 @@ internal sealed class ExtensionFire : MonoBehaviour
         {
             if (_fire == null || _station == null || Player.IsPlacementGhost(gameObject))
             {
-                if (RuleLog.Due("ExtensionFire.Update:none", RuleLog.StatusSeconds))
+                if (RuleLog.Take("ExtensionFire.Update:none", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("ExtensionFire.Update:none", RuleLog.StatusSeconds,
                         $"ExtensionFire.Update: no fire part or a build ghost - returns - tick " +
@@ -137,7 +136,7 @@ internal sealed class ExtensionFire : MonoBehaviour
     {
         if (burning == Burning)
         {
-            if (RuleLog.Due("ExtensionFire.SetBurning:same", RuleLog.StatusSeconds))
+            if (RuleLog.Take("ExtensionFire.SetBurning:same", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ExtensionFire.SetBurning:same", RuleLog.StatusSeconds,
                     $"ExtensionFire.SetBurning({burning}): unchanged - returns");

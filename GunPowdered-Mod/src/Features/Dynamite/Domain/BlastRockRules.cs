@@ -1,6 +1,5 @@
 // BlastRockRules.cs - D-182 (user 2026-11-24, shot-004: a pack on a copper rock left pieces standing 1 m ...
 
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Dynamite.Domain;
 
@@ -23,7 +22,7 @@ internal static class BlastRockRules
     internal static bool GameMissesPieces(int found)
     {
         bool misses = found >= GameBuffer;
-        if (RuleLog.Due("BlastRockRules.GameMissesPieces", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BlastRockRules.GameMissesPieces", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BlastRockRules.GameMissesPieces", RuleLog.StatusSeconds,
                 $"BlastRockRules.GameMissesPieces(found={found}): returns {misses} (game buffer {GameBuffer})");

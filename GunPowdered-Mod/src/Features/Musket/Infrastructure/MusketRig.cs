@@ -1,6 +1,5 @@
 // MusketRig.cs - The musket animations (D-092). Sits on every player; while that player holds the Iron ...
 
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Integrations.HarmonyPatches;
 using HarmonyLib;
@@ -157,7 +156,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
             ForgetPose(holding ? "no pose handler" : "not holding");
         }
 
-        if (RuleLog.Due("MusketRig.LateUpdate", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.LateUpdate", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.LateUpdate", RuleLog.StatusSeconds, $"MusketRig.LateUpdate: holding {holding}");
         }
@@ -195,7 +194,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
         Trace(why);
         _wrote = false;
         _spineSet = false;
-        if (RuleLog.Due("MusketRig.ForgetPose", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.ForgetPose", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.ForgetPose", RuleLog.StatusSeconds, $"MusketRig.ForgetPose: {why}");
         }
@@ -243,7 +242,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
             WritePose(seconds);
         }
 
-        if (RuleLog.Due("MusketRig.PoseMusket", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.PoseMusket", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.PoseMusket", RuleLog.StatusSeconds,
                 $"MusketRig.PoseMusket: the game's pose {game}, skipped {skip}, {LastReport}");
@@ -277,7 +276,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
                 $"pitch {pitch:0.0}, reload grip {w:0.00}, left arm {leftWeight:0.00}";
         }
 
-        if (RuleLog.Due("MusketRig.WritePose", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.WritePose", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.WritePose", RuleLog.StatusSeconds, $"MusketRig.WritePose: posed {posed}");
         }
@@ -295,7 +294,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
                 LeftMask[i] ? _pose.muscles[m] + (_muscles[i] - _pose.muscles[m]) * leftWeight : _muscles[i];
         }
 
-        if (RuleLog.Due("MusketRig.FillMuscles", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.FillMuscles", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.FillMuscles", RuleLog.StatusSeconds,
                 $"MusketRig.FillMuscles: left arm weight {leftWeight:0.00}");
@@ -333,7 +332,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
             _kept[0].localRotation = hipsRot;
         }
 
-        if (RuleLog.Due("MusketRig.SetPoseInPlace", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.SetPoseInPlace", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.SetPoseInPlace", RuleLog.StatusSeconds,
                 $"MusketRig.SetPoseInPlace: hips at {_keptAt[0]:0.000}");
@@ -342,7 +341,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
 
     private void OnDestroy()
     {
-        if (RuleLog.Due("MusketRig.OnDestroy", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.OnDestroy", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.OnDestroy", RuleLog.StatusSeconds,
                 $"MusketRig.OnDestroy: tick {System.Environment.TickCount}");
@@ -365,7 +364,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
     {
         if (character == null)
         {
-            if (RuleLog.Due("MusketRig.AttachTo:68", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.AttachTo:68", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.AttachTo:68", RuleLog.StatusSeconds,
                     $"MusketRig.AttachTo: returns null because character == null (line 68) - " +
@@ -389,7 +388,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
     /// </summary>
     internal bool TryMuzzle(out Vector3 at)
     {
-        if (RuleLog.Due("MusketRig.TryMuzzle", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.TryMuzzle", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.TryMuzzle", RuleLog.StatusSeconds,
                 $"MusketRig.TryMuzzle - tick {System.Environment.TickCount}");
@@ -398,7 +397,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
         at = Vector3.zero;
         if (_model == null || !_wasHolding)
         {
-            if (RuleLog.Due("MusketRig.TryMuzzle:82", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.TryMuzzle:82", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.TryMuzzle:82", RuleLog.StatusSeconds,
                     $"MusketRig.TryMuzzle: returns false because _model == null || !_wasHolding (line 82) - " +
@@ -409,7 +408,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
         }
 
         at = _model.TransformPoint(new Vector3(0f, 0f, MusketPoses.MuzzleZ));
-        if (RuleLog.Due("MusketRig.TryMuzzle:84", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.TryMuzzle:84", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.TryMuzzle:84", RuleLog.StatusSeconds,
                 $"MusketRig.TryMuzzle: returns true (line 84) - tick {System.Environment.TickCount}");
@@ -433,14 +432,14 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
     // the owner (the player's own client) writes the action for everyone else
     private void Share(MusketAction action)
     {
-        if (RuleLog.Due("MusketRig.Share", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.Share", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.Share", RuleLog.StatusSeconds, $"MusketRig.Share(action={RuleLog.Shown(action)})");
         }
 
         if (_nview == null || !_nview.IsValid() || !_nview.IsOwner())
         {
-            if (RuleLog.Due("MusketRig.Share:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.Share:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.Share:1", RuleLog.StatusSeconds,
                     $"MusketRig.Share: returns because _nview == null || !_nview.IsValid() || !_nview.IsOwner() - " +
@@ -465,7 +464,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
     {
         if (_nview == null || !_nview.IsValid() || _nview.IsOwner())
         {
-            if (RuleLog.Due("MusketRig.FollowOwner:113", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.FollowOwner:113", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.FollowOwner:113", RuleLog.StatusSeconds,
                     "MusketRig.FollowOwner: returns false because _nview == null || !_nview.IsValid() || " +
@@ -481,7 +480,7 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
         // lab a17bjornita3)
         if (!MusketPoseRules.IsNewAction(seq, _seenSeq, out _seenSeq))
         {
-            if (RuleLog.Due("MusketRig.FollowOwner:117", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.FollowOwner:117", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.FollowOwner:117", RuleLog.StatusSeconds,
                     $"MusketRig.FollowOwner: returns false because !MusketPoseRules.IsNewAction(seq, _seenSeq, out " +

@@ -69,7 +69,7 @@ internal static class GunNoise
         bool ours = view != null && view.IsValid() && view.IsOwner();
         bool hears = ours && NoiseRules.Reacts(Vector3.Distance(at, c.transform.position), radius,
             IsHostile(c, culprit), c.IsTamed(), c.IsDead(), Target(monster) != null);
-        if (RuleLog.Due("GunNoise.Hears", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GunNoise.Hears", RuleLog.StatusSeconds))
         {
             ModLog.Every("GunNoise.Hears", RuleLog.StatusSeconds,
                 $"GunNoise.Hears: {(c != null ? c.name : "a destroyed creature")}, moved here {ours}, returns {hears}");
@@ -81,7 +81,7 @@ internal static class GunNoise
     private static bool IsHostile(Character c, Character culprit)
     {
         bool hostile = culprit != null ? BaseAI.IsEnemy(c, culprit) : c.m_faction != Character.Faction.Players;
-        if (RuleLog.Due("GunNoise.IsHostile", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GunNoise.IsHostile", RuleLog.StatusSeconds))
         {
             ModLog.Every("GunNoise.IsHostile", RuleLog.StatusSeconds,
                 $"GunNoise.IsHostile: {c.name}, returns {hostile}");
@@ -101,7 +101,7 @@ internal static class GunNoise
         BeenAtLast(monster) = false;
         monster.Alert();
         bool roused = monster.IsAlerted();
-        if (!roused && RuleLog.Due("GunNoise.AlertPatches", MissingLogSeconds))
+        if (!roused && RuleLog.Take("GunNoise.AlertPatches", MissingLogSeconds))
         {
             ModLog.Every("GunNoise.AlertPatches", MissingLogSeconds,
                 "GunNoise: Alert() left it unalerted - Harmony patches on BaseAI.SetAlerted: " +

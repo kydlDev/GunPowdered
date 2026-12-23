@@ -1,7 +1,6 @@
 // GrenadeFuse.cs - D-157 (user 2026-11-23: the Explosives skill, grenade = "Add a fuse after landing"): a ...
 
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using GunPowdered.Features.Skilling.Domain;
 using GunPowdered.Features.Skilling.Infrastructure;
@@ -48,7 +47,7 @@ internal sealed class GrenadeFuse : MonoBehaviour, IProjectile
     {
         if (_burst || _nview == null || !_nview.IsValid() || !_nview.IsOwner())
         {
-            if (RuleLog.Due("GrenadeFuse.Update:skip", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeFuse.Update:skip", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeFuse.Update:skip", RuleLog.StatusSeconds,
                     $"GrenadeFuse.Update: burst, no view or not the owner - returns - tick " +
@@ -78,7 +77,7 @@ internal sealed class GrenadeFuse : MonoBehaviour, IProjectile
 
         if (left > 0d)
         {
-            if (RuleLog.Due("GrenadeFuse.Update:burning", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeFuse.Update:burning", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeFuse.Update:burning", RuleLog.StatusSeconds,
                     "GrenadeFuse: " + left.ToString("0.0") + " s of fuse left");
@@ -117,7 +116,7 @@ internal sealed class GrenadeFuse : MonoBehaviour, IProjectile
 
     public string GetTooltipString(int itemQuality)
     {
-        if (RuleLog.Due("GrenadeFuse.GetTooltipString:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeFuse.GetTooltipString:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeFuse.GetTooltipString:1", RuleLog.StatusSeconds,
                 $"GrenadeFuse.GetTooltipString: returns '' - itemQuality={RuleLog.Shown(itemQuality)}");
@@ -132,7 +131,7 @@ internal sealed class GrenadeFuse : MonoBehaviour, IProjectile
         GameObject fx = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab("vfx_torch_hit") : null;
         if (fx == null)
         {
-            if (RuleLog.Due("GrenadeFuse.Spark:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeFuse.Spark:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeFuse.Spark:none", RuleLog.StatusSeconds,
                     $"GrenadeFuse.Spark: no vfx_torch_hit - returns - tick {System.Environment.TickCount}");

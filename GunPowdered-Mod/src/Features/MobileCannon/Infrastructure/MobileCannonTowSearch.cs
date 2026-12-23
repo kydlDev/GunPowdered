@@ -1,9 +1,7 @@
 // MobileCannonTowSearch.cs - Finds the Asksvin a Mobile Cannon can be hitched to
 
-using GunPowdered.Integrations.Valheim;
 using System.Text;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -39,7 +37,7 @@ internal static class MobileCannonTowSearch
     internal static float Range()
     {
         float rangeResult = ModSettings.MobileCannonHitchRange.Value;
-        if (RuleLog.Due("MobileCannonTowSearch.Range:2", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowSearch.Range:2", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowSearch.Range:2", RuleLog.StatusSeconds,
                 $"MobileCannonTowSearch.Range: returns {RuleLog.Shown(rangeResult)}");
@@ -60,7 +58,7 @@ internal static class MobileCannonTowSearch
         {
             if (t.name == MobileCannonSetup.TrailName)
             {
-                if (RuleLog.Due("MobileCannonTowSearch.FindPoint:1", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MobileCannonTowSearch.FindPoint:1", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MobileCannonTowSearch.FindPoint:1", RuleLog.StatusSeconds,
                         $"MobileCannonTowSearch.FindPoint: returns {RuleLog.Shown(t)} because t.name == " +

@@ -28,7 +28,7 @@ public class StrictLoggingRulesTests
 
     private static readonly Regex Condition = new(@"\bif\s*\(");
 
-    // the guards in front of log lines ("if (RuleLog.IsOn())", "if (RuleLog.Due(...))") are not conditions of the exit
+    // the guards in front of log lines ("if (RuleLog.IsOn())", "if (RuleLog.Take(...))") are not conditions of the exit
     private static readonly Regex LogGuard =
         new(@"if \((?:RuleLog|ModLog|CoreLog)\.\w+\((?:""[^""]*"",\s*[\d.]+d?)?\)\)");
 

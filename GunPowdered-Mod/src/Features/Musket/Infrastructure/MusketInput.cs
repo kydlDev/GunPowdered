@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Configuration;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -75,7 +74,7 @@ internal static class MusketInput
                 s = key.ToString();
             }
 
-            if (RuleLog.Due("MusketInput.AimKeyText", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketInput.AimKeyText", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketInput.AimKeyText", RuleLog.StatusSeconds, "MusketInput.AimKeyText: returns " + s);
             }
@@ -112,7 +111,7 @@ internal static class MusketInput
         bool down = key != KeyCode.None && (ZInput.GetKeyDown(key) || Input.GetKeyDown(key));
         if (!down)
         {
-            if (RuleLog.Due("MusketInput.PollAim:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketInput.PollAim:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketInput.PollAim:none", RuleLog.StatusSeconds,
                     $"MusketInput.PollAim: returns null (no press) - local={RuleLog.Shown(local)}");
@@ -194,7 +193,7 @@ internal static class MusketInput
             ModLog.Verbose($"MusketInput.PadDown: {setting.Definition.Key} '{setting.Value}' ({binding}) pressed");
         }
 
-        if (RuleLog.Due("MusketInput.PadDown", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketInput.PadDown", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketInput.PadDown", RuleLog.StatusSeconds,
                 $"MusketInput.PadDown: {(setting != null ? setting.Definition.Key : "<no setting>")} " +
@@ -293,7 +292,7 @@ internal static class MusketInput
         }
 
         string result = PadDown(ModSettings.MusketReloadPad) ? PadPressed(local, true) : PollReloadKey(local);
-        if (RuleLog.Due("MusketInput.Poll", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketInput.Poll", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketInput.Poll", RuleLog.StatusSeconds,
                 $"MusketInput.Poll: returns {result ?? "null (no press)"}");
@@ -319,7 +318,7 @@ internal static class MusketInput
                            $"{blocked ?? "nothing"} -> {result ?? "nothing"}");
         }
 
-        if (RuleLog.Due("MusketInput.PollReloadKey", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketInput.PollReloadKey", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketInput.PollReloadKey", RuleLog.StatusSeconds,
                 $"MusketInput.PollReloadKey: key {key}, returns {result ?? "null"}");

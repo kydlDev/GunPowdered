@@ -1,7 +1,6 @@
 // AimSpot.cs - Where the player wants the grenade to land, relative to the player and the way the ...
 
 using System.Globalization;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Grenades.Domain;
 
@@ -34,7 +33,7 @@ internal readonly record struct AimSpot
     internal static AimSpot Start(float distance, AimTuning tuning)
     {
         AimSpot startResult = new AimSpot(Clamp(distance, tuning.MinDistance, tuning.MaxDistance), 0f);
-        if (RuleLog.Due("AimSpot.Start:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AimSpot.Start:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AimSpot.Start:1", RuleLog.StatusSeconds,
                 $"AimSpot.Start: returns {RuleLog.Shown(startResult)}");
@@ -52,7 +51,7 @@ internal readonly record struct AimSpot
         AimSpot moveResult = new AimSpot(
             Clamp(Distance + mouseUp * tuning.MetersPerUnit, tuning.MinDistance, tuning.MaxDistance),
             Clamp(SideDegrees + mouseRight * tuning.DegreesPerUnit, -tuning.MaxSideDegrees, tuning.MaxSideDegrees));
-        if (RuleLog.Due("AimSpot.Move:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AimSpot.Move:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AimSpot.Move:3", RuleLog.StatusSeconds,
                 $"AimSpot.Move: returns {RuleLog.Shown(moveResult)}");
@@ -77,7 +76,7 @@ internal readonly record struct AimSpot
             clampResult = v;
         }
 
-        if (RuleLog.Due("AimSpot.Clamp:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AimSpot.Clamp:5", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AimSpot.Clamp:5", RuleLog.StatusSeconds,
                 $"AimSpot.Clamp: returns {RuleLog.Shown(clampResult)}");
@@ -90,7 +89,7 @@ internal readonly record struct AimSpot
     {
         string toStringResult = string.Format(CultureInfo.InvariantCulture, "{0:0.0} m, {1:0.0} deg", Distance,
             SideDegrees);
-        if (RuleLog.Due("AimSpot.ToString:7", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AimSpot.ToString:7", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AimSpot.ToString:7", RuleLog.StatusSeconds,
                 $"AimSpot.ToString: returns {RuleLog.Shown(toStringResult)}");

@@ -1,6 +1,5 @@
 // MobileCannonFireTestHooks.cs - User 2026-11-24: the Mobile Cannon is immune to fire and lava ...
 
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 

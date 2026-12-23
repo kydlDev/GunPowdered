@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
-using GunPowdered.Features.Skilling.Infrastructure;
 using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
@@ -49,7 +48,7 @@ internal static class MusketGun
 
     internal static void NoteReach(float metres)
     {
-        if (RuleLog.Due("MusketGun.NoteReach", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketGun.NoteReach", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketGun.NoteReach", RuleLog.StatusSeconds,
                 $"MusketGun.NoteReach(metres={RuleLog.Shown(metres)})");
@@ -73,7 +72,7 @@ internal static class MusketGun
     {
         bool isMusketResult = item != null && item.m_dropPrefab != null
             && item.m_dropPrefab.name == GunPowderedPrefabs.Musket;
-        if (RuleLog.Due("MusketGun.IsMusket:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketGun.IsMusket:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketGun.IsMusket:1", RuleLog.StatusSeconds,
                 $"MusketGun.IsMusket: returns {RuleLog.Shown(isMusketResult)}");
@@ -85,7 +84,7 @@ internal static class MusketGun
     /// <summary>The musket the player has in hand, or null.</summary>
     internal static ItemDrop.ItemData Held(Player player)
     {
-        if (RuleLog.Due("MusketGun.Held", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketGun.Held", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketGun.Held", RuleLog.StatusSeconds, $"MusketGun.Held(player={RuleLog.Shown(player)})");
         }
@@ -99,7 +98,7 @@ internal static class MusketGun
         }
 
         ItemDrop.ItemData held = IsMusket(weapon) ? weapon : null;
-        if (RuleLog.Due("MusketGun.Held:51", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketGun.Held:51", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketGun.Held:51", RuleLog.StatusSeconds, $"MusketGun.Held: returns {held} (line 51)");
         }
@@ -110,7 +109,7 @@ internal static class MusketGun
     /// <summary>How many cartridges this musket holds (0 when nothing is stored).</summary>
     internal static int Loaded(ItemDrop.ItemData musket)
     {
-        if (RuleLog.Due("MusketGun.Loaded", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketGun.Loaded", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketGun.Loaded", RuleLog.StatusSeconds,
                 $"MusketGun.Loaded(musket={RuleLog.Shown(musket)})");
@@ -118,7 +117,7 @@ internal static class MusketGun
 
         if (musket == null || musket.m_customData == null)
         {
-            if (RuleLog.Due("MusketGun.Loaded:3", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketGun.Loaded:3", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketGun.Loaded:3", RuleLog.StatusSeconds,
                     $"MusketGun.Loaded: returns 0 because musket == null || musket.m_customData == null - " +
@@ -132,7 +131,7 @@ internal static class MusketGun
         int loadedResult = musket.m_customData.TryGetValue(LoadedKey, out stored)
             ? MusketRules.ParseLoaded(stored)
             : 0;
-        if (RuleLog.Due("MusketGun.Loaded:60", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketGun.Loaded:60", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketGun.Loaded:60", RuleLog.StatusSeconds,
                 $"MusketGun.Loaded: returns {loadedResult} (line 60)");
@@ -144,7 +143,7 @@ internal static class MusketGun
     /// <summary>Stores a load on the musket (kept inside 0..5). Expected outcome: the load stored.</summary>
     internal static int SetLoaded(ItemDrop.ItemData musket, int loaded)
     {
-        if (RuleLog.Due("MusketGun.SetLoaded", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketGun.SetLoaded", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketGun.SetLoaded", RuleLog.StatusSeconds,
                 $"MusketGun.SetLoaded(musket={RuleLog.Shown(musket)}, loaded={RuleLog.Shown(loaded)})");
@@ -152,7 +151,7 @@ internal static class MusketGun
 
         if (musket == null)
         {
-            if (RuleLog.Due("MusketGun.SetLoaded:4", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketGun.SetLoaded:4", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketGun.SetLoaded:4", RuleLog.StatusSeconds,
                     $"MusketGun.SetLoaded: returns 0 because musket == null - musket={RuleLog.Shown(musket)}, " +
@@ -170,7 +169,7 @@ internal static class MusketGun
 
         musket.m_customData[LoadedKey] = v.ToString(CultureInfo.InvariantCulture);
         int setLoaded = v;
-        if (RuleLog.Due("MusketGun.SetLoaded:71", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketGun.SetLoaded:71", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketGun.SetLoaded:71", RuleLog.StatusSeconds,
                 $"MusketGun.SetLoaded: returns {setLoaded} (line 71)");
@@ -186,14 +185,14 @@ internal static class MusketGun
     /// </summary>
     internal static string Fire(Player player)
     {
-        if (RuleLog.Due("MusketGun.Fire", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketGun.Fire", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketGun.Fire", RuleLog.StatusSeconds, $"MusketGun.Fire(player={RuleLog.Shown(player)})");
         }
 
         LastAttempt = FireCore(player);
         string fireResult = LastAttempt;
-        if (RuleLog.Due("MusketGun.Fire:82", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketGun.Fire:82", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketGun.Fire:82", RuleLog.StatusSeconds, $"MusketGun.Fire: returns {fireResult} (line 82)");
         }

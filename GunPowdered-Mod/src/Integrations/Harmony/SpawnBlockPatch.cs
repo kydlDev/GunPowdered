@@ -3,7 +3,6 @@
 // kydl:read-only-observer - TEST ONLY: no creature is moved or commanded here; while a test armed SpawnBlock, the
 // game's own spawn near the player is skipped
 
-using GunPowdered.Core;
 using GunPowdered.Testing.TestHooks;
 using HarmonyLib;
 using KydlCore.Common;
@@ -26,7 +25,7 @@ internal static class SpawnBlockPatch
     {
         if (!SpawnBlock.Active)
         {
-            if (RuleLog.Due("SpawnBlockPatch.Prefix:19", BlockLogSeconds))
+            if (RuleLog.Take("SpawnBlockPatch.Prefix:19", BlockLogSeconds))
             {
                 ModLog.Every("SpawnBlockPatch.Prefix:19", BlockLogSeconds,
                     $"SpawnBlockPatch.Prefix: returns {!SpawnBlock.Active} because !SpawnBlock.Active (line 19)");

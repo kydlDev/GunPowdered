@@ -1,7 +1,6 @@
 // MobileCannonHands.cs - Puts a character's hands on the Mobile Cannon's push handle (D-107) after the game's ...
 
 using System.Linq;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -24,7 +23,7 @@ internal static class MobileCannonHands
     /// </summary>
     internal static bool Hold(Animator animator, Transform gripA, Transform gripB, Vector3 towardsCannon)
     {
-        if (RuleLog.Due("MobileCannonHands.Hold", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonHands.Hold", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonHands.Hold", RuleLog.StatusSeconds,
                 $"MobileCannonHands.Hold(animator={RuleLog.Shown(animator)}, gripA={RuleLog.Shown(gripA)}, " +
@@ -33,7 +32,7 @@ internal static class MobileCannonHands
 
         if (!CanHold(animator, gripA, gripB))
         {
-            if (RuleLog.Due("MobileCannonHands.Hold:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonHands.Hold:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonHands.Hold:1", RuleLog.StatusSeconds,
                     $"MobileCannonHands.Hold: returns false because animator == null || !animator.isHuman || gripA " +
@@ -53,7 +52,7 @@ internal static class MobileCannonHands
         bool r = Arm(animator, true, aIsRight ? gripA.position : gripB.position, towardsCannon, body);
         bool l = Arm(animator, false, aIsRight ? gripB.position : gripA.position, towardsCannon, body);
         bool hold = r && l;
-        if (RuleLog.Due("MobileCannonHands.Hold:24", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonHands.Hold:24", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonHands.Hold:24", RuleLog.StatusSeconds,
                 $"MobileCannonHands.Hold: returns {hold} (line 24)");
@@ -67,7 +66,7 @@ internal static class MobileCannonHands
 
     private static bool Arm(Animator a, bool right, Vector3 grip, Vector3 forward, Transform body)
     {
-        if (RuleLog.Due("MobileCannonHands.Arm", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonHands.Arm", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonHands.Arm", RuleLog.StatusSeconds,
                 $"MobileCannonHands.Arm(a={RuleLog.Shown(a)}, right={RuleLog.Shown(right)}, " +
@@ -78,7 +77,7 @@ internal static class MobileCannonHands
         Transform upper = bones[0], lower = bones[1], hand = bones[2], mid = bones[3], thumb = bones[4];
         if (bones.Any(bone => bone == null))
         {
-            if (RuleLog.Due("MobileCannonHands.Arm:35", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonHands.Arm:35", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonHands.Arm:35", RuleLog.StatusSeconds,
                     "MobileCannonHands.Arm: returns false because upper == null || lower == null || hand == null || " +
@@ -101,7 +100,7 @@ internal static class MobileCannonHands
             hand.rotation = keep;
         }
 
-        if (RuleLog.Due("MobileCannonHands.Arm:48", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonHands.Arm:48", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonHands.Arm:48", RuleLog.StatusSeconds,
                 $"MobileCannonHands.Arm: returns true (line 48) - a={RuleLog.Shown(a)}, " +
@@ -127,7 +126,7 @@ internal static class MobileCannonHands
                 a.GetBoneTransform(HumanBodyBones.LeftHand), a.GetBoneTransform(HumanBodyBones.LeftMiddleProximal),
                 a.GetBoneTransform(HumanBodyBones.LeftThumbProximal)
             };
-        if (RuleLog.Due("MobileCannonHands.ArmBones", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonHands.ArmBones", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonHands.ArmBones", RuleLog.StatusSeconds,
                 $"MobileCannonHands.ArmBones: right {right}, returns {bones.Length} bones");
@@ -143,7 +142,7 @@ internal static class MobileCannonHands
     private static void Orient(Transform hand, Transform mid, Transform thumb, float side, Vector3 fingers,
         Vector3 palm)
     {
-        if (RuleLog.Due("MobileCannonHands.Orient", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonHands.Orient", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonHands.Orient", RuleLog.StatusSeconds,
                 $"MobileCannonHands.Orient(hand={RuleLog.Shown(hand)}, mid={RuleLog.Shown(mid)}, " +
@@ -157,7 +156,7 @@ internal static class MobileCannonHands
         Vector3 dn = Vector3.ProjectOnPlane(palm, fingers).normalized;
         if (cn.sqrMagnitude < SmallestSquare || dn.sqrMagnitude < SmallestSquare)
         {
-            if (RuleLog.Due("MobileCannonHands.Orient:58", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonHands.Orient:58", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonHands.Orient:58", RuleLog.StatusSeconds,
                     "MobileCannonHands.Orient: returns because cn.sqrMagnitude < 1e-6f || dn.sqrMagnitude < 1e-6f " +
@@ -175,7 +174,7 @@ internal static class MobileCannonHands
     /// hint.</summary>
     private static void Solve(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 hint)
     {
-        if (RuleLog.Due("MobileCannonHands.Solve", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonHands.Solve", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonHands.Solve", RuleLog.StatusSeconds,
                 $"MobileCannonHands.Solve(upper={RuleLog.Shown(upper)}, lower={RuleLog.Shown(lower)}, " +
@@ -186,7 +185,7 @@ internal static class MobileCannonHands
         float ab = (lower.position - a).magnitude, bc = (end.position - lower.position).magnitude;
         if (ab < ShortestBone || bc < ShortestBone)
         {
-            if (RuleLog.Due("MobileCannonHands.Solve:68", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonHands.Solve:68", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonHands.Solve:68", RuleLog.StatusSeconds,
                     $"MobileCannonHands.Solve: returns because ab < 1e-4f || bc < 1e-4f (line 68) - " +

@@ -4,7 +4,6 @@ using System;
 using System.Globalization;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
-using GunPowdered.Features.Water.Domain;
 using KydlCore.Common;
 using KydlCore.Core;
 using UnityEngine;
@@ -23,7 +22,7 @@ internal static class WaterRoom
 
     internal static int FreeRoom(Inventory inv)
     {
-        if (RuleLog.Due("WaterRoom.FreeRoom", RuleLog.StatusSeconds))
+        if (RuleLog.Take("WaterRoom.FreeRoom", RuleLog.StatusSeconds))
         {
             ModLog.Every("WaterRoom.FreeRoom", RuleLog.StatusSeconds,
                 $"WaterRoom.FreeRoom(inv={RuleLog.Shown(inv)})");
@@ -32,7 +31,7 @@ internal static class WaterRoom
         GameObject water = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.Water) : null;
         if (inv == null || water == null)
         {
-            if (RuleLog.Due("WaterRoom.FreeRoom:130", RuleLog.StatusSeconds))
+            if (RuleLog.Take("WaterRoom.FreeRoom:130", RuleLog.StatusSeconds))
             {
                 ModLog.Every("WaterRoom.FreeRoom:130", RuleLog.StatusSeconds,
                     $"WaterRoom.FreeRoom: returns 0 because inv == null || water == null (line 130) - " +
@@ -47,7 +46,7 @@ internal static class WaterRoom
             if (inv.CanAddItem(water, n))
             {
                 int freeRoom = n;
-                if (RuleLog.Due("WaterRoom.FreeRoom:131", RuleLog.StatusSeconds))
+                if (RuleLog.Take("WaterRoom.FreeRoom:131", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("WaterRoom.FreeRoom:131", RuleLog.StatusSeconds,
                         $"WaterRoom.FreeRoom: returns {freeRoom} because inv.CanAddItem(water, n) (line 131)");
@@ -57,7 +56,7 @@ internal static class WaterRoom
             }
         }
 
-        if (RuleLog.Due("WaterRoom.FreeRoom:132", RuleLog.StatusSeconds))
+        if (RuleLog.Take("WaterRoom.FreeRoom:132", RuleLog.StatusSeconds))
         {
             ModLog.Every("WaterRoom.FreeRoom:132", RuleLog.StatusSeconds,
                 $"WaterRoom.FreeRoom: returns 0 (line 132) - inv={RuleLog.Shown(inv)}");

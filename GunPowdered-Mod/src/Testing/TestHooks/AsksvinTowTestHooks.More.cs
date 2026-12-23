@@ -1,6 +1,5 @@
 // AsksvinTowTestHooks.More.cs - Asksvin tow test hooks, second half (G04 split)
 
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Infrastructure;
 using GunPowdered.Integrations.HarmonyPatches;
 using KydlCore.Common;
@@ -19,7 +18,7 @@ internal static partial class AsksvinTowTestHooks
     [TestHook("GunPowdered.asksvinRemove")]
     private static string Remove()
     {
-        if (RuleLog.Due("AsksvinTowTestHooks.Remove", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.Remove", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.Remove", RuleLog.StatusSeconds, "AsksvinTowTestHooks.Remove()");
         }
@@ -41,7 +40,7 @@ internal static partial class AsksvinTowTestHooks
 
         Animal = null;
         _driveTo = null;
-        if (RuleLog.Due("AsksvinTowTestHooks.Remove:242", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.Remove:242", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.Remove:242", RuleLog.StatusSeconds,
                 "AsksvinTowTestHooks.Remove: returns \"removed\" (line 242)");
@@ -57,7 +56,7 @@ internal static partial class AsksvinTowTestHooks
     [TestHook("GunPowdered.asksvinMount")]
     private static string Mount()
     {
-        if (RuleLog.Due("AsksvinTowTestHooks.Mount", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.Mount", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.Mount", RuleLog.StatusSeconds, "AsksvinTowTestHooks.Mount()");
         }
@@ -66,7 +65,7 @@ internal static partial class AsksvinTowTestHooks
         Sadle sadle = Animal != null ? Animal.GetComponentInChildren<Sadle>(true) : null;
         if (p == null || sadle == null)
         {
-            if (RuleLog.Due("AsksvinTowTestHooks.Mount:252", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowTestHooks.Mount:252", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinTowTestHooks.Mount:252", RuleLog.StatusSeconds,
                     "AsksvinTowTestHooks.Mount: returns \"no player or no saddle\" because p == null || sadle == " +
@@ -87,7 +86,7 @@ internal static partial class AsksvinTowTestHooks
 
         sadle.Interact(p, false, false);
         string mount = "riding " + p.IsRiding();
-        if (RuleLog.Due("AsksvinTowTestHooks.Mount:262", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.Mount:262", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.Mount:262", RuleLog.StatusSeconds,
                 $"AsksvinTowTestHooks.Mount: returns {mount} (line 262)");
@@ -205,7 +204,7 @@ internal static partial class AsksvinTowTestHooks
     [TestHook("GunPowdered.asksvinFind")]
     private static string Find()
     {
-        if (RuleLog.Due("AsksvinTowTestHooks.Find", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.Find", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.Find", RuleLog.StatusSeconds, "AsksvinTowTestHooks.Find()");
         }
@@ -213,7 +212,7 @@ internal static partial class AsksvinTowTestHooks
         Player p = Player.m_localPlayer;
         if (p == null)
         {
-            if (RuleLog.Due("AsksvinTowTestHooks.Find:314", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowTestHooks.Find:314", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinTowTestHooks.Find:314", RuleLog.StatusSeconds,
                     "AsksvinTowTestHooks.Find: returns \"no player\" because p == null (line 314)");
@@ -237,7 +236,7 @@ internal static partial class AsksvinTowTestHooks
         _driveTo = null;
         Animal = best;
         string find = best == null ? "none" : "found at " + bestDist.ToString("0") + " m";
-        if (RuleLog.Due("AsksvinTowTestHooks.Find:324", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.Find:324", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.Find:324", RuleLog.StatusSeconds,
                 $"AsksvinTowTestHooks.Find: returns {find} (line 324)");
@@ -288,7 +287,7 @@ internal static partial class AsksvinTowTestHooks
     {
         string who = owner == me ? "mine" : PeerName(owner);
         who = owner == 0L ? "none" : who;
-        if (RuleLog.Due("AsksvinTowTestHooks.Who", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.Who", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.Who", RuleLog.StatusSeconds,
                 $"AsksvinTowTestHooks.Who: owner {owner}, me {me}, returns {who}");
@@ -306,7 +305,7 @@ internal static partial class AsksvinTowTestHooks
             name = "Bjornita's";
         }
 
-        if (RuleLog.Due("AsksvinTowTestHooks.PeerName", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.PeerName", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.PeerName", RuleLog.StatusSeconds,
                 $"AsksvinTowTestHooks.PeerName: owner {owner}, returns {name}");

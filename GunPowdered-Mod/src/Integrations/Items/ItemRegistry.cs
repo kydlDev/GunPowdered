@@ -4,17 +4,8 @@ using System;
 using System.Collections.Generic;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
-using GunPowdered.Features.Cannon.Infrastructure;
-using GunPowdered.Features.Dynamite.Infrastructure;
-using GunPowdered.Features.ExplosiveArrows.Infrastructure;
-using GunPowdered.Features.Grenades.Infrastructure;
-using GunPowdered.Features.Gunpowder.Infrastructure;
-using GunPowdered.Features.MobileCannon.Infrastructure;
 using GunPowdered.Features.Musket.Infrastructure;
-using GunPowdered.Features.Saltpeter.Infrastructure;
-using GunPowdered.Features.Water.Infrastructure;
 using GunPowdered.Integrations.KyRegistry;
-using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -130,7 +121,7 @@ internal static partial class ItemRegistry
             }
         }
 
-        if (RuleLog.Due("ItemRegistry.RefreshKeyed", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ItemRegistry.RefreshKeyed", RuleLog.StatusSeconds))
         {
             ModLog.Every("ItemRegistry.RefreshKeyed", RuleLog.StatusSeconds,
                 $"ItemRegistry.RefreshKeyed: returns {on}");
@@ -156,7 +147,7 @@ internal static partial class ItemRegistry
         }
 
         bool keyedOn = want && key != null;
-        if (RuleLog.Due("ItemRegistry.RefreshRecipe", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ItemRegistry.RefreshRecipe", RuleLog.StatusSeconds))
         {
             ModLog.Every("ItemRegistry.RefreshRecipe", RuleLog.StatusSeconds,
                 $"ItemRegistry.RefreshRecipe: {id}, in ObjectDB {recipe != null}, wanted {want}, returns {keyedOn}");
@@ -168,7 +159,7 @@ internal static partial class ItemRegistry
     private static string KeyOf(string id)
     {
         Keyed.TryGetValue(id, out string key);
-        if (RuleLog.Due("ItemRegistry.KeyOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ItemRegistry.KeyOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("ItemRegistry.KeyOf", RuleLog.StatusSeconds,
                 $"ItemRegistry.KeyOf: {id}, returns {key ?? "null (it waits for no world key)"}");
@@ -202,7 +193,7 @@ internal static partial class ItemRegistry
             }
         }
 
-        if (RuleLog.Due("ItemRegistry.RecipeOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ItemRegistry.RecipeOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("ItemRegistry.RecipeOf", RuleLog.StatusSeconds,
                 $"ItemRegistry.RecipeOf: {id}, ObjectDB there {db != null}, cached {cached}, found {recipe != null}");
@@ -214,7 +205,7 @@ internal static partial class ItemRegistry
     private static bool HasKey(string key)
     {
         bool hasKeyResult = ZoneSystem.instance != null && ZoneSystem.instance.GetGlobalKey(key);
-        if (RuleLog.Due("ItemRegistry.HasKey:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ItemRegistry.HasKey:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("ItemRegistry.HasKey:3", RuleLog.StatusSeconds,
                 $"ItemRegistry.HasKey: returns {RuleLog.Shown(hasKeyResult)}");

@@ -1,7 +1,6 @@
 // TestFind.cs - the lookups the test helpers share: components, prefabs, the nearest object, the ground
 
 using System.Collections.Generic;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 

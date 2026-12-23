@@ -1,6 +1,5 @@
 // MusketRig.Ik.cs - MusketRig, part 3 (G04 class size): the arm IK, hand orientation, model placement and ...
 
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -25,7 +24,7 @@ internal sealed partial class MusketRig
     {
         if (weight <= SmallestWeight)
         {
-            if (RuleLog.Due("MusketRig.SideArm:off", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.SideArm:off", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.SideArm:off", RuleLog.StatusSeconds,
                     $"MusketRig.SideArm: musket shouldered - no side IK - weight={RuleLog.Shown(weight)}");
@@ -36,7 +35,7 @@ internal sealed partial class MusketRig
 
         if (!FindSideArmBones())
         {
-            if (RuleLog.Due("MusketRig.SideArm:bones", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.SideArm:bones", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.SideArm:bones", RuleLog.StatusSeconds,
                     $"MusketRig.SideArm: arm bones missing - no side IK - weight={RuleLog.Shown(weight)}");
@@ -65,7 +64,7 @@ internal sealed partial class MusketRig
             _rHand.rotation = keep;
         }
 
-        if (RuleLog.Due("MusketRig.SideArm", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.SideArm", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.SideArm", RuleLog.StatusSeconds,
                 "MusketRig.SideArm: weight " + weight.ToString("0.00") + ", palm miss " +
@@ -86,7 +85,7 @@ internal sealed partial class MusketRig
 
         bool arm = _rUpper != null && _rLower != null && _rHand != null;
         bool all = arm && _rMid != null && _rThumb != null;
-        if (RuleLog.Due("MusketRig.FindSideArmBones", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.FindSideArmBones", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.FindSideArmBones", RuleLog.StatusSeconds,
                 $"MusketRig.FindSideArmBones: returns {all}");
@@ -105,7 +104,7 @@ internal sealed partial class MusketRig
         Vector3 dn = Vector3.ProjectOnPlane(palmNormal, fingers).normalized;
         if (cf.sqrMagnitude < SmallestSquare || cn.sqrMagnitude < SmallestSquare || dn.sqrMagnitude < SmallestSquare)
         {
-            if (RuleLog.Due("MusketRig.OrientHand:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.OrientHand:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.OrientHand:none", RuleLog.StatusSeconds,
                     $"MusketRig.OrientHand: degenerate hand - left as it is - fingers={RuleLog.Shown(fingers)}, " +
@@ -117,7 +116,7 @@ internal sealed partial class MusketRig
 
         _rHand.rotation = Quaternion.LookRotation(fingers.normalized, dn) *
                           Quaternion.Inverse(Quaternion.LookRotation(cf, cn)) * _rHand.rotation;
-        if (RuleLog.Due("MusketRig.OrientHand", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.OrientHand", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.OrientHand", RuleLog.StatusSeconds,
                 $"MusketRig.OrientHand: turned - fingers={RuleLog.Shown(fingers)}, " +
@@ -136,7 +135,7 @@ internal sealed partial class MusketRig
         Vector3 n = Vector3.Cross(dir, hint - a).normalized;
         if (n.sqrMagnitude < SmallestSquare)
         {
-            if (RuleLog.Due("MusketRig.TwoBoneIk:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.TwoBoneIk:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.TwoBoneIk:none", RuleLog.StatusSeconds,
                     $"MusketRig.TwoBoneIk: hint on the line - no bend - target={RuleLog.Shown(target)}, " +
@@ -152,7 +151,7 @@ internal sealed partial class MusketRig
         _rLower.rotation =
             Quaternion.FromToRotation(_rHand.position - _rLower.position, a + dir * at - _rLower.position) *
             _rLower.rotation;
-        if (RuleLog.Due("MusketRig.TwoBoneIk", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.TwoBoneIk", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.TwoBoneIk", RuleLog.StatusSeconds,
                 "MusketRig.TwoBoneIk: reach " + at.ToString("0.00") + " of " + (ab + bc).ToString("0.00") + " m");
@@ -165,7 +164,7 @@ internal sealed partial class MusketRig
     /// </summary>
     private void PlaceModel(float w, float seconds)
     {
-        if (RuleLog.Due("MusketRig.PlaceModel", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.PlaceModel", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.PlaceModel", RuleLog.StatusSeconds,
                 $"MusketRig.PlaceModel(w={RuleLog.Shown(w)}, seconds={RuleLog.Shown(seconds)})");
@@ -179,7 +178,7 @@ internal sealed partial class MusketRig
         _model.localRotation = Quaternion.Slerp(q, Quaternion.Euler(b[BlendPitch], b[BlendYaw], b[BlendRoll]), w);
         if (_rod == null)
         {
-            if (RuleLog.Due("MusketRig.PlaceModel:75", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.PlaceModel:75", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.PlaceModel:75", RuleLog.StatusSeconds,
                     $"MusketRig.PlaceModel: returns because _rod == null (line 75) - w={RuleLog.Shown(w)}, " +
@@ -197,7 +196,7 @@ internal sealed partial class MusketRig
     // steadiness 0 = the animation's spine as it is, 1 = only its slow average (the breathing filtered out)
     private void SteadySpine(float steadiness)
     {
-        if (RuleLog.Due("MusketRig.SteadySpine", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.SteadySpine", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.SteadySpine", RuleLog.StatusSeconds,
                 $"MusketRig.SteadySpine(steadiness={RuleLog.Shown(steadiness)})");

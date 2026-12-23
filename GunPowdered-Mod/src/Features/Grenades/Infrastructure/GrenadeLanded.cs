@@ -3,9 +3,6 @@
 using GunPowdered.Integrations.Valheim;
 using System;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
-using GunPowdered.Features.Dynamite.Infrastructure;
-using GunPowdered.Integrations.Items;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;

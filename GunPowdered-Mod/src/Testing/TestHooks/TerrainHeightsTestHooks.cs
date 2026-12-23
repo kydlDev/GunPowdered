@@ -4,7 +4,6 @@
 
 using System.Linq;
 using System.Collections.Generic;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -77,7 +76,7 @@ internal static class TerrainHeightsTestHooks
             Marked[key] = h;
         }
 
-        if (RuleLog.Due("TerrainHeightsTestHooks.MarkPoint", RuleLog.StatusSeconds))
+        if (RuleLog.Take("TerrainHeightsTestHooks.MarkPoint", RuleLog.StatusSeconds))
         {
             ModLog.Every("TerrainHeightsTestHooks.MarkPoint", RuleLog.StatusSeconds,
                 $"TerrainHeightsTestHooks.MarkPoint: ({key.x}, {key.y}), height {h:0.00}, returns {loaded}");
@@ -133,7 +132,7 @@ internal static class TerrainHeightsTestHooks
     {
         bool loaded = Heightmap.GetHeight(new Vector3(where.x, 0f, where.y), out float now);
         var change = new HeightChange(where, was, now, loaded, loaded ? Mathf.Abs(now - was) : 0f);
-        if (RuleLog.Due("TerrainHeightsTestHooks.ChangeAt", RuleLog.StatusSeconds))
+        if (RuleLog.Take("TerrainHeightsTestHooks.ChangeAt", RuleLog.StatusSeconds))
         {
             ModLog.Every("TerrainHeightsTestHooks.ChangeAt", RuleLog.StatusSeconds,
                 $"TerrainHeightsTestHooks.ChangeAt: returns {change}");

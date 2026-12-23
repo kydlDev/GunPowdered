@@ -1,6 +1,5 @@
 // CrankPadTestHooks.cs - D-200: TestLab hooks for the Mobile Cannon crank on a gamepad (D-pad up / down while ...
 
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;

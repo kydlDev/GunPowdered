@@ -23,14 +23,14 @@ internal static class MobileCannonSupplies
 {
     internal static bool Tell(Player p, string why)
     {
-        if (RuleLog.Due("MobileCannonSupplies.Tell", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonSupplies.Tell", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonSupplies.Tell", RuleLog.StatusSeconds,
                 $"MobileCannonSupplies.Tell(p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)})");
         }
 
         p.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
-        if (RuleLog.Due("MobileCannonSupplies.Tell:212", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonSupplies.Tell:212", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonSupplies.Tell:212", RuleLog.StatusSeconds,
                 $"MobileCannonSupplies.Tell: returns false (line 212) - p={RuleLog.Shown(p)}, " +
@@ -43,7 +43,7 @@ internal static class MobileCannonSupplies
     internal static int Powder()
     {
         int powderResult = Mathf.Max(1, ModSettings.MobileCannonPowderPerShot.Value);
-        if (RuleLog.Due("MobileCannonSupplies.Powder:6", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonSupplies.Powder:6", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonSupplies.Powder:6", RuleLog.StatusSeconds,
                 $"MobileCannonSupplies.Powder: returns {RuleLog.Shown(powderResult)}");

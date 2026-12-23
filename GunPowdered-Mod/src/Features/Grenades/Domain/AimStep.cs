@@ -1,6 +1,5 @@
 // AimStep.cs - What the controls should be after one step: the next phase and, when Intercept is ...
 
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Grenades.Domain;
 
@@ -12,7 +11,7 @@ internal readonly record struct AimStep
 {
     internal AimStep(AimPhase next, bool intercept, bool attack, bool suppressBlock, AimEvent happened)
     {
-        if (RuleLog.Due("AimStep.AimStep", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AimStep.AimStep", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AimStep.AimStep", RuleLog.StatusSeconds,
                 $"AimStep.AimStep(next={RuleLog.Shown(next)}, intercept={RuleLog.Shown(intercept)}, " +

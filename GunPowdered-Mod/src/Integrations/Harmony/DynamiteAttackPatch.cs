@@ -4,7 +4,6 @@
 // commanded or spawned
 
 using System;
-using GunPowdered.Core;
 using GunPowdered.Features.Dynamite.Domain;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using HarmonyLib;
@@ -50,7 +49,7 @@ internal static class DynamiteAttackPatch
 
             bool ours = held || swallowed;
             __result = !ours && __result;
-            if (RuleLog.Due("DynamiteAttackPatch.Prefix", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteAttackPatch.Prefix", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteAttackPatch.Prefix", RuleLog.StatusSeconds,
                     $"DynamiteAttackPatch.Prefix: a charge in hand {held}, punch swallowed {swallowed}");

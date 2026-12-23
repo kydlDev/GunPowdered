@@ -30,7 +30,7 @@ internal static class MillUpgradeRules
     internal static int Step(IEnumerable<string> kindsInRange)
     {
         int stepResult = BatchStationRules.Step(Spec, kindsInRange);
-        if (RuleLog.Due("MillUpgradeRules.Step:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MillUpgradeRules.Step:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MillUpgradeRules.Step:1", RuleLog.StatusSeconds,
                 $"MillUpgradeRules.Step: returns {RuleLog.Shown(stepResult)}");
@@ -43,7 +43,7 @@ internal static class MillUpgradeRules
     internal static double Minutes(int step, double baseMinutes, double minutesPerStep)
     {
         double minutesResult = BatchStationRules.Minutes(Spec, step, baseMinutes, minutesPerStep);
-        if (RuleLog.Due("MillUpgradeRules.Minutes:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MillUpgradeRules.Minutes:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MillUpgradeRules.Minutes:3", RuleLog.StatusSeconds,
                 $"MillUpgradeRules.Minutes: returns {RuleLog.Shown(minutesResult)}");

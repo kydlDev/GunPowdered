@@ -4,7 +4,6 @@
 // Asksvin during a drive, every other creature keeps the game's AI
 
 using System;
-using GunPowdered.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -33,7 +32,7 @@ internal static class AsksvinTestDrivePatch
         _target = target;
         if (_applied)
         {
-            if (RuleLog.Due("AsksvinTestDrivePatch.Apply:24", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTestDrivePatch.Apply:24", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinTestDrivePatch.Apply:24", RuleLog.StatusSeconds,
                     $"AsksvinTestDrivePatch.Apply: returns because _applied (line 24) - " +
@@ -53,7 +52,7 @@ internal static class AsksvinTestDrivePatch
 
     private static bool Prefix(MonsterAI __instance, ref bool __result)
     {
-        if (RuleLog.Due("AsksvinTestDrivePatch.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTestDrivePatch.Prefix", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTestDrivePatch.Prefix", RuleLog.StatusSeconds,
                 $"AsksvinTestDrivePatch.Prefix(__instance={RuleLog.Shown(__instance)}, " +
@@ -63,7 +62,7 @@ internal static class AsksvinTestDrivePatch
         Vector3? to = _target != null ? _target(__instance) : null;
         if (to == null)
         {
-            if (RuleLog.Due("AsksvinTestDrivePatch.Prefix:35", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTestDrivePatch.Prefix:35", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinTestDrivePatch.Prefix:35", RuleLog.StatusSeconds,
                     $"AsksvinTestDrivePatch.Prefix: returns true because to == null (line 35) - " +
@@ -86,7 +85,7 @@ internal static class AsksvinTestDrivePatch
         }
 
         __result = true;
-        if (RuleLog.Due("AsksvinTestDrivePatch.Prefix:41", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTestDrivePatch.Prefix:41", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTestDrivePatch.Prefix:41", RuleLog.StatusSeconds,
                 $"AsksvinTestDrivePatch.Prefix: returns false (line 41) - __instance={RuleLog.Shown(__instance)}, " +

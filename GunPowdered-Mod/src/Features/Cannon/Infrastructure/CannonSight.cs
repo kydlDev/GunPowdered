@@ -2,10 +2,6 @@
 
 using System.Collections.Generic;
 using System.Globalization;
-using GunPowdered.Configuration;
-using GunPowdered.Core;
-using GunPowdered.Features.Cannon.Domain;
-using GunPowdered.Features.Grenades.Domain;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -38,7 +34,7 @@ internal static class CannonSight
             }
         }
 
-        if (RuleLog.Due("CannonSight.LookPoint", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonSight.LookPoint", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonSight.LookPoint", RuleLog.StatusSeconds,
                 $"CannonSight.LookPoint: {n} hits, returns {point:0.0}");
@@ -52,7 +48,7 @@ internal static class CannonSight
     {
         Transform t = hit != null ? hit.transform : null;
         bool target = t != null && !t.IsChildOf(p.transform) && !t.IsChildOf(mount.transform);
-        if (RuleLog.Due("CannonSight.IsTarget", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonSight.IsTarget", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonSight.IsTarget", RuleLog.StatusSeconds, $"CannonSight.IsTarget: returns {target}");
         }
@@ -62,7 +58,7 @@ internal static class CannonSight
 
     internal static float GroundY(Vector3 spot)
     {
-        if (RuleLog.Due("CannonSight.GroundY", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonSight.GroundY", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonSight.GroundY", RuleLog.StatusSeconds,
                 $"CannonSight.GroundY(spot={RuleLog.Shown(spot)})");
@@ -74,7 +70,7 @@ internal static class CannonSight
             QueryTriggerInteraction.Ignore))
         {
             float groundY = h.point.y;
-            if (RuleLog.Due("CannonSight.GroundY:182", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonSight.GroundY:182", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonSight.GroundY:182", RuleLog.StatusSeconds,
                     $"CannonSight.GroundY: returns {groundY} because Physics.Raycast(spot + (Vector3.up * 60f), " +
@@ -85,7 +81,7 @@ internal static class CannonSight
         }
 
         float groundYResult = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(spot) : spot.y;
-        if (RuleLog.Due("CannonSight.GroundY:183", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonSight.GroundY:183", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonSight.GroundY:183", RuleLog.StatusSeconds,
                 $"CannonSight.GroundY: returns {groundYResult} (line 183)");
@@ -96,14 +92,14 @@ internal static class CannonSight
 
     internal static Vector3 Flatten(Vector3 v)
     {
-        if (RuleLog.Due("CannonSight.Flatten", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonSight.Flatten", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonSight.Flatten", RuleLog.StatusSeconds, $"CannonSight.Flatten(v={RuleLog.Shown(v)})");
         }
 
         v.y = 0f;
         Vector3 flatten = v.sqrMagnitude > 0.0001f ? v.normalized : Vector3.forward;
-        if (RuleLog.Due("CannonSight.Flatten:190", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonSight.Flatten:190", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonSight.Flatten:190", RuleLog.StatusSeconds,
                 $"CannonSight.Flatten: returns {flatten} (line 190)");
@@ -115,7 +111,7 @@ internal static class CannonSight
     internal static float Flat(Vector3 a, Vector3 b)
     {
         float flatResult = new Vector2(b.x - a.x, b.z - a.z).magnitude;
-        if (RuleLog.Due("CannonSight.Flat:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonSight.Flat:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonSight.Flat:5", RuleLog.StatusSeconds,
                 $"CannonSight.Flat: returns {RuleLog.Shown(flatResult)}");

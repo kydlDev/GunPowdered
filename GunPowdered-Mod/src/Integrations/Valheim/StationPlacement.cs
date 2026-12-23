@@ -47,7 +47,7 @@ internal static class StationPlacement
         GameObject ghost = Ghost(player);
         if (ghost == null || !ghost.activeSelf || Status(player) != Player.PlacementStatus.Valid)
         {
-            if (RuleLog.Due("StationPlacement.CheckGhost:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("StationPlacement.CheckGhost:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("StationPlacement.CheckGhost:none", RuleLog.StatusSeconds,
                     $"StationPlacement.CheckGhost: no ghost or not valid - returns - player={RuleLog.Shown(player)}");
@@ -58,7 +58,7 @@ internal static class StationPlacement
 
         if (ghost.GetComponent<BatchStationExtension>() == null)
         {
-            if (RuleLog.Due("StationPlacement.CheckGhost:other", RuleLog.StatusSeconds))
+            if (RuleLog.Take("StationPlacement.CheckGhost:other", RuleLog.StatusSeconds))
             {
                 ModLog.Every("StationPlacement.CheckGhost:other", RuleLog.StatusSeconds,
                     $"StationPlacement.CheckGhost: not an extension - returns - player={RuleLog.Shown(player)}");
@@ -70,7 +70,7 @@ internal static class StationPlacement
         var under = BatchStation.StandsOn(ghost.transform.position);
         if (under == null)
         {
-            if (RuleLog.Due("StationPlacement.CheckGhost:free", RuleLog.StatusSeconds))
+            if (RuleLog.Take("StationPlacement.CheckGhost:free", RuleLog.StatusSeconds))
             {
                 ModLog.Every("StationPlacement.CheckGhost:free", RuleLog.StatusSeconds,
                     $"StationPlacement.CheckGhost: on no station - returns - player={RuleLog.Shown(player)}");
@@ -81,7 +81,7 @@ internal static class StationPlacement
 
         Status(player) = Player.PlacementStatus.Invalid;
         SetGhostValid(player, false);
-        if (RuleLog.Due("station-placement-on-top", PlaceLogSeconds))
+        if (RuleLog.Take("station-placement-on-top", PlaceLogSeconds))
         {
             ModLog.Every("station-placement-on-top", PlaceLogSeconds,
                 $"StationPlacement: {ghost.name} would stand on {under.StationKey} at {under.transform.position:0.0} " +
@@ -105,7 +105,7 @@ internal static class StationPlacement
             result = NextBest(player, ghostOf, maxDistance, out a, out b);
         }
 
-        if (RuleLog.Due("StationPlacement.FilterSnap", RuleLog.StatusSeconds))
+        if (RuleLog.Take("StationPlacement.FilterSnap", RuleLog.StatusSeconds))
         {
             ModLog.Every("StationPlacement.FilterSnap", RuleLog.StatusSeconds,
                 $"StationPlacement.FilterSnap: the game snapped {snapped}, refused {refused}, snaps now {result}");
@@ -135,7 +135,7 @@ internal static class StationPlacement
             }
         }
 
-        if (RuleLog.Due("StationPlacement.NextBest", RuleLog.StatusSeconds))
+        if (RuleLog.Take("StationPlacement.NextBest", RuleLog.StatusSeconds))
         {
             ModLog.Every("StationPlacement.NextBest", RuleLog.StatusSeconds,
                 $"StationPlacement.NextBest: {mine.Count} own points, {allowed.Count} allowed, found {a != null}");
@@ -150,7 +150,7 @@ internal static class StationPlacement
         BatchStationExtension ext = point.GetComponentInParent<BatchStationExtension>();
         bool ok = StationPlacementRules.SnapAllowed(ghostOf, station != null ? station.StationKey : null,
             ext != null ? ext.Station : null);
-        if (RuleLog.Due("StationPlacement.Allowed", RuleLog.StatusSeconds))
+        if (RuleLog.Take("StationPlacement.Allowed", RuleLog.StatusSeconds))
         {
             ModLog.Every("StationPlacement.Allowed", RuleLog.StatusSeconds,
                 $"StationPlacement.Allowed({ghostOf ?? "-"}, {point.name}): returns {ok}");

@@ -3,7 +3,6 @@
 using System;
 using BepInEx.Configuration;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using KydlCore.Common;
 
 namespace GunPowdered.Bootstrap;
@@ -62,7 +61,7 @@ internal sealed class FeatureLifecycle
             "Enable Mod and Enable " + Id + " are on");
         IsRunning = inPlace;
         bool startResult = IsRunning;
-        if (RuleLog.Due("FeatureLifecycle.Start:45", RuleLog.StatusSeconds))
+        if (RuleLog.Take("FeatureLifecycle.Start:45", RuleLog.StatusSeconds))
         {
             ModLog.Every("FeatureLifecycle.Start:45", RuleLog.StatusSeconds,
                 $"FeatureLifecycle.Start: returns {startResult} (line 45)");
@@ -82,7 +81,7 @@ internal sealed class FeatureLifecycle
             "a switch was turned off or the mod unloads");
         IsRunning = !gone;
         bool stopResult = !IsRunning;
-        if (RuleLog.Due("FeatureLifecycle.Stop:54", RuleLog.StatusSeconds))
+        if (RuleLog.Take("FeatureLifecycle.Stop:54", RuleLog.StatusSeconds))
         {
             ModLog.Every("FeatureLifecycle.Stop:54", RuleLog.StatusSeconds,
                 $"FeatureLifecycle.Stop: returns {stopResult} (line 54)");

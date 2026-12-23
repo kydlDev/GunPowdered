@@ -1,7 +1,6 @@
 // LeachingVatRules.cs - The Leaching Vat (D-004, D-014): guano and water go in, saltpeter comes out after one ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Saltpeter.Domain;
 
@@ -31,7 +30,7 @@ internal static class LeachingVatRules
     /// </summary>
     internal static bool CanStart(bool barrelLoaded, int fuel, int fuelPerBatch)
     {
-        if (RuleLog.Due("LeachingVatRules.CanStart", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingVatRules.CanStart", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingVatRules.CanStart", RuleLog.StatusSeconds,
                 $"LeachingVatRules.CanStart(barrelLoaded={RuleLog.Shown(barrelLoaded)}, fuel={RuleLog.Shown(fuel)}, " +
@@ -55,7 +54,7 @@ internal static class LeachingVatRules
             "Wood" => Wanted(have.Fuel, need.Fuel, Feed.Wood),
             _ => Feed.Refused
         };
-        if (RuleLog.Due("LeachingVatRules.Accept", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingVatRules.Accept", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingVatRules.Accept", RuleLog.StatusSeconds,
                 $"LeachingVatRules.Accept: {RuleLog.Shown(prefab)}, returns {accept}");
@@ -67,7 +66,7 @@ internal static class LeachingVatRules
     private static Feed Wanted(int have, int need, Feed feed)
     {
         Feed wanted = have < need ? feed : Feed.Refused;
-        if (RuleLog.Due("LeachingVatRules.Wanted", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingVatRules.Wanted", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingVatRules.Wanted", RuleLog.StatusSeconds,
                 $"LeachingVatRules.Wanted: {feed}, have {have} of {need}, returns {wanted}");
@@ -83,7 +82,7 @@ internal static class LeachingVatRules
     internal static bool BarrelFull(int guano, int water, int guanoNeed, int waterNeed)
     {
         bool barrelFullResult = guanoNeed >= 1 && waterNeed >= 1 && guano >= guanoNeed && water >= waterNeed;
-        if (RuleLog.Due("LeachingVatRules.BarrelFull:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingVatRules.BarrelFull:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingVatRules.BarrelFull:3", RuleLog.StatusSeconds,
                 $"LeachingVatRules.BarrelFull: returns {RuleLog.Shown(barrelFullResult)}");
@@ -107,7 +106,7 @@ internal static class LeachingVatRules
 
         if (guanoPerBatch < 1 || waterPerBatch < 1)
         {
-            if (RuleLog.Due("LeachingVatRules.Batches:5", RuleLog.StatusSeconds))
+            if (RuleLog.Take("LeachingVatRules.Batches:5", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("LeachingVatRules.Batches:5", RuleLog.StatusSeconds,
                     $"LeachingVatRules.Batches: returns 0 because guanoPerBatch < 1 || waterPerBatch < 1 - " +
@@ -134,7 +133,7 @@ internal static class LeachingVatRules
     /// </summary>
     internal static int Saltpeter(int batches, int saltpeterPerBatch)
     {
-        if (RuleLog.Due("VatAmounts.Saltpeter", RuleLog.StatusSeconds))
+        if (RuleLog.Take("VatAmounts.Saltpeter", RuleLog.StatusSeconds))
         {
             RuleLog.Every("VatAmounts.Saltpeter", RuleLog.StatusSeconds,
                 $"VatAmounts.Saltpeter(batches={RuleLog.Shown(batches)}, " +
@@ -150,7 +149,7 @@ internal static class LeachingVatRules
     /// </summary>
     internal static double ReadyAt(double startSeconds, double dayLengthSeconds, double days)
     {
-        if (RuleLog.Due("VatAmounts.ReadyAt", RuleLog.StatusSeconds))
+        if (RuleLog.Take("VatAmounts.ReadyAt", RuleLog.StatusSeconds))
         {
             RuleLog.Every("VatAmounts.ReadyAt", RuleLog.StatusSeconds,
                 $"VatAmounts.ReadyAt(startSeconds={RuleLog.Shown(startSeconds)}, " +
@@ -164,7 +163,7 @@ internal static class LeachingVatRules
     /// yet.</summary>
     internal static bool IsReady(double startSeconds, double nowSeconds, double dayLengthSeconds, double days)
     {
-        if (RuleLog.Due("VatAmounts.IsReady", RuleLog.StatusSeconds))
+        if (RuleLog.Take("VatAmounts.IsReady", RuleLog.StatusSeconds))
         {
             RuleLog.Every("VatAmounts.IsReady", RuleLog.StatusSeconds,
                 $"VatAmounts.IsReady(startSeconds={RuleLog.Shown(startSeconds)}, " +
@@ -189,7 +188,7 @@ internal static class LeachingVatRules
 
         double left = ReadyAt(startSeconds, dayLengthSeconds, days) - nowSeconds;
         double secondsLeft = Math.Max(0d, left);
-        if (RuleLog.Due("VatAmounts.SecondsLeft:92", RuleLog.StatusSeconds))
+        if (RuleLog.Take("VatAmounts.SecondsLeft:92", RuleLog.StatusSeconds))
         {
             RuleLog.Every("VatAmounts.SecondsLeft:92", RuleLog.StatusSeconds,
                 $"VatAmounts.SecondsLeft: returns {secondsLeft} (line 92)");
@@ -204,7 +203,7 @@ internal static class LeachingVatRules
     {
         internal VatAmounts(int guano, int water, int fuel)
         {
-            if (RuleLog.Due("VatAmounts.VatAmounts", RuleLog.StatusSeconds))
+            if (RuleLog.Take("VatAmounts.VatAmounts", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("VatAmounts.VatAmounts", RuleLog.StatusSeconds,
                     $"VatAmounts.VatAmounts: guano={RuleLog.Shown(guano)}, water={RuleLog.Shown(water)}, " +

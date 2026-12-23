@@ -19,7 +19,7 @@ internal readonly record struct Tilt
         Pitch = Lean(ground, Up, Right);
         WorldRoll = Lean(Vector3.up, Up, Forward);
         WorldPitch = Lean(Vector3.up, Up, Right);
-        if (RuleLog.Due("Tilt.Tilt", RuleLog.StatusSeconds))
+        if (RuleLog.Take("Tilt.Tilt", RuleLog.StatusSeconds))
         {
             ModLog.Every("Tilt.Tilt", RuleLog.StatusSeconds,
                 $"Tilt.Tilt: {body.name}, roll {Roll:0} (world {WorldRoll:0}), pitch {Pitch:0} (world {WorldPitch:0})");
@@ -41,7 +41,7 @@ internal readonly record struct Tilt
     {
         float angle = Vector3.SignedAngle(Vector3.ProjectOnPlane(reference, axis), Vector3.ProjectOnPlane(up, axis),
             axis);
-        if (RuleLog.Due("Tilt.Lean", RuleLog.StatusSeconds))
+        if (RuleLog.Take("Tilt.Lean", RuleLog.StatusSeconds))
         {
             ModLog.Every("Tilt.Lean", RuleLog.StatusSeconds, $"Tilt.Lean: returns {angle:0} deg");
         }

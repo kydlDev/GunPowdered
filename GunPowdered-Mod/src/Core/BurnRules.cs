@@ -20,7 +20,7 @@ public static class BurnRules
     public static float Total(float perSecond)
     {
         float totalResult = perSecond > 0f ? perSecond * Seconds : 0f;
-        if (RuleLog.Due("BurnRules.Total:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BurnRules.Total:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BurnRules.Total:1", RuleLog.StatusSeconds,
                 $"BurnRules.Total: returns {RuleLog.Shown(totalResult)}");

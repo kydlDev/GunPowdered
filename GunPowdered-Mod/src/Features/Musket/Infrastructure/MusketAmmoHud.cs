@@ -1,6 +1,5 @@
 // MusketAmmoHud.cs - The musket's load next to the crosshair, "3/5" (user 2026-11-19 12:32, D-099): shown ...
 
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
 using KydlCore.Common;
 using TMPro;
@@ -32,7 +31,7 @@ internal static class MusketAmmoHud
         ItemDrop.ItemData musket = MusketGun.Held(local);
         if (!HasText(musket))
         {
-            if (RuleLog.Due("MusketAmmoHud.Refresh:29", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketAmmoHud.Refresh:29", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketAmmoHud.Refresh:29", RuleLog.StatusSeconds,
                     $"MusketAmmoHud.Refresh: returns, no text yet - local={RuleLog.Shown(local)}, " +
@@ -50,7 +49,7 @@ internal static class MusketAmmoHud
 
         if (!show)
         {
-            if (RuleLog.Due("MusketAmmoHud.Refresh:33", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketAmmoHud.Refresh:33", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketAmmoHud.Refresh:33", RuleLog.StatusSeconds,
                     $"MusketAmmoHud.Refresh: returns because !show (line 33) - local={RuleLog.Shown(local)}, " +
@@ -63,7 +62,7 @@ internal static class MusketAmmoHud
         int loaded = MusketGun.Loaded(musket);
         if (loaded == _shown)
         {
-            if (RuleLog.Due("MusketAmmoHud.Refresh:35", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketAmmoHud.Refresh:35", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketAmmoHud.Refresh:35", RuleLog.StatusSeconds,
                     $"MusketAmmoHud.Refresh: returns because loaded == _shown (line 35) - " +
@@ -82,7 +81,7 @@ internal static class MusketAmmoHud
     private static bool HasText(ItemDrop.ItemData musket)
     {
         bool has = _text != null || (musket != null && Make());
-        if (RuleLog.Due("MusketAmmoHud.HasText", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketAmmoHud.HasText", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketAmmoHud.HasText", RuleLog.StatusSeconds,
                 $"MusketAmmoHud.HasText: musket {RuleLog.Shown(musket)}, returns {has}");
@@ -98,7 +97,7 @@ internal static class MusketAmmoHud
         Hud hud = Hud.instance;
         if (hud == null || hud.m_hoverName == null || hud.m_crosshair == null)
         {
-            if (RuleLog.Due("MusketAmmoHud.Make:44", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketAmmoHud.Make:44", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketAmmoHud.Make:44", RuleLog.StatusSeconds,
                     "MusketAmmoHud.Make: returns false because hud == null || hud.m_hoverName == null || " +
@@ -114,7 +113,7 @@ internal static class MusketAmmoHud
         if (_text == null)
         {
             Object.Destroy(go);
-            if (RuleLog.Due("MusketAmmoHud.Make:51", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketAmmoHud.Make:51", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketAmmoHud.Make:51", RuleLog.StatusSeconds,
                     $"MusketAmmoHud.Make: returns false (line 51) - tick {System.Environment.TickCount}");

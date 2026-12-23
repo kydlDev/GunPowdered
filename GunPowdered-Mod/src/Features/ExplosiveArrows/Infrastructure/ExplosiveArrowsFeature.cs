@@ -35,7 +35,7 @@ internal sealed class ExplosiveArrowsFeature : IFeature
     public bool IsEnabled()
     {
         bool isEnabledResult = _lifecycle.IsEnabled();
-        if (RuleLog.Due("ExplosiveArrowsFeature.IsEnabled:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ExplosiveArrowsFeature.IsEnabled:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("ExplosiveArrowsFeature.IsEnabled:1", RuleLog.StatusSeconds,
                 $"ExplosiveArrowsFeature.IsEnabled: returns {RuleLog.Shown(isEnabledResult)}");
@@ -47,7 +47,7 @@ internal sealed class ExplosiveArrowsFeature : IFeature
     public bool Start()
     {
         bool startResult = _lifecycle.Start(() => ItemRegistry.SetEnabled(FeatureId, true));
-        if (RuleLog.Due("ExplosiveArrowsFeature.Start:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ExplosiveArrowsFeature.Start:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("ExplosiveArrowsFeature.Start:3", RuleLog.StatusSeconds,
                 $"ExplosiveArrowsFeature.Start: returns {RuleLog.Shown(startResult)}");
@@ -59,7 +59,7 @@ internal sealed class ExplosiveArrowsFeature : IFeature
     public bool Stop()
     {
         bool stopResult = _lifecycle.Stop(() => ItemRegistry.SetEnabled(FeatureId, false));
-        if (RuleLog.Due("ExplosiveArrowsFeature.Stop:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ExplosiveArrowsFeature.Stop:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("ExplosiveArrowsFeature.Stop:5", RuleLog.StatusSeconds,
                 $"ExplosiveArrowsFeature.Stop: returns {RuleLog.Shown(stopResult)}");

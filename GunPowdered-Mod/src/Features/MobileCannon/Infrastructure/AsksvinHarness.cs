@@ -8,7 +8,6 @@ using System.Linq;
 using System.Text;
 using GunPowdered.Bootstrap;
 using GunPowdered.Core;
-using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -162,7 +161,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
     /// </summary>
     internal void PutOn()
     {
-        if (RuleLog.Due("AsksvinHarness.PutOn", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.PutOn", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.PutOn", RuleLog.StatusSeconds,
                 $"AsksvinHarness.PutOn: tick {System.Environment.TickCount}");
@@ -201,7 +200,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
     {
         if (!Harnessed)
         {
-            if (RuleLog.Due("AsksvinHarness.Drop:77", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarness.Drop:77", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarness.Drop:77", RuleLog.StatusSeconds,
                     $"AsksvinHarness.Drop: returns false because !Harnessed (line 77) - tick " +
@@ -254,7 +253,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
     /// here.</summary>
     internal static AsksvinHarness WithKey(long key)
     {
-        if (RuleLog.Due("AsksvinHarness.WithKey", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.WithKey", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.WithKey", RuleLog.StatusSeconds,
                 $"AsksvinHarness.WithKey(key={RuleLog.Shown(key)})");
@@ -262,7 +261,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
 
         if (key == 0L)
         {
-            if (RuleLog.Due("AsksvinHarness.WithKey:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarness.WithKey:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarness.WithKey:1", RuleLog.StatusSeconds,
                     $"AsksvinHarness.WithKey: returns null because key == 0L - key={RuleLog.Shown(key)}");
@@ -277,7 +276,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             if (h != null && h.TowKey == key)
             {
                 AsksvinHarness withKey = h;
-                if (RuleLog.Due("AsksvinHarness.WithKey:102", RuleLog.StatusSeconds))
+                if (RuleLog.Take("AsksvinHarness.WithKey:102", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("AsksvinHarness.WithKey:102", RuleLog.StatusSeconds,
                         $"AsksvinHarness.WithKey: returns {withKey} because h != null && h.TowKey == key (line 102)");
@@ -287,7 +286,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             }
         }
 
-        if (RuleLog.Due("AsksvinHarness.WithKey:104", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.WithKey:104", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.WithKey:104", RuleLog.StatusSeconds,
                 $"AsksvinHarness.WithKey: returns null (line 104) - key={RuleLog.Shown(key)}");
@@ -312,7 +311,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
     /// <summary>Called every frame by a towing cannon: the harness model shows for half a second more.</summary>
     internal void ShowHitched(Transform ring)
     {
-        if (RuleLog.Due("AsksvinHarness.ShowHitched", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.ShowHitched", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.ShowHitched", RuleLog.StatusSeconds,
                 $"AsksvinHarness.ShowHitched: ring={RuleLog.Shown(ring)}");
@@ -326,7 +325,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
     {
         if (_hookBone == null)
         {
-            if (RuleLog.Due("AsksvinHarness.FollowRing:155", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarness.FollowRing:155", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarness.FollowRing:155", RuleLog.StatusSeconds,
                     $"AsksvinHarness.FollowRing: returns because _hookBone == null (line 155) - " +
@@ -359,7 +358,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
 
         if (Time.time - _ringLogAt < RingLogSeconds)
         {
-            if (RuleLog.Due("AsksvinHarness.FollowRing:168", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarness.FollowRing:168", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarness.FollowRing:168", RuleLog.StatusSeconds,
                     $"AsksvinHarness.FollowRing: returns because Time.time - _ringLogAt < 10f (line 168) - tick " +
@@ -381,7 +380,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
     /// </summary>
     internal string SkinReport()
     {
-        if (RuleLog.Due("AsksvinHarness.SkinReport", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.SkinReport", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.SkinReport", RuleLog.StatusSeconds,
                 $"AsksvinHarness.SkinReport - tick {System.Environment.TickCount}");
@@ -389,7 +388,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
 
         if (_saddle == null || _saddleBone < 0)
         {
-            if (RuleLog.Due("AsksvinHarness.SkinReport:2", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarness.SkinReport:2", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarness.SkinReport:2", RuleLog.StatusSeconds,
                     $"AsksvinHarness.SkinReport: returns 'harness skin: no saddle bone' because _saddle == null || " +
@@ -409,7 +408,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
                + (pose.MultiplyPoint3x4(hook) - hook).magnitude.ToString("0.000") +
                " m (the rear now stays on the root), blend z " + _front.ToString("0.00") + " .. " +
                _rear.ToString("0.00");
-        if (RuleLog.Due("AsksvinHarness.SkinReport:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.SkinReport:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.SkinReport:3", RuleLog.StatusSeconds,
                 $"AsksvinHarness.SkinReport: returns {RuleLog.Shown(skinReportResult)}");
@@ -426,7 +425,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
     /// </summary>
     internal string AlignReport(Vector3 ring)
     {
-        if (RuleLog.Due("AsksvinHarness.AlignReport", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.AlignReport", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.AlignReport", RuleLog.StatusSeconds,
                 $"AsksvinHarness.AlignReport(ring={RuleLog.Shown(ring)})");
@@ -439,7 +438,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             string early =
                 $"align: ring {ring:0.00}, hook {hook:0.00} (ring - hook dy {ring.y - hook.y:0.00} m), no saddle " +
                     $"bone / spreader yet";
-            if (RuleLog.Due("AsksvinHarness.AlignReport:early", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarness.AlignReport:early", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarness.AlignReport:early", RuleLog.StatusSeconds,
                     "AsksvinHarness.AlignReport: no saddle bone or spreader - returns " + early);
@@ -462,7 +461,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
                 $"{ring.y - hook.y:0.00} m, hook - spreader {(hook - drawn).magnitude:0.00} m; root pitch " +
                 $"{rootPitch:0} deg, saddle-bone pitch against the root {bonePitch:0} deg";
         report += TailReport(ring);
-        if (RuleLog.Due("AsksvinHarness.AlignReport:end", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.AlignReport:end", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.AlignReport:end", RuleLog.StatusSeconds, "AsksvinHarness.AlignReport: returns "
                 + report);
@@ -551,7 +550,7 @@ internal static class DonorFile
     private static float Number(string field)
     {
         float number = float.Parse(field, CultureInfo.InvariantCulture);
-        if (RuleLog.Due("DonorFile.Number", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DonorFile.Number", RuleLog.StatusSeconds))
         {
             ModLog.Every("DonorFile.Number", RuleLog.StatusSeconds, $"DonorFile.Number: returns {number}");
         }
@@ -569,7 +568,7 @@ internal static class DonorFile
             boneIndex2 = int.Parse(f[FieldBone2], ci), weight2 = Number(f[FieldWeight2]),
             boneIndex3 = int.Parse(f[FieldBone3], ci), weight3 = Number(f[FieldWeight3])
         };
-        if (RuleLog.Due("DonorFile.WeightOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DonorFile.WeightOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("DonorFile.WeightOf", RuleLog.StatusSeconds,
                 $"DonorFile.WeightOf: first bone {weight.boneIndex0} with {weight.weight0}");
@@ -597,7 +596,7 @@ internal sealed class SkinDonor
     {
         Vector3Int keyResult = new Vector3Int(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell),
             Mathf.FloorToInt(p.z / Cell));
-        if (RuleLog.Due("SkinDonor.Key:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkinDonor.Key:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("SkinDonor.Key:5", RuleLog.StatusSeconds,
                 $"SkinDonor.Key: returns {RuleLog.Shown(keyResult)}");
@@ -608,7 +607,7 @@ internal sealed class SkinDonor
 
     internal void Add(Vector3[] vertices, BoneWeight[] weights, int[] map, Matrix4x4 toWorld)
     {
-        if (RuleLog.Due("SkinDonor.Add", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkinDonor.Add", RuleLog.StatusSeconds))
         {
             ModLog.Every("SkinDonor.Add", RuleLog.StatusSeconds,
                 $"SkinDonor.Add(vertices={RuleLog.Shown(vertices)}, weights={RuleLog.Shown(weights)}, " +
@@ -617,7 +616,7 @@ internal sealed class SkinDonor
 
         if (vertices == null || weights == null || weights.Length != vertices.Length)
         {
-            if (RuleLog.Due("SkinDonor.Add:7", RuleLog.StatusSeconds))
+            if (RuleLog.Take("SkinDonor.Add:7", RuleLog.StatusSeconds))
             {
                 ModLog.Every("SkinDonor.Add:7", RuleLog.StatusSeconds,
                     $"SkinDonor.Add: returns because vertices == null || weights == null || weights.Length != " +
@@ -665,7 +664,7 @@ internal sealed class SkinDonor
         bool found = best >= 0;
         weight = found ? _weights[best] : default;
         distance = found ? Mathf.Sqrt(square) : float.MaxValue;
-        if (RuleLog.Due("SkinDonor.Nearest", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkinDonor.Nearest", RuleLog.StatusSeconds))
         {
             ModLog.Every("SkinDonor.Nearest", RuleLog.StatusSeconds,
                 $"SkinDonor.Nearest: to {p:0.00}, returns {found} at {distance:0.000} m");
@@ -693,7 +692,7 @@ internal sealed class SkinDonor
             }
         }
 
-        if (RuleLog.Due("SkinDonor.NearestWithin", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkinDonor.NearestWithin", RuleLog.StatusSeconds))
         {
             ModLog.Every("SkinDonor.NearestWithin", RuleLog.StatusSeconds,
                 $"SkinDonor.NearestWithin: {r} cell(s) around {p:0.00}, returns {best}");
@@ -708,7 +707,7 @@ internal sealed class SkinDonor
     /// </summary>
     internal static BoneWeight Blend(BoneWeight body, float share, int root)
     {
-        if (RuleLog.Due("SkinDonor.Blend", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkinDonor.Blend", RuleLog.StatusSeconds))
         {
             ModLog.Every("SkinDonor.Blend", RuleLog.StatusSeconds,
                 $"SkinDonor.Blend(body={RuleLog.Shown(body)}, share={RuleLog.Shown(share)}, " +
@@ -737,7 +736,7 @@ internal sealed class SkinDonor
         if (sum <= 0f)
         {
             var blendResult = new BoneWeight { boneIndex0 = root, weight0 = 1f };
-            if (RuleLog.Due("SkinDonor.Blend:499", RuleLog.StatusSeconds))
+            if (RuleLog.Take("SkinDonor.Blend:499", RuleLog.StatusSeconds))
             {
                 ModLog.Every("SkinDonor.Blend:499", RuleLog.StatusSeconds,
                     $"SkinDonor.Blend: returns {blendResult} because sum <= 0f (line 499)");
@@ -751,7 +750,7 @@ internal sealed class SkinDonor
             boneIndex0 = idx[0], weight0 = wt[0] / sum, boneIndex1 = idx[1], weight1 = wt[1] / sum,
             boneIndex2 = idx[2], weight2 = wt[2] / sum, boneIndex3 = idx[3], weight3 = wt[3] / sum
         };
-        if (RuleLog.Due("SkinDonor.Blend:8", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkinDonor.Blend:8", RuleLog.StatusSeconds))
         {
             ModLog.Every("SkinDonor.Blend:8", RuleLog.StatusSeconds,
                 $"SkinDonor.Blend: returns {RuleLog.Shown(blendResult2)}");

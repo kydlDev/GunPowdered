@@ -158,7 +158,7 @@ internal static partial class AsksvinTowTestHooks
     [TestHook("GunPowdered.asksvinSpawn")]
     private static string Spawn()
     {
-        if (RuleLog.Due("AsksvinTowTestHooks.Spawn", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.Spawn", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.Spawn", RuleLog.StatusSeconds, "AsksvinTowTestHooks.Spawn()");
         }
@@ -168,7 +168,7 @@ internal static partial class AsksvinTowTestHooks
         GameObject prefab = TestFind.Prefab(AsksvinHarness.AnimalPrefab);
         if (tow == null || tow.Ring == null || prefab == null)
         {
-            if (RuleLog.Due("AsksvinTowTestHooks.Spawn:104", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowTestHooks.Spawn:104", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinTowTestHooks.Spawn:104", RuleLog.StatusSeconds,
                     "AsksvinTowTestHooks.Spawn: returns \"no cannon or no Asksvin prefab\" because tow == null || " +
@@ -198,7 +198,7 @@ internal static partial class AsksvinTowTestHooks
         Animal.AddComponent<AsksvinSpeedProbe>();
         string spawn = "asksvin at " + at.ToString("0.0") + ", tamed " + (c != null && c.IsTamed()) +
                        ", harness state " + (Animal.GetComponent<AsksvinHarness>() != null);
-        if (RuleLog.Due("AsksvinTowTestHooks.Spawn:114", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.Spawn:114", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.Spawn:114", RuleLog.StatusSeconds,
                 $"AsksvinTowTestHooks.Spawn: returns {spawn} (line 114)");
@@ -297,7 +297,7 @@ internal static partial class AsksvinTowTestHooks
     [TestHook("GunPowdered.asksvinHarnessState")]
     private static string State()
     {
-        if (RuleLog.Due("AsksvinTowTestHooks.State", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.State", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.State", RuleLog.StatusSeconds, "AsksvinTowTestHooks.State()");
         }
@@ -316,7 +316,7 @@ internal static partial class AsksvinTowTestHooks
         }
 
         string stateResult = "harnessed " + (h != null && h.Harnessed) + ", harness items " + items;
-        if (RuleLog.Due("AsksvinTowTestHooks.State:155", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowTestHooks.State:155", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinTowTestHooks.State:155", RuleLog.StatusSeconds,
                 $"AsksvinTowTestHooks.State: returns {stateResult} (line 155)");

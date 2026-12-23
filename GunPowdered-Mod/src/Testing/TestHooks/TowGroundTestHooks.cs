@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Text;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -211,7 +210,7 @@ internal static class TowGroundTestHooks
     /// </summary>
     internal static float GroundY(Vector3 at)
     {
-        if (RuleLog.Due("TowGroundTestHooks.GroundY", RuleLog.StatusSeconds))
+        if (RuleLog.Take("TowGroundTestHooks.GroundY", RuleLog.StatusSeconds))
         {
             ModLog.Every("TowGroundTestHooks.GroundY", RuleLog.StatusSeconds, $"TowGroundTestHooks.GroundY(at={at})");
         }
@@ -220,7 +219,7 @@ internal static class TowGroundTestHooks
         if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h) && h != 0f)
         {
             float groundY = h;
-            if (RuleLog.Due("TowGroundTestHooks.GroundY:109", RuleLog.StatusSeconds))
+            if (RuleLog.Take("TowGroundTestHooks.GroundY:109", RuleLog.StatusSeconds))
             {
                 ModLog.Every("TowGroundTestHooks.GroundY:109", RuleLog.StatusSeconds,
                     $"TowGroundTestHooks.GroundY: returns {groundY} because ZoneSystem.instance != null && " +
@@ -232,7 +231,7 @@ internal static class TowGroundTestHooks
 
         float groundYResult =
             WorldGenerator.instance != null ? WorldGenerator.instance.GetHeight(at.x, at.z) : at.y;
-        if (RuleLog.Due("TowGroundTestHooks.GroundY:110", RuleLog.StatusSeconds))
+        if (RuleLog.Take("TowGroundTestHooks.GroundY:110", RuleLog.StatusSeconds))
         {
             ModLog.Every("TowGroundTestHooks.GroundY:110", RuleLog.StatusSeconds,
                 $"TowGroundTestHooks.GroundY: returns {groundYResult} (line 110)");

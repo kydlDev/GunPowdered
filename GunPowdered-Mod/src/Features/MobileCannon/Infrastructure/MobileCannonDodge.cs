@@ -1,6 +1,5 @@
 // MobileCannonDodge.cs - User 2026-11-24: a towed Mobile Cannon slides past trees and rocks the Asksvin walked ...
 
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -58,7 +57,7 @@ internal static class MobileCannonDodge
             body.AddForce(right * push, ForceMode.Acceleration);
         }
 
-        if (RuleLog.Due("MobileCannonDodge.Apply", PushLogSeconds))
+        if (RuleLog.Take("MobileCannonDodge.Apply", PushLogSeconds))
         {
             ModLog.Every("MobileCannonDodge.Apply", PushLogSeconds,
                 $"MobileCannonDodge.Apply: returns {push:0.0} m/s2 (to the right), strongest {by} {strongest:0.0}, " +
@@ -83,7 +82,7 @@ internal static class MobileCannonDodge
                         " colliders near the cart fill the buffer - some obstacles are not seen");
         }
 
-        if (RuleLog.Due("MobileCannonDodge.Look", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonDodge.Look", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonDodge.Look", RuleLog.StatusSeconds,
                 $"MobileCannonDodge.Look: at {at:0.0}, returns {n}");
@@ -96,7 +95,7 @@ internal static class MobileCannonDodge
     private static bool IsObstacle(Collider c, Transform cart)
     {
         bool obstacle = c != null && c.attachedRigidbody == null && !c.transform.IsChildOf(cart);
-        if (RuleLog.Due("MobileCannonDodge.IsObstacle", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonDodge.IsObstacle", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonDodge.IsObstacle", RuleLog.StatusSeconds,
                 $"MobileCannonDodge.IsObstacle: {(c != null ? c.name : "a destroyed collider")}, returns {obstacle}");
@@ -125,7 +124,7 @@ internal static class MobileCannonDodge
         }
 
         float push = AsksvinTowRules.SidePush(side, Vector3.Dot(d, fwd));
-        if (RuleLog.Due("MobileCannonDodge.PushOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonDodge.PushOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonDodge.PushOf", RuleLog.StatusSeconds,
                 $"MobileCannonDodge.PushOf: {c.name}, side {side:0.00} m, returns {push:0.0} m/s2");

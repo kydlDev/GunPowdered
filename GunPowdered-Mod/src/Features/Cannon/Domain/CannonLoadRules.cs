@@ -1,6 +1,5 @@
 // CannonLoadRules.cs - What one frame of loading at the muzzle does
 
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Cannon.Domain;
 
@@ -47,7 +46,7 @@ internal static class CannonLoadRules
             step = CannonLoadStep.Wait;
         }
 
-        if (RuleLog.Due("CannonLoadRules.Step", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonLoadRules.Step", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonLoadRules.Step", RuleLog.StatusSeconds,
                 $"CannonLoadRules.Step: {step} (filled {filledNow}, now {now:0.00}, next anim {nextAnim:0.00}, end " +
@@ -62,7 +61,7 @@ internal static class CannonLoadRules
     internal static bool OffersLoad(bool filled, bool fuseBurning, bool loading)
     {
         bool offers = !filled && !fuseBurning && !loading;
-        if (RuleLog.Due("CannonLoadRules.OffersLoad", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonLoadRules.OffersLoad", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonLoadRules.OffersLoad", RuleLog.StatusSeconds,
                 $"CannonLoadRules.OffersLoad: {offers} (filled {filled}, fuse {fuseBurning}, loading {loading})");

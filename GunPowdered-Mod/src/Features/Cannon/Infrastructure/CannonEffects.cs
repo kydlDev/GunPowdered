@@ -1,7 +1,6 @@
 // CannonEffects.cs - The Hand Cannon's looks and sounds, all vanilla effect prefabs (names checked in game ...
 
 using System.Collections.Generic;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -35,7 +34,7 @@ internal static class CannonEffects
     /// </summary>
     internal static int PlayFuse(Vector3 at)
     {
-        if (RuleLog.Due("CannonEffects.PlayFuse", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonEffects.PlayFuse", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonEffects.PlayFuse", RuleLog.StatusSeconds,
                 $"CannonEffects.PlayFuse(at={RuleLog.Shown(at)})");
@@ -43,7 +42,7 @@ internal static class CannonEffects
 
         FuseCount++;
         int play = Play(Fuse, at, Quaternion.LookRotation(Vector3.up));
-        if (RuleLog.Due("CannonEffects.PlayFuse:32", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonEffects.PlayFuse:32", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonEffects.PlayFuse:32", RuleLog.StatusSeconds,
                 $"CannonEffects.PlayFuse: returns {play} (line 32)");
@@ -56,7 +55,7 @@ internal static class CannonEffects
     /// made.</summary>
     internal static int PlayMuzzle(Vector3 at, Vector3 forward)
     {
-        if (RuleLog.Due("CannonEffects.PlayMuzzle", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonEffects.PlayMuzzle", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonEffects.PlayMuzzle", RuleLog.StatusSeconds,
                 $"CannonEffects.PlayMuzzle(at={RuleLog.Shown(at)}, forward={RuleLog.Shown(forward)})");
@@ -65,7 +64,7 @@ internal static class CannonEffects
         MuzzleCount++;
         int playMuzzle = Play(Muzzle, at,
             Quaternion.LookRotation(forward.sqrMagnitude > 0f ? forward : Vector3.forward));
-        if (RuleLog.Due("CannonEffects.PlayMuzzle:40", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonEffects.PlayMuzzle:40", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonEffects.PlayMuzzle:40", RuleLog.StatusSeconds,
                 $"CannonEffects.PlayMuzzle: returns {playMuzzle} (line 40)");
@@ -78,7 +77,7 @@ internal static class CannonEffects
     /// made.</summary>
     internal static int PlayImpact(Vector3 at, Vector3 normal)
     {
-        if (RuleLog.Due("CannonEffects.PlayImpact", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonEffects.PlayImpact", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonEffects.PlayImpact", RuleLog.StatusSeconds,
                 $"CannonEffects.PlayImpact(at={RuleLog.Shown(at)}, normal={RuleLog.Shown(normal)})");
@@ -86,7 +85,7 @@ internal static class CannonEffects
 
         ImpactCount++;
         int playImpact = Play(Impact, at, Quaternion.LookRotation(normal.sqrMagnitude > 0f ? normal : Vector3.up));
-        if (RuleLog.Due("CannonEffects.PlayImpact:48", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonEffects.PlayImpact:48", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonEffects.PlayImpact:48", RuleLog.StatusSeconds,
                 $"CannonEffects.PlayImpact: returns {playImpact} (line 48)");
@@ -99,7 +98,7 @@ internal static class CannonEffects
     {
         if (ZNetScene.instance == null)
         {
-            if (RuleLog.Due("CannonEffects.Play:53", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonEffects.Play:53", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonEffects.Play:53", RuleLog.StatusSeconds,
                     $"CannonEffects.Play: returns 0 because ZNetScene.instance == null (line 53) - " +
@@ -120,7 +119,7 @@ internal static class CannonEffects
                     ModLog.Warn("CannonEffects: effect " + n + " not found, left out");
                 }
 
-                if (RuleLog.Due("CannonEffects.Play:61", RuleLog.StatusSeconds))
+                if (RuleLog.Take("CannonEffects.Play:61", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("CannonEffects.Play:61", RuleLog.StatusSeconds,
                         $"CannonEffects.Play: skips to the next item (continue) (line 61) - " +
@@ -136,7 +135,7 @@ internal static class CannonEffects
         }
 
         int play = made;
-        if (RuleLog.Due("CannonEffects.Play:66", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonEffects.Play:66", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonEffects.Play:66", RuleLog.StatusSeconds,
                 $"CannonEffects.Play: returns {play} (line 66)");

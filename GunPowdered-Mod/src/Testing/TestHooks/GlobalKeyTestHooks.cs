@@ -3,8 +3,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using GunPowdered.Core;
-using GunPowdered.Features.Dynamite.Infrastructure;
 using GunPowdered.Integrations.HarmonyPatches;
 using HarmonyLib;
 using KydlCore.Common;

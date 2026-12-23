@@ -14,7 +14,7 @@ internal partial class BatchStation
     public string GetHoverName()
     {
         string getHoverNameResult = Config.HoverName;
-        if (RuleLog.Due("BatchStation.GetHoverName:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStation.GetHoverName:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.GetHoverName:1", RuleLog.StatusSeconds,
                 $"BatchStation.GetHoverName: returns {RuleLog.Shown(getHoverNameResult)}");
@@ -25,7 +25,7 @@ internal partial class BatchStation
 
     public float GetHoverOffset()
     {
-        if (RuleLog.Due("BatchStation.GetHoverOffset:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStation.GetHoverOffset:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.GetHoverOffset:3", RuleLog.StatusSeconds,
                 $"BatchStation.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
@@ -39,7 +39,7 @@ internal partial class BatchStation
         BatchStationConfig c = Config;
         if (!_nview.IsValid())
         {
-            if (RuleLog.Due("BatchStation.GetHoverText:invalid", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BatchStation.GetHoverText:invalid", RuleLog.StatusSeconds))
             {
                 ModLog.Every("BatchStation.GetHoverText:invalid", RuleLog.StatusSeconds,
                     $"BatchStation.GetHoverText({c.Label}): no network view - returns the name");
@@ -74,7 +74,7 @@ internal partial class BatchStation
     // nothing to add says why
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
-        if (RuleLog.Due("BatchStation.Interact", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStation.Interact", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.Interact", RuleLog.StatusSeconds,
                 $"BatchStation.Interact({Config.Label}, user={RuleLog.Shown(user)}, hold={hold}, alt={alt})");
@@ -82,7 +82,7 @@ internal partial class BatchStation
 
         if (hold || user == null || !_nview.IsValid())
         {
-            if (RuleLog.Due("BatchStation.Interact:no", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BatchStation.Interact:no", RuleLog.StatusSeconds))
             {
                 ModLog.Every("BatchStation.Interact:no", RuleLog.StatusSeconds,
                     $"BatchStation.Interact: held, no user or no network view - returns false - " +
@@ -99,7 +99,7 @@ internal partial class BatchStation
             TellWhyNothing(user);
         }
 
-        if (RuleLog.Due("BatchStation.Interact:end", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStation.Interact:end", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.Interact:end", RuleLog.StatusSeconds,
                 $"BatchStation.Interact({Config.Label}): collected {collected}, put in {sent} - returns " +
@@ -250,7 +250,7 @@ internal partial class BatchStation
         {
             if (item.m_shared.m_name == sharedName && item.m_stack > 0)
             {
-                if (RuleLog.Due("BatchStation.FirstStack", RuleLog.StatusSeconds))
+                if (RuleLog.Take("BatchStation.FirstStack", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("BatchStation.FirstStack", RuleLog.StatusSeconds,
                         $"BatchStation.FirstStack({sharedName}): returns a stack of {item.m_stack}");
@@ -260,7 +260,7 @@ internal partial class BatchStation
             }
         }
 
-        if (RuleLog.Due("BatchStation.FirstStack:none", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStation.FirstStack:none", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.FirstStack:none", RuleLog.StatusSeconds,
                 $"BatchStation.FirstStack({sharedName}): returns null");
@@ -277,7 +277,7 @@ internal partial class BatchStation
         int amount = Ready;
         if (prefab == null || amount < 1)
         {
-            if (RuleLog.Due("BatchStation.Collect:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BatchStation.Collect:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("BatchStation.Collect:none", RuleLog.StatusSeconds,
                     $"BatchStation.Collect({c.Label}): nothing waiting (pile {amount}) - returns 0");

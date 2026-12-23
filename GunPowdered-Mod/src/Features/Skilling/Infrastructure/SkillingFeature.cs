@@ -1,6 +1,5 @@
 // SkillingFeature.cs - D-157 (user 2026-11-23): the Explosives, Muskets and Cannons skills. The skills ...
 
-using GunPowdered.Core;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using KydlCore.Common;
@@ -24,7 +23,7 @@ internal sealed class SkillingFeature : IFeature
     public bool IsEnabled()
     {
         bool isEnabledResult = _lifecycle.IsEnabled();
-        if (RuleLog.Due("SkillingFeature.IsEnabled:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkillingFeature.IsEnabled:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("SkillingFeature.IsEnabled:1", RuleLog.StatusSeconds,
                 $"SkillingFeature.IsEnabled: returns {RuleLog.Shown(isEnabledResult)}");
@@ -36,7 +35,7 @@ internal sealed class SkillingFeature : IFeature
     public bool Start()
     {
         bool startResult = _lifecycle.Start(() => GunSkills.Register());
-        if (RuleLog.Due("SkillingFeature.Start:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkillingFeature.Start:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("SkillingFeature.Start:3", RuleLog.StatusSeconds,
                 $"SkillingFeature.Start: returns {RuleLog.Shown(startResult)}");
@@ -49,7 +48,7 @@ internal sealed class SkillingFeature : IFeature
     {
         // the skills stay registered: players keep their levels
         bool stopResult = _lifecycle.Stop(() => true);
-        if (RuleLog.Due("SkillingFeature.Stop:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkillingFeature.Stop:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("SkillingFeature.Stop:5", RuleLog.StatusSeconds,
                 $"SkillingFeature.Stop: returns {RuleLog.Shown(stopResult)}");

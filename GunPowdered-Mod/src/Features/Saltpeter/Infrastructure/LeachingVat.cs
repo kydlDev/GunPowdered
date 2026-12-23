@@ -74,7 +74,7 @@ internal sealed class LeachingVat : BatchStation
         SetActive(_liquid, wet);
         SetActive(_flow, wet);
         SetActive(_salt, ready > 0);
-        if (RuleLog.Due("LeachingVat.ShowState", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingVat.ShowState", RuleLog.StatusSeconds))
         {
             ModLog.Every("LeachingVat.ShowState", RuleLog.StatusSeconds,
                 $"LeachingVat.ShowState(running={running}, held={BatchStationRules.Text(held)}, ready={ready}): wet " +

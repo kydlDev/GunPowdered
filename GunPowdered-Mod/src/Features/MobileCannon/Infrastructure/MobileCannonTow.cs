@@ -2,8 +2,6 @@
 
 using GunPowdered.Integrations.Valheim;
 using System.Text;
-using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -95,7 +93,7 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
             // no network view: a preview of the piece, nothing is towed
         }
 
-        if (RuleLog.Due("MobileCannonTow.Update", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTow.Update", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTow.Update", RuleLog.StatusSeconds,
                 $"MobileCannonTow.Update: valid {IsValid}, tow key {key}");
@@ -122,7 +120,7 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
         }
 
         string logKey = "mc-tow-" + GetInstanceID();
-        if (RuleLog.Due(logKey, TowLogSeconds))
+        if (RuleLog.Take(logKey, TowLogSeconds))
         {
             ModLog.Every(logKey, TowLogSeconds,
                 $"MobileCannonTow.Follow: {name} towed by key {key} " +
@@ -149,7 +147,7 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
             Animal = null;
         }
 
-        if (RuleLog.Due("MobileCannonTow.FindAnimal", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTow.FindAnimal", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTow.FindAnimal", RuleLog.StatusSeconds,
                 $"MobileCannonTow.FindAnimal: key {key}, found {Animal != null}");
@@ -172,7 +170,7 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
                         " because this client owns the towing animal");
         }
 
-        if (RuleLog.Due("MobileCannonTow.TakeOver", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTow.TakeOver", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTow.TakeOver", RuleLog.StatusSeconds,
                 $"MobileCannonTow.TakeOver: animal known {animalKnown}, taken over {take}");
@@ -187,7 +185,7 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
             DropJoint();
         }
 
-        if (RuleLog.Due("MobileCannonTow.LoseJoint", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTow.LoseJoint", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTow.LoseJoint", RuleLog.StatusSeconds,
                 $"MobileCannonTow.LoseJoint: there was a joint {had}");
@@ -271,7 +269,7 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
 
         if (!_nview.IsOwner())
         {
-            if (RuleLog.Due("MobileCannonTow.RPC_Unhitch:4", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTow.RPC_Unhitch:4", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTow.RPC_Unhitch:4", RuleLog.StatusSeconds,
                     $"MobileCannonTow.RPC_Unhitch: returns because !_nview.IsOwner() - sender={RuleLog.Shown(sender)}");
@@ -357,7 +355,7 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
     internal string ClevisReport(Transform animal)
     {
         string clevisReportResult = MobileCannonTowSlope.ClevisReport(transform, Ring, animal, HookNow);
-        if (RuleLog.Due("MobileCannonTow.ClevisReport:6", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTow.ClevisReport:6", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTow.ClevisReport:6", RuleLog.StatusSeconds,
                 $"MobileCannonTow.ClevisReport: returns {RuleLog.Shown(clevisReportResult)}");

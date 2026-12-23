@@ -3,7 +3,6 @@
 using System.Linq;
 using System;
 using System.Collections.Generic;
-using GunPowdered.Core;
 using GunPowdered.Features.Guano.Infrastructure;
 using GunPowdered.Features.Sulfur.Infrastructure;
 using KydlCore.Common;
@@ -301,7 +300,7 @@ internal static partial class CoreTestHooks
     {
         bool loose = nv != null && nv.IsValid() && nv.GetComponent<Player>() == null &&
                      nv.GetComponent<TerrainComp>() == null;
-        if (RuleLog.Due("CoreTestHooks.IsLoose", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CoreTestHooks.IsLoose", RuleLog.StatusSeconds))
         {
             ModLog.Every("CoreTestHooks.IsLoose", RuleLog.StatusSeconds, $"CoreTestHooks.IsLoose: returns {loose}");
         }
@@ -312,7 +311,7 @@ internal static partial class CoreTestHooks
     private static float Flat(Vector3 at, Vector2 centre)
     {
         float distance = Vector2.Distance(new Vector2(at.x, at.z), centre);
-        if (RuleLog.Due("CoreTestHooks.Flat", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CoreTestHooks.Flat", RuleLog.StatusSeconds))
         {
             ModLog.Every("CoreTestHooks.Flat", RuleLog.StatusSeconds, $"CoreTestHooks.Flat: returns {distance:0.0} m");
         }

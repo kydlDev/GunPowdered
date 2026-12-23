@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using GunPowdered.Core;
 
 namespace GunPowdered.Tests.Unit;
 
@@ -33,30 +32,30 @@ public class RuleLogTests
     public void Due_FirstCallTrue_ThenFalseInsideTheWindow()
     {
         string key = "RuleLogTests.window." + Guid.NewGuid();
-        Assert.That(RuleLog.Due(key, 60d), Is.True, "the first call is due");
-        Assert.That(RuleLog.Due(key, 60d), Is.False, "inside the window it is not");
+        Assert.That(RuleLog.Take(key, 60d), Is.True, "the first call is due");
+        Assert.That(RuleLog.Take(key, 60d), Is.False, "inside the window it is not");
     }
 
     [Test]
     public void Due_ZeroSeconds_AlwaysDue()
     {
         string key = "RuleLogTests.zero." + Guid.NewGuid();
-        Assert.That(RuleLog.Due(key, 0d), Is.True);
-        Assert.That(RuleLog.Due(key, 0d), Is.True);
+        Assert.That(RuleLog.Take(key, 0d), Is.True);
+        Assert.That(RuleLog.Take(key, 0d), Is.True);
     }
 
     [Test]
     public void Due_DebugOff_NeverDue()
     {
         _debug = false;
-        Assert.That(RuleLog.Due("RuleLogTests.off." + Guid.NewGuid(), 0d), Is.False);
+        Assert.That(RuleLog.Take("RuleLogTests.off." + Guid.NewGuid(), 0d), Is.False);
     }
 
     [Test]
     public void Due_DoesNotUseUpTheEverySlotOfTheSameKey()
     {
         string key = "RuleLogTests.every." + Guid.NewGuid();
-        Assert.That(RuleLog.Due(key, 60d), Is.True);
+        Assert.That(RuleLog.Take(key, 60d), Is.True);
         Assert.That(RuleLog.Every(key, 60d, "the line"), Is.True, "the guarded Every still writes");
         Assert.That(_written, Is.EqualTo(new[] { "the line" }));
     }
@@ -65,6 +64,6 @@ public class RuleLogTests
     public void Due_Unconnected_NeverDue()
     {
         RuleLog.Sink = null;
-        Assert.That(RuleLog.Due("RuleLogTests.none." + Guid.NewGuid(), 0d), Is.False);
+        Assert.That(RuleLog.Take("RuleLogTests.none." + Guid.NewGuid(), 0d), Is.False);
     }
 }

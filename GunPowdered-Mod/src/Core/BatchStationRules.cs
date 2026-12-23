@@ -29,7 +29,7 @@ internal static class BatchStationRules
     {
         if (kindsInRange == null)
         {
-            if (RuleLog.Due("BatchStationRules.Step:null", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BatchStationRules.Step:null", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("BatchStationRules.Step:null", RuleLog.StatusSeconds,
                     $"BatchStationRules.Step: returns 0 (no kinds) - spec={RuleLog.Shown(spec)}, " +
@@ -49,7 +49,7 @@ internal static class BatchStationRules
         }
 
         int step = Math.Min(distinct.Count, spec.MaxStep);
-        if (RuleLog.Due("BatchStationRules.Step", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.Step", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.Step", RuleLog.StatusSeconds,
                 $"BatchStationRules.Step: {distinct.Count} kind(s) in range, max {spec.MaxStep}, returns {step}");
@@ -65,7 +65,7 @@ internal static class BatchStationRules
     internal static int UnitsPerBatch(BatchStationSpec spec, int step)
     {
         int units = Clamp(spec, step) + 1;
-        if (RuleLog.Due("BatchStationRules.UnitsPerBatch", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.UnitsPerBatch", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.UnitsPerBatch", RuleLog.StatusSeconds,
                 $"BatchStationRules.UnitsPerBatch(step={step}): returns {units}");
@@ -83,7 +83,7 @@ internal static class BatchStationRules
         int n = UnitsPerBatch(spec, step);
         var full = new BatchAmounts(Math.Max(0, unit.First) * n, Math.Max(0, unit.Second) * n,
             Math.Max(0, unit.Third) * n);
-        if (RuleLog.Due("BatchStationRules.FullBatch", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.FullBatch", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.FullBatch", RuleLog.StatusSeconds,
                 $"BatchStationRules.FullBatch(step={step}): returns {Text(full)}");
@@ -100,7 +100,7 @@ internal static class BatchStationRules
     {
         BatchAmounts full = FullBatch(spec, unit, step);
         var half = new BatchAmounts((full.First + 1) / 2, (full.Second + 1) / 2, (full.Third + 1) / 2);
-        if (RuleLog.Due("BatchStationRules.FillPerUse", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.FillPerUse", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.FillPerUse", RuleLog.StatusSeconds,
                 $"BatchStationRules.FillPerUse(step={step}): returns {Text(half)}");
@@ -133,7 +133,7 @@ internal static class BatchStationRules
     {
         int room = Math.Max(0, full - Math.Max(0, have));
         int one = Math.Max(0, Math.Min(Math.Min(room, perUse), player));
-        if (RuleLog.Due("BatchStationRules.One", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.One", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.One", RuleLog.StatusSeconds,
                 $"BatchStationRules.One(have={have}, full={full}, perUse={perUse}, player={player}): returns {one}");
@@ -191,7 +191,7 @@ internal static class BatchStationRules
     internal static bool StartsNow(BatchStationSpec spec, bool idle, BatchAmounts have, BatchAmounts unit, int step)
     {
         bool starts = idle && Units(spec, have, unit, step) >= 1;
-        if (RuleLog.Due("BatchStationRules.StartsNow", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.StartsNow", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.StartsNow", RuleLog.StatusSeconds,
                 $"BatchStationRules.StartsNow(idle={idle}, have={Text(have)}, step={step}): returns {starts}");
@@ -222,7 +222,7 @@ internal static class BatchStationRules
     internal static int Output(int units, int outputPerUnit)
     {
         int output = units < 1 || outputPerUnit < 1 ? 0 : units * outputPerUnit;
-        if (RuleLog.Due("BatchStationRules.Output", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.Output", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.Output", RuleLog.StatusSeconds,
                 $"BatchStationRules.Output(units={units}, outputPerUnit={outputPerUnit}): returns {output}");
@@ -310,7 +310,7 @@ internal static class BatchStationRules
         }
 
         string text = parts.Count == 0 ? string.Empty : "Needs " + Join(parts);
-        if (RuleLog.Due("BatchStationRules.Missing", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.Missing", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.Missing", RuleLog.StatusSeconds,
                 $"BatchStationRules.Missing(have={Text(have)}, unit={Text(unit)}): returns '{text}'");
@@ -323,7 +323,7 @@ internal static class BatchStationRules
     {
         if (parts.Count == 1)
         {
-            if (RuleLog.Due("BatchStationRules.Join:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BatchStationRules.Join:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("BatchStationRules.Join:1", RuleLog.StatusSeconds,
                     $"BatchStationRules.Join: returns one part - parts={RuleLog.Shown(parts)}");
@@ -333,7 +333,7 @@ internal static class BatchStationRules
         }
 
         string text = string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[parts.Count - 1];
-        if (RuleLog.Due("BatchStationRules.Join", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.Join", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.Join", RuleLog.StatusSeconds, $"BatchStationRules.Join: returns '{text}'");
         }
@@ -348,7 +348,7 @@ internal static class BatchStationRules
     internal static double Minutes(BatchStationSpec spec, int step, double baseMinutes, double minutesPerStep)
     {
         double minutes = Math.Max(MinMinutes, baseMinutes - Math.Max(0d, minutesPerStep) * Clamp(spec, step));
-        if (RuleLog.Due("BatchStationRules.Minutes", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.Minutes", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.Minutes", RuleLog.StatusSeconds,
                 $"BatchStationRules.Minutes(step={step}, base={baseMinutes}, perStep={minutesPerStep}): returns " +
@@ -365,7 +365,7 @@ internal static class BatchStationRules
     internal static bool IsDone(double startSeconds, double nowSeconds, double minutes)
     {
         bool done = nowSeconds >= startSeconds + minutes * 60d;
-        if (RuleLog.Due("BatchStationRules.IsDone", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.IsDone", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.IsDone", RuleLog.StatusSeconds,
                 $"BatchStationRules.IsDone(start={startSeconds}, now={nowSeconds}, minutes={minutes}): returns {done}");
@@ -378,7 +378,7 @@ internal static class BatchStationRules
     internal static double SecondsLeft(double startSeconds, double nowSeconds, double minutes)
     {
         double left = Math.Max(0d, startSeconds + minutes * 60d - nowSeconds);
-        if (RuleLog.Due("BatchStationRules.SecondsLeft", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.SecondsLeft", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.SecondsLeft", RuleLog.StatusSeconds,
                 $"BatchStationRules.SecondsLeft(start={startSeconds}, now={nowSeconds}, minutes={minutes}): returns " +
@@ -391,7 +391,7 @@ internal static class BatchStationRules
     private static int Clamp(BatchStationSpec spec, int step)
     {
         int clampResult = Math.Max(0, Math.Min(step, spec.MaxStep));
-        if (RuleLog.Due("BatchStationRules.Clamp:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.Clamp:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.Clamp:1", RuleLog.StatusSeconds,
                 $"BatchStationRules.Clamp: returns {RuleLog.Shown(clampResult)}");
@@ -404,7 +404,7 @@ internal static class BatchStationRules
     internal static string Text(BatchAmounts a)
     {
         string textResult = $"{a.First}/{a.Second}/{a.Third}";
-        if (RuleLog.Due("BatchStationRules.Text:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStationRules.Text:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchStationRules.Text:3", RuleLog.StatusSeconds,
                 $"BatchStationRules.Text: returns {RuleLog.Shown(textResult)}");

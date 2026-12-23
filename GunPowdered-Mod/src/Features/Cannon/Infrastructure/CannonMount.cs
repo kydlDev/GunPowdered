@@ -9,7 +9,6 @@ using System.Reflection;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
-using GunPowdered.Features.Grenades.Domain;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -81,7 +80,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         {
             if (!IsValid)
             {
-                if (RuleLog.Due("CannonMount.Update:72", RuleLog.StatusSeconds))
+                if (RuleLog.Take("CannonMount.Update:72", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("CannonMount.Update:72", RuleLog.StatusSeconds,
                         $"CannonMount.Update: returns because !IsValid (line 72) - tick " +
@@ -145,7 +144,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
     public string GetHoverName()
     {
         string getHoverNameResult = CannonMountText.StockName;
-        if (RuleLog.Due("CannonMount.GetHoverName:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.GetHoverName:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.GetHoverName:1", RuleLog.StatusSeconds,
                 $"CannonMount.GetHoverName: returns {RuleLog.Shown(getHoverNameResult)}");
@@ -156,7 +155,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
     public float GetHoverOffset()
     {
-        if (RuleLog.Due("CannonMount.GetHoverOffset:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.GetHoverOffset:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.GetHoverOffset:3", RuleLog.StatusSeconds,
                 $"CannonMount.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
@@ -168,7 +167,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
     public string GetHoverText()
     {
         string shown = IsValid ? CannonMountText.Hover(Status(), Loading, CannonAim.Current == this) : "";
-        if (RuleLog.Due("CannonMount.GetHoverText", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.GetHoverText", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.GetHoverText", RuleLog.StatusSeconds,
                 $"CannonMount.GetHoverText: returns '{shown}'");
@@ -182,7 +181,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         var p = user as Player;
         bool ours = !hold && p != null && p == Player.m_localPlayer && IsValid;
         bool done = ours && Use(p, Status(), alt);
-        if (RuleLog.Due("CannonMount.Interact", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.Interact", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Interact", RuleLog.StatusSeconds,
                 $"CannonMount.Interact: a press of this client's player {ours}, take off {alt}, returns {done}");
@@ -233,7 +232,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
     internal CannonStatus Status()
     {
-        if (RuleLog.Due("CannonMount.Status", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.Status", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Status", RuleLog.StatusSeconds,
                 $"CannonMount.Status - tick {System.Environment.TickCount}");
@@ -242,7 +241,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         if (!IsValid)
         {
             CannonStatus statusResult = new CannonStatus(false, false, false);
-            if (RuleLog.Due("CannonMount.Status:5", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonMount.Status:5", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.Status:5", RuleLog.StatusSeconds,
                     $"CannonMount.Status: returns {RuleLog.Shown(statusResult)} because !IsValid");
@@ -255,7 +254,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         bool loaded = z.GetBool(KeyLoaded);
         var status = new CannonStatus(z.GetBool(KeyMounted), loaded, loaded
             && CannonLoading.FuseBurning(z.GetLong(KeyFuse)));
-        if (RuleLog.Due("CannonMount.Status:65", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.Status:65", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Status:65", RuleLog.StatusSeconds,
                 $"CannonMount.Status: returns {status} (line 65)");
@@ -270,7 +269,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
     /// </summary>
     internal void ShowAim(float yaw, float pitch)
     {
-        if (RuleLog.Due("CannonMount.ShowAim", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.ShowAim", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.ShowAim", RuleLog.StatusSeconds,
                 $"CannonMount.ShowAim(yaw={RuleLog.Shown(yaw)}, pitch={RuleLog.Shown(pitch)})");
@@ -278,7 +277,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
         if (_pivot == null || Barrel == null)
         {
-            if (RuleLog.Due("CannonMount.ShowAim:8", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonMount.ShowAim:8", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.ShowAim:8", RuleLog.StatusSeconds,
                     $"CannonMount.ShowAim: returns because _pivot == null || Barrel == null - " +
@@ -299,7 +298,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
     /// </summary>
     internal Vector3 AimAt(Vector3 spot, out bool reachable)
     {
-        if (RuleLog.Due("CannonMount.AimAt", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.AimAt", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.AimAt", RuleLog.StatusSeconds, $"CannonMount.AimAt(spot={RuleLog.Shown(spot)})");
         }
@@ -308,7 +307,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         if (_pivot == null || Muzzle == null)
         {
             Vector3 aimAt = Vector3.zero;
-            if (RuleLog.Due("CannonMount.AimAt:120", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonMount.AimAt:120", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.AimAt:120", RuleLog.StatusSeconds,
                     $"CannonMount.AimAt: returns {aimAt} because _pivot == null || _muzzle == null (line 120)");
@@ -342,7 +341,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         }
 
         Vector3 aimAtResult = direction * speed;
-        if (RuleLog.Due("CannonMount.AimAt:140", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.AimAt:140", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.AimAt:140", RuleLog.StatusSeconds,
                 $"CannonMount.AimAt: returns {aimAtResult} (line 140)");

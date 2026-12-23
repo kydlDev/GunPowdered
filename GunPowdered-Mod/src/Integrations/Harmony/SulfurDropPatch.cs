@@ -33,7 +33,7 @@ internal static class SulfurDropPatch
         {
             if (!ModSettings.FeatureOn(ModSettings.EnableSulfur) || __result == null || __instance == null)
             {
-                if (RuleLog.Due("SulfurDropPatch.Postfix:28", RuleLog.StatusSeconds))
+                if (RuleLog.Take("SulfurDropPatch.Postfix:28", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("SulfurDropPatch.Postfix:28", RuleLog.StatusSeconds,
                         "SulfurDropPatch.Postfix: returns because !ModSettings.FeatureOn(ModSettings.EnableSulfur) " +
@@ -46,7 +46,7 @@ internal static class SulfurDropPatch
             SulfurSource? source = SourceOf(Utils.GetPrefabName(__instance.gameObject));
             if (source == null)
             {
-                if (RuleLog.Due("SulfurDropPatch.Postfix:30", RuleLog.StatusSeconds))
+                if (RuleLog.Take("SulfurDropPatch.Postfix:30", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("SulfurDropPatch.Postfix:30", RuleLog.StatusSeconds,
                         $"SulfurDropPatch.Postfix: returns because source == null (line 30) - " +
@@ -92,7 +92,7 @@ internal static class SulfurDropPatch
     /// <summary>Which sulfur source this creature prefab is, or null when it is no Blob, Oozer or Writhan.</summary>
     internal static SulfurSource? SourceOf(string prefabName)
     {
-        if (RuleLog.Due("SulfurDropPatch.SourceOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SulfurDropPatch.SourceOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("SulfurDropPatch.SourceOf", RuleLog.StatusSeconds,
                 $"SulfurDropPatch.SourceOf(prefabName={RuleLog.Shown(prefabName)})");
@@ -101,7 +101,7 @@ internal static class SulfurDropPatch
         if (prefabName == BlobPrefab)
         {
             SulfurSource? sourceOfResult2 = SulfurSource.Blob;
-            if (RuleLog.Due("SulfurDropPatch.SourceOf:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("SulfurDropPatch.SourceOf:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("SulfurDropPatch.SourceOf:1", RuleLog.StatusSeconds,
                     $"SulfurDropPatch.SourceOf: returns {RuleLog.Shown(sourceOfResult2)} because prefabName == " +
@@ -114,7 +114,7 @@ internal static class SulfurDropPatch
         if (prefabName == OozerPrefab)
         {
             const SulfurSource sourceOf = SulfurSource.Oozer;
-            if (RuleLog.Due("SulfurDropPatch.SourceOf:64", RuleLog.StatusSeconds))
+            if (RuleLog.Take("SulfurDropPatch.SourceOf:64", RuleLog.StatusSeconds))
             {
                 ModLog.Every("SulfurDropPatch.SourceOf:64", RuleLog.StatusSeconds,
                     $"SulfurDropPatch.SourceOf: returns {sourceOf} because prefabName == OozerPrefab (line 64)");
@@ -126,7 +126,7 @@ internal static class SulfurDropPatch
         if (prefabName == WrithanPrefab)
         {
             const SulfurSource sourceOfResult = SulfurSource.Writhan;
-            if (RuleLog.Due("SulfurDropPatch.SourceOf:65", RuleLog.StatusSeconds))
+            if (RuleLog.Take("SulfurDropPatch.SourceOf:65", RuleLog.StatusSeconds))
             {
                 ModLog.Every("SulfurDropPatch.SourceOf:65", RuleLog.StatusSeconds,
                     $"SulfurDropPatch.SourceOf: returns {sourceOfResult} because prefabName == WrithanPrefab (line " +
@@ -136,7 +136,7 @@ internal static class SulfurDropPatch
             return sourceOfResult;
         }
 
-        if (RuleLog.Due("SulfurDropPatch.SourceOf:66", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SulfurDropPatch.SourceOf:66", RuleLog.StatusSeconds))
         {
             ModLog.Every("SulfurDropPatch.SourceOf:66", RuleLog.StatusSeconds,
                 $"SulfurDropPatch.SourceOf: returns null (line 66) - prefabName={RuleLog.Shown(prefabName)}");

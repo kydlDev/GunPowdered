@@ -1,7 +1,6 @@
 // GunPowderedApi.Weapons.cs - True when the item is an Iron Musket
 
 using System;
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
@@ -20,7 +19,7 @@ public static partial class GunPowderedApi
         public static bool IsMusket(ItemDrop.ItemData item)
         {
             bool isMusketResult = MusketGun.IsMusket(item);
-            if (RuleLog.Due("Musket.IsMusket:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("Musket.IsMusket:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("Musket.IsMusket:1", RuleLog.StatusSeconds,
                     $"Musket.IsMusket: returns {RuleLog.Shown(isMusketResult)}");
@@ -34,7 +33,7 @@ public static partial class GunPowderedApi
         public static int GetLoaded(ItemDrop.ItemData musket)
         {
             int getLoadedResult = MusketGun.IsMusket(musket) ? MusketGun.Loaded(musket) : -1;
-            if (RuleLog.Due("Musket.GetLoaded:3", RuleLog.StatusSeconds))
+            if (RuleLog.Take("Musket.GetLoaded:3", RuleLog.StatusSeconds))
             {
                 ModLog.Every("Musket.GetLoaded:3", RuleLog.StatusSeconds,
                     $"Musket.GetLoaded: returns {RuleLog.Shown(getLoadedResult)}");
@@ -51,7 +50,7 @@ public static partial class GunPowderedApi
         public static int SetLoaded(ItemDrop.ItemData musket, int loaded)
         {
             int setLoadedResult = MusketGun.IsMusket(musket) ? MusketGun.SetLoaded(musket, loaded) : -1;
-            if (RuleLog.Due("Musket.SetLoaded:5", RuleLog.StatusSeconds))
+            if (RuleLog.Take("Musket.SetLoaded:5", RuleLog.StatusSeconds))
             {
                 ModLog.Every("Musket.SetLoaded:5", RuleLog.StatusSeconds,
                     $"Musket.SetLoaded: returns {RuleLog.Shown(setLoadedResult)}");
@@ -64,7 +63,7 @@ public static partial class GunPowderedApi
         public static ItemDrop.ItemData HeldBy(Player player)
         {
             ItemDrop.ItemData heldByResult = MusketGun.Held(player);
-            if (RuleLog.Due("Musket.HeldBy:7", RuleLog.StatusSeconds))
+            if (RuleLog.Take("Musket.HeldBy:7", RuleLog.StatusSeconds))
             {
                 ModLog.Every("Musket.HeldBy:7", RuleLog.StatusSeconds,
                     $"Musket.HeldBy: returns {RuleLog.Shown(heldByResult)}");
@@ -98,7 +97,7 @@ public static partial class GunPowderedApi
 
             if (_hooked)
             {
-                if (RuleLog.Due("Musket.Hook:9", RuleLog.StatusSeconds))
+                if (RuleLog.Take("Musket.Hook:9", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("Musket.Hook:9", RuleLog.StatusSeconds,
                         $"Musket.Hook: returns because _hooked - _hooked={RuleLog.Shown(_hooked)}");

@@ -4,7 +4,6 @@
 // by these hooks
 
 using System;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
@@ -217,14 +216,14 @@ internal static class AsksvinBackTestHooks
 
     private static Vector3 Flat(Vector3 v)
     {
-        if (RuleLog.Due("AsksvinBackTestHooks.Flat", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinBackTestHooks.Flat", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinBackTestHooks.Flat", RuleLog.StatusSeconds, "AsksvinBackTestHooks.Flat()");
         }
 
         v.y = 0f;
         Vector3 flat = v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.forward;
-        if (RuleLog.Due("AsksvinBackTestHooks.Flat:136", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinBackTestHooks.Flat:136", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinBackTestHooks.Flat:136", RuleLog.StatusSeconds,
                 $"AsksvinBackTestHooks.Flat: returns {flat} (line 136)");

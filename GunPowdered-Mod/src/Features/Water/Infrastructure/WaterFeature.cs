@@ -36,7 +36,7 @@ internal sealed class WaterFeature : IFeature
     public bool IsEnabled()
     {
         bool isEnabledResult = _lifecycle.IsEnabled();
-        if (RuleLog.Due("WaterFeature.IsEnabled:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("WaterFeature.IsEnabled:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("WaterFeature.IsEnabled:1", RuleLog.StatusSeconds,
                 $"WaterFeature.IsEnabled: returns {RuleLog.Shown(isEnabledResult)}");
@@ -48,7 +48,7 @@ internal sealed class WaterFeature : IFeature
     public bool Start()
     {
         bool startResult = _lifecycle.Start(() => ItemRegistry.SetEnabled(FeatureId, true));
-        if (RuleLog.Due("WaterFeature.Start:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("WaterFeature.Start:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("WaterFeature.Start:3", RuleLog.StatusSeconds,
                 $"WaterFeature.Start: returns {RuleLog.Shown(startResult)}");
@@ -60,7 +60,7 @@ internal sealed class WaterFeature : IFeature
     public bool Stop()
     {
         bool stopResult = _lifecycle.Stop(() => ItemRegistry.SetEnabled(FeatureId, false));
-        if (RuleLog.Due("WaterFeature.Stop:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("WaterFeature.Stop:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("WaterFeature.Stop:5", RuleLog.StatusSeconds,
                 $"WaterFeature.Stop: returns {RuleLog.Shown(stopResult)}");

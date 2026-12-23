@@ -57,7 +57,7 @@ internal static class SulfurRules
     /// </summary>
     internal static double KillChance(SulfurSource source, double blobOozerChance, double writhanChance)
     {
-        if (RuleLog.Due("SulfurRules.KillChance", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SulfurRules.KillChance", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SulfurRules.KillChance", RuleLog.StatusSeconds,
                 $"SulfurRules.KillChance(source={RuleLog.Shown(source)}, " +
@@ -79,7 +79,7 @@ internal static class SulfurRules
         }
 
         double max = Math.Max(0d, Math.Min(1d, chance));
-        if (RuleLog.Due("SulfurRules.KillChance:45", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SulfurRules.KillChance:45", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SulfurRules.KillChance:45", RuleLog.StatusSeconds,
                 $"SulfurRules.KillChance: returns {max} (line 45)");
@@ -94,7 +94,7 @@ internal static class SulfurRules
     /// </summary>
     internal static int Amount(SulfurSource source, Func<double> next01)
     {
-        if (RuleLog.Due("SulfurRules.Amount", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SulfurRules.Amount", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SulfurRules.Amount", RuleLog.StatusSeconds,
                 $"SulfurRules.Amount(source={RuleLog.Shown(source)}, next01={RuleLog.Shown(next01)})");
@@ -106,7 +106,7 @@ internal static class SulfurRules
     /// <summary>The fewest sulfur one drop of the source gives: 3 for the Writhan (D-146), else 1.</summary>
     internal static int MinOf(SulfurSource source)
     {
-        if (RuleLog.Due("SulfurRules.MinOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SulfurRules.MinOf", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SulfurRules.MinOf", RuleLog.StatusSeconds,
                 $"SulfurRules.MinOf(source={RuleLog.Shown(source)})");
@@ -117,7 +117,7 @@ internal static class SulfurRules
 
     internal static int Max(SulfurSource source)
     {
-        if (RuleLog.Due("SulfurRules.Max", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SulfurRules.Max", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SulfurRules.Max", RuleLog.StatusSeconds, $"SulfurRules.Max(source={RuleLog.Shown(source)})");
         }
@@ -136,7 +136,7 @@ internal static class SulfurRules
             maxChoice = OtherMost;
         }
 
-        if (RuleLog.Due("SulfurRules.Max", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SulfurRules.Max", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SulfurRules.Max", RuleLog.StatusSeconds, $"SulfurRules.Max: returns {maxChoice}");
         }

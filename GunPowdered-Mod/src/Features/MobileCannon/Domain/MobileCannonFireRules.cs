@@ -1,7 +1,6 @@
 // MobileCannonFireRules.cs - Loading and firing the Mobile Cannon (D-045: one shot loaded at a time, kept over ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.MobileCannon.Domain;
 
@@ -21,7 +20,7 @@ internal static class MobileCannonFireRules
     /// <summary>Loading needs an empty cannon, <paramref name="powderNeed" /> gunpowder and one Cannon Ball.</summary>
     internal static string WhyNotLoad(bool loaded, int powderHave, int powderNeed, int ballsHave)
     {
-        if (RuleLog.Due("MobileCannonFireRules.WhyNotLoad", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonFireRules.WhyNotLoad", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonFireRules.WhyNotLoad", RuleLog.StatusSeconds,
                 $"MobileCannonFireRules.WhyNotLoad(loaded={RuleLog.Shown(loaded)}, " +
@@ -31,7 +30,7 @@ internal static class MobileCannonFireRules
 
         if (loaded)
         {
-            if (RuleLog.Due("MobileCannonFireRules.WhyNotLoad:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonFireRules.WhyNotLoad:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MobileCannonFireRules.WhyNotLoad:1", RuleLog.StatusSeconds,
                     $"MobileCannonFireRules.WhyNotLoad: returns {RuleLog.Shown(AlreadyLoaded)} because loaded");
@@ -43,7 +42,7 @@ internal static class MobileCannonFireRules
         if (powderHave < powderNeed)
         {
             string whyNotLoad = "You need " + powderNeed + " Gunpowder";
-            if (RuleLog.Due("MobileCannonFireRules.WhyNotLoad:20", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonFireRules.WhyNotLoad:20", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MobileCannonFireRules.WhyNotLoad:20", RuleLog.StatusSeconds,
                     $"MobileCannonFireRules.WhyNotLoad: returns {whyNotLoad} because powderHave < powderNeed (line " +
@@ -54,7 +53,7 @@ internal static class MobileCannonFireRules
         }
 
         string whyNotLoadResult = ballsHave >= 1 ? null : NeedBall;
-        if (RuleLog.Due("MobileCannonFireRules.WhyNotLoad:21", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonFireRules.WhyNotLoad:21", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonFireRules.WhyNotLoad:21", RuleLog.StatusSeconds,
                 $"MobileCannonFireRules.WhyNotLoad: returns {whyNotLoadResult} (line 21)");
@@ -66,7 +65,7 @@ internal static class MobileCannonFireRules
     /// <summary>Lighting needs a loaded cannon, no fuse burning yet and a torch in hand.</summary>
     internal static string WhyNotLight(bool loaded, bool lit, bool torchInHand)
     {
-        if (RuleLog.Due("MobileCannonFireRules.WhyNotLight", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonFireRules.WhyNotLight", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonFireRules.WhyNotLight", RuleLog.StatusSeconds,
                 $"MobileCannonFireRules.WhyNotLight(loaded={RuleLog.Shown(loaded)}, lit={RuleLog.Shown(lit)}, " +
@@ -75,7 +74,7 @@ internal static class MobileCannonFireRules
 
         if (!loaded)
         {
-            if (RuleLog.Due("MobileCannonFireRules.WhyNotLight:2", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonFireRules.WhyNotLight:2", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MobileCannonFireRules.WhyNotLight:2", RuleLog.StatusSeconds,
                     $"MobileCannonFireRules.WhyNotLight: returns {RuleLog.Shown(NotLoaded)} because !loaded");
@@ -87,7 +86,7 @@ internal static class MobileCannonFireRules
         if (lit)
         {
             const string whyNotLight = FuseBurning;
-            if (RuleLog.Due("MobileCannonFireRules.WhyNotLight:29", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonFireRules.WhyNotLight:29", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MobileCannonFireRules.WhyNotLight:29", RuleLog.StatusSeconds,
                     $"MobileCannonFireRules.WhyNotLight: returns {whyNotLight} because lit={lit} (line 29)");
@@ -97,7 +96,7 @@ internal static class MobileCannonFireRules
         }
 
         string whyNotLightResult = torchInHand ? null : NeedTorch;
-        if (RuleLog.Due("MobileCannonFireRules.WhyNotLight:30", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonFireRules.WhyNotLight:30", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonFireRules.WhyNotLight:30", RuleLog.StatusSeconds,
                 $"MobileCannonFireRules.WhyNotLight: returns {whyNotLightResult} (line 30)");
@@ -112,7 +111,7 @@ internal static class MobileCannonFireRules
     /// </summary>
     internal static float Range(float speed, float pitchDegrees, float gravity)
     {
-        if (RuleLog.Due("MobileCannonFireRules.Range", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonFireRules.Range", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonFireRules.Range", RuleLog.StatusSeconds,
                 $"MobileCannonFireRules.Range(speed={RuleLog.Shown(speed)}, " +
@@ -121,7 +120,7 @@ internal static class MobileCannonFireRules
 
         if (gravity <= 0f || speed <= 0f)
         {
-            if (RuleLog.Due("MobileCannonFireRules.Range:3", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonFireRules.Range:3", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MobileCannonFireRules.Range:3", RuleLog.StatusSeconds,
                     $"MobileCannonFireRules.Range: returns 0f because gravity <= 0f || speed <= 0f - " +
@@ -134,7 +133,7 @@ internal static class MobileCannonFireRules
 
         double r = speed * speed * Math.Sin(2.0 * pitchDegrees * Math.PI / 180.0) / gravity;
         float rangeResult = r > 0 ? (float)r : 0f;
-        if (RuleLog.Due("MobileCannonFireRules.Range:39", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonFireRules.Range:39", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonFireRules.Range:39", RuleLog.StatusSeconds,
                 $"MobileCannonFireRules.Range: returns {rangeResult} (line 39)");

@@ -1,7 +1,6 @@
 // AsksvinLeadRope.cs - D-144 (T-014): the saddle's chest rope as something to take hold of: a small trigger ...
 
 using GunPowdered.Integrations.Valheim;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -57,7 +56,7 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
             Place(_reverse.transform);
         }
 
-        if (RuleLog.Due("AsksvinLeadRope.Update", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinLeadRope.Update", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinLeadRope.Update", RuleLog.StatusSeconds,
                 $"AsksvinLeadRope.Update: saddled {saddled}, placed {_placed}");
@@ -104,7 +103,7 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
 
     public string GetHoverText()
     {
-        if (RuleLog.Due("AsksvinLeadRope.GetHoverText", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinLeadRope.GetHoverText", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinLeadRope.GetHoverText", RuleLog.StatusSeconds,
                 $"AsksvinLeadRope.GetHoverText - tick {System.Environment.TickCount}");
@@ -112,7 +111,7 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
 
         if (_reverse == null || !_reverse.Saddled)
         {
-            if (RuleLog.Due("AsksvinLeadRope.GetHoverText:2", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinLeadRope.GetHoverText:2", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinLeadRope.GetHoverText:2", RuleLog.StatusSeconds,
                     $"AsksvinLeadRope.GetHoverText: returns '' because _reverse == null || !_reverse.Saddled - " +
@@ -127,7 +126,7 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
         string getHoverText = Localization.instance.Localize(
             PlayerText.Shown("Chest rope\n[<color=yellow><b>$KEY_Use</b></color>] " +
             (mine ? AsksvinReverseRules.LetGoHover : AsksvinReverseRules.LeadHover)));
-        if (RuleLog.Due("AsksvinLeadRope.GetHoverText:84", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinLeadRope.GetHoverText:84", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinLeadRope.GetHoverText:84", RuleLog.StatusSeconds,
                 $"AsksvinLeadRope.GetHoverText: returns {getHoverText} (line 84)");
@@ -138,7 +137,7 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
 
     public string GetHoverName()
     {
-        if (RuleLog.Due("AsksvinLeadRope.GetHoverName:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinLeadRope.GetHoverName:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinLeadRope.GetHoverName:3", RuleLog.StatusSeconds,
                 $"AsksvinLeadRope.GetHoverName: returns 'Chest rope' - tick {System.Environment.TickCount}");
@@ -149,7 +148,7 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
 
     public float GetHoverOffset()
     {
-        if (RuleLog.Due("AsksvinLeadRope.GetHoverOffset:4", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinLeadRope.GetHoverOffset:4", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinLeadRope.GetHoverOffset:4", RuleLog.StatusSeconds,
                 $"AsksvinLeadRope.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
@@ -178,7 +177,7 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
     {
-        if (RuleLog.Due("AsksvinLeadRope.UseItem:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinLeadRope.UseItem:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinLeadRope.UseItem:5", RuleLog.StatusSeconds,
                 $"AsksvinLeadRope.UseItem: returns false - user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}");
@@ -221,7 +220,7 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
     /// </summary>
     internal static Vector3 WorldPoint(AsksvinReverse reverse)
     {
-        if (RuleLog.Due("AsksvinLeadRope.WorldPoint", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinLeadRope.WorldPoint", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinLeadRope.WorldPoint", RuleLog.StatusSeconds,
                 "AsksvinLeadRope.WorldPoint(reverse=" + RuleLog.Shown(reverse) + ")");
@@ -242,7 +241,7 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
             worldPoint = Vector3.zero;
         }
 
-        if (RuleLog.Due("AsksvinLeadRope.WorldPoint:47", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinLeadRope.WorldPoint:47", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinLeadRope.WorldPoint:47", RuleLog.StatusSeconds,
                 $"AsksvinLeadRope.WorldPoint: returns {worldPoint} (line 47)");

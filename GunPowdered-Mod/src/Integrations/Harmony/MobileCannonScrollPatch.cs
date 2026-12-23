@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using GunPowdered.Features.MobileCannon.Infrastructure;
 using HarmonyLib;
@@ -48,7 +47,7 @@ internal static class MobileCannonScrollPatch
         {
             if (__result == 0f)
             {
-                if (RuleLog.Due("MobileCannonScrollPatch.Postfix:33", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MobileCannonScrollPatch.Postfix:33", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MobileCannonScrollPatch.Postfix:33", RuleLog.StatusSeconds,
                         $"MobileCannonScrollPatch.Postfix: returns because __result == 0f (line 33) - " +
@@ -61,7 +60,7 @@ internal static class MobileCannonScrollPatch
             var crank = MobileCannonCrank.Hovered();
             if (crank == null || crank.Aim == null)
             {
-                if (RuleLog.Due("MobileCannonScrollPatch.Postfix:35", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MobileCannonScrollPatch.Postfix:35", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MobileCannonScrollPatch.Postfix:35", RuleLog.StatusSeconds,
                         "MobileCannonScrollPatch.Postfix: returns because crank == null || crank.Aim == null (line " +

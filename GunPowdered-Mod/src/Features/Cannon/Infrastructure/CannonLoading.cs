@@ -1,6 +1,5 @@
 // CannonLoading.cs - What loading the Hand Cannon takes, and the burning fuse
 
-using GunPowdered.Integrations.Valheim;
 using System;
 using System.Reflection;
 using GunPowdered.Configuration;
@@ -21,7 +20,7 @@ internal static class CannonLoading
 {
     internal static bool FuseBurning(long fuse)
     {
-        if (RuleLog.Due("CannonLoading.FuseBurning", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonLoading.FuseBurning", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonLoading.FuseBurning", RuleLog.StatusSeconds,
                 $"CannonLoading.FuseBurning(fuse={RuleLog.Shown(fuse)})");
@@ -29,7 +28,7 @@ internal static class CannonLoading
 
         if (fuse == 0L || ZNet.instance == null)
         {
-            if (RuleLog.Due("CannonLoading.FuseBurning:7", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonLoading.FuseBurning:7", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonLoading.FuseBurning:7", RuleLog.StatusSeconds,
                     $"CannonLoading.FuseBurning: returns false because fuse == 0L || ZNet.instance == null - " +
@@ -41,7 +40,7 @@ internal static class CannonLoading
 
         double since = ZNet.instance.GetTimeSeconds() - fuse / 1000d;
         bool fuseBurning = since >= 0d && since < ModSettings.CannonFuseSeconds.Value;
-        if (RuleLog.Due("CannonLoading.FuseBurning:100", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonLoading.FuseBurning:100", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonLoading.FuseBurning:100", RuleLog.StatusSeconds,
                 $"CannonLoading.FuseBurning: returns {fuseBurning} (line 100)");
@@ -53,7 +52,7 @@ internal static class CannonLoading
     internal static int PowderPerShot()
     {
         int powderPerShotResult = Mathf.Max(1, Mathf.RoundToInt(ModSettings.CannonPowderPerShot.Value));
-        if (RuleLog.Due("CannonLoading.PowderPerShot:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonLoading.PowderPerShot:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonLoading.PowderPerShot:1", RuleLog.StatusSeconds,
                 $"CannonLoading.PowderPerShot: returns {RuleLog.Shown(powderPerShotResult)}");

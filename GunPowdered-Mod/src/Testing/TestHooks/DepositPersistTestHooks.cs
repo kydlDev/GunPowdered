@@ -6,7 +6,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using GunPowdered.Bootstrap;
-using GunPowdered.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -75,7 +74,7 @@ internal static class DepositPersistTestHooks
 
     private static string Count(List<(string prefab, Vector3 pos)> l)
     {
-        if (RuleLog.Due("DepositPersistTestHooks.Count", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DepositPersistTestHooks.Count", RuleLog.StatusSeconds))
         {
             ModLog.Every("DepositPersistTestHooks.Count", RuleLog.StatusSeconds,
                 $"DepositPersistTestHooks.Count(l={l})");
@@ -83,7 +82,7 @@ internal static class DepositPersistTestHooks
 
         int mud = l.FindAll(r => r.prefab == Prefabs[0]).Count, guano = l.Count - mud;
         string countResult = mud + " mud, " + guano + " guano";
-        if (RuleLog.Due("DepositPersistTestHooks.Count:44", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DepositPersistTestHooks.Count:44", RuleLog.StatusSeconds))
         {
             ModLog.Every("DepositPersistTestHooks.Count:44", RuleLog.StatusSeconds,
                 $"DepositPersistTestHooks.Count: returns {countResult} (line 44)");

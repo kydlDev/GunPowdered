@@ -7,7 +7,6 @@ using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using GunPowdered.Core;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using GunPowdered.Integrations.Valheim;
 using HarmonyLib;
@@ -205,7 +204,7 @@ internal static class NoiseTestHooks
     {
         Character c = TestFind.On<Character>(ai);
         bool living = c != null && !c.IsDead() && Utils.GetPrefabName(c.gameObject) == prefab;
-        if (RuleLog.Due("NoiseTestHooks.IsLiving", RuleLog.StatusSeconds))
+        if (RuleLog.Take("NoiseTestHooks.IsLiving", RuleLog.StatusSeconds))
         {
             ModLog.Every("NoiseTestHooks.IsLiving", RuleLog.StatusSeconds,
                 $"NoiseTestHooks.IsLiving: {RuleLog.Shown(ai)}, returns {living}");

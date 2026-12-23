@@ -26,7 +26,7 @@ internal sealed class SeededRandom
     /// <summary>Starts the sequence for a seed. The same seed always gives the same sequence.</summary>
     internal SeededRandom(int seed)
     {
-        if (RuleLog.Due("SeededRandom.SeededRandom", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SeededRandom.SeededRandom", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SeededRandom.SeededRandom", RuleLog.StatusSeconds,
                 $"SeededRandom.SeededRandom(seed={RuleLog.Shown(seed)})");
@@ -38,7 +38,7 @@ internal sealed class SeededRandom
     /// <summary>The next raw 64-bit draw (SplitMix64 step).</summary>
     private ulong NextRaw()
     {
-        if (RuleLog.Due("SeededRandom.NextRaw", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SeededRandom.NextRaw", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SeededRandom.NextRaw", RuleLog.StatusSeconds,
                 $"SeededRandom.NextRaw - tick {System.Environment.TickCount}");
@@ -55,7 +55,7 @@ internal sealed class SeededRandom
             // Stryker disable once Bitwise : on a ulong >> and >>> are the same (logical) shift
             {
                 ulong nextRaw = z ^ (z >> 31);
-                if (RuleLog.Due("SeededRandom.NextRaw:35", RuleLog.StatusSeconds))
+                if (RuleLog.Take("SeededRandom.NextRaw:35", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("SeededRandom.NextRaw:35", RuleLog.StatusSeconds,
                         $"SeededRandom.NextRaw: returns {nextRaw} (line 35)");
@@ -71,7 +71,7 @@ internal sealed class SeededRandom
     internal double NextDouble()
     {
         double nextDoubleResult = (NextRaw() >> 11) / TwoPow53;
-        if (RuleLog.Due("SeededRandom.NextDouble:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SeededRandom.NextDouble:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SeededRandom.NextDouble:1", RuleLog.StatusSeconds,
                 $"SeededRandom.NextDouble: returns {RuleLog.Shown(nextDoubleResult)}");
@@ -88,7 +88,7 @@ internal sealed class SeededRandom
     /// </summary>
     internal int Next(int maxExclusive)
     {
-        if (RuleLog.Due("SeededRandom.Next", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SeededRandom.Next", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SeededRandom.Next", RuleLog.StatusSeconds,
                 $"SeededRandom.Next(maxExclusive={RuleLog.Shown(maxExclusive)})");
@@ -105,7 +105,7 @@ internal sealed class SeededRandom
         // Stryker disable once Bitwise : on a ulong >> and >>> are the same (logical) shift
         {
             int nextResult = (int)((draw31 * (ulong)maxExclusive) >> 31);
-            if (RuleLog.Due("SeededRandom.Next:55", RuleLog.StatusSeconds))
+            if (RuleLog.Take("SeededRandom.Next:55", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SeededRandom.Next:55", RuleLog.StatusSeconds,
                     $"SeededRandom.Next: returns {nextResult} (line 55)");

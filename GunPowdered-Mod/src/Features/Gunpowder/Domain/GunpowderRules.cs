@@ -1,7 +1,6 @@
 // GunpowderRules.cs - The Powder Mill base batch (D-014, automatic since D-137): saltpeter + charcoal + ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Gunpowder.Domain;
 
@@ -34,7 +33,7 @@ internal static class GunpowderRules
 
         if (saltpeterPer < 1 || charcoalPer < 1 || sulfurPer < 1)
         {
-            if (RuleLog.Due("GunpowderRules.Batches:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GunpowderRules.Batches:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("GunpowderRules.Batches:1", RuleLog.StatusSeconds,
                     $"GunpowderRules.Batches: returns 0 because saltpeterPer < 1 || charcoalPer < 1 || sulfurPer < 1 " +

@@ -1,6 +1,5 @@
 // MusketRig.Part2.cs - more members of MusketRig (class split: no class over 500 lines)
 
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Integrations.HarmonyPatches;
 using HarmonyLib;
@@ -22,7 +21,7 @@ internal sealed partial class MusketRig
             : new Vector3(v.x, 0f, v.z).magnitude;
         bool fast = speed > MusketPoseRules.CarrySpeed &&
                     !_character.InDodge(); // a dodge roll is fast but is not running: an aimed musket stays aimed
-        if (RuleLog.Due("MusketRig.FastNow", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.FastNow", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.FastNow", RuleLog.StatusSeconds, "MusketRig.FastNow: returns " + fast);
         }
@@ -35,7 +34,7 @@ internal sealed partial class MusketRig
     private bool Running()
     {
         bool running = MusketPoseRules.RunsLongEnough(_runningFor);
-        if (RuleLog.Due("MusketRig.Running", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.Running", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.Running", RuleLog.StatusSeconds,
                 "MusketRig.Running: returns " + running + " (fast for " + _runningFor.ToString("0.00") + " s)");
@@ -57,7 +56,7 @@ internal sealed partial class MusketRig
                 ShareRaised();
             }
 
-            if (RuleLog.Due("MusketRig.UpdateRaised:own", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.UpdateRaised:own", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.UpdateRaised:own", RuleLog.StatusSeconds,
                     "MusketRig.UpdateRaised: own rig, raised " + Raised);
@@ -81,7 +80,7 @@ internal sealed partial class MusketRig
         ModLog.Verbose($"MusketRig: {_character?.name} musket {(Raised ? "raised" : "lowered")}");
         if (_nview == null || !_nview.IsValid() || !_nview.IsOwner())
         {
-            if (RuleLog.Due("MusketRig.ShareRaised:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.ShareRaised:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.ShareRaised:none", RuleLog.StatusSeconds,
                     $"MusketRig.ShareRaised: not the owner - nothing written - tick {System.Environment.TickCount}");
@@ -155,7 +154,7 @@ internal sealed partial class MusketRig
         bool isMusket = other != null && _model != null && _model.IsChildOf(other.transform);
         if (other == null || isMusket || _vis.m_leftHand == null || other.transform.parent == _vis.m_leftHand)
         {
-            if (RuleLog.Due("MusketRig.MoveOffhandItem", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.MoveOffhandItem", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.MoveOffhandItem", RuleLog.StatusSeconds,
                     $"MusketRig.MoveOffhandItem: nothing to move - tick {System.Environment.TickCount}");
@@ -179,7 +178,7 @@ internal sealed partial class MusketRig
     /// </summary>
     private float AimChest()
     {
-        if (RuleLog.Due("MusketRig.AimChest", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.AimChest", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.AimChest", RuleLog.StatusSeconds,
                 $"MusketRig.AimChest - tick {System.Environment.TickCount}");
@@ -187,7 +186,7 @@ internal sealed partial class MusketRig
 
         if (CurrentAction == MusketAction.Reload || _carry > Half)
         {
-            if (RuleLog.Due("MusketRig.AimChest:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.AimChest:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.AimChest:1", RuleLog.StatusSeconds,
                     $"MusketRig.AimChest: returns 0f because CurrentAction == MusketAction.Reload || _carry > 0.5f - " +
@@ -200,7 +199,7 @@ internal sealed partial class MusketRig
         Transform chest = ChestBone();
         if (chest == null)
         {
-            if (RuleLog.Due("MusketRig.AimChest:342", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.AimChest:342", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.AimChest:342", RuleLog.StatusSeconds,
                     $"MusketRig.AimChest: returns 0f because chest == null (line 342) - chest={RuleLog.Shown(chest)}");
@@ -214,7 +213,7 @@ internal sealed partial class MusketRig
         var flat = Vector3.ProjectOnPlane(look, body.up);
         if (flat.sqrMagnitude < SmallestFlatSquare)
         {
-            if (RuleLog.Due("MusketRig.AimChest:346", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.AimChest:346", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.AimChest:346", RuleLog.StatusSeconds,
                     $"MusketRig.AimChest: returns 0f because flat.sqrMagnitude < 1e-4f (line 346) - tick " +
@@ -228,7 +227,7 @@ internal sealed partial class MusketRig
                       (1f - _carry);
         chest.rotation = Quaternion.AngleAxis(pitch, body.right) * chest.rotation;
         float aimChest = pitch;
-        if (RuleLog.Due("MusketRig.AimChest:349", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.AimChest:349", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.AimChest:349", RuleLog.StatusSeconds,
                 $"MusketRig.AimChest: returns {aimChest} (line 349)");

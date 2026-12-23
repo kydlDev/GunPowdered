@@ -3,11 +3,8 @@
 using System;
 using System.Collections.Generic;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Grenades.Domain;
-using GunPowdered.Features.Skilling.Domain;
-using GunPowdered.Features.Skilling.Infrastructure;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
 using UnityEngine;
@@ -38,7 +35,7 @@ internal sealed partial class CannonBallFlight
 
     private float HitCreature(Character creature, Vector3 at)
     {
-        if (RuleLog.Due("CannonBallFlight.HitCreature", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.HitCreature", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.HitCreature", RuleLog.StatusSeconds,
                 $"CannonBallFlight.HitCreature(creature={RuleLog.Shown(creature)}, at={RuleLog.Shown(at)})");
@@ -51,7 +48,7 @@ internal sealed partial class CannonBallFlight
         FlightRecorder.Track(creature, label,
             () => "hit by a cannon ball for " + Fmt(total) + " (pierce + blunt), pass " + _passed);
         float hitCreature = total;
-        if (RuleLog.Due("CannonBallFlight.HitCreature:243", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.HitCreature:243", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.HitCreature:243", RuleLog.StatusSeconds,
                 $"CannonBallFlight.HitCreature: returns {hitCreature} (line 243)");
@@ -62,7 +59,7 @@ internal sealed partial class CannonBallFlight
 
     private float HitTree(IDestructible tree, Vector3 at)
     {
-        if (RuleLog.Due("CannonBallFlight.HitTree", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.HitTree", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.HitTree", RuleLog.StatusSeconds,
                 $"CannonBallFlight.HitTree(tree={RuleLog.Shown(tree)}, at={RuleLog.Shown(at)})");
@@ -74,7 +71,7 @@ internal sealed partial class CannonBallFlight
             hit.m_damage.m_blunt; // a tree only cares for chopping; the ball breaks it like an axe
         tree.Damage(hit);
         float hitTree = hit.m_damage.m_pierce + hit.m_damage.m_blunt;
-        if (RuleLog.Due("CannonBallFlight.HitTree:252", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.HitTree:252", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.HitTree:252", RuleLog.StatusSeconds,
                 $"CannonBallFlight.HitTree: returns {hitTree} (line 252)");
@@ -85,7 +82,7 @@ internal sealed partial class CannonBallFlight
 
     private static ImpactKind KindOf(bool passable, IDestructible solid)
     {
-        if (RuleLog.Due("CannonBallFlight.KindOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.KindOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.KindOf", RuleLog.StatusSeconds,
                 $"CannonBallFlight.KindOf(passable={RuleLog.Shown(passable)}, solid={RuleLog.Shown(solid)})");
@@ -94,7 +91,7 @@ internal sealed partial class CannonBallFlight
         if (passable)
         {
             const ImpactKind kindOfResult = ImpactKind.Passable;
-            if (RuleLog.Due("CannonBallFlight.KindOf:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonBallFlight.KindOf:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonBallFlight.KindOf:1", RuleLog.StatusSeconds,
                     $"CannonBallFlight.KindOf: returns {RuleLog.Shown(kindOfResult)} because passable");
@@ -104,7 +101,7 @@ internal sealed partial class CannonBallFlight
         }
 
         ImpactKind kindOf = solid != null ? ImpactKind.Solid : ImpactKind.Ground;
-        if (RuleLog.Due("CannonBallFlight.KindOf:259", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.KindOf:259", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.KindOf:259", RuleLog.StatusSeconds,
                 $"CannonBallFlight.KindOf: returns {kindOf} (line 259)");
@@ -116,7 +113,7 @@ internal sealed partial class CannonBallFlight
     // the damage of one impact on whatever was struck (exactly one of creature / tree / solid is set)
     private float Damage(Character creature, IDestructible tree, IDestructible solid, Collider c, Vector3 at)
     {
-        if (RuleLog.Due("CannonBallFlight.Damage", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.Damage", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.Damage", RuleLog.StatusSeconds,
                 $"CannonBallFlight.Damage(creature={RuleLog.Shown(creature)}, tree={RuleLog.Shown(tree)}, " +
@@ -126,7 +123,7 @@ internal sealed partial class CannonBallFlight
         if (creature != null)
         {
             float damageResult2 = HitCreature(creature, at);
-            if (RuleLog.Due("CannonBallFlight.Damage:3", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonBallFlight.Damage:3", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonBallFlight.Damage:3", RuleLog.StatusSeconds,
                     $"CannonBallFlight.Damage: returns {RuleLog.Shown(damageResult2)} because creature != null");
@@ -136,7 +133,7 @@ internal sealed partial class CannonBallFlight
         }
 
         float damageResult = tree != null ? HitTree(tree, at) : HitSolid(solid, c, at);
-        if (RuleLog.Due("CannonBallFlight.Damage:267", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.Damage:267", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.Damage:267", RuleLog.StatusSeconds,
                 $"CannonBallFlight.Damage: returns {damageResult} (line 267)");
@@ -149,7 +146,7 @@ internal sealed partial class CannonBallFlight
     // ground
     private static IDestructible SolidOf(Collider c)
     {
-        if (RuleLog.Due("CannonBallFlight.SolidOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.SolidOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.SolidOf", RuleLog.StatusSeconds,
                 $"CannonBallFlight.SolidOf(c={RuleLog.Shown(c)})");
@@ -159,7 +156,7 @@ internal sealed partial class CannonBallFlight
         IDestructible solidOfResult = piece ?? (IDestructible)c.GetComponentInParent<MineRock5>() ??
             (IDestructible)c.GetComponentInParent<MineRock>()
             ?? c.GetComponentInParent<Destructible>();
-        if (RuleLog.Due("CannonBallFlight.SolidOf:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.SolidOf:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.SolidOf:5", RuleLog.StatusSeconds,
                 $"CannonBallFlight.SolidOf: returns {RuleLog.Shown(solidOfResult)}");
@@ -182,7 +179,7 @@ internal sealed partial class CannonBallFlight
                        Fmt(total) + " (momentum "
                        + Fmt(_momentum) + ")");
         float hitSolid = total;
-        if (RuleLog.Due("CannonBallFlight.HitSolid:291", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.HitSolid:291", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.HitSolid:291", RuleLog.StatusSeconds,
                 $"CannonBallFlight.HitSolid: returns {hitSolid} (line 291)");

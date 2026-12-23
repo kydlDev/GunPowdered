@@ -34,7 +34,7 @@ internal static class KyItemsContributions
     internal static string IdOf(string prefab)
     {
         string idOfResult = "gunpowdered:" + prefab.ToLowerInvariant();
-        if (RuleLog.Due("KyItemsContributions.IdOf:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.IdOf:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.IdOf:1", RuleLog.StatusSeconds,
                 $"KyItemsContributions.IdOf: returns {RuleLog.Shown(idOfResult)}");
@@ -92,7 +92,7 @@ internal static class KyItemsContributions
     internal static bool IsListed(string prefab)
     {
         bool isListedResult = KyItems.FindById(IdOf(prefab)) != null;
-        if (RuleLog.Due("KyItemsContributions.IsListed:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.IsListed:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.IsListed:3", RuleLog.StatusSeconds,
                 $"KyItemsContributions.IsListed: returns {RuleLog.Shown(isListedResult)}");
@@ -105,7 +105,7 @@ internal static class KyItemsContributions
     internal static int WantedCount()
     {
         int wantedCountResult = Wanted().Count;
-        if (RuleLog.Due("KyItemsContributions.WantedCount:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.WantedCount:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.WantedCount:5", RuleLog.StatusSeconds,
                 $"KyItemsContributions.WantedCount: returns {RuleLog.Shown(wantedCountResult)}");
@@ -116,7 +116,7 @@ internal static class KyItemsContributions
 
     private static List<ItemSpec> Wanted()
     {
-        if (RuleLog.Due("KyItemsContributions.Wanted", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.Wanted", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.Wanted", RuleLog.StatusSeconds,
                 $"KyItemsContributions.Wanted - tick {System.Environment.TickCount}");
@@ -129,7 +129,7 @@ internal static class KyItemsContributions
         }
 
         List<ItemSpec> wantedResult = list;
-        if (RuleLog.Due("KyItemsContributions.Wanted:59", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.Wanted:59", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.Wanted:59", RuleLog.StatusSeconds,
                 $"KyItemsContributions.Wanted: returns {wantedResult} (line 59)");
@@ -145,7 +145,7 @@ internal static class KyItemsContributions
     internal static bool IsMaterial(ItemSpec s)
     {
         bool isMaterialResult = s.Kind == ItemKind.Deposit || Ingredients.Contains(s.Id);
-        if (RuleLog.Due("KyItemsContributions.IsMaterial:7", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.IsMaterial:7", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.IsMaterial:7", RuleLog.StatusSeconds,
                 $"KyItemsContributions.IsMaterial: returns {RuleLog.Shown(isMaterialResult)}");
@@ -201,7 +201,7 @@ internal static class KyItemsContributions
 
     private static int ContributeAll()
     {
-        if (RuleLog.Due("KyItemsContributions.ContributeAll", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.ContributeAll", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.ContributeAll", RuleLog.StatusSeconds,
                 $"KyItemsContributions.ContributeAll - tick {System.Environment.TickCount}");
@@ -217,7 +217,7 @@ internal static class KyItemsContributions
         }
 
         int contributeAll = listed;
-        if (RuleLog.Due("KyItemsContributions.ContributeAll:88", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.ContributeAll:88", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.ContributeAll:88", RuleLog.StatusSeconds,
                 $"KyItemsContributions.ContributeAll: returns {contributeAll} (line 88)");
@@ -231,7 +231,7 @@ internal static class KyItemsContributions
         string id = IdOf(s.Id);
         if (KyItems.FindById(id) != null)
         {
-            if (RuleLog.Due("KyItemsContributions.TryContribute:94", RuleLog.StatusSeconds))
+            if (RuleLog.Take("KyItemsContributions.TryContribute:94", RuleLog.StatusSeconds))
             {
                 ModLog.Every("KyItemsContributions.TryContribute:94", RuleLog.StatusSeconds,
                     $"KyItemsContributions.TryContribute: returns true because KyItems.FindById(id) != null (line " +
@@ -244,7 +244,7 @@ internal static class KyItemsContributions
         GameObject prefab = KyPrefabs.Get(s.Id);
         if (prefab == null)
         {
-            if (RuleLog.Due("KyItemsContributions.TryContribute:96", RuleLog.StatusSeconds))
+            if (RuleLog.Take("KyItemsContributions.TryContribute:96", RuleLog.StatusSeconds))
             {
                 ModLog.Every("KyItemsContributions.TryContribute:96", RuleLog.StatusSeconds,
                     $"KyItemsContributions.TryContribute: returns false because prefab == null (line 96) - " +
@@ -255,7 +255,7 @@ internal static class KyItemsContributions
         }
 
         bool contribute = Contribute(s, prefab, false);
-        if (RuleLog.Due("KyItemsContributions.TryContribute:101", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.TryContribute:101", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.TryContribute:101", RuleLog.StatusSeconds,
                 $"KyItemsContributions.TryContribute: returns {contribute} (line 101)");
@@ -275,7 +275,7 @@ internal static class KyItemsContributions
         string id = IdOf(s.Id);
         if (KyItems.FindById(id) != null)
         {
-            if (RuleLog.Due("KyItemsContributions.Contribute:known", RuleLog.StatusSeconds))
+            if (RuleLog.Take("KyItemsContributions.Contribute:known", RuleLog.StatusSeconds))
             {
                 ModLog.Every("KyItemsContributions.Contribute:known", RuleLog.StatusSeconds,
                     $"KyItemsContributions.Contribute: {id} is listed already - returns true");
@@ -312,7 +312,7 @@ internal static class KyItemsContributions
         }
 
         bool contribute = r.Accepted;
-        if (RuleLog.Due("KyItemsContributions.Contribute:109", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.Contribute:109", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.Contribute:109", RuleLog.StatusSeconds,
                 $"KyItemsContributions.Contribute: returns {contribute} (line 109)");
@@ -343,7 +343,7 @@ internal static class KyItemsContributions
 
     private static KyRecipe RecipeOf(ItemSpec s)
     {
-        if (RuleLog.Due("KyItemsContributions.RecipeOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.RecipeOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.RecipeOf", RuleLog.StatusSeconds,
                 $"KyItemsContributions.RecipeOf(s={RuleLog.Shown(s)})");
@@ -370,7 +370,7 @@ internal static class KyItemsContributions
             CraftingStation = station, MinStationLevel = s.StationLevel, Amount = s.Yield,
             Resources = resources
         };
-        if (RuleLog.Due("KyItemsContributions.RecipeOf:119", RuleLog.StatusSeconds))
+        if (RuleLog.Take("KyItemsContributions.RecipeOf:119", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.RecipeOf:119", RuleLog.StatusSeconds,
                 $"KyItemsContributions.RecipeOf: returns {recipeOf} (line 119)");

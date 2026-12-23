@@ -6,10 +6,6 @@ using System.Globalization;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
-using GunPowdered.Features.Grenades.Domain;
-using GunPowdered.Features.Skilling.Domain;
-using GunPowdered.Features.Skilling.Infrastructure;
-using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -23,7 +19,7 @@ internal partial class CannonMount
 
     private void GiveLoad(Player p)
     {
-        if (RuleLog.Due("CannonMount.GiveLoad", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.GiveLoad", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.GiveLoad", RuleLog.StatusSeconds, $"CannonMount.GiveLoad(p={RuleLog.Shown(p)})");
         }
@@ -34,7 +30,7 @@ internal partial class CannonMount
 
     private bool Load(Player p, CannonStatus s)
     {
-        if (RuleLog.Due("CannonMount.Load", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.Load", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Load", RuleLog.StatusSeconds,
                 $"CannonMount.Load(p={RuleLog.Shown(p)}, s={RuleLog.Shown(s)})");
@@ -44,7 +40,7 @@ internal partial class CannonMount
         if (why != null)
         {
             bool tell = CannonMountText.Tell(p, why);
-            if (RuleLog.Due("CannonMount.Load:236", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonMount.Load:236", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.Load:236", RuleLog.StatusSeconds,
                     $"CannonMount.Load: returns {tell} because why != null (line 236)");
@@ -54,7 +50,7 @@ internal partial class CannonMount
         }
 
         StartCoroutine(LoadAtMuzzle(p));
-        if (RuleLog.Due("CannonMount.Load:238", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.Load:238", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Load:238", RuleLog.StatusSeconds,
                 $"CannonMount.Load: returns true (line 238) - p={RuleLog.Shown(p)}, s={RuleLog.Shown(s)}");
@@ -122,7 +118,7 @@ internal partial class CannonMount
         if (why != null)
         {
             CannonMountText.Tell(p, why);
-            if (RuleLog.Due("CannonMount.LoadAtMuzzle:268", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonMount.LoadAtMuzzle:268", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.LoadAtMuzzle:268", RuleLog.StatusSeconds,
                     $"CannonMount.LoadAtMuzzle: stops (yield break) because why != null (line 268) - " +
@@ -153,7 +149,7 @@ internal partial class CannonMount
         if (why != null || _fireQueued)
         {
             string light = why ?? CannonStateRules.FuseBurning;
-            if (RuleLog.Due("CannonMount.Light:314", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonMount.Light:314", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.Light:314", RuleLog.StatusSeconds,
                     $"CannonMount.Light: returns {light} because why != null || _fireQueued (line 314)");
@@ -175,7 +171,7 @@ internal partial class CannonMount
     // addendum). The effects are networked vanilla ones: this client makes them, the others see them.
     private IEnumerator FireAfterFuse(Player p, Vector3 velocity, float targetFlat)
     {
-        if (RuleLog.Due("CannonMount.FireAfterFuse", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.FireAfterFuse", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.FireAfterFuse", RuleLog.StatusSeconds,
                 $"CannonMount.FireAfterFuse(p={RuleLog.Shown(p)}, velocity={RuleLog.Shown(velocity)}, " +
@@ -196,7 +192,7 @@ internal partial class CannonMount
         _fireQueued = false;
         if (!IsValid || !Status().Loaded)
         {
-            if (RuleLog.Due("CannonMount.FireAfterFuse:335", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonMount.FireAfterFuse:335", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.FireAfterFuse:335", RuleLog.StatusSeconds,
                     $"CannonMount.FireAfterFuse: stops (yield break) because !IsValid || !Status().Loaded (line 335) " +
@@ -287,7 +283,7 @@ internal partial class CannonMount
 
     private void Claim()
     {
-        if (RuleLog.Due("CannonMount.Claim", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMount.Claim", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Claim", RuleLog.StatusSeconds,
                 $"CannonMount.Claim - tick {System.Environment.TickCount}");

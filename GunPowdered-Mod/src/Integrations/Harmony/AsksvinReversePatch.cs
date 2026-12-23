@@ -3,7 +3,6 @@
 // kydl:read-only-observer - D-144: an Asksvin backed up by its rider or led by the chest rope; every other creature and
 // the game's own riding are unchanged
 
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -21,7 +20,7 @@ internal static class AsksvinReverseAiPatch
     [HarmonyPrefix]
     private static bool Prefix(MonsterAI __instance, float dt, ref bool __result)
     {
-        if (RuleLog.Due("AsksvinReverseAiPatch.Prefix:in", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseAiPatch.Prefix:in", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverseAiPatch.Prefix:in", RuleLog.StatusSeconds,
                 "AsksvinReverseAiPatch.Prefix(" + RuleLog.Shown(__instance) + ")");
@@ -30,7 +29,7 @@ internal static class AsksvinReverseAiPatch
         var r = AsksvinReverse.Of(__instance);
         if (r == null || !r.Drive(dt))
         {
-            if (RuleLog.Due("AsksvinReverseAiPatch.Prefix:18", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinReverseAiPatch.Prefix:18", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinReverseAiPatch.Prefix:18", RuleLog.StatusSeconds,
                     $"AsksvinReverseAiPatch.Prefix: returns true because r == null || !r.Drive(dt) (line 18) - " +
@@ -42,7 +41,7 @@ internal static class AsksvinReverseAiPatch
         }
 
         __result = true;
-        if (RuleLog.Due("AsksvinReverseAiPatch.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseAiPatch.Prefix", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverseAiPatch.Prefix", RuleLog.StatusSeconds,
                 "AsksvinReverseAiPatch.Prefix: " + __instance.name +
@@ -63,7 +62,7 @@ internal static class AsksvinReverseRidePatch
     [HarmonyPrefix]
     private static void Prefix(Sadle __instance, Vector3 moveDir, bool run)
     {
-        if (RuleLog.Due("AsksvinReverseRidePatch.Prefix:in", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseRidePatch.Prefix:in", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverseRidePatch.Prefix:in", RuleLog.StatusSeconds,
                 "AsksvinReverseRidePatch.Prefix(moveDir=" + RuleLog.Shown(moveDir) + ", run=" + run + ")");
@@ -75,7 +74,7 @@ internal static class AsksvinReverseRidePatch
             r.RiderInput(moveDir, run);
         }
 
-        if (RuleLog.Due("AsksvinReverseRidePatch.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseRidePatch.Prefix", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverseRidePatch.Prefix", RuleLog.StatusSeconds,
                 "AsksvinReverseRidePatch.Prefix: Asksvin " + (r != null) + " - returns");
@@ -93,7 +92,7 @@ internal static class AsksvinReverseTurnPatch
     [HarmonyPrefix]
     private static void Prefix(Character __instance, out Vector3 __state)
     {
-        if (RuleLog.Due("AsksvinReverseTurnPatch.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseTurnPatch.Prefix", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverseTurnPatch.Prefix", RuleLog.StatusSeconds,
                 "AsksvinReverseTurnPatch.Prefix(backing " + AsksvinReverse.Backing.Count + ")");
@@ -102,7 +101,7 @@ internal static class AsksvinReverseTurnPatch
         __state = Vector3.zero;
         if (AsksvinReverse.Backing.Count == 0 || !AsksvinReverse.Backing.Contains(__instance))
         {
-            if (RuleLog.Due("AsksvinReverseTurnPatch.Prefix:46", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinReverseTurnPatch.Prefix:46", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinReverseTurnPatch.Prefix:46", RuleLog.StatusSeconds,
                     "AsksvinReverseTurnPatch.Prefix: returns because AsksvinReverse.Backing.Count == 0 || " +
@@ -119,7 +118,7 @@ internal static class AsksvinReverseTurnPatch
     [HarmonyPostfix]
     private static void Postfix(Character __instance, Vector3 __state)
     {
-        if (RuleLog.Due("AsksvinReverseTurnPatch.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseTurnPatch.Postfix", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverseTurnPatch.Postfix", RuleLog.StatusSeconds,
                 "AsksvinReverseTurnPatch.Postfix(restore " + (__state != Vector3.zero) + ")");

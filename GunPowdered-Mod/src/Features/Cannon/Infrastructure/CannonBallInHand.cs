@@ -5,13 +5,7 @@ using HarmonyLib;
 using System;
 using System.Collections;
 using System.Globalization;
-using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
-using GunPowdered.Features.Grenades.Domain;
-using GunPowdered.Features.Skilling.Domain;
-using GunPowdered.Features.Skilling.Infrastructure;
-using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -31,7 +25,7 @@ internal static class CannonBallInHand
             : null;
         if (UseHandVisual == null || ball == null)
         {
-            if (RuleLog.Due("CannonBallInHand.ShowBallInHand:284", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonBallInHand.ShowBallInHand:284", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonBallInHand.ShowBallInHand:284", RuleLog.StatusSeconds,
                     "CannonBallInHand.ShowBallInHand: returns false because UseHandVisual == null || ball == null " +
@@ -44,7 +38,7 @@ internal static class CannonBallInHand
         try
         {
             UseHandVisual.Invoke(p, new object[] { ball, seconds });
-            if (RuleLog.Due("CannonBallInHand.ShowBallInHand:288", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonBallInHand.ShowBallInHand:288", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonBallInHand.ShowBallInHand:288", RuleLog.StatusSeconds,
                     $"CannonBallInHand.ShowBallInHand: returns true (line 288) - p={RuleLog.Shown(p)}, " +

@@ -1,6 +1,5 @@
 // MobileCannonLook.cs - D-182: which part of a Mobile Cannon the local player looks at - the handle (the ...
 
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -24,7 +23,7 @@ internal static class MobileCannonLook
     {
         if (cart == null || cart.m_attachPoint == null || GameCamera.instance == null)
         {
-            if (RuleLog.Due("MobileCannonLook.MetresFromHandle:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonLook.MetresFromHandle:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonLook.MetresFromHandle:none", RuleLog.StatusSeconds,
                     "MobileCannonLook.MetresFromHandle: returns NaN because cart == null || cart.m_attachPoint == " +
@@ -41,7 +40,7 @@ internal static class MobileCannonLook
         {
             if (!IsNearerHit(Hits[i], cart, best))
             {
-                if (RuleLog.Due("MobileCannonLook.MetresFromHandle:skip", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MobileCannonLook.MetresFromHandle:skip", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MobileCannonLook.MetresFromHandle:skip", RuleLog.StatusSeconds,
                         "MobileCannonLook.MetresFromHandle: skips to the next item (continue) because the hit is not " +
@@ -55,7 +54,7 @@ internal static class MobileCannonLook
             from = Vector3.Distance(Hits[i].point, cart.m_attachPoint.position);
         }
 
-        if (RuleLog.Due("MobileCannonLook.MetresFromHandle", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonLook.MetresFromHandle", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonLook.MetresFromHandle", RuleLog.StatusSeconds,
                 $"MobileCannonLook.MetresFromHandle: {n} hit(s), looked-at point {RuleLog.Shown(from)} m from the " +
@@ -72,7 +71,7 @@ internal static class MobileCannonLook
     internal static bool AtHandle(Vagon cart)
     {
         bool atHandleResult = CartUseRules.OnHandle(MetresFromHandle(cart));
-        if (RuleLog.Due("MobileCannonLook.AtHandle:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonLook.AtHandle:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonLook.AtHandle:1", RuleLog.StatusSeconds,
                 $"MobileCannonLook.AtHandle: returns {RuleLog.Shown(atHandleResult)}");

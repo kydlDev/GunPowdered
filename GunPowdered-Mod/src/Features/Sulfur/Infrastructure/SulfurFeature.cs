@@ -35,7 +35,7 @@ internal sealed class SulfurFeature : IFeature
     public bool IsEnabled()
     {
         bool isEnabledResult = _lifecycle.IsEnabled();
-        if (RuleLog.Due("SulfurFeature.IsEnabled:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SulfurFeature.IsEnabled:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("SulfurFeature.IsEnabled:1", RuleLog.StatusSeconds,
                 $"SulfurFeature.IsEnabled: returns {RuleLog.Shown(isEnabledResult)}");
@@ -47,7 +47,7 @@ internal sealed class SulfurFeature : IFeature
     public bool Start()
     {
         bool startResult = _lifecycle.Start(() => ItemRegistry.SetEnabled(FeatureId, true));
-        if (RuleLog.Due("SulfurFeature.Start:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SulfurFeature.Start:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("SulfurFeature.Start:3", RuleLog.StatusSeconds,
                 $"SulfurFeature.Start: returns {RuleLog.Shown(startResult)}");
@@ -59,7 +59,7 @@ internal sealed class SulfurFeature : IFeature
     public bool Stop()
     {
         bool stopResult = _lifecycle.Stop(() => ItemRegistry.SetEnabled(FeatureId, false));
-        if (RuleLog.Due("SulfurFeature.Stop:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SulfurFeature.Stop:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("SulfurFeature.Stop:5", RuleLog.StatusSeconds,
                 $"SulfurFeature.Stop: returns {RuleLog.Shown(stopResult)}");

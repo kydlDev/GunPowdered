@@ -1,6 +1,5 @@
 // MobileCannonHandles.cs - The muzzle and the touch hole a player looks at on a Mobile Cannon
 
-using GunPowdered.Core;
 using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
@@ -42,7 +41,7 @@ internal static class MobileCannonHandles
         string text = Localization.instance.Localize(PlayerText.Shown("Mobile Cannon (" + state + ")" + (offersLoad
             ? "\n[<color=yellow><b>$KEY_Use</b></color>] Load gunpowder and a Flametal Cannon Ball"
             : "")));
-        if (RuleLog.Due("MobileCannonHandles.HoverText", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonHandles.HoverText", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonHandles.HoverText", RuleLog.StatusSeconds,
                 $"MobileCannonHandles.HoverText: returns '{text}'");
@@ -68,7 +67,7 @@ internal static class MobileCannonHandles
 
     private static void Handle<T>(MobileCannonGun gun, Transform at, Vector3 size) where T : MobileCannonPart
     {
-        if (RuleLog.Due("MobileCannonHandles.Handle", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonHandles.Handle", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonHandles.Handle", RuleLog.StatusSeconds,
                 $"MobileCannonHandles.Handle(at={RuleLog.Shown(at)}, size={RuleLog.Shown(size)})");
@@ -76,7 +75,7 @@ internal static class MobileCannonHandles
 
         if (at == null)
         {
-            if (RuleLog.Due("MobileCannonHandles.Handle:4", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonHandles.Handle:4", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonHandles.Handle:4", RuleLog.StatusSeconds,
                     $"MobileCannonHandles.Handle: returns because at == null - at={RuleLog.Shown(at)}, " +

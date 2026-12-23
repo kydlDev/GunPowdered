@@ -1,7 +1,6 @@
 // TowRing.cs - how far the harnessed animals are from a cannon's tow ring
 
 using System.Text;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 

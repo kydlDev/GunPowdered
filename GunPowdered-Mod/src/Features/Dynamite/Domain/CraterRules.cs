@@ -1,6 +1,5 @@
 // CraterRules.cs - D-182 (user 2026-11-24): where the hole of a blast starts. The game lowers the ground ...
 
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Dynamite.Domain;
 
@@ -33,7 +32,7 @@ internal static class CraterRules
             top = groundY < chargeY ? groundY : chargeY;
         }
 
-        if (RuleLog.Due("CraterRules.Top", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CraterRules.Top", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CraterRules.Top", RuleLog.StatusSeconds,
                 $"CraterRules.Top(chargeY={RuleLog.Shown(chargeY)}, groundY={RuleLog.Shown(groundY)}, " +

@@ -129,7 +129,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
     /// <summary>Called once the network view is valid: find the model parts.</summary>
     protected virtual void FindParts()
     {
-        if (RuleLog.Due("BatchStation.FindParts", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStation.FindParts", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.FindParts", RuleLog.StatusSeconds,
                 $"BatchStation.FindParts: tick {System.Environment.TickCount}");
@@ -148,7 +148,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
             if (s == null)
             {
                 Live.RemoveAt(i);
-                if (RuleLog.Due("BatchStation.AnyRunningNear:78", RuleLog.StatusSeconds))
+                if (RuleLog.Take("BatchStation.AnyRunningNear:78", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("BatchStation.AnyRunningNear:78", RuleLog.StatusSeconds,
                         $"BatchStation.AnyRunningNear: skips to the next item (continue) because s == null (line 78) " +
@@ -193,7 +193,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
             if (s == null)
             {
                 Live.RemoveAt(i);
-                if (RuleLog.Due("BatchStation.StandsOn:96", RuleLog.StatusSeconds))
+                if (RuleLog.Take("BatchStation.StandsOn:96", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("BatchStation.StandsOn:96", RuleLog.StatusSeconds,
                         $"BatchStation.StandsOn: skips to the next item (continue) because s == null (line 96) - " +
@@ -205,7 +205,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
 
             if (s.Placed && s.Carries(point))
             {
-                if (RuleLog.Due("BatchStation.StandsOn:yes", RuleLog.StatusSeconds))
+                if (RuleLog.Take("BatchStation.StandsOn:yes", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("BatchStation.StandsOn:yes", RuleLog.StatusSeconds,
                         $"BatchStation.StandsOn({point}): returns {s.StationKey}");
@@ -215,7 +215,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
             }
         }
 
-        if (RuleLog.Due("BatchStation.StandsOn:no", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStation.StandsOn:no", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.StandsOn:no", RuleLog.StatusSeconds,
                 $"BatchStation.StandsOn({point}): returns null");
@@ -237,7 +237,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
         bool on = StationPlacementRules.IsOnStation(local.x, local.y, local.z, new StationBox(f.min.x, f.max.x, f.min.z,
             f.max.z,
                 f.max.y));
-        if (RuleLog.Due("BatchStation.Carries", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStation.Carries", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.Carries", RuleLog.StatusSeconds,
                 $"BatchStation.Carries: {name}, point {RuleLog.Shown(point)}, returns {on}");
@@ -261,7 +261,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
     /// <summary>Shows a model part or hides it (no change when it already is).</summary>
     protected static void SetActive(GameObject go, bool on)
     {
-        if (RuleLog.Due("BatchStation.SetActive", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchStation.SetActive", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.SetActive", RuleLog.StatusSeconds,
                 $"BatchStation.SetActive(go={RuleLog.Shown(go)}, on={on})");
@@ -282,7 +282,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
         {
             if (!_nview.IsValid() || ZNet.instance == null)
             {
-                if (RuleLog.Due("BatchStation.Tick:invalid", RuleLog.StatusSeconds))
+                if (RuleLog.Take("BatchStation.Tick:invalid", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("BatchStation.Tick:invalid", RuleLog.StatusSeconds,
                         $"BatchStation.Tick({c.Label}): no network view or no ZNet - returns");

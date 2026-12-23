@@ -17,7 +17,7 @@ public static class RecipeGate
     /// </summary>
     public static bool IsOn(bool featureOn, string requiredKey, Func<string, bool> hasKey)
     {
-        if (RuleLog.Due("RecipeGate.IsOn", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RecipeGate.IsOn", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeGate.IsOn", RuleLog.StatusSeconds,
                 $"RecipeGate.IsOn(featureOn={RuleLog.Shown(featureOn)}, requiredKey={RuleLog.Shown(requiredKey)}, " +
@@ -26,7 +26,7 @@ public static class RecipeGate
 
         if (!featureOn)
         {
-            if (RuleLog.Due("RecipeGate.IsOn:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("RecipeGate.IsOn:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RecipeGate.IsOn:1", RuleLog.StatusSeconds,
                     $"RecipeGate.IsOn: returns false because !featureOn - featureOn={RuleLog.Shown(featureOn)}, " +
@@ -38,7 +38,7 @@ public static class RecipeGate
 
         if (string.IsNullOrEmpty(requiredKey))
         {
-            if (RuleLog.Due("RecipeGate.IsOn:16", RuleLog.StatusSeconds))
+            if (RuleLog.Take("RecipeGate.IsOn:16", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RecipeGate.IsOn:16", RuleLog.StatusSeconds,
                     $"RecipeGate.IsOn: returns true because string.IsNullOrEmpty(requiredKey) (line 16) - " +
@@ -50,7 +50,7 @@ public static class RecipeGate
         }
 
         bool isOn = hasKey != null && hasKey(requiredKey);
-        if (RuleLog.Due("RecipeGate.IsOn:17", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RecipeGate.IsOn:17", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeGate.IsOn:17", RuleLog.StatusSeconds, $"RecipeGate.IsOn: returns {isOn} (line 17)");
         }

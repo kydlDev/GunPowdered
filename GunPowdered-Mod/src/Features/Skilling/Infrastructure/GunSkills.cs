@@ -77,7 +77,7 @@ internal static class GunSkills
     internal static float Level(Character who, Skills.SkillType skill)
     {
         float level = who != null && _registered ? who.GetSkillLevel(skill) : 0f;
-        if (RuleLog.Due("GunSkills.Level", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GunSkills.Level", RuleLog.StatusSeconds))
         {
             ModLog.Every("GunSkills.Level", RuleLog.StatusSeconds,
                 "GunSkills.Level: " + (who != null ? who.name : "nobody") + " skill " + (int)skill + " = " +

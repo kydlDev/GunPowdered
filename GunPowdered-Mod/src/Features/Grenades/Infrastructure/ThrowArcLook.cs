@@ -3,9 +3,6 @@
 using HarmonyLib;
 using System.Collections.Generic;
 using System.Reflection;
-using GunPowdered.Configuration;
-using GunPowdered.Core;
-using GunPowdered.Features.Grenades.Domain;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;

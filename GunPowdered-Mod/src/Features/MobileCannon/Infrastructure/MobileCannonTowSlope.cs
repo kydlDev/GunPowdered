@@ -1,6 +1,5 @@
 // MobileCannonTowSlope.cs - The towed cannon on slopes and while the Asksvin backs up (owner side, every physics ...
 
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -23,7 +22,7 @@ internal static class MobileCannonTowSlope
     internal static Vector3 HookAt(float hookDrop)
     {
         Vector3 hookAtResult = AsksvinHarness.HookLocal + Vector3.down * hookDrop;
-        if (RuleLog.Due("MobileCannonTowSlope.HookAt:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowSlope.HookAt:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowSlope.HookAt:1", RuleLog.StatusSeconds,
                 $"MobileCannonTowSlope.HookAt: returns {RuleLog.Shown(hookAtResult)}");
@@ -40,7 +39,7 @@ internal static class MobileCannonTowSlope
     {
         if (joint == null || animal == null || ZoneSystem.instance == null)
         {
-            if (RuleLog.Due("MobileCannonTowSlope.FollowGround:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTowSlope.FollowGround:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTowSlope.FollowGround:none", RuleLog.StatusSeconds,
                     "MobileCannonTowSlope.FollowGround: no joint, animal or zone system - returns " + hookDrop);
@@ -54,7 +53,7 @@ internal static class MobileCannonTowSlope
         float drop = AsksvinTowRules.HookDrop(underAnimal, underHook, hookDrop,
             AsksvinTowRules.HookDropSpeed * Time.fixedDeltaTime);
         joint.connectedAnchor = HookAt(drop);
-        if (RuleLog.Due("MobileCannonTowSlope.FollowGround:end", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowSlope.FollowGround:end", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowSlope.FollowGround:end", RuleLog.StatusSeconds,
                 $"MobileCannonTowSlope.FollowGround: ground under animal {underAnimal:0.00}, under hook " +
@@ -74,7 +73,7 @@ internal static class MobileCannonTowSlope
         bool cart = b != null && cannon != null && ring != null;
         if (!cart || animal == null || reverse == null || !reverse.IsBacking)
         {
-            if (RuleLog.Due("MobileCannonTowSlope.KeepStraightBacking:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTowSlope.KeepStraightBacking:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTowSlope.KeepStraightBacking:none", RuleLog.StatusSeconds,
                     $"MobileCannonTowSlope.KeepStraightBacking: not backing - returns - b={RuleLog.Shown(b)}, " +
@@ -107,7 +106,7 @@ internal static class MobileCannonTowSlope
     /// </summary>
     internal static string ClevisReport(Transform cannon, Transform towRing, Transform animal, Vector3 hookLocal)
     {
-        if (RuleLog.Due("MobileCannonTowSlope.ClevisReport", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowSlope.ClevisReport", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowSlope.ClevisReport", RuleLog.StatusSeconds,
                 $"MobileCannonTowSlope.ClevisReport(animal={RuleLog.Shown(animal)})");
@@ -115,7 +114,7 @@ internal static class MobileCannonTowSlope
 
         if (cannon == null || towRing == null || animal == null)
         {
-            if (RuleLog.Due("MobileCannonTowSlope.ClevisReport:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTowSlope.ClevisReport:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTowSlope.ClevisReport:none", RuleLog.StatusSeconds,
                     $"MobileCannonTowSlope.ClevisReport: returns \"clevis: no ring or no animal\" - " +
@@ -132,7 +131,7 @@ internal static class MobileCannonTowSlope
         string s = "clevis ring " + ring.ToString("0.000") + ", harness hook " + hook.ToString("0.000") + ", gap " +
                    gap.ToString("0.000") + " (" + gap.magnitude.ToString("0.000") + " m), plates "
                    + (Mathf.Abs(gap.x) < 0.01f ? "hold the hook ring" : "MISS the hook ring");
-        if (RuleLog.Due("MobileCannonTowSlope.ClevisReport:end", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowSlope.ClevisReport:end", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowSlope.ClevisReport:end", RuleLog.StatusSeconds,
                 "MobileCannonTowSlope.ClevisReport: returns " + s);

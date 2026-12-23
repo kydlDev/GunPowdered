@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Collections;
-using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Infrastructure;
 using GunPowdered.Features.MobileCannon.Infrastructure;
 using HarmonyLib;
@@ -61,7 +60,7 @@ internal static partial class MobileCannonTestHooks
     [TestHook("GunPowdered.mobileCannonLoad")]
     private static string Load()
     {
-        if (RuleLog.Due("MobileCannonTestHooks.Load", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Load", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Load", RuleLog.StatusSeconds, "MobileCannonTestHooks.Load()");
         }
@@ -70,7 +69,7 @@ internal static partial class MobileCannonTestHooks
         MobileCannonGun gun = TestFind.On<MobileCannonGun>(Cannon);
         if (p == null || gun == null || gun.MuzzlePoint == null)
         {
-            if (RuleLog.Due("MobileCannonTestHooks.Load:212", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTestHooks.Load:212", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTestHooks.Load:212", RuleLog.StatusSeconds,
                     "MobileCannonTestHooks.Load: returns \"no player or no cannon\" because p == null || gun == null " +
@@ -83,7 +82,7 @@ internal static partial class MobileCannonTestHooks
         Vector3 outward = Vector3.ProjectOnPlane(gun.MuzzlePoint.forward, Vector3.up).normalized;
         StandAt(p, gun.MuzzlePoint.position + outward * MuzzleDistance, -outward);
         string loadResult = gun.Load(p) ? "loading" : "refused";
-        if (RuleLog.Due("MobileCannonTestHooks.Load:215", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Load:215", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Load:215", RuleLog.StatusSeconds,
                 $"MobileCannonTestHooks.Load: returns {loadResult} (line 215)");
@@ -120,7 +119,7 @@ internal static partial class MobileCannonTestHooks
     [TestHook("GunPowdered.mobileCannonLight")]
     private static string Light()
     {
-        if (RuleLog.Due("MobileCannonTestHooks.Light", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Light", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Light", RuleLog.StatusSeconds, "MobileCannonTestHooks.Light()");
         }
@@ -129,7 +128,7 @@ internal static partial class MobileCannonTestHooks
         MobileCannonGun gun = TestFind.On<MobileCannonGun>(Cannon);
         if (p == null || gun == null || gun.TouchHolePoint == null)
         {
-            if (RuleLog.Due("MobileCannonTestHooks.Light:234", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTestHooks.Light:234", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTestHooks.Light:234", RuleLog.StatusSeconds,
                     "MobileCannonTestHooks.Light: returns \"no player or no cannon\" because p == null || gun == " +
@@ -143,7 +142,7 @@ internal static partial class MobileCannonTestHooks
         StandAt(p, gun.TouchHolePoint.position + side * TouchHoleDistance, -side);
         string why = gun.Light(p);
         string light = why ?? "lit";
-        if (RuleLog.Due("MobileCannonTestHooks.Light:238", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Light:238", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Light:238", RuleLog.StatusSeconds,
                 $"MobileCannonTestHooks.Light: returns {light} (line 238)");
@@ -309,7 +308,7 @@ internal static partial class MobileCannonTestHooks
 
     private static void StandAt(Player p, Vector3 at, Vector3 facing)
     {
-        if (RuleLog.Due("MobileCannonTestHooks.StandAt", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.StandAt", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.StandAt", RuleLog.StatusSeconds,
                 $"MobileCannonTestHooks.StandAt(p={p}, at={at}, facing={facing})");
@@ -335,7 +334,7 @@ internal static partial class MobileCannonTestHooks
     [TestHook("GunPowdered.mobileCannonFind")]
     private static string Find()
     {
-        if (RuleLog.Due("MobileCannonTestHooks.Find", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Find", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Find", RuleLog.StatusSeconds, "MobileCannonTestHooks.Find()");
         }
@@ -343,7 +342,7 @@ internal static partial class MobileCannonTestHooks
         Player p = Player.m_localPlayer;
         if (p == null)
         {
-            if (RuleLog.Due("MobileCannonTestHooks.Find:337", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTestHooks.Find:337", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTestHooks.Find:337", RuleLog.StatusSeconds,
                     "MobileCannonTestHooks.Find: returns \"no player\" because p == null (line 337)");
@@ -366,7 +365,7 @@ internal static partial class MobileCannonTestHooks
 
         Cannon = best;
         string find = best == null ? "none" : "found at " + bestDist.ToString("0") + " m";
-        if (RuleLog.Due("MobileCannonTestHooks.Find:346", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Find:346", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Find:346", RuleLog.StatusSeconds,
                 $"MobileCannonTestHooks.Find: returns {find} (line 346)");

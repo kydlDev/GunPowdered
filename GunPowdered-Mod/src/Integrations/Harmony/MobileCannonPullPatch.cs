@@ -5,7 +5,6 @@
 
 using System;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using GunPowdered.Features.MobileCannon.Infrastructure;
 using HarmonyLib;
@@ -32,7 +31,7 @@ internal static class MobileCannonSpeedPatch
             Character c = CharacterRef(__instance);
             if (c == null || !c.IsPlayer() || MobileCannonPull.PulledBy(c) == null)
             {
-                if (RuleLog.Due("MobileCannonSpeedPatch.Postfix:24", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MobileCannonSpeedPatch.Postfix:24", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MobileCannonSpeedPatch.Postfix:24", RuleLog.StatusSeconds,
                         "MobileCannonSpeedPatch.Postfix: returns because c == null || !c.IsPlayer() || " +
@@ -67,7 +66,7 @@ internal static class MobileCannonFacePatch
     [HarmonyPostfix]
     private static void Postfix(Player __instance, ref bool __result)
     {
-        if (RuleLog.Due("MobileCannonFacePatch.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonFacePatch.Postfix", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonFacePatch.Postfix", RuleLog.StatusSeconds,
                 $"MobileCannonFacePatch.Postfix(__instance={RuleLog.Shown(__instance)}, " +
@@ -94,7 +93,7 @@ internal static class MobileCannonTurnPatch
     [HarmonyPrefix]
     private static void Prefix(Character __instance, ref float turnSpeed, out Quaternion? __state)
     {
-        if (RuleLog.Due("MobileCannonTurnPatch.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTurnPatch.Prefix", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTurnPatch.Prefix", RuleLog.StatusSeconds,
                 $"MobileCannonTurnPatch.Prefix(__instance={RuleLog.Shown(__instance)}, " +
@@ -105,7 +104,7 @@ internal static class MobileCannonTurnPatch
         MobileCannonPull pull = __instance.IsPlayer() ? MobileCannonPull.PulledBy(__instance) : null;
         if (pull == null)
         {
-            if (RuleLog.Due("MobileCannonTurnPatch.Prefix:56", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTurnPatch.Prefix:56", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTurnPatch.Prefix:56", RuleLog.StatusSeconds,
                     $"MobileCannonTurnPatch.Prefix: returns because pull == null (line 56) - " +
@@ -126,7 +125,7 @@ internal static class MobileCannonTurnPatch
     [HarmonyPostfix]
     private static void Postfix(Character __instance, Quaternion? __state)
     {
-        if (RuleLog.Due("MobileCannonTurnPatch.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTurnPatch.Postfix", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTurnPatch.Postfix", RuleLog.StatusSeconds,
                 $"MobileCannonTurnPatch.Postfix(__instance={RuleLog.Shown(__instance)}, " +

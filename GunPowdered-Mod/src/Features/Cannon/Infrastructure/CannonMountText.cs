@@ -4,10 +4,8 @@ using GunPowdered.Integrations.Valheim;
 using System;
 using System.Globalization;
 using System.Reflection;
-using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
-using GunPowdered.Features.Grenades.Domain;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -21,14 +19,14 @@ internal static class CannonMountText
 {
     internal static bool Tell(Player p, string why)
     {
-        if (RuleLog.Due("CannonMountText.Tell", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMountText.Tell", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMountText.Tell", RuleLog.StatusSeconds,
                 $"CannonMountText.Tell(p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)})");
         }
 
         p.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
-        if (RuleLog.Due("CannonMountText.Tell:397", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMountText.Tell:397", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMountText.Tell:397", RuleLog.StatusSeconds,
                 $"CannonMountText.Tell: returns false (line 397) - p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)}");
@@ -40,7 +38,7 @@ internal static class CannonMountText
     internal static string Fmt(float f)
     {
         string fmtResult = f.ToString("0.0", CultureInfo.InvariantCulture);
-        if (RuleLog.Due("CannonMountText.Fmt:6", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMountText.Fmt:6", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMountText.Fmt:6", RuleLog.StatusSeconds,
                 $"CannonMountText.Fmt: returns {RuleLog.Shown(fmtResult)}");
@@ -56,7 +54,7 @@ internal static class CannonMountText
     {
         string text = Describe(s, loading, aiming);
         string shown = Localization.instance != null ? Localization.instance.Localize(PlayerText.Shown(text)) : text;
-        if (RuleLog.Due("CannonMountText.Hover", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMountText.Hover", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMountText.Hover", RuleLog.StatusSeconds,
                 $"CannonMountText.Hover: {s}, returns {shown.Length} letters");
@@ -100,7 +98,7 @@ internal static class CannonMountText
                    (aiming ? "Stop aiming" : "Aim") + TakeOff;
         }
 
-        if (RuleLog.Due("CannonMountText.Describe", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonMountText.Describe", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMountText.Describe", RuleLog.StatusSeconds,
                 $"CannonMountText.Describe: returns '{text}'");

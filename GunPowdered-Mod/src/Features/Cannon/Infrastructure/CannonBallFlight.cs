@@ -101,7 +101,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
         {
             if (!_flying || _nview == null || !_nview.IsValid() || !_nview.IsOwner())
             {
-                if (RuleLog.Due("CannonBallFlight.FixedUpdate:110", RuleLog.StatusSeconds))
+                if (RuleLog.Take("CannonBallFlight.FixedUpdate:110", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("CannonBallFlight.FixedUpdate:110", RuleLog.StatusSeconds,
                         "CannonBallFlight.FixedUpdate: returns because !_flying || _nview == null || " +
@@ -118,7 +118,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
             ThrowArcRules.Step(ref p, ref v, ModSettings.CannonGravity.Value, 0f, dt);
             _pos = ToVec(p);
             _vel = ToVec(v);
-            if (RuleLog.Due("cannon-ball-flight", RuleLog.StatusSeconds))
+            if (RuleLog.Take("cannon-ball-flight", RuleLog.StatusSeconds))
             {
                 ModLog.Every("cannon-ball-flight", RuleLog.StatusSeconds, "CannonBallFlight: ball at "
                     + _pos.ToString("0.0") + ", " +
@@ -129,7 +129,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
 
             if (Segment(from, _pos))
             {
-                if (RuleLog.Due("CannonBallFlight.FixedUpdate:120", RuleLog.StatusSeconds))
+                if (RuleLog.Take("CannonBallFlight.FixedUpdate:120", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("CannonBallFlight.FixedUpdate:120", RuleLog.StatusSeconds,
                         $"CannonBallFlight.FixedUpdate: returns because Segment(from, _pos) (line 120) - " +
@@ -185,7 +185,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
     {
         if (_nview == null || !_nview.IsValid())
         {
-            if (RuleLog.Due("CannonBallFlight.Launch:82", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonBallFlight.Launch:82", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonBallFlight.Launch:82", RuleLog.StatusSeconds,
                     $"CannonBallFlight.Launch: returns false because _nview == null || !_nview.IsValid() (line 82) - " +
@@ -240,7 +240,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
                 h.normal.sqrMagnitude > 0f ? h.normal : -d / len);
         }
 
-        if (RuleLog.Due("CannonBallFlight.Segment", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.Segment", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.Segment", RuleLog.StatusSeconds,
                 $"CannonBallFlight.Segment: {len:0.00} m from {from:0.0}, {n} collider(s), returns {done}");
@@ -252,7 +252,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
     private bool Ignored(Collider c)
     {
         bool ignored = c == null || IsOwnPart(c.transform) || FliesThrough(c) || _passedRoots.Contains(RootId(c));
-        if (RuleLog.Due("CannonBallFlight.Ignored", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.Ignored", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.Ignored", RuleLog.StatusSeconds,
                 $"CannonBallFlight.Ignored: {(c != null ? c.name : "a destroyed collider")}, returns {ignored}");
@@ -267,7 +267,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
         bool cannon = _ignore != null && t.IsChildOf(_ignore);
         bool shooter = _shooter != null && t.IsChildOf(_shooter.transform);
         bool own = cannon || shooter || t.IsChildOf(transform);
-        if (RuleLog.Due("CannonBallFlight.IsOwnPart", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.IsOwnPart", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.IsOwnPart", RuleLog.StatusSeconds,
                 $"CannonBallFlight.IsOwnPart: {t.name}, returns {own}");
@@ -286,7 +286,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
         bool friend = ch != null && !CannonBallTargets.HitsCreature(_shooter, ch);
         bool ownLog = _passedTreeAt.HasValue && c.GetComponentInParent<TreeLog>() != null &&
                       Flat(_passedTreeAt.Value, c.transform.position) < TreeLogReach;
-        if (RuleLog.Due("CannonBallFlight.FliesThrough", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonBallFlight.FliesThrough", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.FliesThrough", RuleLog.StatusSeconds,
                 $"CannonBallFlight.FliesThrough: {c.name}, a friend {friend}, a log of the passed tree {ownLog}");

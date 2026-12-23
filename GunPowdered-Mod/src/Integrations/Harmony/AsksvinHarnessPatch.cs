@@ -21,7 +21,7 @@ internal static class AsksvinHarnessAwakePatch
     [HarmonyPostfix]
     private static void Postfix(Tameable __instance)
     {
-        if (RuleLog.Due("AsksvinHarnessAwakePatch.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarnessAwakePatch.Postfix", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarnessAwakePatch.Postfix", RuleLog.StatusSeconds,
                 $"AsksvinHarnessAwakePatch.Postfix(__instance={RuleLog.Shown(__instance)})");
@@ -29,7 +29,7 @@ internal static class AsksvinHarnessAwakePatch
 
         if (__instance == null || Utils.GetPrefabName(__instance.gameObject) != AsksvinHarness.AnimalPrefab)
         {
-            if (RuleLog.Due("AsksvinHarnessAwakePatch.Postfix:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarnessAwakePatch.Postfix:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarnessAwakePatch.Postfix:1", RuleLog.StatusSeconds,
                     $"AsksvinHarnessAwakePatch.Postfix: returns because __instance == null || " +
@@ -64,7 +64,7 @@ internal static class AsksvinHarnessUsePatch
     {
         if (item == null || item.m_dropPrefab == null || item.m_dropPrefab.name != GunPowderedPrefabs.AsksvinHarness)
         {
-            if (RuleLog.Due("AsksvinHarnessUsePatch.Prefix:31", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarnessUsePatch.Prefix:31", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarnessUsePatch.Prefix:31", RuleLog.StatusSeconds,
                     "AsksvinHarnessUsePatch.Prefix: returns true because item == null || item.m_dropPrefab == null " +
@@ -90,7 +90,7 @@ internal static class AsksvinHarnessUsePatch
                 + e.StackTrace);
         }
 
-        if (RuleLog.Due("AsksvinHarnessUsePatch.Prefix:57", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarnessUsePatch.Prefix:57", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarnessUsePatch.Prefix:57", RuleLog.StatusSeconds,
                 $"AsksvinHarnessUsePatch.Prefix: returns false (line 57) - __instance={RuleLog.Shown(__instance)}, " +
@@ -107,7 +107,7 @@ internal static class AsksvinHarnessUsePatch
         if (h == null || nview == null || !nview.IsValid())
         {
             user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_asksvin_only"));
-            if (RuleLog.Due("AsksvinHarnessUsePatch.Prefix:40", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarnessUsePatch.Prefix:40", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarnessUsePatch.Prefix:40", RuleLog.StatusSeconds,
                     $"AsksvinHarnessUsePatch.Prefix: returns false (line 40) - animal={RuleLog.Shown(animal)}, " +
@@ -123,7 +123,7 @@ internal static class AsksvinHarnessUsePatch
         if (why != null)
         {
             user.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
-            if (RuleLog.Due("AsksvinHarnessUsePatch.Prefix:47", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarnessUsePatch.Prefix:47", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarnessUsePatch.Prefix:47", RuleLog.StatusSeconds,
                     $"AsksvinHarnessUsePatch.Prefix: returns false (line 47) - animal={RuleLog.Shown(animal)}, " +
@@ -147,7 +147,7 @@ internal static class AsksvinHarnessDropPatch
     [HarmonyPostfix]
     private static void Postfix(Tameable __instance, bool __result)
     {
-        if (RuleLog.Due("AsksvinHarnessDropPatch.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarnessDropPatch.Postfix", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarnessDropPatch.Postfix", RuleLog.StatusSeconds,
                 $"AsksvinHarnessDropPatch.Postfix(__instance={RuleLog.Shown(__instance)}, " +
@@ -156,7 +156,7 @@ internal static class AsksvinHarnessDropPatch
 
         if (!__result || __instance == null)
         {
-            if (RuleLog.Due("AsksvinHarnessDropPatch.Postfix:2", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarnessDropPatch.Postfix:2", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarnessDropPatch.Postfix:2", RuleLog.StatusSeconds,
                     $"AsksvinHarnessDropPatch.Postfix: returns because !__result || __instance == null - " +
@@ -181,7 +181,7 @@ internal static class AsksvinHarnessHoverPatch
     [HarmonyPostfix]
     private static void Postfix(Tameable __instance, ref string __result)
     {
-        if (RuleLog.Due("AsksvinHarnessHoverPatch.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarnessHoverPatch.Postfix", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarnessHoverPatch.Postfix", RuleLog.StatusSeconds,
                 $"AsksvinHarnessHoverPatch.Postfix(__instance={RuleLog.Shown(__instance)}, " +
@@ -208,7 +208,7 @@ internal static class MobileCannonTowedGrabPatch
     {
         if (!__runOriginal)
         {
-            if (RuleLog.Due("MobileCannonTowedGrabPatch.Prefix:answered", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTowedGrabPatch.Prefix:answered", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTowedGrabPatch.Prefix:answered", RuleLog.StatusSeconds,
                     "MobileCannonTowedGrabPatch.Prefix: returns false because !__runOriginal - MobileCannonUsePatch " +
@@ -218,7 +218,7 @@ internal static class MobileCannonTowedGrabPatch
             return false;
         }
 
-        if (RuleLog.Due("MobileCannonTowedGrabPatch.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowedGrabPatch.Prefix", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowedGrabPatch.Prefix", RuleLog.StatusSeconds,
                 $"MobileCannonTowedGrabPatch.Prefix(__instance={RuleLog.Shown(__instance)}, " +
@@ -228,7 +228,7 @@ internal static class MobileCannonTowedGrabPatch
         MobileCannonTow tow = __instance != null ? __instance.GetComponent<MobileCannonTow>() : null;
         if (tow == null || !tow.Towed)
         {
-            if (RuleLog.Due("MobileCannonTowedGrabPatch.Prefix:94", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTowedGrabPatch.Prefix:94", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTowedGrabPatch.Prefix:94", RuleLog.StatusSeconds,
                     $"MobileCannonTowedGrabPatch.Prefix: returns true because tow == null || !tow.Towed (line 94) - " +
@@ -246,7 +246,7 @@ internal static class MobileCannonTowedGrabPatch
         }
 
         __result = false;
-        if (RuleLog.Due("MobileCannonTowedGrabPatch.Prefix:97", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowedGrabPatch.Prefix:97", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowedGrabPatch.Prefix:97", RuleLog.StatusSeconds,
                 $"MobileCannonTowedGrabPatch.Prefix: returns false (line 97) - " +

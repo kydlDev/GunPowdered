@@ -61,7 +61,7 @@ internal sealed partial class MusketRig : MonoBehaviour
                         $"{CurrentAction}, left {TraceFrames}");
         }
 
-        if (RuleLog.Due("MusketRig.Trace", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.Trace", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.Trace", RuleLog.StatusSeconds, $"MusketRig.Trace: {what}, trace on {on}");
         }
@@ -83,7 +83,7 @@ internal sealed partial class MusketRig : MonoBehaviour
 
     private bool AnimatorDidNotRun()
     {
-        if (RuleLog.Due("MusketRig.AnimatorDidNotRun", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.AnimatorDidNotRun", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.AnimatorDidNotRun", RuleLog.StatusSeconds,
                 $"MusketRig.AnimatorDidNotRun - tick {System.Environment.TickCount}");
@@ -91,7 +91,7 @@ internal sealed partial class MusketRig : MonoBehaviour
 
         if (!_wrote || _upperL == null || _upperR == null)
         {
-            if (RuleLog.Due("MusketRig.AnimatorDidNotRun:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.AnimatorDidNotRun:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.AnimatorDidNotRun:1", RuleLog.StatusSeconds,
                     $"MusketRig.AnimatorDidNotRun: returns false because !_wrote || _upperL == null || _upperR == " +
@@ -103,7 +103,7 @@ internal sealed partial class MusketRig : MonoBehaviour
         }
 
         bool animatorDidNotRun = _upperL.localRotation == _wroteL && _upperR.localRotation == _wroteR;
-        if (RuleLog.Due("MusketRig.AnimatorDidNotRun:53", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.AnimatorDidNotRun:53", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.AnimatorDidNotRun:53", RuleLog.StatusSeconds,
                 $"MusketRig.AnimatorDidNotRun: returns {animatorDidNotRun} (line 53)");
@@ -114,7 +114,7 @@ internal sealed partial class MusketRig : MonoBehaviour
 
     private void RememberWrite()
     {
-        if (RuleLog.Due("MusketRig.RememberWrite", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.RememberWrite", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.RememberWrite", RuleLog.StatusSeconds,
                 $"MusketRig.RememberWrite - tick {System.Environment.TickCount}");
@@ -132,7 +132,7 @@ internal sealed partial class MusketRig : MonoBehaviour
 
         if (_upperL == null || _upperR == null)
         {
-            if (RuleLog.Due("MusketRig.RememberWrite:61", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.RememberWrite:61", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.RememberWrite:61", RuleLog.StatusSeconds,
                     $"MusketRig.RememberWrite: returns because _upperL == null || _upperR == null (line 61) - " +
@@ -149,7 +149,7 @@ internal sealed partial class MusketRig : MonoBehaviour
 
     private void Measure()
     {
-        if (RuleLog.Due("MusketRig.Measure", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.Measure", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.Measure", RuleLog.StatusSeconds,
                 $"MusketRig.Measure - tick {System.Environment.TickCount}");
@@ -233,7 +233,7 @@ internal sealed partial class MusketRig : MonoBehaviour
 
     private static string Range(float min, float max)
     {
-        if (RuleLog.Due("MusketRig.Range", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.Range", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.Range", RuleLog.StatusSeconds,
                 $"MusketRig.Range(min={RuleLog.Shown(min)}, max={RuleLog.Shown(max)})");
@@ -246,7 +246,7 @@ internal sealed partial class MusketRig : MonoBehaviour
     {
         if (_handler != null)
         {
-            if (RuleLog.Due("MusketRig.EnsureHandler:115", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRig.EnsureHandler:115", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.EnsureHandler:115", RuleLog.StatusSeconds,
                     $"MusketRig.EnsureHandler: returns true because _handler != null (line 115) - " +
@@ -291,7 +291,7 @@ internal sealed partial class MusketRig : MonoBehaviour
             TakeModel(Search(_vis.m_rightHand) ?? Search(_vis.m_leftHand));
         }
 
-        if (RuleLog.Due("MusketRig.FindModel", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.FindModel", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.FindModel", RuleLog.StatusSeconds,
                 $"MusketRig.FindModel: equipped {equipped}, known {known}, returns {_model != null}");
@@ -326,7 +326,7 @@ internal sealed partial class MusketRig : MonoBehaviour
         Transform[] held = hand != null ? hand.Cast<Transform>().ToArray() : new Transform[0];
         Transform found = held.Where(attach => attach.name.StartsWith("attach"))
             .Select(attach => attach.Find(ModelName)).FirstOrDefault(m => m != null && HasChild(m, BarrelName));
-        if (RuleLog.Due("MusketRig.Search", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.Search", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.Search", RuleLog.StatusSeconds,
                 $"MusketRig.Search: {held.Length} things in the hand, musket found {found != null}");
@@ -337,7 +337,7 @@ internal sealed partial class MusketRig : MonoBehaviour
 
     private static bool HasChild(Transform root, string name)
     {
-        if (RuleLog.Due("MusketRig.HasChild", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.HasChild", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.HasChild", RuleLog.StatusSeconds,
                 $"MusketRig.HasChild(root={RuleLog.Shown(root)}, name={RuleLog.Shown(name)})");
@@ -347,7 +347,7 @@ internal sealed partial class MusketRig : MonoBehaviour
         {
             if (t.name.StartsWith(name))
             {
-                if (RuleLog.Due("MusketRig.HasChild:3", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MusketRig.HasChild:3", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MusketRig.HasChild:3", RuleLog.StatusSeconds,
                         $"MusketRig.HasChild: returns true because t.name.StartsWith(name) - " +
@@ -358,7 +358,7 @@ internal sealed partial class MusketRig : MonoBehaviour
             }
         }
 
-        if (RuleLog.Due("MusketRig.HasChild:176", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRig.HasChild:176", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.HasChild:176", RuleLog.StatusSeconds,
                 $"MusketRig.HasChild: returns false (line 176) - root={RuleLog.Shown(root)}, " +

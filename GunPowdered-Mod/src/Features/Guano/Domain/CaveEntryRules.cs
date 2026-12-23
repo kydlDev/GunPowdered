@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Guano.Domain;
 
@@ -53,7 +52,7 @@ public static class CaveEntryRules
             kind = FirstOf(LocationKinds, loc) ?? FirstOf(GeneratorKinds, gen);
         }
 
-        if (RuleLog.Due("CaveEntryRules.KindOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRules.KindOf", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CaveEntryRules.KindOf", RuleLog.StatusSeconds,
                 $"CaveEntryRules.KindOf: location '{loc}', generator '{gen}', returns {RuleLog.Shown(kind)}");
@@ -82,7 +81,7 @@ public static class CaveEntryRules
             // no cave
         }
 
-        if (RuleLog.Due("CaveEntryRules.HildirKind", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRules.HildirKind", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CaveEntryRules.HildirKind", RuleLog.StatusSeconds,
                 $"CaveEntryRules.HildirKind: '{loc}', returns {RuleLog.Shown(kind)}");
@@ -95,7 +94,7 @@ public static class CaveEntryRules
     {
         CaveKind? kind = kinds.Where(k => name.StartsWith(k.Key, StringComparison.Ordinal))
             .Select(k => (CaveKind?)k.Value).FirstOrDefault();
-        if (RuleLog.Due("CaveEntryRules.FirstOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRules.FirstOf", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CaveEntryRules.FirstOf", RuleLog.StatusSeconds,
                 $"CaveEntryRules.FirstOf: '{name}', returns {RuleLog.Shown(kind)}");
@@ -111,7 +110,7 @@ public static class CaveEntryRules
     public static bool ShouldPlace(bool goingIn, CaveKind? kind, bool alreadyPlaced)
     {
         bool shouldPlaceResult = goingIn && kind.HasValue && !alreadyPlaced;
-        if (RuleLog.Due("CaveEntryRules.ShouldPlace:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRules.ShouldPlace:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CaveEntryRules.ShouldPlace:1", RuleLog.StatusSeconds,
                 $"CaveEntryRules.ShouldPlace: returns {RuleLog.Shown(shouldPlaceResult)}");
@@ -125,7 +124,7 @@ public static class CaveEntryRules
     private static bool Contains(string text, string part)
     {
         bool containsResult = text.IndexOf(part, StringComparison.Ordinal) >= 0;
-        if (RuleLog.Due("CaveEntryRules.Contains:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryRules.Contains:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CaveEntryRules.Contains:3", RuleLog.StatusSeconds,
                 $"CaveEntryRules.Contains: returns {RuleLog.Shown(containsResult)}");

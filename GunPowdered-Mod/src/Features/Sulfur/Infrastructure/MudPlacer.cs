@@ -38,7 +38,7 @@ internal static class MudPlacer
     /// <summary>Around a geyser: on dry or wet ground, any floor. Expected outcome: deposits placed.</summary>
     internal static int AroundGeyser(Vector3 centre, int seed)
     {
-        if (RuleLog.Due("MudPlacer.AroundGeyser", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MudPlacer.AroundGeyser", RuleLog.StatusSeconds))
         {
             ModLog.Every("MudPlacer.AroundGeyser", RuleLog.StatusSeconds,
                 $"MudPlacer.AroundGeyser(centre={RuleLog.Shown(centre)}, seed={RuleLog.Shown(seed)})");
@@ -51,7 +51,7 @@ internal static class MudPlacer
     /// placed.</summary>
     internal static int NearPile(Vector3 centre, int seed)
     {
-        if (RuleLog.Due("MudPlacer.NearPile", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MudPlacer.NearPile", RuleLog.StatusSeconds))
         {
             ModLog.Every("MudPlacer.NearPile", RuleLog.StatusSeconds,
                 $"MudPlacer.NearPile(centre={RuleLog.Shown(centre)}, seed={RuleLog.Shown(seed)})");
@@ -59,7 +59,7 @@ internal static class MudPlacer
 
         PilesSeen++;
         int place = Place(centre, seed, ModSettings.MudPerDraugrPile.Value, PileMin, PileMax, true);
-        if (RuleLog.Due("MudPlacer.NearPile:34", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MudPlacer.NearPile:34", RuleLog.StatusSeconds))
         {
             ModLog.Every("MudPlacer.NearPile:34", RuleLog.StatusSeconds,
                 $"MudPlacer.NearPile: returns {place} (line 34)");
@@ -178,7 +178,7 @@ internal static class MudPlacer
     {
         float sea = ZoneSystem.instance != null ? ZoneSystem.instance.m_waterLevel : float.MinValue;
         bool under = Mathf.Max(Floating.GetLiquidLevel(floor, 1f, LiquidType.Water), sea) > floor.y + 0.1f;
-        if (RuleLog.Due("MudPlacer.UnderWater", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MudPlacer.UnderWater", RuleLog.StatusSeconds))
         {
             ModLog.Every("MudPlacer.UnderWater", RuleLog.StatusSeconds,
                 $"MudPlacer.UnderWater: floor {floor:0.0}, returns {under} (one ring point; the total is logged)");

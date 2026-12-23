@@ -24,7 +24,7 @@ internal static class PickablePatch
     internal static bool IsGuano(Pickable p)
     {
         bool isGuanoResult = Utils.GetPrefabName(p.gameObject) == GunPowderedPrefabs.GuanoDeposit;
-        if (RuleLog.Due("PickablePatch.IsGuano:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("PickablePatch.IsGuano:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("PickablePatch.IsGuano:1", RuleLog.StatusSeconds,
                 $"PickablePatch.IsGuano: returns {RuleLog.Shown(isGuanoResult)}");
@@ -36,7 +36,7 @@ internal static class PickablePatch
     internal static bool IsMud(Pickable p)
     {
         bool isMudResult = Utils.GetPrefabName(p.gameObject) == GunPowderedPrefabs.SulfurousMud;
-        if (RuleLog.Due("PickablePatch.IsMud:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("PickablePatch.IsMud:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("PickablePatch.IsMud:3", RuleLog.StatusSeconds,
                 $"PickablePatch.IsMud: returns {RuleLog.Shown(isMudResult)}");
@@ -100,7 +100,7 @@ internal static class PickablePatch
                     __result = false;
                 }
 
-                if (RuleLog.Due("RequireTool.Prefix", RuleLog.StatusSeconds))
+                if (RuleLog.Take("RequireTool.Prefix", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("RequireTool.Prefix", RuleLog.StatusSeconds,
                         $"RequireTool.Prefix: {__instance.name}, one of our deposits {ours}, returns {allowed}");
@@ -140,7 +140,7 @@ internal static class PickablePatch
                     Give(__instance, view.GetZDO(), guano);
                 }
 
-                if (RuleLog.Due("SetAmount.Prefix", RuleLog.StatusSeconds))
+                if (RuleLog.Take("SetAmount.Prefix", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("SetAmount.Prefix", RuleLog.StatusSeconds,
                         $"SetAmount.Prefix: {__instance.name}, one of our deposits {ours}");

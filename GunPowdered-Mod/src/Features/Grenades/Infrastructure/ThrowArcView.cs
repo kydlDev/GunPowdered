@@ -4,7 +4,6 @@ using HarmonyLib;
 using System.Collections.Generic;
 using System.Reflection;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Grenades.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -79,7 +78,7 @@ internal sealed class ThrowArcView : MonoBehaviour
             Show(false);
         }
 
-        if (RuleLog.Due("ThrowArcView.LateUpdate", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowArcView.LateUpdate", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowArcView.LateUpdate", RuleLog.StatusSeconds,
                 $"ThrowArcView.LateUpdate: player alive with an item in hand {held != null}, arc shown {want}");
@@ -103,7 +102,7 @@ internal sealed class ThrowArcView : MonoBehaviour
 
     private LineRenderer MakeLine(string name, Material mat, float width, bool loop)
     {
-        if (RuleLog.Due("ThrowArcView.MakeLine", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowArcView.MakeLine", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowArcView.MakeLine", RuleLog.StatusSeconds,
                 $"ThrowArcView.MakeLine(name={RuleLog.Shown(name)}, mat={RuleLog.Shown(mat)}, " +
@@ -121,7 +120,7 @@ internal sealed class ThrowArcView : MonoBehaviour
         lr.receiveShadows = false;
         lr.numCapVertices = RoundCapVertices;
         LineRenderer makeLine = lr;
-        if (RuleLog.Due("ThrowArcView.MakeLine:68", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowArcView.MakeLine:68", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowArcView.MakeLine:68", RuleLog.StatusSeconds,
                 $"ThrowArcView.MakeLine: returns {makeLine} (line 68)");
@@ -158,7 +157,7 @@ internal sealed class ThrowArcView : MonoBehaviour
 
         LastLanding = r.Landed ? landing : null;
         LastInBlast = inBlast;
-        if (RuleLog.Due("grenade arc", ArcLogSeconds))
+        if (RuleLog.Take("grenade arc", ArcLogSeconds))
         {
             ModLog.Every("grenade arc", ArcLogSeconds,
                 $"ThrowArcView.Draw: spawn {spawn:0.00}, aim {aim:0.00}, lands {r.Landed} at {landing:0.0} after " +
@@ -180,7 +179,7 @@ internal sealed class ThrowArcView : MonoBehaviour
 
         _line.positionCount = _points.Count;
         _line.SetPositions(_linePositions);
-        if (RuleLog.Due("ThrowArcView.DrawLine", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowArcView.DrawLine", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowArcView.DrawLine", RuleLog.StatusSeconds,
                 $"ThrowArcView.DrawLine: {_points.Count} points");
@@ -193,7 +192,7 @@ internal sealed class ThrowArcView : MonoBehaviour
         _line.endColor = c;
         _ring.startColor = c;
         _ring.endColor = c;
-        if (RuleLog.Due("ThrowArcView.Paint", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowArcView.Paint", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowArcView.Paint", RuleLog.StatusSeconds, $"ThrowArcView.Paint: {c}");
         }
@@ -253,7 +252,7 @@ internal sealed class ThrowArcView : MonoBehaviour
     // the ring sits on the ground around the landing: each point is dropped onto what is below it
     private void PlaceRing(Vector3 centre, float radius)
     {
-        if (RuleLog.Due("ThrowArcView.PlaceRing", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowArcView.PlaceRing", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowArcView.PlaceRing", RuleLog.StatusSeconds,
                 $"ThrowArcView.PlaceRing(centre={RuleLog.Shown(centre)}, radius={RuleLog.Shown(radius)})");
@@ -281,7 +280,7 @@ internal sealed class ThrowArcView : MonoBehaviour
     {
         if (_shown == on)
         {
-            if (RuleLog.Due("ThrowArcView.Show:207", RuleLog.StatusSeconds))
+            if (RuleLog.Take("ThrowArcView.Show:207", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ThrowArcView.Show:207", RuleLog.StatusSeconds,
                     $"ThrowArcView.Show: returns because _shown == on (line 207) - on={RuleLog.Shown(on)}, " +
@@ -314,7 +313,7 @@ internal sealed class ThrowArcView : MonoBehaviour
     private static ArcVector ToArc(Vector3 v)
     {
         ArcVector toArcResult = new ArcVector(v.x, v.y, v.z);
-        if (RuleLog.Due("ThrowArcView.ToArc:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowArcView.ToArc:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowArcView.ToArc:3", RuleLog.StatusSeconds,
                 $"ThrowArcView.ToArc: returns {RuleLog.Shown(toArcResult)}");
@@ -326,7 +325,7 @@ internal sealed class ThrowArcView : MonoBehaviour
     private static Vector3 ToUnity(ArcVector v)
     {
         Vector3 toUnityResult = new Vector3(v.X, v.Y, v.Z);
-        if (RuleLog.Due("ThrowArcView.ToUnity:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowArcView.ToUnity:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowArcView.ToUnity:5", RuleLog.StatusSeconds,
                 $"ThrowArcView.ToUnity: returns {RuleLog.Shown(toUnityResult)}");

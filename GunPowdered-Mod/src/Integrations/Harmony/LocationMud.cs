@@ -5,7 +5,6 @@ using System.Collections;
 using System.Collections.Generic;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Sulfur.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;

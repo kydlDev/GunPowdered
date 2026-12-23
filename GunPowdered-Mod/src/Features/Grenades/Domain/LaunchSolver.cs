@@ -1,7 +1,6 @@
 // LaunchSolver.cs - The launch direction that makes a grenade of fixed speed land on a chosen spot ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Grenades.Domain;
 
@@ -24,7 +23,7 @@ internal static class LaunchSolver
     internal static LaunchSolution Solve(ArcVector spawn, ArcVector target, float speed, float gravity)
     {
         LaunchSolution solveResult = Solve(spawn, target, speed, gravity, 0f);
-        if (RuleLog.Due("LaunchSolver.Solve:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LaunchSolver.Solve:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LaunchSolver.Solve:1", RuleLog.StatusSeconds,
                 $"LaunchSolver.Solve: returns {RuleLog.Shown(solveResult)}");
@@ -40,7 +39,7 @@ internal static class LaunchSolver
     /// </summary>
     internal static LaunchSolution Solve(ArcVector spawn, ArcVector target, float speed, float gravity, float step)
     {
-        if (RuleLog.Due("LaunchSolver.Solve", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LaunchSolver.Solve", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LaunchSolver.Solve", RuleLog.StatusSeconds,
                 $"LaunchSolver.Solve(spawn={RuleLog.Shown(spawn)}, target={RuleLog.Shown(target)}, " +
@@ -52,7 +51,7 @@ internal static class LaunchSolver
         if (flat < MinFlatDistance)
         {
             var solve = new LaunchSolution(new ArcVector(0f, 1f, 0f), 90f, true);
-            if (RuleLog.Due("LaunchSolver.Solve:35", RuleLog.StatusSeconds))
+            if (RuleLog.Take("LaunchSolver.Solve:35", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("LaunchSolver.Solve:35", RuleLog.StatusSeconds,
                     $"LaunchSolver.Solve: returns {solve} because flat < MinFlatDistance (line 35)");
@@ -75,7 +74,7 @@ internal static class LaunchSolver
         float cos = (float)Math.Cos(elevation);
         var direction = new ArcVector(fx * cos, (float)Math.Sin(elevation), fz * cos);
         var solveResult = new LaunchSolution(direction, (float)(elevation * 180d / Math.PI), reachable);
-        if (RuleLog.Due("LaunchSolver.Solve:50", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LaunchSolver.Solve:50", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LaunchSolver.Solve:50", RuleLog.StatusSeconds,
                 $"LaunchSolver.Solve: returns {solveResult} (line 50)");
@@ -109,7 +108,7 @@ internal static class LaunchSolver
     // towards it
     private static double Elevation(double v, double g, double d, double dy, out bool reachable)
     {
-        if (RuleLog.Due("LaunchSolver.Elevation", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LaunchSolver.Elevation", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LaunchSolver.Elevation", RuleLog.StatusSeconds,
                 $"LaunchSolver.Elevation(v={RuleLog.Shown(v)}, g={RuleLog.Shown(g)}, d={RuleLog.Shown(d)}, " +
@@ -121,7 +120,7 @@ internal static class LaunchSolver
         reachable = discriminant >= 0d;
         double tan = reachable ? (v2 - Math.Sqrt(discriminant)) / (g * d) : v2 / (g * d);
         double elevationResult = Math.Atan(tan);
-        if (RuleLog.Due("LaunchSolver.Elevation:61", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LaunchSolver.Elevation:61", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LaunchSolver.Elevation:61", RuleLog.StatusSeconds,
                 $"LaunchSolver.Elevation: returns {elevationResult} (line 61)");

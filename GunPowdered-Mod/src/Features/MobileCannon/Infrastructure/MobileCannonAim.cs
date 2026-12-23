@@ -1,7 +1,6 @@
 // MobileCannonAim.cs - The barrel elevation of one Mobile Cannon (D-104). The pitch lives in the piece's ZDO ...
 
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -125,7 +124,7 @@ internal sealed class MobileCannonAim : MonoBehaviour
 
         if (_crank == null || transform.Find(MobileCannonCrank.ObjectName) != null)
         {
-            if (RuleLog.Due("MobileCannonAim.AddCrankHandle:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonAim.AddCrankHandle:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonAim.AddCrankHandle:1", RuleLog.StatusSeconds,
                     $"MobileCannonAim.AddCrankHandle: returns because _crank == null || " +
@@ -152,7 +151,7 @@ internal sealed class MobileCannonAim : MonoBehaviour
     /// </summary>
     internal bool Turn(int notches)
     {
-        if (RuleLog.Due("MobileCannonAim.Turn", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonAim.Turn", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonAim.Turn", RuleLog.StatusSeconds,
                 $"MobileCannonAim.Turn(notches={RuleLog.Shown(notches)})");
@@ -160,7 +159,7 @@ internal sealed class MobileCannonAim : MonoBehaviour
 
         if (notches == 0 || _nview == null || !_nview.IsValid())
         {
-            if (RuleLog.Due("MobileCannonAim.Turn:2", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonAim.Turn:2", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonAim.Turn:2", RuleLog.StatusSeconds,
                     $"MobileCannonAim.Turn: returns false because notches == 0 || _nview == null || " +
@@ -171,7 +170,7 @@ internal sealed class MobileCannonAim : MonoBehaviour
         }
 
         _nview.InvokeRPC(ZNetView.Everybody, RpcTurn, notches);
-        if (RuleLog.Due("MobileCannonAim.Turn:71", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonAim.Turn:71", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonAim.Turn:71", RuleLog.StatusSeconds,
                 $"MobileCannonAim.Turn: returns true (line 71) - notches={RuleLog.Shown(notches)}");

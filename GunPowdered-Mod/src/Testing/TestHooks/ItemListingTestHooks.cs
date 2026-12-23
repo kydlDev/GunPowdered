@@ -4,7 +4,6 @@
 
 using System.Globalization;
 using System.Text;
-using GunPowdered.Core;
 using GunPowdered.Integrations.KyRegistry;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
@@ -25,7 +24,7 @@ internal static class ItemListingTestHooks
     {
         if (ObjectDB.instance == null)
         {
-            if (RuleLog.Due("ItemListingTestHooks.RecipeOf:19", RuleLog.StatusSeconds))
+            if (RuleLog.Take("ItemListingTestHooks.RecipeOf:19", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ItemListingTestHooks.RecipeOf:19", RuleLog.StatusSeconds,
                     "ItemListingTestHooks.RecipeOf: returns \"no ObjectDB\" because ObjectDB.instance == null (line " +
@@ -39,7 +38,7 @@ internal static class ItemListingTestHooks
         {
             if (r == null || r.m_item == null || r.m_item.name != prefab)
             {
-                if (RuleLog.Due("ItemListingTestHooks.RecipeOf:22", RuleLog.StatusSeconds))
+                if (RuleLog.Take("ItemListingTestHooks.RecipeOf:22", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("ItemListingTestHooks.RecipeOf:22", RuleLog.StatusSeconds,
                         "ItemListingTestHooks.RecipeOf: skips to the next item (continue) because r == null || " +
@@ -55,7 +54,7 @@ internal static class ItemListingTestHooks
         }
 
         string recipeOfResult = "no recipe for " + prefab;
-        if (RuleLog.Due("ItemListingTestHooks.RecipeOf:30", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ItemListingTestHooks.RecipeOf:30", RuleLog.StatusSeconds))
         {
             ModLog.Every("ItemListingTestHooks.RecipeOf:30", RuleLog.StatusSeconds,
                 $"ItemListingTestHooks.RecipeOf: returns {recipeOfResult} (line 30)");

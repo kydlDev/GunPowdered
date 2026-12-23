@@ -35,7 +35,7 @@ internal static class LeachingUpgradeRules
     internal static BatchAmounts ToBatch(LeachingVatRules.VatAmounts a)
     {
         BatchAmounts toBatchResult = new BatchAmounts(a.Guano, a.Water, a.Fuel);
-        if (RuleLog.Due("LeachingUpgradeRules.ToBatch:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.ToBatch:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.ToBatch:1", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.ToBatch: returns {RuleLog.Shown(toBatchResult)}");
@@ -47,7 +47,7 @@ internal static class LeachingUpgradeRules
     internal static LeachingVatRules.VatAmounts ToVat(BatchAmounts a)
     {
         LeachingVatRules.VatAmounts toVatResult = new LeachingVatRules.VatAmounts(a.First, a.Second, a.Third);
-        if (RuleLog.Due("LeachingUpgradeRules.ToVat:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.ToVat:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.ToVat:3", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.ToVat: returns {RuleLog.Shown(toVatResult)}");
@@ -61,7 +61,7 @@ internal static class LeachingUpgradeRules
     internal static int Step(IEnumerable<string> kindsInRange)
     {
         int stepResult = BatchStationRules.Step(Spec, kindsInRange);
-        if (RuleLog.Due("LeachingUpgradeRules.Step:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.Step:5", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.Step:5", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.Step: returns {RuleLog.Shown(stepResult)}");
@@ -74,7 +74,7 @@ internal static class LeachingUpgradeRules
     internal static int UnitsPerBatch(int step)
     {
         int unitsPerBatchResult = BatchStationRules.UnitsPerBatch(Spec, step);
-        if (RuleLog.Due("LeachingUpgradeRules.UnitsPerBatch:7", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.UnitsPerBatch:7", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.UnitsPerBatch:7", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.UnitsPerBatch: returns {RuleLog.Shown(unitsPerBatchResult)}");
@@ -88,7 +88,7 @@ internal static class LeachingUpgradeRules
     internal static LeachingVatRules.VatAmounts FullBatch(LeachingVatRules.VatAmounts unit, int step)
     {
         LeachingVatRules.VatAmounts fullBatchResult = ToVat(BatchStationRules.FullBatch(Spec, ToBatch(unit), step));
-        if (RuleLog.Due("LeachingUpgradeRules.FullBatch:9", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.FullBatch:9", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.FullBatch:9", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.FullBatch: returns {RuleLog.Shown(fullBatchResult)}");
@@ -101,7 +101,7 @@ internal static class LeachingUpgradeRules
     internal static LeachingVatRules.VatAmounts FillPerUse(LeachingVatRules.VatAmounts unit, int step)
     {
         LeachingVatRules.VatAmounts fillPerUseResult = ToVat(BatchStationRules.FillPerUse(Spec, ToBatch(unit), step));
-        if (RuleLog.Due("LeachingUpgradeRules.FillPerUse:11", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.FillPerUse:11", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.FillPerUse:11", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.FillPerUse: returns {RuleLog.Shown(fillPerUseResult)}");
@@ -119,7 +119,7 @@ internal static class LeachingUpgradeRules
     {
         LeachingVatRules.VatAmounts takeResult = ToVat(BatchStationRules.Take(ToBatch(have), ToBatch(full),
             ToBatch(perUse), ToBatch(player)));
-        if (RuleLog.Due("LeachingUpgradeRules.Take:13", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.Take:13", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.Take:13", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.Take: returns {RuleLog.Shown(takeResult)}");
@@ -132,7 +132,7 @@ internal static class LeachingUpgradeRules
     internal static int Units(LeachingVatRules.VatAmounts have, LeachingVatRules.VatAmounts unit, int step)
     {
         int unitsResult = BatchStationRules.Units(Spec, ToBatch(have), ToBatch(unit), step);
-        if (RuleLog.Due("LeachingUpgradeRules.Units:15", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.Units:15", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.Units:15", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.Units: returns {RuleLog.Shown(unitsResult)}");
@@ -145,7 +145,7 @@ internal static class LeachingUpgradeRules
     internal static LeachingVatRules.VatAmounts Used(LeachingVatRules.VatAmounts unit, int units)
     {
         LeachingVatRules.VatAmounts usedResult = ToVat(BatchStationRules.Used(ToBatch(unit), units));
-        if (RuleLog.Due("LeachingUpgradeRules.Used:17", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.Used:17", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.Used:17", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.Used: returns {RuleLog.Shown(usedResult)}");
@@ -164,7 +164,7 @@ internal static class LeachingUpgradeRules
         bool startsNowResult = BatchStationRules.StartsNow(Spec, state == LeachingVatRules.StateIdle, ToBatch(have),
             ToBatch(unit),
             step);
-        if (RuleLog.Due("LeachingUpgradeRules.StartsNow:19", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.StartsNow:19", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.StartsNow:19", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.StartsNow: returns {RuleLog.Shown(startsNowResult)}");
@@ -177,7 +177,7 @@ internal static class LeachingUpgradeRules
     internal static int Pile(int ready, int runSaltpeter)
     {
         int pileResult = BatchStationRules.Pile(ready, runSaltpeter);
-        if (RuleLog.Due("LeachingUpgradeRules.Pile:21", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.Pile:21", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.Pile:21", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.Pile: returns {RuleLog.Shown(pileResult)}");
@@ -193,7 +193,7 @@ internal static class LeachingUpgradeRules
     internal static string Missing(LeachingVatRules.VatAmounts have, LeachingVatRules.VatAmounts unit)
     {
         string missingResult = BatchStationRules.Missing(Spec, ToBatch(have), ToBatch(unit));
-        if (RuleLog.Due("LeachingUpgradeRules.Missing:23", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.Missing:23", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.Missing:23", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.Missing: returns {RuleLog.Shown(missingResult)}");
@@ -209,7 +209,7 @@ internal static class LeachingUpgradeRules
     internal static double Minutes(int step, double baseMinutes, double minutesPerStep)
     {
         double minutesResult = BatchStationRules.Minutes(Spec, step, baseMinutes, minutesPerStep);
-        if (RuleLog.Due("LeachingUpgradeRules.Minutes:25", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.Minutes:25", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.Minutes:25", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.Minutes: returns {RuleLog.Shown(minutesResult)}");
@@ -222,7 +222,7 @@ internal static class LeachingUpgradeRules
     internal static string Text(LeachingVatRules.VatAmounts a)
     {
         string textResult = $"{a.Guano}/{a.Water}/{a.Fuel}";
-        if (RuleLog.Due("LeachingUpgradeRules.Text:27", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LeachingUpgradeRules.Text:27", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.Text:27", RuleLog.StatusSeconds,
                 $"LeachingUpgradeRules.Text: returns {RuleLog.Shown(textResult)}");

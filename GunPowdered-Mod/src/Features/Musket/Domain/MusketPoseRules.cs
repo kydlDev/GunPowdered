@@ -1,7 +1,6 @@
 // MusketPoseRules.cs - The musket animations as numbers (D-092, user 2026-11-19: own hold, run, shoot and ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Musket.Domain;
 
@@ -54,7 +53,7 @@ internal static class MusketPoseRules
     /// </summary>
     internal static bool IsNewAction(int seq, int seen, out int newSeen)
     {
-        if (RuleLog.Due("MusketPoseRules.IsNewAction", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.IsNewAction", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.IsNewAction", RuleLog.StatusSeconds,
                 $"MusketPoseRules.IsNewAction(seq={seq}, seen={seen})");
@@ -63,7 +62,7 @@ internal static class MusketPoseRules
         if (seq < 0)
         {
             newSeen = seen < 0 ? 0 : seen;
-            if (RuleLog.Due("MusketPoseRules.IsNewAction:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketPoseRules.IsNewAction:none", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MusketPoseRules.IsNewAction:none", RuleLog.StatusSeconds,
                     $"MusketPoseRules.IsNewAction: no action shared yet - returns false - seq={RuleLog.Shown(seq)}, " +
@@ -75,7 +74,7 @@ internal static class MusketPoseRules
 
         newSeen = seq;
         bool start = seen >= 0 && seq != seen;
-        if (RuleLog.Due("MusketPoseRules.IsNewAction:result", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.IsNewAction:result", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.IsNewAction:result", RuleLog.StatusSeconds,
                 "MusketPoseRules.IsNewAction: returns " + start);
@@ -93,7 +92,7 @@ internal static class MusketPoseRules
     internal static bool Evaluate(MusketAction action, float seconds, float carry, float[] into,
         float strokeSeconds = ReloadSecondsPerCartridge)
     {
-        if (RuleLog.Due("MusketPoseRules.Evaluate", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.Evaluate", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.Evaluate", RuleLog.StatusSeconds,
                 $"MusketPoseRules.Evaluate(action={RuleLog.Shown(action)}, seconds={RuleLog.Shown(seconds)}, " +
@@ -102,7 +101,7 @@ internal static class MusketPoseRules
 
         if (into == null || into.Length < MusketPoses.Count)
         {
-            if (RuleLog.Due("MusketPoseRules.Evaluate:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketPoseRules.Evaluate:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MusketPoseRules.Evaluate:1", RuleLog.StatusSeconds,
                     $"MusketPoseRules.Evaluate: returns false because into == null || into.Length < " +
@@ -128,7 +127,7 @@ internal static class MusketPoseRules
         }
 
         bool evaluate = into.Length >= MusketPoses.Count;
-        if (RuleLog.Due("MusketPoseRules.Evaluate:78", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.Evaluate:78", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.Evaluate:78", RuleLog.StatusSeconds,
                 $"MusketPoseRules.Evaluate: returns {evaluate} (line 78)");
@@ -147,7 +146,7 @@ internal static class MusketPoseRules
             into[i] += (reload - into[i]) * w;
         }
 
-        if (RuleLog.Due("MusketPoseRules.AddReload", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.AddReload", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.AddReload", RuleLog.StatusSeconds,
                 $"MusketPoseRules.AddReload: stroke {s:0.00}, weight {w:0.00}");
@@ -160,7 +159,7 @@ internal static class MusketPoseRules
     /// </summary>
     internal static float Stroke(float seconds, float strokeSeconds = ReloadSecondsPerCartridge)
     {
-        if (RuleLog.Due("MusketPoseRules.Stroke", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.Stroke", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.Stroke", RuleLog.StatusSeconds,
                 $"MusketPoseRules.Stroke(seconds={RuleLog.Shown(seconds)})");
@@ -168,7 +167,7 @@ internal static class MusketPoseRules
 
         if (seconds <= 0f)
         {
-            if (RuleLog.Due("MusketPoseRules.Stroke:2", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketPoseRules.Stroke:2", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MusketPoseRules.Stroke:2", RuleLog.StatusSeconds,
                     $"MusketPoseRules.Stroke: returns 0f because seconds <= 0f - seconds={RuleLog.Shown(seconds)}, " +
@@ -183,7 +182,7 @@ internal static class MusketPoseRules
             : ReloadSecondsPerCartridge; // D-157: the stroke lasts what the Muskets skill gave the reload
         float u = seconds % len / len;
         float strokeResult = (float)Math.Sin(Math.PI * u);
-        if (RuleLog.Due("MusketPoseRules.Stroke:88", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.Stroke:88", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.Stroke:88", RuleLog.StatusSeconds,
                 $"MusketPoseRules.Stroke: returns {strokeResult} (line 88)");
@@ -199,7 +198,7 @@ internal static class MusketPoseRules
     internal static bool RunsLongEnough(float runningSeconds)
     {
         bool ok = runningSeconds >= LowerAfterSeconds;
-        if (RuleLog.Due("MusketPoseRules.RunsLongEnough", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.RunsLongEnough", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.RunsLongEnough", RuleLog.StatusSeconds,
                 $"MusketPoseRules.RunsLongEnough(runningSeconds={runningSeconds}): returns {ok}");
@@ -222,7 +221,7 @@ internal static class MusketPoseRules
                             ", aim click " + aimClicked + ")");
         }
 
-        if (RuleLog.Due("MusketPoseRules.NextRaised", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.NextRaised", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.NextRaised", RuleLog.StatusSeconds,
                 $"MusketPoseRules.NextRaised(raised={raised}, running={running}, aimClicked={aimClicked}): returns " +
@@ -242,7 +241,7 @@ internal static class MusketPoseRules
         // dodging (user 2026-11-23, dodge tests): the game's own roll plays and the musket stays in the right hand,
         // turning with it through the roll
         bool game = wakingUp || inCutscene || dodging;
-        if (RuleLog.Due("MusketPoseRules.GameOwnsPose", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.GameOwnsPose", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.GameOwnsPose", RuleLog.StatusSeconds,
                 $"MusketPoseRules.GameOwnsPose(wakingUp={wakingUp}, inCutscene={inCutscene}, dodging={dodging}): " +
@@ -262,7 +261,7 @@ internal static class MusketPoseRules
     internal static bool FacesAim(bool musketInHand, bool raised)
     {
         bool faces = musketInHand && raised;
-        if (RuleLog.Due("MusketPoseRules.FacesAim", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.FacesAim", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.FacesAim", RuleLog.StatusSeconds,
                 $"MusketPoseRules.FacesAim(musketInHand={musketInHand}, raised={raised}): returns {faces}");
@@ -274,7 +273,7 @@ internal static class MusketPoseRules
     internal static bool ReadyToFire(bool raised, float carry)
     {
         bool ready = raised && Clamp01(carry) <= ReadyCarry;
-        if (RuleLog.Due("MusketPoseRules.ReadyToFire", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.ReadyToFire", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.ReadyToFire", RuleLog.StatusSeconds,
                 $"MusketPoseRules.ReadyToFire(raised={raised}, carry={carry}): returns {ready}");
@@ -291,7 +290,7 @@ internal static class MusketPoseRules
     internal static bool IsLeftArm(int index)
     {
         bool left = (index >= 0 && index <= 8) || (index >= 18 && index <= 37);
-        if (RuleLog.Due("MusketPoseRules.IsLeftArm", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.IsLeftArm", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.IsLeftArm", RuleLog.StatusSeconds,
                 $"MusketPoseRules.IsLeftArm(index={index}): returns {left}");
@@ -308,7 +307,7 @@ internal static class MusketPoseRules
     internal static float LeftArmWeight(float carry, float reloadWeight)
     {
         float w = 1f - Clamp01(carry) * (1f - Clamp01(reloadWeight));
-        if (RuleLog.Due("MusketPoseRules.LeftArmWeight", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.LeftArmWeight", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.LeftArmWeight", RuleLog.StatusSeconds,
                 $"MusketPoseRules.LeftArmWeight(carry={carry}, reloadWeight={reloadWeight}): returns {w}");
@@ -324,7 +323,7 @@ internal static class MusketPoseRules
     /// </summary>
     internal static float NextCarry(float carry, bool raised, float deltaSeconds)
     {
-        if (RuleLog.Due("MusketPoseRules.NextCarry", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.NextCarry", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.NextCarry", RuleLog.StatusSeconds,
                 $"MusketPoseRules.NextCarry(carry={RuleLog.Shown(carry)}, raised={raised}, " +
@@ -336,7 +335,7 @@ internal static class MusketPoseRules
         float step = deltaSeconds > 0f ? deltaSeconds / wholeWay : 0f;
         float c = Clamp01(carry);
         float nextCarry = c < target ? Math.Min(target, c + step) : Math.Max(target, c - step);
-        if (RuleLog.Due("MusketPoseRules.NextCarry:172", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.NextCarry:172", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.NextCarry:172", RuleLog.StatusSeconds,
                 $"MusketPoseRules.NextCarry: returns {nextCarry} (line 172)");
@@ -352,7 +351,7 @@ internal static class MusketPoseRules
     internal static float ReloadWeight(MusketAction action, float seconds)
     {
         float reloadWeightResult = action == MusketAction.Reload ? Clamp01(seconds / BlendSeconds) : 0f;
-        if (RuleLog.Due("MusketPoseRules.ReloadWeight:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.ReloadWeight:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.ReloadWeight:3", RuleLog.StatusSeconds,
                 $"MusketPoseRules.ReloadWeight: returns {RuleLog.Shown(reloadWeightResult)}");
@@ -369,7 +368,7 @@ internal static class MusketPoseRules
     {
         float rodAboveMuzzleResult = MusketPoses.RodLow + (MusketPoses.RodHigh - MusketPoses.RodLow) * Stroke(seconds,
             strokeSeconds);
-        if (RuleLog.Due("MusketPoseRules.RodAboveMuzzle:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.RodAboveMuzzle:5", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.RodAboveMuzzle:5", RuleLog.StatusSeconds,
                 $"MusketPoseRules.RodAboveMuzzle: returns {RuleLog.Shown(rodAboveMuzzleResult)}");
@@ -385,7 +384,7 @@ internal static class MusketPoseRules
     /// </summary>
     internal static float SpineSteadiness(MusketAction action, float carry)
     {
-        if (RuleLog.Due("MusketPoseRules.SpineSteadiness", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.SpineSteadiness", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.SpineSteadiness", RuleLog.StatusSeconds,
                 $"MusketPoseRules.SpineSteadiness(action={RuleLog.Shown(action)}, carry={RuleLog.Shown(carry)})");
@@ -393,7 +392,7 @@ internal static class MusketPoseRules
 
         if (action == MusketAction.Reload)
         {
-            if (RuleLog.Due("MusketPoseRules.SpineSteadiness:7", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketPoseRules.SpineSteadiness:7", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MusketPoseRules.SpineSteadiness:7", RuleLog.StatusSeconds,
                     $"MusketPoseRules.SpineSteadiness: returns 0f because action == MusketAction.Reload - " +
@@ -404,7 +403,7 @@ internal static class MusketPoseRules
         }
 
         float spineSteadiness = 1f - Clamp01(carry);
-        if (RuleLog.Due("MusketPoseRules.SpineSteadiness:189", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.SpineSteadiness:189", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.SpineSteadiness:189", RuleLog.StatusSeconds,
                 $"MusketPoseRules.SpineSteadiness: returns {spineSteadiness} (line 189)");
@@ -419,7 +418,7 @@ internal static class MusketPoseRules
     /// </summary>
     internal static float FollowFactor(float dt, float seconds)
     {
-        if (RuleLog.Due("MusketPoseRules.FollowFactor", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.FollowFactor", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.FollowFactor", RuleLog.StatusSeconds,
                 $"MusketPoseRules.FollowFactor(dt={RuleLog.Shown(dt)}, seconds={RuleLog.Shown(seconds)})");
@@ -427,7 +426,7 @@ internal static class MusketPoseRules
 
         if (dt <= 0f)
         {
-            if (RuleLog.Due("MusketPoseRules.FollowFactor:8", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketPoseRules.FollowFactor:8", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MusketPoseRules.FollowFactor:8", RuleLog.StatusSeconds,
                     $"MusketPoseRules.FollowFactor: returns 0f because dt <= 0f - dt={RuleLog.Shown(dt)}, " +
@@ -439,7 +438,7 @@ internal static class MusketPoseRules
 
         if (seconds <= 0f)
         {
-            if (RuleLog.Due("MusketPoseRules.FollowFactor:197", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketPoseRules.FollowFactor:197", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MusketPoseRules.FollowFactor:197", RuleLog.StatusSeconds,
                     $"MusketPoseRules.FollowFactor: returns 1f because seconds <= 0f (line 197) - " +
@@ -450,7 +449,7 @@ internal static class MusketPoseRules
         }
 
         float followFactor = Clamp01(1f - (float)Math.Exp(-dt / seconds));
-        if (RuleLog.Due("MusketPoseRules.FollowFactor:198", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.FollowFactor:198", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.FollowFactor:198", RuleLog.StatusSeconds,
                 $"MusketPoseRules.FollowFactor: returns {followFactor} (line 198)");
@@ -475,7 +474,7 @@ internal static class MusketPoseRules
             clamp01Result = v;
         }
 
-        if (RuleLog.Due("MusketPoseRules.Clamp01:9", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.Clamp01:9", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.Clamp01:9", RuleLog.StatusSeconds,
                 $"MusketPoseRules.Clamp01: returns {RuleLog.Shown(clamp01Result)}");
@@ -486,7 +485,7 @@ internal static class MusketPoseRules
 
     private static void Blend(float[] a, float[] b, float w, float[] into)
     {
-        if (RuleLog.Due("MusketPoseRules.Blend", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.Blend", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.Blend", RuleLog.StatusSeconds,
                 $"MusketPoseRules.Blend(a={RuleLog.Shown(a)}, b={RuleLog.Shown(b)}, w={RuleLog.Shown(w)}, " +
@@ -501,7 +500,7 @@ internal static class MusketPoseRules
 
     private static void BlendOnto(float[] target, float w, float[] into)
     {
-        if (RuleLog.Due("MusketPoseRules.BlendOnto", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPoseRules.BlendOnto", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketPoseRules.BlendOnto", RuleLog.StatusSeconds,
                 $"MusketPoseRules.BlendOnto(target={RuleLog.Shown(target)}, w={RuleLog.Shown(w)}, " +

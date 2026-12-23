@@ -148,7 +148,7 @@ internal static class GrenadeSetup
     /// </summary>
     internal static bool ApplyIfChanged()
     {
-        if (RuleLog.Due("GrenadeSetup.ApplyIfChanged", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeSetup.ApplyIfChanged", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeSetup.ApplyIfChanged", RuleLog.StatusSeconds,
                 $"GrenadeSetup.ApplyIfChanged - tick {System.Environment.TickCount}");
@@ -162,7 +162,7 @@ internal static class GrenadeSetup
         }
 
         bool applyIfChanged = same ? Item != null : Apply();
-        if (RuleLog.Due("GrenadeSetup.ApplyIfChanged:112", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeSetup.ApplyIfChanged:112", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeSetup.ApplyIfChanged:112", RuleLog.StatusSeconds,
                 $"GrenadeSetup.ApplyIfChanged: returns {applyIfChanged} (line 112)");
@@ -173,7 +173,7 @@ internal static class GrenadeSetup
 
     private static void Read(float[] into)
     {
-        if (RuleLog.Due("GrenadeSetup.Read", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeSetup.Read", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeSetup.Read", RuleLog.StatusSeconds, $"GrenadeSetup.Read(into={RuleLog.Shown(into)})");
         }
@@ -201,7 +201,7 @@ internal static class GrenadeSetup
     {
         if (Item == null || Projectile == null || Explosion == null)
         {
-            if (RuleLog.Due("GrenadeSetup.Apply:134", RuleLog.StatusSeconds))
+            if (RuleLog.Take("GrenadeSetup.Apply:134", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeSetup.Apply:134", RuleLog.StatusSeconds,
                     "GrenadeSetup.Apply: returns false because _item == null || _projectile == null || _explosion == " +
@@ -279,7 +279,7 @@ internal static class GrenadeSetup
                        blast.m_toolTier + ", hole " + hole + ", recoil " + attack.m_recoilPushback
                        + (TestFlightDrag > 0f ? ", TEST flight drag " + TestFlightDrag : ""));
         bool approximately = IsApplied(attack, speed, blast);
-        if (RuleLog.Due("GrenadeSetup.Apply:182", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeSetup.Apply:182", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeSetup.Apply:182", RuleLog.StatusSeconds,
                 $"GrenadeSetup.Apply: returns {approximately} (line 182)");
@@ -324,7 +324,7 @@ internal static class GrenadeSetup
     {
         bool isGrenadeResult = item != null && item.m_dropPrefab != null && string.Equals(item.m_dropPrefab.name,
             GunPowderedPrefabs.SpikedGrenade, StringComparison.Ordinal);
-        if (RuleLog.Due("GrenadeSetup.IsGrenade:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeSetup.IsGrenade:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeSetup.IsGrenade:1", RuleLog.StatusSeconds,
                 $"GrenadeSetup.IsGrenade: returns {RuleLog.Shown(isGrenadeResult)}");

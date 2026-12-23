@@ -59,7 +59,7 @@ internal sealed class MusketReloader : MonoBehaviour
             }
         }
 
-        if (RuleLog.Due("MusketReloader.Update", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketReloader.Update", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketReloader.Update", RuleLog.StatusSeconds,
                 $"MusketReloader.Update: reloading {_active}, {_done} cartridge(s) in");
@@ -90,7 +90,7 @@ internal sealed class MusketReloader : MonoBehaviour
             End(why);
         }
 
-        if (RuleLog.Due("musket-reload", 1d))
+        if (RuleLog.Take("musket-reload", 1d))
         {
             ModLog.Every("musket-reload", 1d,
                 $"MusketReloader.Ram: {Time.time - _started:0.0} s in, {_done} of {due} due cartridge(s) in");
@@ -121,7 +121,7 @@ internal sealed class MusketReloader : MonoBehaviour
     /// </summary>
     internal static string Begin(Player player)
     {
-        if (RuleLog.Due("MusketReloader.Begin", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketReloader.Begin", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketReloader.Begin", RuleLog.StatusSeconds,
                 $"MusketReloader.Begin(player={RuleLog.Shown(player)})");
@@ -129,7 +129,7 @@ internal sealed class MusketReloader : MonoBehaviour
 
         LastBegin = BeginCore(player);
         string begin = LastBegin;
-        if (RuleLog.Due("MusketReloader.Begin:39", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketReloader.Begin:39", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketReloader.Begin:39", RuleLog.StatusSeconds,
                 $"MusketReloader.Begin: returns {begin} (line 39)");
@@ -262,7 +262,7 @@ internal sealed class MusketReloader : MonoBehaviour
         }
 
         r.End("stopped by " + why);
-        if (RuleLog.Due("MusketReloader.Stop:91", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketReloader.Stop:91", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketReloader.Stop:91", RuleLog.StatusSeconds,
                 $"MusketReloader.Stop: returns true (line 91) - player={RuleLog.Shown(player)}, " +
@@ -288,7 +288,7 @@ internal sealed class MusketReloader : MonoBehaviour
     /// <summary>How many Paper Cartridges the player carries.</summary>
     internal static int Carried(Player player)
     {
-        if (RuleLog.Due("MusketReloader.Carried", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketReloader.Carried", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketReloader.Carried", RuleLog.StatusSeconds,
                 $"MusketReloader.Carried(player={RuleLog.Shown(player)})");
@@ -296,7 +296,7 @@ internal sealed class MusketReloader : MonoBehaviour
 
         string name = CartridgeName();
         int carriedResult = player != null && name != null ? player.GetInventory().CountItems(name) : 0;
-        if (RuleLog.Due("MusketReloader.Carried:141", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketReloader.Carried:141", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketReloader.Carried:141", RuleLog.StatusSeconds,
                 $"MusketReloader.Carried: returns {carriedResult} (line 141)");
@@ -307,7 +307,7 @@ internal sealed class MusketReloader : MonoBehaviour
 
     private static string CartridgeName()
     {
-        if (RuleLog.Due("MusketReloader.CartridgeName", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketReloader.CartridgeName", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketReloader.CartridgeName", RuleLog.StatusSeconds,
                 $"MusketReloader.CartridgeName - tick {System.Environment.TickCount}");
@@ -318,7 +318,7 @@ internal sealed class MusketReloader : MonoBehaviour
             : null;
         ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
         string cartridgeName = drop != null ? drop.m_itemData.m_shared.m_name : null;
-        if (RuleLog.Due("MusketReloader.CartridgeName:149", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketReloader.CartridgeName:149", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketReloader.CartridgeName:149", RuleLog.StatusSeconds,
                 $"MusketReloader.CartridgeName: returns {cartridgeName} (line 149)");

@@ -37,7 +37,7 @@ internal sealed class DynamiteFeature : IFeature
     public bool IsEnabled()
     {
         bool isEnabledResult = _lifecycle.IsEnabled();
-        if (RuleLog.Due("DynamiteFeature.IsEnabled:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteFeature.IsEnabled:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteFeature.IsEnabled:1", RuleLog.StatusSeconds,
                 $"DynamiteFeature.IsEnabled: returns {RuleLog.Shown(isEnabledResult)}");
@@ -49,7 +49,7 @@ internal sealed class DynamiteFeature : IFeature
     public bool Start()
     {
         bool startResult = _lifecycle.Start(() => ItemRegistry.SetEnabled(FeatureId, true));
-        if (RuleLog.Due("DynamiteFeature.Start:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteFeature.Start:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteFeature.Start:3", RuleLog.StatusSeconds,
                 $"DynamiteFeature.Start: returns {RuleLog.Shown(startResult)}");
@@ -61,7 +61,7 @@ internal sealed class DynamiteFeature : IFeature
     public bool Stop()
     {
         bool stopResult = _lifecycle.Stop(() => ItemRegistry.SetEnabled(FeatureId, false));
-        if (RuleLog.Due("DynamiteFeature.Stop:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteFeature.Stop:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteFeature.Stop:5", RuleLog.StatusSeconds,
                 $"DynamiteFeature.Stop: returns {RuleLog.Shown(stopResult)}");

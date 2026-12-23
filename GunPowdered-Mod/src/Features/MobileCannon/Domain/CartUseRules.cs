@@ -1,6 +1,5 @@
 // CartUseRules.cs - D-182 (user 2026-11-24, shot-007: "I could not reload the mobile cannon, it kept ...
 
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.MobileCannon.Domain;
 
@@ -23,7 +22,7 @@ internal static class CartUseRules
     internal static bool OnHandle(float metresFromHandle)
     {
         bool on = !float.IsNaN(metresFromHandle) && metresFromHandle <= HandleReach;
-        if (RuleLog.Due("CartUseRules.OnHandle", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CartUseRules.OnHandle", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CartUseRules.OnHandle", RuleLog.StatusSeconds,
                 $"CartUseRules.OnHandle(metresFromHandle={RuleLog.Shown(metresFromHandle)}): returns {on} (reach " +

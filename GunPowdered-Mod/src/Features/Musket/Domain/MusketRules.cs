@@ -2,7 +2,6 @@
 
 using System;
 using System.Globalization;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Musket.Domain;
 
@@ -104,7 +103,7 @@ internal static class MusketRules
             binding = "Joy" + name;
         }
 
-        if (RuleLog.Due("MusketRules.PadBinding", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.PadBinding", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.PadBinding", RuleLog.StatusSeconds,
                 $"MusketRules.PadBinding(button={RuleLog.Shown(button)}): returns {RuleLog.Shown(binding)}");
@@ -146,7 +145,7 @@ internal static class MusketRules
             why = null;
         }
 
-        if (RuleLog.Due("MusketRules.WhyNotReloadMoving", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.WhyNotReloadMoving", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.WhyNotReloadMoving", RuleLog.StatusSeconds,
                 $"MusketRules.WhyNotReloadMoving(onGround={onGround}, swimming={swimming}): returns " +
@@ -164,7 +163,7 @@ internal static class MusketRules
     internal static bool FitsBesideLoweredMusket(string itemType)
     {
         bool fits = itemType == "Torch" || itemType == "Shield";
-        if (RuleLog.Due("MusketRules.FitsBesideLoweredMusket", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.FitsBesideLoweredMusket", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.FitsBesideLoweredMusket", RuleLog.StatusSeconds,
                 $"MusketRules.FitsBesideLoweredMusket({itemType}): returns {fits}");
@@ -177,7 +176,7 @@ internal static class MusketRules
     internal static string AimFirst(string key)
     {
         string s = string.IsNullOrEmpty(key) ? NotAimed : NotAimed + " (" + key + ")";
-        if (RuleLog.Due("MusketRules.AimFirst", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.AimFirst", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.AimFirst", RuleLog.StatusSeconds,
                 $"MusketRules.AimFirst(key={key}): returns {s}");
@@ -229,7 +228,7 @@ internal static class MusketRules
     internal static bool AutoReloads(int leftAfterShot, int carried)
     {
         bool auto = leftAfterShot <= 0 && carried >= 1;
-        if (RuleLog.Due("MusketRules.AutoReloads", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.AutoReloads", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.AutoReloads", RuleLog.StatusSeconds,
                 $"MusketRules.AutoReloads(leftAfterShot={leftAfterShot}, carried={carried}): returns {auto}");
@@ -240,7 +239,7 @@ internal static class MusketRules
 
     internal static string WhyNotReload(int loaded, int carried)
     {
-        if (RuleLog.Due("MusketRules.WhyNotReload", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.WhyNotReload", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.WhyNotReload", RuleLog.StatusSeconds,
                 $"MusketRules.WhyNotReload(loaded={RuleLog.Shown(loaded)}, carried={RuleLog.Shown(carried)})");
@@ -248,7 +247,7 @@ internal static class MusketRules
 
         if (ClampLoaded(loaded) >= Capacity)
         {
-            if (RuleLog.Due("MusketRules.WhyNotReload:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRules.WhyNotReload:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MusketRules.WhyNotReload:1", RuleLog.StatusSeconds,
                     $"MusketRules.WhyNotReload: returns {RuleLog.Shown(Full)} because ClampLoaded(loaded) >= Capacity");
@@ -258,7 +257,7 @@ internal static class MusketRules
         }
 
         string whyNotReload = carried >= 1 ? null : NoCartridges;
-        if (RuleLog.Due("MusketRules.WhyNotReload:74", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.WhyNotReload:74", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.WhyNotReload:74", RuleLog.StatusSeconds,
                 $"MusketRules.WhyNotReload: returns {whyNotReload} (line 74)");
@@ -270,7 +269,7 @@ internal static class MusketRules
     /// <summary>Why a shot is refused (null = allowed): nothing is loaded.</summary>
     internal static string WhyNotFire(int loaded)
     {
-        if (RuleLog.Due("MusketRules.WhyNotFire", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.WhyNotFire", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.WhyNotFire", RuleLog.StatusSeconds,
                 $"MusketRules.WhyNotFire(loaded={RuleLog.Shown(loaded)})");
@@ -282,7 +281,7 @@ internal static class MusketRules
     /// <summary>The load after one shot: one cartridge less, never below 0.</summary>
     internal static int AfterShot(int loaded)
     {
-        if (RuleLog.Due("MusketRules.AfterShot", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.AfterShot", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.AfterShot", RuleLog.StatusSeconds,
                 $"MusketRules.AfterShot(loaded={RuleLog.Shown(loaded)})");
@@ -290,7 +289,7 @@ internal static class MusketRules
 
         int l = ClampLoaded(loaded);
         int afterShot = l > 0 ? l - 1 : 0;
-        if (RuleLog.Due("MusketRules.AfterShot:89", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.AfterShot:89", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.AfterShot:89", RuleLog.StatusSeconds,
                 $"MusketRules.AfterShot: returns {afterShot} (line 89)");
@@ -322,7 +321,7 @@ internal static class MusketRules
     /// </summary>
     internal static float RecoilPushForce(float metres, float mass, float equipmentModifier)
     {
-        if (RuleLog.Due("MusketRules.RecoilPushForce", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.RecoilPushForce", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.RecoilPushForce", RuleLog.StatusSeconds,
                 $"MusketRules.RecoilPushForce(metres={RuleLog.Shown(metres)}, mass={RuleLog.Shown(mass)}, " +
@@ -337,7 +336,7 @@ internal static class MusketRules
 
         if (metres <= 0f || mass <= 0f || factor <= 0f)
         {
-            if (RuleLog.Due("MusketRules.RecoilPushForce:124", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRules.RecoilPushForce:124", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MusketRules.RecoilPushForce:124", RuleLog.StatusSeconds,
                     $"MusketRules.RecoilPushForce: returns 0 because one of these is not above 0 - metres={metres}, " +
@@ -348,7 +347,7 @@ internal static class MusketRules
         }
 
         float recoilPushForce = 5f * metres * mass / (2.5f * factor);
-        if (RuleLog.Due("MusketRules.RecoilPushForce:125", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.RecoilPushForce:125", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.RecoilPushForce:125", RuleLog.StatusSeconds,
                 $"MusketRules.RecoilPushForce: returns {recoilPushForce} (line 125)");
@@ -363,7 +362,7 @@ internal static class MusketRules
     /// </summary>
     internal static bool ShotIntervalOver(float now, float lastShot)
     {
-        if (RuleLog.Due("MusketRules.ShotIntervalOver", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.ShotIntervalOver", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.ShotIntervalOver", RuleLog.StatusSeconds,
                 $"MusketRules.ShotIntervalOver(now={RuleLog.Shown(now)}, lastShot={RuleLog.Shown(lastShot)})");
@@ -378,7 +377,7 @@ internal static class MusketRules
     /// </summary>
     internal static int CartridgesDue(float started, float now, float strokeSeconds = ReloadSecondsPerCartridge)
     {
-        if (RuleLog.Due("MusketRules.CartridgesDue", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.CartridgesDue", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.CartridgesDue", RuleLog.StatusSeconds,
                 $"MusketRules.CartridgesDue(started={RuleLog.Shown(started)}, now={RuleLog.Shown(now)})");
@@ -386,7 +385,7 @@ internal static class MusketRules
 
         if (now <= started)
         {
-            if (RuleLog.Due("MusketRules.CartridgesDue:2", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRules.CartridgesDue:2", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MusketRules.CartridgesDue:2", RuleLog.StatusSeconds,
                     $"MusketRules.CartridgesDue: returns 0 because now <= started - " +
@@ -400,7 +399,7 @@ internal static class MusketRules
         int cartridgesDue =
             (int)Math.Floor((now - started) / (strokeSeconds > 0.05f ? strokeSeconds : ReloadSecondsPerCartridge) +
                             1e-4);
-        if (RuleLog.Due("MusketRules.CartridgesDue:140", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.CartridgesDue:140", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.CartridgesDue:140", RuleLog.StatusSeconds,
                 $"MusketRules.CartridgesDue: returns {cartridgesDue} (line 140)");
@@ -415,7 +414,7 @@ internal static class MusketRules
     /// </summary>
     internal static int ParseLoaded(string stored)
     {
-        if (RuleLog.Due("MusketRules.ParseLoaded", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.ParseLoaded", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.ParseLoaded", RuleLog.StatusSeconds,
                 $"MusketRules.ParseLoaded(stored={RuleLog.Shown(stored)})");
@@ -425,7 +424,7 @@ internal static class MusketRules
         int parseLoaded = int.TryParse(stored, NumberStyles.Integer, CultureInfo.InvariantCulture, out v)
             ? ClampLoaded(v)
             : 0;
-        if (RuleLog.Due("MusketRules.ParseLoaded:148", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.ParseLoaded:148", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.ParseLoaded:148", RuleLog.StatusSeconds,
                 $"MusketRules.ParseLoaded: returns {parseLoaded} (line 148)");
@@ -437,7 +436,7 @@ internal static class MusketRules
     /// <summary>The load counter next to the crosshair: "3/5" (user 2026-11-19 12:32).</summary>
     internal static string LoadText(int loaded)
     {
-        if (RuleLog.Due("MusketRules.LoadText", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.LoadText", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.LoadText", RuleLog.StatusSeconds,
                 $"MusketRules.LoadText(loaded={RuleLog.Shown(loaded)})");
@@ -451,7 +450,7 @@ internal static class MusketRules
     /// load.</summary>
     internal static int ClampLoaded(int loaded)
     {
-        if (RuleLog.Due("MusketRules.ClampLoaded", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.ClampLoaded", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.ClampLoaded", RuleLog.StatusSeconds,
                 $"MusketRules.ClampLoaded(loaded={RuleLog.Shown(loaded)})");
@@ -459,7 +458,7 @@ internal static class MusketRules
 
         if (loaded < 0)
         {
-            if (RuleLog.Due("MusketRules.ClampLoaded:3", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketRules.ClampLoaded:3", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MusketRules.ClampLoaded:3", RuleLog.StatusSeconds,
                     $"MusketRules.ClampLoaded: returns 0 because loaded < 0 - loaded={RuleLog.Shown(loaded)}");
@@ -469,7 +468,7 @@ internal static class MusketRules
         }
 
         int clampLoaded = loaded > Capacity ? Capacity : loaded;
-        if (RuleLog.Due("MusketRules.ClampLoaded:163", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketRules.ClampLoaded:163", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MusketRules.ClampLoaded:163", RuleLog.StatusSeconds,
                 $"MusketRules.ClampLoaded: returns {clampLoaded} (line 163)");

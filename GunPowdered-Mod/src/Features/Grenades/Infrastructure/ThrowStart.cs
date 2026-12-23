@@ -4,8 +4,6 @@ using HarmonyLib;
 using System.Collections.Generic;
 using System.Reflection;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
-using GunPowdered.Features.Grenades.Domain;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -26,7 +24,7 @@ internal static class ThrowStart
     /// </summary>
     internal static void SpawnAndAim(Player player, Attack attack, out Vector3 spawn, out Vector3 aim)
     {
-        if (RuleLog.Due("ThrowStart.SpawnAndAim", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowStart.SpawnAndAim", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowStart.SpawnAndAim", RuleLog.StatusSeconds,
                 $"ThrowStart.SpawnAndAim(player={RuleLog.Shown(player)}, attack={RuleLog.Shown(attack)})");

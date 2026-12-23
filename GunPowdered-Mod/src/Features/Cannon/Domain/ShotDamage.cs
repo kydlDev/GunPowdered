@@ -14,7 +14,7 @@ internal readonly record struct ShotDamage
 {
     internal ShotDamage(float pierce, float blunt, float pickaxe, float firePerSecond, int toolTier)
     {
-        if (RuleLog.Due("ShotDamage.ShotDamage", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ShotDamage.ShotDamage", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ShotDamage.ShotDamage", RuleLog.StatusSeconds,
                 $"ShotDamage.ShotDamage(pierce={RuleLog.Shown(pierce)}, blunt={RuleLog.Shown(blunt)}, " +
@@ -41,7 +41,7 @@ internal readonly record struct ShotDamage
     /// </summary>
     internal static ShotDamage Sum(ShotDamage weapon, ShotDamage ammo)
     {
-        if (RuleLog.Due("ShotDamage.Sum", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ShotDamage.Sum", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ShotDamage.Sum", RuleLog.StatusSeconds,
                 $"ShotDamage.Sum(weapon={RuleLog.Shown(weapon)}, ammo={RuleLog.Shown(ammo)})");
@@ -57,7 +57,7 @@ internal readonly record struct ShotDamage
     /// </summary>
     internal ShotDamage Times(float factor)
     {
-        if (RuleLog.Due("ShotDamage.Times", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ShotDamage.Times", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ShotDamage.Times", RuleLog.StatusSeconds,
                 $"ShotDamage.Times(factor={RuleLog.Shown(factor)})");
@@ -71,7 +71,7 @@ internal readonly record struct ShotDamage
         string toStringResult = "pierce " + Pierce + ", blunt " + Blunt + ", pickaxe " + Pickaxe + ", fire "
             + FirePerSecond +
                "/s, tool tier " + ToolTier;
-        if (RuleLog.Due("ShotDamage.ToString:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ShotDamage.ToString:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ShotDamage.ToString:1", RuleLog.StatusSeconds,
                 $"ShotDamage.ToString: returns {RuleLog.Shown(toStringResult)}");

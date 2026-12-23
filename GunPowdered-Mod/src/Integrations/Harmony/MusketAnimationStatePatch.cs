@@ -4,7 +4,6 @@
 // the musket hangs at the side; no creature is moved, commanded or spawned
 
 using System;
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -44,7 +43,7 @@ internal static class MusketAnimationStatePatch
             MusketRig rig = musket != null ? player.GetComponent<MusketRig>() : null;
             if (rig == null || rig.Raised)
             {
-                if (RuleLog.Due("MusketAnimationStatePatch.Postfix:own", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MusketAnimationStatePatch.Postfix:own", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MusketAnimationStatePatch.Postfix:own", RuleLog.StatusSeconds,
                         $"MusketAnimationStatePatch.Postfix: no lowered musket - the game's own state - " +

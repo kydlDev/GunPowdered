@@ -102,7 +102,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
             }
         }
 
-        if (RuleLog.Due("DynamiteCharge.Update", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteCharge.Update", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteCharge.Update", RuleLog.StatusSeconds, $"DynamiteCharge.Update: alive {alive}");
         }
@@ -122,7 +122,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
             Blow();
         }
 
-        if (RuleLog.Due("dynamite-fuse", 1d))
+        if (RuleLog.Take("dynamite-fuse", 1d))
         {
             ModLog.Every("dynamite-fuse", 1d,
                 $"DynamiteCharge.Burn: fuse at {transform.position:0.0}, " +
@@ -133,7 +133,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     public string GetHoverName()
     {
         string getHoverNameResult = Kind.Name;
-        if (RuleLog.Due("DynamiteCharge.GetHoverName:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteCharge.GetHoverName:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteCharge.GetHoverName:1", RuleLog.StatusSeconds,
                 $"DynamiteCharge.GetHoverName: returns {RuleLog.Shown(getHoverNameResult)}");
@@ -144,7 +144,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
 
     public float GetHoverOffset()
     {
-        if (RuleLog.Due("DynamiteCharge.GetHoverOffset:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteCharge.GetHoverOffset:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteCharge.GetHoverOffset:3", RuleLog.StatusSeconds,
                 $"DynamiteCharge.GetHoverOffset: returns 0.2f - tick {System.Environment.TickCount}");
@@ -164,7 +164,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         {
             string getHoverTextResult = PlayerText.Shown(Kind.Name + "\n" + DynamiteRules.Burning + " (" +
                    DynamiteRules.FuseLeft(LitAt, Now(), Fuse).ToString("0.0") + " s)");
-            if (RuleLog.Due("DynamiteCharge.GetHoverText:4", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteCharge.GetHoverText:4", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteCharge.GetHoverText:4", RuleLog.StatusSeconds,
                     $"DynamiteCharge.GetHoverText: returns {RuleLog.Shown(getHoverTextResult)} because IsLit");
@@ -176,7 +176,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         string localize =
             Localization.instance.Localize(PlayerText.Shown(Kind.Name +
                                            "\n[<color=yellow><b>$KEY_Use</b></color>] Light the fuse (hold a Torch)"));
-        if (RuleLog.Due("DynamiteCharge.GetHoverText:82", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteCharge.GetHoverText:82", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteCharge.GetHoverText:82", RuleLog.StatusSeconds,
                 $"DynamiteCharge.GetHoverText: returns {localize} (line 82)");
@@ -187,7 +187,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
 
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
-        if (RuleLog.Due("DynamiteCharge.Interact", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteCharge.Interact", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteCharge.Interact", RuleLog.StatusSeconds,
                 $"DynamiteCharge.Interact(user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, " +
@@ -199,7 +199,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
     {
-        if (RuleLog.Due("DynamiteCharge.UseItem:6", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteCharge.UseItem:6", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteCharge.UseItem:6", RuleLog.StatusSeconds,
                 $"DynamiteCharge.UseItem: returns false - user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}");
@@ -218,7 +218,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
 
         if (_sparkle == null)
         {
-            if (RuleLog.Due("DynamiteCharge.UpdateSparkle:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteCharge.UpdateSparkle:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteCharge.UpdateSparkle:none", RuleLog.StatusSeconds,
                     $"DynamiteCharge.UpdateSparkle: no sparkle - returns - tick {System.Environment.TickCount}");
@@ -230,7 +230,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         bool show = !IsLit;
         if (_sparkle.gameObject.activeSelf == show)
         {
-            if (RuleLog.Due("DynamiteCharge.UpdateSparkle:same", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteCharge.UpdateSparkle:same", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteCharge.UpdateSparkle:same", RuleLog.StatusSeconds,
                     $"DynamiteCharge.UpdateSparkle: unchanged - returns - tick {System.Environment.TickCount}");
@@ -252,7 +252,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     {
         if (_nview == null || !_nview.IsValid() || user == null)
         {
-            if (RuleLog.Due("DynamiteCharge.Light:96", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteCharge.Light:96", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteCharge.Light:96", RuleLog.StatusSeconds,
                     "DynamiteCharge.Light: returns \"no stick\" because _nview == null || !_nview.IsValid() || user " +
@@ -267,7 +267,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         {
             user.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
             string lightResult = why;
-            if (RuleLog.Due("DynamiteCharge.Light:101", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteCharge.Light:101", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteCharge.Light:101", RuleLog.StatusSeconds,
                     $"DynamiteCharge.Light: returns {lightResult} (line 101)");
@@ -299,7 +299,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
 
         if (!_nview.IsOwner() || IsLit)
         {
-            if (RuleLog.Due("DynamiteCharge.RPC_Light:7", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteCharge.RPC_Light:7", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteCharge.RPC_Light:7", RuleLog.StatusSeconds,
                     $"DynamiteCharge.RPC_Light: returns because !_nview.IsOwner() || IsLit - " +
@@ -339,7 +339,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
             }
         }
 
-        if (RuleLog.Due("DynamiteCharge.Countdown", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteCharge.Countdown", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteCharge.Countdown", RuleLog.StatusSeconds,
                 $"DynamiteCharge.Countdown: {kind.Name}, due {due}, shown {TimerShows} time(s)");
@@ -365,7 +365,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     private static double Now()
     {
         double nowResult = ZNet.instance != null ? ZNet.instance.GetTimeSeconds() : Time.time;
-        if (RuleLog.Due("DynamiteCharge.Now:9", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteCharge.Now:9", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteCharge.Now:9", RuleLog.StatusSeconds,
                 $"DynamiteCharge.Now: returns {RuleLog.Shown(nowResult)}");

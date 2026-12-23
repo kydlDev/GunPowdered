@@ -8,7 +8,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using GunPowdered.Bootstrap;
-using GunPowdered.Core;
 using GunPowdered.Features.Grenades.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;

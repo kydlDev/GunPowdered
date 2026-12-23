@@ -1,7 +1,6 @@
 // CaveClaim.cs - Decides WHO fills a cave with guano (D-036). Sits on the game's LocationProxy (the ...
 
 using System;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -56,7 +55,7 @@ internal sealed class CaveClaim : MonoBehaviour
         if (_nview == null || !_nview.IsValid())
         {
             bool requestResult = _nview != null && _nview.IsValid();
-            if (RuleLog.Due("CaveClaim.Request:36", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CaveClaim.Request:36", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CaveClaim.Request:36", RuleLog.StatusSeconds,
                     $"CaveClaim.Request: returns {requestResult} because _nview == null || !_nview.IsValid() (line " +

@@ -37,7 +37,7 @@ internal sealed class MusketFeature : IFeature
     public bool IsEnabled()
     {
         bool isEnabledResult = _lifecycle.IsEnabled();
-        if (RuleLog.Due("MusketFeature.IsEnabled:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketFeature.IsEnabled:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketFeature.IsEnabled:1", RuleLog.StatusSeconds,
                 $"MusketFeature.IsEnabled: returns {RuleLog.Shown(isEnabledResult)}");
@@ -49,7 +49,7 @@ internal sealed class MusketFeature : IFeature
     public bool Start()
     {
         bool startResult = _lifecycle.Start(() => ItemRegistry.SetEnabled(FeatureId, true));
-        if (RuleLog.Due("MusketFeature.Start:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketFeature.Start:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketFeature.Start:3", RuleLog.StatusSeconds,
                 $"MusketFeature.Start: returns {RuleLog.Shown(startResult)}");
@@ -61,7 +61,7 @@ internal sealed class MusketFeature : IFeature
     public bool Stop()
     {
         bool stopResult = _lifecycle.Stop(() => ItemRegistry.SetEnabled(FeatureId, false));
-        if (RuleLog.Due("MusketFeature.Stop:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketFeature.Stop:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketFeature.Stop:5", RuleLog.StatusSeconds,
                 $"MusketFeature.Stop: returns {RuleLog.Shown(stopResult)}");

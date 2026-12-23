@@ -29,7 +29,7 @@ internal static class DepositRefill
         bool noLength = !(days >= 0) || !(dayLengthSeconds > 0); // also true for NaN
         bool bad = noTime || noLength;
         double refillAt = bad ? double.NaN : emptiedAt + days * dayLengthSeconds;
-        if (RuleLog.Due("DepositRefill.RefillAt:19", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DepositRefill.RefillAt:19", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepositRefill.RefillAt:19", RuleLog.StatusSeconds,
                 $"DepositRefill.RefillAt: returns {refillAt} (line 19)");
@@ -65,7 +65,7 @@ internal static class DepositRefill
     internal static int Gives(bool full, int amount)
     {
         int givesResult = full && amount > 0 ? amount : 0;
-        if (RuleLog.Due("DepositRefill.Gives:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DepositRefill.Gives:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepositRefill.Gives:1", RuleLog.StatusSeconds,
                 $"DepositRefill.Gives: returns {RuleLog.Shown(givesResult)}");
@@ -77,7 +77,7 @@ internal static class DepositRefill
     /// <summary>Expected outcome: true when the deposit's model is shown (only while it is full).</summary>
     internal static bool ShowsModel(bool full)
     {
-        if (RuleLog.Due("DepositRefill.ShowsModel:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DepositRefill.ShowsModel:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepositRefill.ShowsModel:3", RuleLog.StatusSeconds,
                 $"DepositRefill.ShowsModel: returns {RuleLog.Shown(full)}");
@@ -98,7 +98,7 @@ internal static class DepositRefill
 
         double at = RefillAt(emptiedAt, days, dayLengthSeconds);
         double secondsLeft = double.IsNaN(at) || double.IsNaN(now) ? 0d : Math.Max(0d, at - now);
-        if (RuleLog.Due("DepositRefill.SecondsLeft:41", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DepositRefill.SecondsLeft:41", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepositRefill.SecondsLeft:41", RuleLog.StatusSeconds,
                 $"DepositRefill.SecondsLeft: returns {secondsLeft} (line 41)");

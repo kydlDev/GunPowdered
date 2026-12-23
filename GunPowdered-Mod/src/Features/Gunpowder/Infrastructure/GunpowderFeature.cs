@@ -36,7 +36,7 @@ internal sealed class GunpowderFeature : IFeature
     public bool IsEnabled()
     {
         bool isEnabledResult = _lifecycle.IsEnabled();
-        if (RuleLog.Due("GunpowderFeature.IsEnabled:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GunpowderFeature.IsEnabled:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("GunpowderFeature.IsEnabled:1", RuleLog.StatusSeconds,
                 $"GunpowderFeature.IsEnabled: returns {RuleLog.Shown(isEnabledResult)}");
@@ -48,7 +48,7 @@ internal sealed class GunpowderFeature : IFeature
     public bool Start()
     {
         bool startResult = _lifecycle.Start(() => ItemRegistry.SetEnabled(FeatureId, true));
-        if (RuleLog.Due("GunpowderFeature.Start:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GunpowderFeature.Start:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("GunpowderFeature.Start:3", RuleLog.StatusSeconds,
                 $"GunpowderFeature.Start: returns {RuleLog.Shown(startResult)}");
@@ -60,7 +60,7 @@ internal sealed class GunpowderFeature : IFeature
     public bool Stop()
     {
         bool stopResult = _lifecycle.Stop(() => ItemRegistry.SetEnabled(FeatureId, false));
-        if (RuleLog.Due("GunpowderFeature.Stop:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GunpowderFeature.Stop:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("GunpowderFeature.Stop:5", RuleLog.StatusSeconds,
                 $"GunpowderFeature.Stop: returns {RuleLog.Shown(stopResult)}");

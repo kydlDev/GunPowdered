@@ -4,7 +4,6 @@
 // musket); no creature is moved, commanded or spawned
 
 using System;
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Features.Musket.Infrastructure;
 using HarmonyLib;
@@ -105,7 +104,7 @@ internal static class MusketOffhandBlockerPatch
             if (shield == null || shield.m_shared.m_itemType != ItemDrop.ItemData.ItemType.Shield ||
                 !(__instance is Player player) || MusketGun.Held(player) == null)
             {
-                if (RuleLog.Due("MusketOffhandBlockerPatch:none", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MusketOffhandBlockerPatch:none", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MusketOffhandBlockerPatch:none", RuleLog.StatusSeconds,
                         $"MusketOffhandBlockerPatch: no shield beside the musket - the game's blocker - " +
@@ -116,7 +115,7 @@ internal static class MusketOffhandBlockerPatch
             }
 
             __result = shield;
-            if (RuleLog.Due("MusketOffhandBlockerPatch:shield", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketOffhandBlockerPatch:shield", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketOffhandBlockerPatch:shield", RuleLog.StatusSeconds,
                     "MusketOffhandBlockerPatch: " + player.GetPlayerName() + " blocks with " + shield.m_shared.m_name +

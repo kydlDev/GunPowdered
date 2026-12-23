@@ -1,10 +1,6 @@
 // GrenadePrefabParts.cs - The model in the hand and the blast without digging, for the Spiked Grenade's prefabs
 
-using GunPowdered.Integrations.Valheim;
 using System;
-using GunPowdered.Configuration;
-using GunPowdered.Core;
-using GunPowdered.Features.Dynamite.Infrastructure;
 using GunPowdered.Integrations.Items;
 using KydlCore.Common;
 using UnityEngine;

@@ -3,10 +3,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using GunPowdered.Bootstrap;
-using GunPowdered.Configuration;
-using GunPowdered.Core;
-using GunPowdered.Features.Sulfur.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -35,7 +31,7 @@ internal static class LocationProxyMudPatch
         ZoneSystem.ZoneLocation found = ZoneSystem.instance != null
             ? ZoneSystem.instance.m_locations.Find(l => l != null && (l.m_prefabName ?? "").GetStableHashCode() == hash)
             : null;
-        if (RuleLog.Due("LocationProxyMudPatch.ByHash", RuleLog.StatusSeconds))
+        if (RuleLog.Take("LocationProxyMudPatch.ByHash", RuleLog.StatusSeconds))
         {
             ModLog.Every("LocationProxyMudPatch.ByHash", RuleLog.StatusSeconds,
                 $"LocationProxyMudPatch.ByHash: {hash}, returns {(found != null ? found.m_prefabName : "none")}");
@@ -57,7 +53,7 @@ internal static class LocationProxyMudPatch
                 AskForMud(nv.GetZDO(), __instance.transform);
             }
 
-            if (RuleLog.Due("LocationProxyMudPatch.Postfix", RuleLog.StatusSeconds))
+            if (RuleLog.Take("LocationProxyMudPatch.Postfix", RuleLog.StatusSeconds))
             {
                 ModLog.Every("LocationProxyMudPatch.Postfix", RuleLog.StatusSeconds,
                     $"LocationProxyMudPatch.Postfix: shown {__result}, shown here by its owner {ours}, mud open " +

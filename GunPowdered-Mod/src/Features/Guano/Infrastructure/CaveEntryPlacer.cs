@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Guano.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -132,7 +131,7 @@ internal static class CaveEntryPlacer
     {
         float distance = Vector3.Distance(player.transform.position, target);
         bool arrived = !player.IsTeleporting() && distance <= ArriveDistance;
-        if (RuleLog.Due("CaveEntryPlacer.HasArrived", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryPlacer.HasArrived", RuleLog.StatusSeconds))
         {
             ModLog.Every("CaveEntryPlacer.HasArrived", RuleLog.StatusSeconds,
                 $"CaveEntryPlacer.HasArrived: {distance:0} m to go, returns {arrived}");
@@ -210,7 +209,7 @@ internal static class CaveEntryPlacer
     {
         bool isPiece = t.name.StartsWith("room", StringComparison.Ordinal) ||
                        (t.parent != null && t.parent.name.StartsWith("room", StringComparison.Ordinal));
-        if (RuleLog.Due("CaveEntryPlacer.IsRoomPiece", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryPlacer.IsRoomPiece", RuleLog.StatusSeconds))
         {
             ModLog.Every("CaveEntryPlacer.IsRoomPiece", RuleLog.StatusSeconds,
                 $"CaveEntryPlacer.IsRoomPiece: {t.name}, returns {isPiece}");
@@ -236,7 +235,7 @@ internal static class CaveEntryPlacer
 
         internal static void Record(int planned, int placed)
         {
-            if (RuleLog.Due("Stats.Record", RuleLog.StatusSeconds))
+            if (RuleLog.Take("Stats.Record", RuleLog.StatusSeconds))
             {
                 ModLog.Every("Stats.Record", RuleLog.StatusSeconds,
                     $"Stats.Record: planned={RuleLog.Shown(planned)}, placed={RuleLog.Shown(placed)}");
@@ -250,7 +249,7 @@ internal static class CaveEntryPlacer
         internal static string Text()
         {
             string textResult = "filled " + Filled + ", planned " + Planned + ", placed " + Placed;
-            if (RuleLog.Due("Stats.Text:5", RuleLog.StatusSeconds))
+            if (RuleLog.Take("Stats.Text:5", RuleLog.StatusSeconds))
             {
                 ModLog.Every("Stats.Text:5", RuleLog.StatusSeconds, $"Stats.Text: returns {RuleLog.Shown(textResult)}");
             }

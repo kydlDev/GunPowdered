@@ -6,7 +6,6 @@ using GunPowdered.Integrations.Valheim;
 using System.Collections.Generic;
 using System.Globalization;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Grenades.Domain;
 using KydlCore.Common;
@@ -57,7 +56,7 @@ internal static class CannonAim
     {
         if (mount == null || p == null)
         {
-            if (RuleLog.Due("CannonAim.Begin:44", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonAim.Begin:44", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonAim.Begin:44", RuleLog.StatusSeconds,
                     $"CannonAim.Begin: returns false because mount == null || p == null (line 44) - " +
@@ -86,7 +85,7 @@ internal static class CannonAim
     {
         if (Current == null)
         {
-            if (RuleLog.Due("CannonAim.End:58", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonAim.End:58", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonAim.End:58", RuleLog.StatusSeconds,
                     $"CannonAim.End: returns because Current == null (line 58) - why={RuleLog.Shown(why)}");
@@ -128,7 +127,7 @@ internal static class CannonAim
         }
 
         DrawLine(mount);
-        if (RuleLog.Due("CannonAim.Tick", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAim.Tick", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAim.Tick", RuleLog.StatusSeconds,
                 $"CannonAim.Tick: locked {_locked}, target {Target:0.0}, {TargetDistance:0.0} m");
@@ -156,7 +155,7 @@ internal static class CannonAim
             why = null; // aiming goes on
         }
 
-        if (RuleLog.Due("CannonAim.WhyEnd", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAim.WhyEnd", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAim.WhyEnd", RuleLog.StatusSeconds, $"CannonAim.WhyEnd: returns {RuleLog.Shown(why)}");
         }
@@ -168,7 +167,7 @@ internal static class CannonAim
     {
         bool left = p == null || p.IsDead() ||
                     Vector3.Distance(p.transform.position, mount.transform.position) > LeaveRange;
-        if (RuleLog.Due("CannonAim.HasLeft", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAim.HasLeft", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAim.HasLeft", RuleLog.StatusSeconds, $"CannonAim.HasLeft: returns {left}");
         }
@@ -185,7 +184,7 @@ internal static class CannonAim
     {
         if (Current == null || p == null || p != Player.m_localPlayer)
         {
-            if (RuleLog.Due("CannonAim.AttackPressed:92", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonAim.AttackPressed:92", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonAim.AttackPressed:92", RuleLog.StatusSeconds,
                     "CannonAim.AttackPressed: returns false because Current == null || p == null || p != " +
@@ -197,7 +196,7 @@ internal static class CannonAim
 
         if (_locked)
         {
-            if (RuleLog.Due("CannonAim.AttackPressed:93", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonAim.AttackPressed:93", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonAim.AttackPressed:93", RuleLog.StatusSeconds,
                     $"CannonAim.AttackPressed: returns true because _locked (line 93) - p={RuleLog.Shown(p)}, " +
@@ -228,7 +227,7 @@ internal static class CannonAim
         float muzzleTargetFlatResult = Current != null && Current.Muzzle != null && Target.HasValue
             ? CannonSight.Flat(Current.Muzzle.position, Target.Value)
             : TargetDistance;
-        if (RuleLog.Due("CannonAim.MuzzleTargetFlat:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAim.MuzzleTargetFlat:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAim.MuzzleTargetFlat:1", RuleLog.StatusSeconds,
                 $"CannonAim.MuzzleTargetFlat: returns {RuleLog.Shown(muzzleTargetFlatResult)}");
@@ -240,7 +239,7 @@ internal static class CannonAim
     // where the camera looks, clamped into the cannon's range, on the ground
     private static Vector3 Spot(CannonMount mount, Player p)
     {
-        if (RuleLog.Due("CannonAim.Spot", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAim.Spot", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAim.Spot", RuleLog.StatusSeconds,
                 $"CannonAim.Spot(mount={RuleLog.Shown(mount)}, p={RuleLog.Shown(p)})");
@@ -264,7 +263,7 @@ internal static class CannonAim
         Vector3 spot = origin + dir * d;
         spot.y = CannonSight.GroundY(spot);
         Vector3 spotResult = spot;
-        if (RuleLog.Due("CannonAim.Spot:125", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAim.Spot:125", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAim.Spot:125", RuleLog.StatusSeconds,
                 $"CannonAim.Spot: returns {spotResult} (line 125)");
@@ -275,7 +274,7 @@ internal static class CannonAim
 
     private static void DrawLine(CannonMount mount)
     {
-        if (RuleLog.Due("CannonAim.DrawLine", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAim.DrawLine", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAim.DrawLine", RuleLog.StatusSeconds,
                 $"CannonAim.DrawLine(mount={RuleLog.Shown(mount)})");
@@ -290,7 +289,7 @@ internal static class CannonAim
         if (meters <= 0f || mount.Muzzle == null || _velocity.sqrMagnitude <= 0f)
         {
             _line.enabled = false;
-            if (RuleLog.Due("CannonAim.DrawLine:150", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonAim.DrawLine:150", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonAim.DrawLine:150", RuleLog.StatusSeconds,
                     "CannonAim.DrawLine: returns because meters <= 0f || mount.Muzzle == null || " +
@@ -309,7 +308,7 @@ internal static class CannonAim
             {
                 len += a.DistanceTo(b);
                 float? drawLineResult = len >= meters ? 1f : null;
-                if (RuleLog.Due("CannonAim.DrawLine:3", RuleLog.StatusSeconds))
+                if (RuleLog.Take("CannonAim.DrawLine:3", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("CannonAim.DrawLine:3", RuleLog.StatusSeconds,
                         $"CannonAim.DrawLine: returns {RuleLog.Shown(drawLineResult)}");
@@ -329,7 +328,7 @@ internal static class CannonAim
     private static ArcVector ToArc(Vector3 v)
     {
         ArcVector toArcResult = new ArcVector(v.x, v.y, v.z);
-        if (RuleLog.Due("CannonAim.ToArc:7", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAim.ToArc:7", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAim.ToArc:7", RuleLog.StatusSeconds,
                 $"CannonAim.ToArc: returns {RuleLog.Shown(toArcResult)}");

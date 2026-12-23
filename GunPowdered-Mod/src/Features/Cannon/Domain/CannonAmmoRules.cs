@@ -21,7 +21,7 @@ internal static class CannonAmmoRules
     /// <summary>The tier of a ball prefab, 0 when it is no cannon ball.</summary>
     internal static int TierOf(string ball)
     {
-        if (RuleLog.Due("CannonAmmoRules.TierOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAmmoRules.TierOf", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonAmmoRules.TierOf", RuleLog.StatusSeconds,
                 $"CannonAmmoRules.TierOf(ball={RuleLog.Shown(ball)})");
@@ -37,7 +37,7 @@ internal static class CannonAmmoRules
         }
 
         int tierOf = tier;
-        if (RuleLog.Due("CannonAmmoRules.TierOf:25", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAmmoRules.TierOf:25", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonAmmoRules.TierOf:25", RuleLog.StatusSeconds,
                 $"CannonAmmoRules.TierOf: returns {tierOf} (line 25)");
@@ -49,7 +49,7 @@ internal static class CannonAmmoRules
     /// <summary>A cannon whose lowest tier is <paramref name="minTier" /> takes this ball.</summary>
     internal static bool Takes(int minTier, string ball)
     {
-        if (RuleLog.Due("CannonAmmoRules.Takes", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAmmoRules.Takes", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonAmmoRules.Takes", RuleLog.StatusSeconds,
                 $"CannonAmmoRules.Takes(minTier={RuleLog.Shown(minTier)}, ball={RuleLog.Shown(ball)})");
@@ -72,7 +72,7 @@ internal static class CannonAmmoRules
     /// </summary>
     internal static string Choose(int minTier, int[] carried)
     {
-        if (RuleLog.Due("CannonAmmoRules.Choose", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAmmoRules.Choose", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonAmmoRules.Choose", RuleLog.StatusSeconds,
                 $"CannonAmmoRules.Choose(minTier={RuleLog.Shown(minTier)}, carried={RuleLog.Shown(carried)})");
@@ -88,7 +88,7 @@ internal static class CannonAmmoRules
         }
 
         string choose = chosen;
-        if (RuleLog.Due("CannonAmmoRules.Choose:46", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAmmoRules.Choose:46", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonAmmoRules.Choose:46", RuleLog.StatusSeconds,
                 $"CannonAmmoRules.Choose: returns {choose} (line 46)");
@@ -103,7 +103,7 @@ internal static class CannonAmmoRules
     /// </summary>
     internal static int CountTaken(int minTier, int[] carried)
     {
-        if (RuleLog.Due("CannonAmmoRules.CountTaken", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAmmoRules.CountTaken", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonAmmoRules.CountTaken", RuleLog.StatusSeconds,
                 $"CannonAmmoRules.CountTaken(minTier={RuleLog.Shown(minTier)}, carried={RuleLog.Shown(carried)})");
@@ -119,7 +119,7 @@ internal static class CannonAmmoRules
         }
 
         int countTaken = n;
-        if (RuleLog.Due("CannonAmmoRules.CountTaken:56", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAmmoRules.CountTaken:56", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonAmmoRules.CountTaken:56", RuleLog.StatusSeconds,
                 $"CannonAmmoRules.CountTaken: returns {countTaken} (line 56)");
@@ -134,7 +134,7 @@ internal static class CannonAmmoRules
     /// </summary>
     internal static string LoadedOrOld(string stored)
     {
-        if (RuleLog.Due("CannonAmmoRules.LoadedOrOld", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonAmmoRules.LoadedOrOld", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonAmmoRules.LoadedOrOld", RuleLog.StatusSeconds,
                 $"CannonAmmoRules.LoadedOrOld(stored={RuleLog.Shown(stored)})");

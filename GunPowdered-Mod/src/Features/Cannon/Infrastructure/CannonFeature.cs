@@ -36,7 +36,7 @@ internal sealed class CannonFeature : IFeature
     public bool IsEnabled()
     {
         bool isEnabledResult = _lifecycle.IsEnabled();
-        if (RuleLog.Due("CannonFeature.IsEnabled:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonFeature.IsEnabled:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonFeature.IsEnabled:1", RuleLog.StatusSeconds,
                 $"CannonFeature.IsEnabled: returns {RuleLog.Shown(isEnabledResult)}");
@@ -48,7 +48,7 @@ internal sealed class CannonFeature : IFeature
     public bool Start()
     {
         bool startResult = _lifecycle.Start(() => ItemRegistry.SetEnabled(FeatureId, true));
-        if (RuleLog.Due("CannonFeature.Start:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonFeature.Start:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonFeature.Start:3", RuleLog.StatusSeconds,
                 $"CannonFeature.Start: returns {RuleLog.Shown(startResult)}");
@@ -60,7 +60,7 @@ internal sealed class CannonFeature : IFeature
     public bool Stop()
     {
         bool stopResult = _lifecycle.Stop(() => ItemRegistry.SetEnabled(FeatureId, false));
-        if (RuleLog.Due("CannonFeature.Stop:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonFeature.Stop:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonFeature.Stop:5", RuleLog.StatusSeconds,
                 $"CannonFeature.Stop: returns {RuleLog.Shown(stopResult)}");

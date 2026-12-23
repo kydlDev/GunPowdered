@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Water.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -400,7 +399,7 @@ internal static partial class CoreTestHooks
         }
 
         at.y = ground + ShoreHeight;
-        if (RuleLog.Due("CoreTestHooks.IsShore", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CoreTestHooks.IsShore", RuleLog.StatusSeconds))
         {
             ModLog.Every("CoreTestHooks.IsShore", RuleLog.StatusSeconds,
                 $"CoreTestHooks.IsShore: {at:0.0}, dry {dry}, returns {dir != Vector3.zero}");

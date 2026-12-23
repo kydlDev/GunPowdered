@@ -1,7 +1,6 @@
 // MobileCannonAimRules.cs - The Mobile Cannon's elevation crank (D-104: look at the crank, the mouse wheel turns ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.MobileCannon.Domain;
 
@@ -28,7 +27,7 @@ internal static class MobileCannonAimRules
     /// </summary>
     internal static float Turn(float pitch, int notches, float step, float min, float max)
     {
-        if (RuleLog.Due("MobileCannonAimRules.Turn", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonAimRules.Turn", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonAimRules.Turn", RuleLog.StatusSeconds,
                 $"MobileCannonAimRules.Turn(pitch={RuleLog.Shown(pitch)}, notches={RuleLog.Shown(notches)}, " +
@@ -51,7 +50,7 @@ internal static class MobileCannonAimRules
             turnResult = next;
         }
 
-        if (RuleLog.Due("MobileCannonAimRules.Turn:24", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonAimRules.Turn:24", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonAimRules.Turn:24", RuleLog.StatusSeconds,
                 $"MobileCannonAimRules.Turn: returns {turnResult} (line 24)");
@@ -77,7 +76,7 @@ internal static class MobileCannonAimRules
             notchesResult = 0;
         }
 
-        if (RuleLog.Due("MobileCannonAimRules.Notches:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonAimRules.Notches:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonAimRules.Notches:1", RuleLog.StatusSeconds,
                 $"MobileCannonAimRules.Notches: returns {RuleLog.Shown(notchesResult)}");
@@ -106,7 +105,7 @@ internal static class MobileCannonAimRules
             notches = -1;
         }
 
-        if (RuleLog.Due("MobileCannonAimRules.PadNotches", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonAimRules.PadNotches", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonAimRules.PadNotches", RuleLog.StatusSeconds,
                 $"MobileCannonAimRules.PadNotches(up={up}, down={down}): returns {notches}");
@@ -119,7 +118,7 @@ internal static class MobileCannonAimRules
     internal static float CrankAngle(float pitch)
     {
         float crankAngleResult = pitch * CrankDegreesPerPitch;
-        if (RuleLog.Due("MobileCannonAimRules.CrankAngle:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonAimRules.CrankAngle:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonAimRules.CrankAngle:3", RuleLog.StatusSeconds,
                 $"MobileCannonAimRules.CrankAngle: returns {RuleLog.Shown(crankAngleResult)}");
@@ -132,7 +131,7 @@ internal static class MobileCannonAimRules
     internal static float ScrewDrop(float pitch)
     {
         float screwDropResult = BreechArm * (float)Math.Sin(pitch * Math.PI / 180.0);
-        if (RuleLog.Due("MobileCannonAimRules.ScrewDrop:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonAimRules.ScrewDrop:5", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonAimRules.ScrewDrop:5", RuleLog.StatusSeconds,
                 $"MobileCannonAimRules.ScrewDrop: returns {RuleLog.Shown(screwDropResult)}");

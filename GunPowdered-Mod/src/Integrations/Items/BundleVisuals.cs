@@ -42,7 +42,7 @@ internal static class BundleVisuals
 
         if (target.transform.Find(ModelChild) != null)
         {
-            if (RuleLog.Due("BundleVisuals.Apply:29", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BundleVisuals.Apply:29", RuleLog.StatusSeconds))
             {
                 ModLog.Every("BundleVisuals.Apply:29", RuleLog.StatusSeconds,
                     $"BundleVisuals.Apply: returns true because target.transform.Find(ModelChild) != null (line 29) " +
@@ -186,7 +186,7 @@ internal static class BundleVisuals
 
         if (id == GunPowderedPrefabs.LeachingVat)
         {
-            if (RuleLog.Due("BundleVisuals.IconName:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BundleVisuals.IconName:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("BundleVisuals.IconName:1", RuleLog.StatusSeconds,
                     $"BundleVisuals.IconName: returns 'LeachingStation' because id == GunPowderedPrefabs.LeachingVat " +
@@ -197,7 +197,7 @@ internal static class BundleVisuals
         }
 
         string iconName = id.StartsWith("GP_") ? id.Substring(3) : id;
-        if (RuleLog.Due("BundleVisuals.IconName:110", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BundleVisuals.IconName:110", RuleLog.StatusSeconds))
         {
             ModLog.Every("BundleVisuals.IconName:110", RuleLog.StatusSeconds,
                 $"BundleVisuals.IconName: returns {iconName} (line 110)");
@@ -208,7 +208,7 @@ internal static class BundleVisuals
 
     private static void SetLayer(GameObject go, int layer)
     {
-        if (RuleLog.Due("BundleVisuals.SetLayer", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BundleVisuals.SetLayer", RuleLog.StatusSeconds))
         {
             ModLog.Every("BundleVisuals.SetLayer", RuleLog.StatusSeconds,
                 $"BundleVisuals.SetLayer(go={RuleLog.Shown(go)}, layer={RuleLog.Shown(layer)})");

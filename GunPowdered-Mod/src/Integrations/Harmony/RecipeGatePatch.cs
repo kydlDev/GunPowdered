@@ -3,7 +3,6 @@
 // kydl:read-only-observer - no creature is moved, commanded or spawned here; the patch only switches mod recipes on
 // when their world key is set
 
-using GunPowdered.Core;
 using System;
 using GunPowdered.Integrations.Items;
 using HarmonyLib;
@@ -24,7 +23,7 @@ internal static class RecipeGatePatch
     [HarmonyPatch(typeof(Player), "UpdateKnownRecipesList")]
     private static void BeforeDiscover()
     {
-        if (RuleLog.Due("RecipeGatePatch.BeforeDiscover", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RecipeGatePatch.BeforeDiscover", RuleLog.StatusSeconds))
         {
             ModLog.Every("RecipeGatePatch.BeforeDiscover", RuleLog.StatusSeconds,
                 $"RecipeGatePatch.BeforeDiscover: tick {System.Environment.TickCount}");
@@ -37,7 +36,7 @@ internal static class RecipeGatePatch
     [HarmonyPatch(typeof(Player), nameof(Player.GetAvailableRecipes))]
     private static void BeforeList()
     {
-        if (RuleLog.Due("RecipeGatePatch.BeforeList", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RecipeGatePatch.BeforeList", RuleLog.StatusSeconds))
         {
             ModLog.Every("RecipeGatePatch.BeforeList", RuleLog.StatusSeconds,
                 $"RecipeGatePatch.BeforeList: tick {System.Environment.TickCount}");

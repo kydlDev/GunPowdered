@@ -3,13 +3,9 @@
 using System;
 using System.Collections;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Cannon.Infrastructure;
 using GunPowdered.Features.MobileCannon.Domain;
-using GunPowdered.Features.Skilling.Domain;
-using GunPowdered.Features.Skilling.Infrastructure;
-using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -98,7 +94,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
     {
         string loadHoverTextResult = MobileCannonHandles.HoverText(StateText, CannonLoadRules.OffersLoad(Loaded, Lit,
             Loading));
-        if (RuleLog.Due("MobileCannonGun.LoadHoverText:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonGun.LoadHoverText:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.LoadHoverText:1", RuleLog.StatusSeconds,
                 $"MobileCannonGun.LoadHoverText: returns {RuleLog.Shown(loadHoverTextResult)}");
@@ -113,14 +109,14 @@ internal sealed class MobileCannonGun : MonoBehaviour
     /// </summary>
     internal bool Load(Player p)
     {
-        if (RuleLog.Due("MobileCannonGun.Load", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonGun.Load", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.Load", RuleLog.StatusSeconds, $"MobileCannonGun.Load(p={RuleLog.Shown(p)})");
         }
 
         if (p == null || !IsValid)
         {
-            if (RuleLog.Due("MobileCannonGun.Load:5", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonGun.Load:5", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonGun.Load:5", RuleLog.StatusSeconds,
                     $"MobileCannonGun.Load: returns false because p == null || !IsValid - p={RuleLog.Shown(p)}");
@@ -132,7 +128,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         if (Loading)
         {
             bool tell = MobileCannonSupplies.Tell(p, "Already loading");
-            if (RuleLog.Due("MobileCannonGun.Load:90", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonGun.Load:90", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonGun.Load:90", RuleLog.StatusSeconds,
                     $"MobileCannonGun.Load: returns {tell} because _loading (line 90)");
@@ -145,7 +141,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         if (why != null)
         {
             bool loadResult = MobileCannonSupplies.Tell(p, why);
-            if (RuleLog.Due("MobileCannonGun.Load:93", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonGun.Load:93", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonGun.Load:93", RuleLog.StatusSeconds,
                     $"MobileCannonGun.Load: returns {loadResult} because why != null (line 93)");
@@ -155,7 +151,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         }
 
         StartCoroutine(LoadAtMuzzle(p));
-        if (RuleLog.Due("MobileCannonGun.Load:95", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonGun.Load:95", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.Load:95", RuleLog.StatusSeconds,
                 $"MobileCannonGun.Load: returns true (line 95) - p={RuleLog.Shown(p)}");
@@ -205,7 +201,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
                 there ? "the cannon is already filled - no more fill animation" : "the player left");
         }
 
-        if (RuleLog.Due("MobileCannonGun.LoadFrame", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonGun.LoadFrame", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.LoadFrame", RuleLog.StatusSeconds,
                 $"MobileCannonGun.LoadFrame: player at the muzzle {there}, step {step}, returns {goesOn}");
@@ -233,7 +229,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         {
             // nothing to show this frame
         }
-        if (RuleLog.Due("MobileCannonGun.ShowLoadStep", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonGun.ShowLoadStep", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.ShowLoadStep", RuleLog.StatusSeconds,
                 $"MobileCannonGun.ShowLoadStep: player at the muzzle {there}, step {step}");
@@ -244,7 +240,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
     {
         bool there = !p.IsDead() && IsValid && MuzzlePoint != null &&
                      Vector3.Distance(p.transform.position, MuzzlePoint.position) <= UseRange;
-        if (RuleLog.Due("MobileCannonGun.IsAtMuzzle", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonGun.IsAtMuzzle", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.IsAtMuzzle", RuleLog.StatusSeconds,
                 $"MobileCannonGun.IsAtMuzzle: {p.GetPlayerName()}, returns {there}");
@@ -282,7 +278,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
     {
         if (p == null || !IsValid)
         {
-            if (RuleLog.Due("MobileCannonGun.Light:137", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonGun.Light:137", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonGun.Light:137", RuleLog.StatusSeconds,
                     $"MobileCannonGun.Light: returns \"no cannon\" because p == null || !IsValid (line 137) - " +
@@ -297,7 +293,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         {
             MobileCannonSupplies.Tell(p, why);
             string light = why;
-            if (RuleLog.Due("MobileCannonGun.Light:139", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonGun.Light:139", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonGun.Light:139", RuleLog.StatusSeconds,
                     $"MobileCannonGun.Light: returns {light} because why != null (line 139)");
@@ -317,7 +313,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
 
     private IEnumerator FireAfterFuse(Player p)
     {
-        if (RuleLog.Due("MobileCannonGun.FireAfterFuse", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonGun.FireAfterFuse", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.FireAfterFuse", RuleLog.StatusSeconds,
                 $"MobileCannonGun.FireAfterFuse(p={RuleLog.Shown(p)})");
@@ -337,7 +333,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         Lit = false;
         if (!IsValid || !Loaded)
         {
-            if (RuleLog.Due("MobileCannonGun.FireAfterFuse:158", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonGun.FireAfterFuse:158", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonGun.FireAfterFuse:158", RuleLog.StatusSeconds,
                     $"MobileCannonGun.FireAfterFuse: stops (yield break) because !IsValid || !Loaded (line 158) - " +
@@ -414,7 +410,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
 
     private void Claim()
     {
-        if (RuleLog.Due("MobileCannonGun.Claim", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonGun.Claim", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.Claim", RuleLog.StatusSeconds,
                 $"MobileCannonGun.Claim - tick {System.Environment.TickCount}");

@@ -1,7 +1,6 @@
 // MobileCannonWheels.cs - Turns the cannon model's two wheels with the cart's physics wheels (D-104): each ...
 
 using System.Collections.Generic;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -35,7 +34,7 @@ internal sealed class MobileCannonWheels : MonoBehaviour
         Transform model = transform.Find(MobileCannonSetup.ModelName);
         if (vagon == null || model == null || vagon.m_wheels == null)
         {
-            if (RuleLog.Due("MobileCannonWheels.Start:28", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonWheels.Start:28", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonWheels.Start:28", RuleLog.StatusSeconds,
                     "MobileCannonWheels.Start: returns because vagon == null || model == null || vagon.m_wheels == " +
@@ -94,7 +93,7 @@ internal sealed class MobileCannonWheels : MonoBehaviour
         {
             if (_shown[i] == null || _physics[i] == null)
             {
-                if (RuleLog.Due("MobileCannonWheels.LateUpdate:56", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MobileCannonWheels.LateUpdate:56", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MobileCannonWheels.LateUpdate:56", RuleLog.StatusSeconds,
                         "MobileCannonWheels.LateUpdate: skips to the next item (continue) because _shown[i] == null " +

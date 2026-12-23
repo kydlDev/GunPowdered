@@ -37,14 +37,14 @@ internal static class CannonSetup
     /// </summary>
     internal static GameObject ProjectileFor(string ball)
     {
-        if (RuleLog.Due("CannonSetup.ProjectileFor", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonSetup.ProjectileFor", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonSetup.ProjectileFor", RuleLog.StatusSeconds, $"CannonSetup.ProjectileFor(ball={ball})");
         }
 
         GameObject p = null;
         GameObject projectileFor = ball != null && Projectiles.TryGetValue(ball, out p) ? p : null;
-        if (RuleLog.Due("CannonSetup.ProjectileFor:32", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonSetup.ProjectileFor:32", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonSetup.ProjectileFor:32", RuleLog.StatusSeconds,
                 $"CannonSetup.ProjectileFor: returns {projectileFor} (line 32)");

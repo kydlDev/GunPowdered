@@ -10,6 +10,7 @@
     <RootNamespace>GunPowdered.Benchmarks</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Using Include="KydlCore.Core.RuleLog" Alias="RuleLog" />
     <!-- KydlCore.Core (shared pure contracts): the mod's pure files use it -->
     <Compile Include="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Core\**\*.cs" Link="Kydl\Core\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Ui\ShownText.cs" Link="Kydl\Ui\ShownText.cs" />
@@ -18,7 +19,6 @@
     <!-- pure Core helper the Domain rules use (dice for the deposit rolls) -->
     <Compile Include="..\..\src\Core\Roll.cs" Link="Mod\Core\Roll.cs" />
     <!-- the pure code's debug log (D-128): every rule calls it; unconnected here, so it writes nothing (a11gate: the benchmarks did not build without it) -->
-    <Compile Include="..\..\src\Core\RuleLog.cs" Link="Mod\Core\RuleLog.cs" />
     <Compile Include="..\..\src\Core\BatchAmounts.cs" Link="Mod\Core\BatchAmounts.cs" />
     <Compile Include="..\..\src\Core\BatchStationSpec.cs" Link="Mod\Core\BatchStationSpec.cs" />
     <Compile Include="..\..\src\Core\BatchStationRules.cs" Link="Mod\Core\BatchStationRules.cs" />

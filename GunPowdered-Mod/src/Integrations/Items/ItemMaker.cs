@@ -9,7 +9,6 @@ using GunPowdered.Features.ExplosiveArrows.Infrastructure;
 using GunPowdered.Features.Grenades.Infrastructure;
 using GunPowdered.Features.Musket.Infrastructure;
 using GunPowdered.Integrations.KyRegistry;
-using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 

@@ -1,7 +1,6 @@
 // DynamiteTestHooks.cs - TestLab hooks for the Dynamite (D-100). Setting it down and lighting it call the real ...
 
 using System.Collections.Generic;
-using GunPowdered.Core;
 using GunPowdered.Features.Dynamite.Domain;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using HarmonyLib;
@@ -30,7 +29,7 @@ internal static partial class DynamiteTestHooks
     [TestHook("GunPowdered.dynamiteInfo")]
     private static string Info()
     {
-        if (RuleLog.Due("DynamiteTestHooks.Info", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteTestHooks.Info", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteTestHooks.Info", RuleLog.StatusSeconds, "DynamiteTestHooks.Info()");
         }
@@ -181,7 +180,7 @@ internal static partial class DynamiteTestHooks
     [TestHook("GunPowdered.dynamiteLight")]
     private static string Light()
     {
-        if (RuleLog.Due("DynamiteTestHooks.Light", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteTestHooks.Light", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteTestHooks.Light", RuleLog.StatusSeconds, "DynamiteTestHooks.Light()");
         }
@@ -189,7 +188,7 @@ internal static partial class DynamiteTestHooks
         DynamiteCharge c = _placed.HasValue ? Nearest(_placed.Value) : null;
         if (c == null)
         {
-            if (RuleLog.Due("DynamiteTestHooks.Light:107", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteTestHooks.Light:107", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteTestHooks.Light:107", RuleLog.StatusSeconds,
                     "DynamiteTestHooks.Light: returns \"no stick\" because c == null (line 107)");
@@ -201,7 +200,7 @@ internal static partial class DynamiteTestHooks
         _blastsAtLight = DynamiteCharge.Blasts;
         string why = c.Light(Player.m_localPlayer);
         string lightResult = why ?? "lit";
-        if (RuleLog.Due("DynamiteTestHooks.Light:110", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteTestHooks.Light:110", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteTestHooks.Light:110", RuleLog.StatusSeconds,
                 $"DynamiteTestHooks.Light: returns {lightResult} (line 110)");

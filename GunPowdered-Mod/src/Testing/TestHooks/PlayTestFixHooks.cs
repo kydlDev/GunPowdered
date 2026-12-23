@@ -3,7 +3,6 @@
 using System.Linq;
 using System;
 using System.Text;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -61,7 +60,7 @@ internal static class PlayTestFixHooks
         {
             if (!r.enabled)
             {
-                if (RuleLog.Due("PlayTestFixHooks.FlametalLook:39", RuleLog.StatusSeconds))
+                if (RuleLog.Take("PlayTestFixHooks.FlametalLook:39", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("PlayTestFixHooks.FlametalLook:39", RuleLog.StatusSeconds,
                         $"PlayTestFixHooks.FlametalLook: skips to the next item (continue) because {r.name} is " +

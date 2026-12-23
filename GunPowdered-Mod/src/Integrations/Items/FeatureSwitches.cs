@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using KydlCore.Common;
 
 namespace GunPowdered.Integrations.Items;
@@ -32,7 +31,7 @@ internal static class FeatureSwitches
     {
         bool known = Switches.TryGetValue(featureId, out Func<ConfigEntry<bool>> entry);
         bool on = known && ModSettings.FeatureOn(entry());
-        if (RuleLog.Due("FeatureSwitches.IsOn", RuleLog.StatusSeconds))
+        if (RuleLog.Take("FeatureSwitches.IsOn", RuleLog.StatusSeconds))
         {
             ModLog.Every("FeatureSwitches.IsOn", RuleLog.StatusSeconds,
                 $"FeatureSwitches.IsOn: {featureId}, known {known}, returns {on}");

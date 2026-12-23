@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using HarmonyLib;
 using KydlCore.Common;
@@ -67,7 +66,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
         var p = c as Player;
         if (p == null || p != Player.m_localPlayer)
         {
-            if (RuleLog.Due("MobileCannonPull.Update:103", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonPull.Update:103", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonPull.Update:103", RuleLog.StatusSeconds,
                     $"MobileCannonPull.Update: returns because p == null || p != Player.m_localPlayer (line 103) - " +
@@ -92,7 +91,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
             MaxSpeedSeen = speed;
         }
 
-        if (RuleLog.Due("mobilecannon-pull", RuleLog.StatusSeconds))
+        if (RuleLog.Take("mobilecannon-pull", RuleLog.StatusSeconds))
         {
             ModLog.Every("mobilecannon-pull", RuleLog.StatusSeconds,
                 "MobileCannonPull: " + p.GetPlayerName() + " moves the cannon at " + speed.ToString("0.0") +
@@ -117,7 +116,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
             MaxSpeedSeen = 0f;
             StaminaUsed = 0f;
         }
-        if (RuleLog.Due("MobileCannonPull.NoticeHitch", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPull.NoticeHitch", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonPull.NoticeHitch", RuleLog.StatusSeconds,
                 $"MobileCannonPull.NoticeHitch: hitched to {RuleLog.Shown(c)}");
@@ -126,7 +125,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (RuleLog.Due("MobileCannonPull.LateUpdate", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPull.LateUpdate", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonPull.LateUpdate", RuleLog.StatusSeconds,
                 $"MobileCannonPull.LateUpdate - tick {System.Environment.TickCount}");
@@ -136,7 +135,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
         if (c == null)
         {
             HandsOnHandle = false;
-            if (RuleLog.Due("MobileCannonPull.LateUpdate:49", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonPull.LateUpdate:49", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonPull.LateUpdate:49", RuleLog.StatusSeconds,
                     $"MobileCannonPull.LateUpdate: returns (line 49) - tick {System.Environment.TickCount}");
@@ -160,7 +159,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (RuleLog.Due("MobileCannonPull.OnDestroy", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPull.OnDestroy", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonPull.OnDestroy", RuleLog.StatusSeconds,
                 $"MobileCannonPull.OnDestroy: tick {System.Environment.TickCount}");
@@ -172,7 +171,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
     /// <summary>The cannon a character is hitched to (null when none): used by the speed and turning patches.</summary>
     internal static MobileCannonPull PulledBy(Character c)
     {
-        if (RuleLog.Due("MobileCannonPull.PulledBy", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPull.PulledBy", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonPull.PulledBy", RuleLog.StatusSeconds,
                 $"MobileCannonPull.PulledBy(c={RuleLog.Shown(c)})");
@@ -180,7 +179,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
 
         if (c == null)
         {
-            if (RuleLog.Due("MobileCannonPull.PulledBy:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonPull.PulledBy:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonPull.PulledBy:1", RuleLog.StatusSeconds,
                     $"MobileCannonPull.PulledBy: returns null because c == null - c={RuleLog.Shown(c)}");
@@ -194,7 +193,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
             if (p != null && p.Hitched == c)
             {
                 MobileCannonPull pulledBy = p;
-                if (RuleLog.Due("MobileCannonPull.PulledBy:78", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MobileCannonPull.PulledBy:78", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MobileCannonPull.PulledBy:78", RuleLog.StatusSeconds,
                         $"MobileCannonPull.PulledBy: returns {pulledBy} because p != null && p.Hitched == c (line 78)");
@@ -204,7 +203,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
             }
         }
 
-        if (RuleLog.Due("MobileCannonPull.PulledBy:79", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPull.PulledBy:79", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonPull.PulledBy:79", RuleLog.StatusSeconds,
                 $"MobileCannonPull.PulledBy: returns null (line 79) - c={RuleLog.Shown(c)}");
@@ -216,7 +215,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
     /// <summary>Where the character should face: towards the cannon's body, flat.</summary>
     internal Quaternion FacingFor(Character c)
     {
-        if (RuleLog.Due("MobileCannonPull.FacingFor", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPull.FacingFor", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonPull.FacingFor", RuleLog.StatusSeconds,
                 $"MobileCannonPull.FacingFor(c={RuleLog.Shown(c)})");
@@ -227,7 +226,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
         Quaternion facingFor = to.sqrMagnitude > 0.0001f
             ? Quaternion.LookRotation(to.normalized)
             : c.transform.rotation;
-        if (RuleLog.Due("MobileCannonPull.FacingFor:88", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPull.FacingFor:88", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonPull.FacingFor:88", RuleLog.StatusSeconds,
                 $"MobileCannonPull.FacingFor: returns {facingFor} (line 88)");

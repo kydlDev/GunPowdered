@@ -4,7 +4,6 @@
 // spawned
 
 using System;
-using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -26,7 +25,7 @@ internal static class CannonAttackPatch
         {
             if (__instance != Player.m_localPlayer || CannonAim.Current == null)
             {
-                if (RuleLog.Due("CannonAttackPatch.Prefix:21", RuleLog.StatusSeconds))
+                if (RuleLog.Take("CannonAttackPatch.Prefix:21", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("CannonAttackPatch.Prefix:21", RuleLog.StatusSeconds,
                         "CannonAttackPatch.Prefix: returns true because __instance != Player.m_localPlayer || " +
@@ -38,7 +37,7 @@ internal static class CannonAttackPatch
 
             CannonAim.AttackPressed(Player.m_localPlayer);
             __result = false;
-            if (RuleLog.Due("CannonAttackPatch.Prefix:24", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonAttackPatch.Prefix:24", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonAttackPatch.Prefix:24", RuleLog.StatusSeconds,
                     $"CannonAttackPatch.Prefix: returns false (line 24) - __instance={RuleLog.Shown(__instance)}, " +

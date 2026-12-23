@@ -1,6 +1,5 @@
 // MobileCannonUsePatch.cs - D-182 (user 2026-11-24, shot-007): the cart's "[E] Use" (grab and push) shows and ...
 
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -21,7 +20,7 @@ internal static class MobileCannonHoverPatch
         MobileCannonGun gun = __instance != null ? __instance.GetComponent<MobileCannonGun>() : null;
         if (gun == null || MobileCannonLook.AtHandle(__instance))
         {
-            if (RuleLog.Due("MobileCannonHoverPatch.Prefix:game", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonHoverPatch.Prefix:game", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonHoverPatch.Prefix:game", RuleLog.StatusSeconds,
                     "MobileCannonHoverPatch.Prefix: returns true (the cart's own Use) because gun == null || " +
@@ -32,7 +31,7 @@ internal static class MobileCannonHoverPatch
         }
 
         __result = gun.LoadHoverText();
-        if (RuleLog.Due("MobileCannonHoverPatch.Prefix:load", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonHoverPatch.Prefix:load", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonHoverPatch.Prefix:load", RuleLog.StatusSeconds,
                 $"MobileCannonHoverPatch.Prefix: returns false - not at the handle, shows the loading text (line 20) " +
@@ -56,7 +55,7 @@ internal static class MobileCannonUsePatch
         MobileCannonGun gun = __instance != null ? __instance.GetComponent<MobileCannonGun>() : null;
         if (gun == null || hold || MobileCannonLook.AtHandle(__instance))
         {
-            if (RuleLog.Due("MobileCannonUsePatch.Prefix:game", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonUsePatch.Prefix:game", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonUsePatch.Prefix:game", RuleLog.StatusSeconds,
                     "MobileCannonUsePatch.Prefix: returns true (the cart's own grab) because gun == null || hold || " +

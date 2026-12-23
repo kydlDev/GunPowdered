@@ -1,7 +1,6 @@
 // AsksvinReverseRules.cs - D-144 (T-014): backing the Asksvin up to hitch the cannon. Ridden, S walks it ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.MobileCannon.Domain;
 
@@ -39,7 +38,7 @@ public static class AsksvinReverseRules
     public static bool WantsBack(float moveZ, bool run)
     {
         bool wantsBackResult = !run && moveZ < -0.5f;
-        if (RuleLog.Due("AsksvinReverseRules.WantsBack:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseRules.WantsBack:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinReverseRules.WantsBack:1", RuleLog.StatusSeconds,
                 $"AsksvinReverseRules.WantsBack: returns {RuleLog.Shown(wantsBackResult)}");
@@ -66,7 +65,7 @@ public static class AsksvinReverseRules
             turnInputResult = 0;
         }
 
-        if (RuleLog.Due("AsksvinReverseRules.TurnInput:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseRules.TurnInput:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinReverseRules.TurnInput:3", RuleLog.StatusSeconds,
                 $"AsksvinReverseRules.TurnInput: returns {RuleLog.Shown(turnInputResult)}");
@@ -81,7 +80,7 @@ public static class AsksvinReverseRules
     /// </summary>
     public static float TurnStep(float turn, float dt)
     {
-        if (RuleLog.Due("AsksvinReverseRules.TurnStep", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseRules.TurnStep", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinReverseRules.TurnStep", RuleLog.StatusSeconds,
                 $"AsksvinReverseRules.TurnStep(turn={RuleLog.Shown(turn)}, dt={RuleLog.Shown(dt)})");
@@ -102,7 +101,7 @@ public static class AsksvinReverseRules
         }
 
         float step = t * BackTurnRate * dt;
-        if (RuleLog.Due("AsksvinReverseRules.TurnStep:end", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseRules.TurnStep:end", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinReverseRules.TurnStep:end", RuleLog.StatusSeconds,
                 $"AsksvinReverseRules.TurnStep: returns {RuleLog.Shown(step)}");
@@ -122,7 +121,7 @@ public static class AsksvinReverseRules
     /// </summary>
     public static string Lead(float ahead, float grabAhead, float distance)
     {
-        if (RuleLog.Due("AsksvinReverseRules.Lead", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseRules.Lead", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinReverseRules.Lead", RuleLog.StatusSeconds,
                 $"AsksvinReverseRules.Lead(ahead={RuleLog.Shown(ahead)}, grabAhead={RuleLog.Shown(grabAhead)}, " +
@@ -148,7 +147,7 @@ public static class AsksvinReverseRules
             what = "stay";
         }
 
-        if (RuleLog.Due("AsksvinReverseRules.Lead:end", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseRules.Lead:end", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinReverseRules.Lead:end", RuleLog.StatusSeconds,
                 $"AsksvinReverseRules.Lead: returns {RuleLog.Shown(what)}");
@@ -164,7 +163,7 @@ public static class AsksvinReverseRules
     /// </summary>
     public static float StraightSpin(float angleDeg, float maxSpin)
     {
-        if (RuleLog.Due("AsksvinReverseRules.StraightSpin", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseRules.StraightSpin", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinReverseRules.StraightSpin", RuleLog.StatusSeconds,
                 $"AsksvinReverseRules.StraightSpin(angleDeg={RuleLog.Shown(angleDeg)}, " +
@@ -175,7 +174,7 @@ public static class AsksvinReverseRules
         float spin = angleDeg * 0.0174533f * 3f;
         spin = Math.Max(-m, Math.Min(m, spin));
 
-        if (RuleLog.Due("AsksvinReverseRules.StraightSpin:end", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverseRules.StraightSpin:end", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinReverseRules.StraightSpin:end", RuleLog.StatusSeconds,
                 $"AsksvinReverseRules.StraightSpin: returns {RuleLog.Shown(spin)}");

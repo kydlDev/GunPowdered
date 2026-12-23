@@ -1,6 +1,5 @@
 // DynamiteSparkle.cs - the light and the sparks of a charge
 
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -47,7 +46,7 @@ internal static class DynamiteSparkle
             }
         }
 
-        if (RuleLog.Due("DynamiteSparkle.FuseSparks", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteSparkle.FuseSparks", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteSparkle.FuseSparks", RuleLog.StatusSeconds,
                 $"DynamiteSparkle.FuseSparks: spark {spark}, {made} effect(s) made");

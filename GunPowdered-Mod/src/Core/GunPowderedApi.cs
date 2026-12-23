@@ -222,7 +222,7 @@ public static partial class GunPowderedApi
         public static int CartridgesToLoad(int loaded, int carried)
         {
             int cartridgesToLoadResult = MusketRules.CartridgesToLoad(loaded, carried);
-            if (RuleLog.Due("Musket.CartridgesToLoad:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("Musket.CartridgesToLoad:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Musket.CartridgesToLoad:1", RuleLog.StatusSeconds,
                     $"Musket.CartridgesToLoad: returns {RuleLog.Shown(cartridgesToLoadResult)}");

@@ -4,7 +4,6 @@
 // or spawned (the shot is a projectile)
 
 using System;
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -28,7 +27,7 @@ internal static class MusketAttackPatch
             var player = __instance as Player;
             if (player == null || player != Player.m_localPlayer || MusketGun.Held(player) == null)
             {
-                if (RuleLog.Due("MusketAttackPatch.Prefix:22", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MusketAttackPatch.Prefix:22", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MusketAttackPatch.Prefix:22", RuleLog.StatusSeconds,
                         "MusketAttackPatch.Prefix: returns true because player == null || player != " +
@@ -45,7 +44,7 @@ internal static class MusketAttackPatch
             }
 
             __result = false;
-            if (RuleLog.Due("MusketAttackPatch.Prefix:25", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketAttackPatch.Prefix:25", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketAttackPatch.Prefix:25", RuleLog.StatusSeconds,
                     $"MusketAttackPatch.Prefix: returns false (line 25) - __instance={RuleLog.Shown(__instance)}, " +

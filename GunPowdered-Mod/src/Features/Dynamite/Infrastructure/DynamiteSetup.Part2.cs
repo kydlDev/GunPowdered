@@ -4,8 +4,6 @@ using GunPowdered.Integrations.Valheim;
 using System;
 using System.Collections;
 using System.Text;
-using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Dynamite.Domain;
 using HarmonyLib;
 using KydlCore.Common;
@@ -26,7 +24,7 @@ internal static partial class DynamiteSetup
     /// <summary>The dynamite or pack the player holds, and its kind (null when neither).</summary>
     internal static ItemDrop.ItemData HeldKind(Player player, out ChargeKind kind)
     {
-        if (RuleLog.Due("ChargeKind.HeldKind", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ChargeKind.HeldKind", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.HeldKind", RuleLog.StatusSeconds,
                 $"ChargeKind.HeldKind(player={RuleLog.Shown(player)})");
@@ -36,7 +34,7 @@ internal static partial class DynamiteSetup
         ItemDrop.ItemData item = player != null ? player.GetCurrentWeapon() : null;
         if (item == null || item.m_dropPrefab == null)
         {
-            if (RuleLog.Due("ChargeKind.HeldKind:216", RuleLog.StatusSeconds))
+            if (RuleLog.Take("ChargeKind.HeldKind:216", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ChargeKind.HeldKind:216", RuleLog.StatusSeconds,
                     $"ChargeKind.HeldKind: returns null because item == null || item.m_dropPrefab == null (line 216) " +
@@ -52,7 +50,7 @@ internal static partial class DynamiteSetup
             {
                 kind = k;
                 ItemDrop.ItemData heldKind = item;
-                if (RuleLog.Due("ChargeKind.HeldKind:217", RuleLog.StatusSeconds))
+                if (RuleLog.Take("ChargeKind.HeldKind:217", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("ChargeKind.HeldKind:217", RuleLog.StatusSeconds,
                         $"ChargeKind.HeldKind: returns {heldKind} because item.m_dropPrefab.name == k.ItemId (line " +
@@ -63,7 +61,7 @@ internal static partial class DynamiteSetup
             }
         }
 
-        if (RuleLog.Due("ChargeKind.HeldKind:218", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ChargeKind.HeldKind:218", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.HeldKind:218", RuleLog.StatusSeconds,
                 $"ChargeKind.HeldKind: returns null (line 218) - player={RuleLog.Shown(player)}");
@@ -92,7 +90,7 @@ internal static partial class DynamiteSetup
         ItemDrop.ItemData held = HeldKind(player, out ChargeKind kind);
         if (held == null)
         {
-            if (RuleLog.Due("ChargeKind.PlaceStick:241", RuleLog.StatusSeconds))
+            if (RuleLog.Take("ChargeKind.PlaceStick:241", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ChargeKind.PlaceStick:241", RuleLog.StatusSeconds,
                     $"ChargeKind.PlaceStick: returns \"no dynamite in hand\" because held == null (line 241) - " +
@@ -105,7 +103,7 @@ internal static partial class DynamiteSetup
         if (kind.Charge == null)
         {
             string placeStick = "no charge prefab for " + kind.Name;
-            if (RuleLog.Due("ChargeKind.PlaceStick:242", RuleLog.StatusSeconds))
+            if (RuleLog.Take("ChargeKind.PlaceStick:242", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ChargeKind.PlaceStick:242", RuleLog.StatusSeconds,
                     $"ChargeKind.PlaceStick: returns {placeStick} because kind.Charge == null (line 242)");
@@ -116,7 +114,7 @@ internal static partial class DynamiteSetup
 
         if (Time.time - _lastPlaced < PlacePauseSeconds)
         {
-            if (RuleLog.Due("ChargeKind.PlaceStick:243", RuleLog.StatusSeconds))
+            if (RuleLog.Take("ChargeKind.PlaceStick:243", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ChargeKind.PlaceStick:243", RuleLog.StatusSeconds,
                     $"ChargeKind.PlaceStick: returns \"too soon\" because Time.time - _lastPlaced < 0.5f (line 243) " +
@@ -130,7 +128,7 @@ internal static partial class DynamiteSetup
         {
             player.Message(MessageHud.MessageType.Center, PlayerText.Shown(DynamiteRules.NoGround));
             const string placeStickResult = DynamiteRules.NoGround;
-            if (RuleLog.Due("ChargeKind.PlaceStick:247", RuleLog.StatusSeconds))
+            if (RuleLog.Take("ChargeKind.PlaceStick:247", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ChargeKind.PlaceStick:247", RuleLog.StatusSeconds,
                     $"ChargeKind.PlaceStick: returns {placeStickResult} (line 247)");
@@ -256,7 +254,7 @@ internal static partial class DynamiteSetup
     // and a real pit can be told apart. Only built when placing failed.
     private static string DeepBelow(Vector3 from)
     {
-        if (RuleLog.Due("ChargeKind.DeepBelow", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ChargeKind.DeepBelow", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.DeepBelow", RuleLog.StatusSeconds, $"ChargeKind.DeepBelow(from={from})");
         }
@@ -276,7 +274,7 @@ internal static partial class DynamiteSetup
         }
 
         string deepBelow = $" ({hit}, {terrain}, heightmap collider {state})";
-        if (RuleLog.Due("ChargeKind.DeepBelow:318", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ChargeKind.DeepBelow:318", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.DeepBelow:318", RuleLog.StatusSeconds,
                 $"ChargeKind.DeepBelow: returns {deepBelow} (line 318)");
@@ -292,7 +290,7 @@ internal static partial class DynamiteSetup
     internal static int Blast(Vector3 at, Character owner)
     {
         int blastResult = Blast(StickKind, at, owner);
-        if (RuleLog.Due("DynamiteSetup.Blast:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteSetup.Blast:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteSetup.Blast:1", RuleLog.StatusSeconds,
                 $"DynamiteSetup.Blast: returns {RuleLog.Shown(blastResult)}");
@@ -303,7 +301,7 @@ internal static partial class DynamiteSetup
 
     internal static int Blast(ChargeKind kind, Vector3 at, Character owner)
     {
-        if (RuleLog.Due("ChargeKind.Blast", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ChargeKind.Blast", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.Blast", RuleLog.StatusSeconds,
                 $"ChargeKind.Blast(kind={RuleLog.Shown(kind)}, at={RuleLog.Shown(at)}, owner={RuleLog.Shown(owner)})");
@@ -327,7 +325,7 @@ internal static partial class DynamiteSetup
         }
 
         int blastResult = made;
-        if (RuleLog.Due("ChargeKind.Blast:339", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ChargeKind.Blast:339", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.Blast:339", RuleLog.StatusSeconds,
                 $"ChargeKind.Blast: returns {blastResult} (line 339)");

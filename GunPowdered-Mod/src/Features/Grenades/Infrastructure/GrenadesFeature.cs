@@ -36,7 +36,7 @@ internal sealed class GrenadesFeature : IFeature
     public bool IsEnabled()
     {
         bool isEnabledResult = _lifecycle.IsEnabled();
-        if (RuleLog.Due("GrenadesFeature.IsEnabled:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadesFeature.IsEnabled:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadesFeature.IsEnabled:1", RuleLog.StatusSeconds,
                 $"GrenadesFeature.IsEnabled: returns {RuleLog.Shown(isEnabledResult)}");
@@ -48,7 +48,7 @@ internal sealed class GrenadesFeature : IFeature
     public bool Start()
     {
         bool startResult = _lifecycle.Start(() => Switch(true));
-        if (RuleLog.Due("GrenadesFeature.Start:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadesFeature.Start:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadesFeature.Start:3", RuleLog.StatusSeconds,
                 $"GrenadesFeature.Start: returns {RuleLog.Shown(startResult)}");
@@ -60,7 +60,7 @@ internal sealed class GrenadesFeature : IFeature
     public bool Stop()
     {
         bool stopResult = _lifecycle.Stop(() => Switch(false));
-        if (RuleLog.Due("GrenadesFeature.Stop:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadesFeature.Stop:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadesFeature.Stop:5", RuleLog.StatusSeconds,
                 $"GrenadesFeature.Stop: returns {RuleLog.Shown(stopResult)}");

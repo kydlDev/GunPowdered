@@ -2,7 +2,6 @@
 
 using System.Linq;
 using System.Text;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
@@ -81,7 +80,7 @@ internal static partial class AsksvinTowTestHooks
         MonsterAI ai = TestFind.On<MonsterAI>(Animal);
         if (p == null || ai == null)
         {
-            if (RuleLog.Due("AsksvinTowTestHooks.Turn:218", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowTestHooks.Turn:218", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinTowTestHooks.Turn:218", RuleLog.StatusSeconds,
                     "AsksvinTowTestHooks.Turn: returns \"no player or no asksvin\" because p == null || ai == null " +

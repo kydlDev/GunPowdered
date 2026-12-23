@@ -5,9 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using GunPowdered.Bootstrap;
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Infrastructure;
-using GunPowdered.Presentation.Hub.Registration;
 using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
@@ -192,7 +190,7 @@ internal static partial class ModTestHooks
             s = "player alive";
         }
 
-        if (RuleLog.Due("ModTestHooks.PlayerAlive", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ModTestHooks.PlayerAlive", RuleLog.StatusSeconds))
         {
             ModLog.Every("ModTestHooks.PlayerAlive", RuleLog.StatusSeconds, "ModTestHooks.PlayerAlive: returns " + s);
         }
@@ -233,7 +231,7 @@ internal static partial class ModTestHooks
                 $"ground y {h0:0.00} here, {h6:0.00} 6 m ahead (ray {r0:0.00}, {r6:0.00}), arena level {level:0.00}";
         }
 
-        if (RuleLog.Due("ModTestHooks.GroundCheck", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ModTestHooks.GroundCheck", RuleLog.StatusSeconds))
         {
             ModLog.Every("ModTestHooks.GroundCheck", RuleLog.StatusSeconds,
                 $"ModTestHooks.GroundCheck: flat {flat}, returns {answer}");

@@ -118,7 +118,7 @@ internal static partial class DynamiteSetup
         {
             if (k.ChargeId == chargeId)
             {
-                if (RuleLog.Due("DynamiteSetup.KindOfCharge:1", RuleLog.StatusSeconds))
+                if (RuleLog.Take("DynamiteSetup.KindOfCharge:1", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("DynamiteSetup.KindOfCharge:1", RuleLog.StatusSeconds,
                         $"DynamiteSetup.KindOfCharge: returns {RuleLog.Shown(k)} because k.ChargeId == chargeId");
@@ -144,7 +144,7 @@ internal static partial class DynamiteSetup
     internal static bool Configure(GameObject itemPrefab)
     {
         bool configureResult = ConfigureKind(StickKind, itemPrefab);
-        if (RuleLog.Due("DynamiteSetup.Configure:2", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteSetup.Configure:2", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteSetup.Configure:2", RuleLog.StatusSeconds,
                 $"DynamiteSetup.Configure: returns {RuleLog.Shown(configureResult)}");
@@ -160,7 +160,7 @@ internal static partial class DynamiteSetup
     internal static bool ConfigurePack(GameObject itemPrefab)
     {
         bool configurePackResult = ConfigureKind(PackKind, itemPrefab);
-        if (RuleLog.Due("DynamiteSetup.ConfigurePack:4", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteSetup.ConfigurePack:4", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteSetup.ConfigurePack:4", RuleLog.StatusSeconds,
                 $"DynamiteSetup.ConfigurePack: returns {RuleLog.Shown(configurePackResult)}");
@@ -237,7 +237,7 @@ internal static partial class DynamiteSetup
 
         if (kind.Explosion == null || kind.Crater == null)
         {
-            if (RuleLog.Due("DynamiteSetup.ApplyKind:6", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteSetup.ApplyKind:6", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteSetup.ApplyKind:6", RuleLog.StatusSeconds,
                     $"DynamiteSetup.ApplyKind: returns false because kind.Explosion == null || kind.Crater == null - " +
@@ -264,7 +264,7 @@ internal static partial class DynamiteSetup
         Aoe creatures = CreatureBlast(kind);
         if (creatures == null)
         {
-            if (RuleLog.Due("ChargeKind.ApplyKind:136", RuleLog.StatusSeconds))
+            if (RuleLog.Take("ChargeKind.ApplyKind:136", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ChargeKind.ApplyKind:136", RuleLog.StatusSeconds,
                     $"ChargeKind.ApplyKind: returns false because creatures == null (line 136) - " +
@@ -303,7 +303,7 @@ internal static partial class DynamiteSetup
 
         bool approximately = Mathf.Approximately(props.m_radius, r) &&
                              Mathf.Approximately(creatures.m_damage.m_blunt, c);
-        if (RuleLog.Due("ChargeKind.ApplyKind:165", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ChargeKind.ApplyKind:165", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.ApplyKind:165", RuleLog.StatusSeconds,
                 $"ChargeKind.ApplyKind: returns {approximately} (line 165)");
@@ -327,7 +327,7 @@ internal static partial class DynamiteSetup
     /// </summary>
     internal static bool ListCrater(ObjectDB db)
     {
-        if (RuleLog.Due("ChargeKind.ListCrater", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ChargeKind.ListCrater", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.ListCrater", RuleLog.StatusSeconds,
                 $"ChargeKind.ListCrater(db={RuleLog.Shown(db)})");
@@ -335,7 +335,7 @@ internal static partial class DynamiteSetup
 
         if (db == null || StickKind.Crater == null)
         {
-            if (RuleLog.Due("DynamiteSetup.ListCrater:7", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteSetup.ListCrater:7", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteSetup.ListCrater:7", RuleLog.StatusSeconds,
                     $"DynamiteSetup.ListCrater: returns false because db == null || StickKind.Crater == null - " +
@@ -360,7 +360,7 @@ internal static partial class DynamiteSetup
         }
 
         bool listCrater = all;
-        if (RuleLog.Due("ChargeKind.ListCrater:178", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ChargeKind.ListCrater:178", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.ListCrater:178", RuleLog.StatusSeconds,
                 $"ChargeKind.ListCrater: returns {listCrater} (line 178)");
@@ -371,7 +371,7 @@ internal static partial class DynamiteSetup
 
     private static bool ListOne(ObjectDB db, GameObject crater)
     {
-        if (RuleLog.Due("ChargeKind.ListOne", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ChargeKind.ListOne", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.ListOne", RuleLog.StatusSeconds,
                 $"ChargeKind.ListOne(db={RuleLog.Shown(db)}, crater={RuleLog.Shown(crater)})");
@@ -380,7 +380,7 @@ internal static partial class DynamiteSetup
         TerrainOp op = crater.GetComponent<TerrainOp>();
         if (op == null)
         {
-            if (RuleLog.Due("ChargeKind.ListOne:185", RuleLog.StatusSeconds))
+            if (RuleLog.Take("ChargeKind.ListOne:185", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ChargeKind.ListOne:185", RuleLog.StatusSeconds,
                     $"ChargeKind.ListOne: returns false because op == null (line 185) - db={RuleLog.Shown(db)}, " +
@@ -398,7 +398,7 @@ internal static partial class DynamiteSetup
         int hash = Utils.GetPrefabName(crater.name).GetStableHashCode();
         db.m_terrainOpsByHash[hash] = op;
         bool listOne = db.TryGetTerrainOp(hash, out TerrainOp found) && found == op;
-        if (RuleLog.Due("ChargeKind.ListOne:189", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ChargeKind.ListOne:189", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChargeKind.ListOne:189", RuleLog.StatusSeconds,
                 $"ChargeKind.ListOne: returns {listOne} (line 189)");
@@ -441,7 +441,7 @@ internal static partial class DynamiteSetup
     internal static ItemDrop.ItemData Held(Player player)
     {
         ItemDrop.ItemData heldResult = HeldKind(player, out _);
-        if (RuleLog.Due("DynamiteSetup.Held:8", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteSetup.Held:8", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteSetup.Held:8", RuleLog.StatusSeconds,
                 $"DynamiteSetup.Held: returns {RuleLog.Shown(heldResult)}");

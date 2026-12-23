@@ -3,9 +3,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using GunPowdered.Core;
 using GunPowdered.Features.Dynamite.Infrastructure;
-using GunPowdered.Integrations.HarmonyPatches;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -91,7 +89,7 @@ internal static partial class PackTestHooks
     {
         object health = area != null ? AccessTools.Field(area.GetType(), "m_health")?.GetValue(area) : null;
         bool whole = health is float left && left > 0f;
-        if (RuleLog.Due("PackTestHooks.IsWhole", RuleLog.StatusSeconds))
+        if (RuleLog.Take("PackTestHooks.IsWhole", RuleLog.StatusSeconds))
         {
             ModLog.Every("PackTestHooks.IsWhole", RuleLog.StatusSeconds,
                 $"PackTestHooks.IsWhole: health {RuleLog.Shown(health)}, returns {whole}");

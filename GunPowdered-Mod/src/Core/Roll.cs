@@ -14,7 +14,7 @@ internal static class Roll
     /// hits.</summary>
     internal static bool Chance(double probability, double roll01)
     {
-        if (RuleLog.Due("Roll.Chance", RuleLog.StatusSeconds))
+        if (RuleLog.Take("Roll.Chance", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Roll.Chance", RuleLog.StatusSeconds,
                 $"Roll.Chance(probability={RuleLog.Shown(probability)}, roll01={RuleLog.Shown(roll01)})");
@@ -30,7 +30,7 @@ internal static class Roll
     /// </summary>
     internal static int IntInclusive(int min, int max, double roll01)
     {
-        if (RuleLog.Due("Roll.IntInclusive", RuleLog.StatusSeconds))
+        if (RuleLog.Take("Roll.IntInclusive", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Roll.IntInclusive", RuleLog.StatusSeconds,
                 $"Roll.IntInclusive(min={RuleLog.Shown(min)}, max={RuleLog.Shown(max)}, " +
@@ -42,7 +42,7 @@ internal static class Roll
         if (max <= min)
         {
             int intInclusive = min;
-            if (RuleLog.Due("Roll.IntInclusive:24", RuleLog.StatusSeconds))
+            if (RuleLog.Take("Roll.IntInclusive:24", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Roll.IntInclusive:24", RuleLog.StatusSeconds,
                     $"Roll.IntInclusive: returns {intInclusive} because max <= min (line 24)");
@@ -67,7 +67,7 @@ internal static class Roll
         }
 
         int intInclusiveResult = min + (int)(clamped * (max - min + 1));
-        if (RuleLog.Due("Roll.IntInclusive:27", RuleLog.StatusSeconds))
+        if (RuleLog.Take("Roll.IntInclusive:27", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Roll.IntInclusive:27", RuleLog.StatusSeconds,
                 $"Roll.IntInclusive: returns {intInclusiveResult} (line 27)");

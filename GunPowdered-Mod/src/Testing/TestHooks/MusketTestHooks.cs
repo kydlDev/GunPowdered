@@ -6,8 +6,6 @@ using System;
 using System.IO;
 using System.Text;
 using BepInEx;
-using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Features.Musket.Infrastructure;
 using KydlCore.Common;
@@ -53,7 +51,7 @@ internal static partial class MusketTestHooks
     [TestHook("GunPowdered.musketHeld")]
     private static string Held()
     {
-        if (RuleLog.Due("MusketTestHooks.Held", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketTestHooks.Held", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketTestHooks.Held", RuleLog.StatusSeconds, "MusketTestHooks.Held()");
         }
@@ -62,7 +60,7 @@ internal static partial class MusketTestHooks
         ItemDrop.ItemData w = p != null ? p.GetCurrentWeapon() : null;
         if (w == null)
         {
-            if (RuleLog.Due("MusketTestHooks.Held:29", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketTestHooks.Held:29", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketTestHooks.Held:29", RuleLog.StatusSeconds,
                     "MusketTestHooks.Held: returns \"nothing in hand\" because w == null (line 29)");
@@ -82,7 +80,7 @@ internal static partial class MusketTestHooks
 
         string held = w.m_shared.m_name + ", animation " + w.m_shared.m_animationState + ", type " +
                       w.m_shared.m_itemType + ", loaded " + p.IsWeaponLoaded() + ", musket renderers " + renderers;
-        if (RuleLog.Due("MusketTestHooks.Held:32", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketTestHooks.Held:32", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketTestHooks.Held:32", RuleLog.StatusSeconds,
                 $"MusketTestHooks.Held: returns {held} (line 32)");

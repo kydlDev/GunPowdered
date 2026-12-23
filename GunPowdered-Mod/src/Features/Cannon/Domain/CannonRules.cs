@@ -1,7 +1,6 @@
 // CannonRules.cs - What the cannon ball hit: something it can pass (a tree or a creature), something ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Cannon.Domain;
 
@@ -37,7 +36,7 @@ internal readonly record struct HitCheck
 {
     internal HitCheck(bool enemyOfShooter, bool shooterPvp, bool targetIsPlayer, bool targetPvp)
     {
-        if (RuleLog.Due("HitCheck.HitCheck", RuleLog.StatusSeconds))
+        if (RuleLog.Take("HitCheck.HitCheck", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HitCheck.HitCheck", RuleLog.StatusSeconds,
                 $"HitCheck.HitCheck(enemyOfShooter={RuleLog.Shown(enemyOfShooter)}, " +
@@ -60,7 +59,7 @@ internal readonly record struct HitCheck
     {
         string toStringResult =
             $"enemy {EnemyOfShooter}, shooter PvP {ShooterPvp}, player {TargetIsPlayer}, target PvP {TargetPvp}";
-        if (RuleLog.Due("HitCheck.ToString:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("HitCheck.ToString:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HitCheck.ToString:1", RuleLog.StatusSeconds,
                 $"HitCheck.ToString: returns {RuleLog.Shown(toStringResult)}");
@@ -134,7 +133,7 @@ internal static class CannonRules
     /// </summary>
     internal static float PassThroughLanding(float target, float hit)
     {
-        if (RuleLog.Due("CannonRules.PassThroughLanding", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonRules.PassThroughLanding", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonRules.PassThroughLanding", RuleLog.StatusSeconds,
                 $"CannonRules.PassThroughLanding(target={RuleLog.Shown(target)}, hit={RuleLog.Shown(hit)})");
@@ -142,7 +141,7 @@ internal static class CannonRules
 
         float t = Math.Max(0f, target), h = Math.Max(0f, hit);
         float passThroughLanding = h >= t ? h : h + (t - h) / 2f;
-        if (RuleLog.Due("CannonRules.PassThroughLanding:82", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonRules.PassThroughLanding:82", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonRules.PassThroughLanding:82", RuleLog.StatusSeconds,
                 $"CannonRules.PassThroughLanding: returns {passThroughLanding} (line 82)");
@@ -158,7 +157,7 @@ internal static class CannonRules
     /// </summary>
     internal static ImpactOutcome OnImpact(ImpactKind kind, int passedSoFar)
     {
-        if (RuleLog.Due("CannonRules.OnImpact", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonRules.OnImpact", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonRules.OnImpact", RuleLog.StatusSeconds,
                 $"CannonRules.OnImpact(kind={RuleLog.Shown(kind)}, passedSoFar={RuleLog.Shown(passedSoFar)})");
@@ -167,7 +166,7 @@ internal static class CannonRules
         if (kind == ImpactKind.Ground)
         {
             const ImpactOutcome onImpactResult2 = ImpactOutcome.Stop;
-            if (RuleLog.Due("CannonRules.OnImpact:3", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonRules.OnImpact:3", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonRules.OnImpact:3", RuleLog.StatusSeconds,
                     $"CannonRules.OnImpact: returns {RuleLog.Shown(onImpactResult2)} because kind == " +
@@ -180,7 +179,7 @@ internal static class CannonRules
         if (kind == ImpactKind.Solid)
         {
             const ImpactOutcome onImpact = ImpactOutcome.StopWithDamage;
-            if (RuleLog.Due("CannonRules.OnImpact:94", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonRules.OnImpact:94", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonRules.OnImpact:94", RuleLog.StatusSeconds,
                     $"CannonRules.OnImpact: returns {onImpact} because kind == ImpactKind.Solid (line 94)");
@@ -190,7 +189,7 @@ internal static class CannonRules
         }
 
         ImpactOutcome onImpactResult = passedSoFar <= 0 ? ImpactOutcome.PassThrough : ImpactOutcome.StopWithDamage;
-        if (RuleLog.Due("CannonRules.OnImpact:95", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonRules.OnImpact:95", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonRules.OnImpact:95", RuleLog.StatusSeconds,
                 $"CannonRules.OnImpact: returns {onImpactResult} (line 95)");
@@ -207,7 +206,7 @@ internal static class CannonRules
     /// </summary>
     internal static bool HitsCreature(HitCheck c)
     {
-        if (RuleLog.Due("CannonRules.HitsCreature", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonRules.HitsCreature", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonRules.HitsCreature", RuleLog.StatusSeconds,
                 $"CannonRules.HitsCreature(c={RuleLog.Shown(c)})");
@@ -215,7 +214,7 @@ internal static class CannonRules
 
         bool friendHit = c.ShooterPvp && (!c.TargetIsPlayer || c.TargetPvp);
         bool hitsCreature = c.EnemyOfShooter || friendHit;
-        if (RuleLog.Due("CannonRules.HitsCreature:107", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonRules.HitsCreature:107", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonRules.HitsCreature:107", RuleLog.StatusSeconds,
                 $"CannonRules.HitsCreature: returns {hitsCreature} (line 107)");
@@ -230,7 +229,7 @@ internal static class CannonRules
     /// </summary>
     internal static float MomentumAfter(int passed, float factor)
     {
-        if (RuleLog.Due("CannonRules.MomentumAfter", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonRules.MomentumAfter", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonRules.MomentumAfter", RuleLog.StatusSeconds,
                 $"CannonRules.MomentumAfter(passed={RuleLog.Shown(passed)}, factor={RuleLog.Shown(factor)})");
@@ -251,7 +250,7 @@ internal static class CannonRules
         }
 
         float momentumAfter = passed <= 0 ? 1f : (float)Math.Pow(f, passed);
-        if (RuleLog.Due("CannonRules.MomentumAfter:118", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonRules.MomentumAfter:118", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonRules.MomentumAfter:118", RuleLog.StatusSeconds,
                 $"CannonRules.MomentumAfter: returns {momentumAfter} (line 118)");
@@ -266,7 +265,7 @@ internal static class CannonRules
     /// </summary>
     internal static float ClampAim(float wanted, float min, float max)
     {
-        if (RuleLog.Due("CannonRules.ClampAim", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonRules.ClampAim", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonRules.ClampAim", RuleLog.StatusSeconds,
                 $"CannonRules.ClampAim(wanted={RuleLog.Shown(wanted)}, min={RuleLog.Shown(min)}, " +
@@ -275,7 +274,7 @@ internal static class CannonRules
 
         if (wanted > max)
         {
-            if (RuleLog.Due("CannonRules.ClampAim:5", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonRules.ClampAim:5", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonRules.ClampAim:5", RuleLog.StatusSeconds,
                     $"CannonRules.ClampAim: returns {RuleLog.Shown(max)} because wanted > max");
@@ -285,7 +284,7 @@ internal static class CannonRules
         }
 
         float clampAim = wanted < min ? Math.Min(min, max) : wanted;
-        if (RuleLog.Due("CannonRules.ClampAim:126", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonRules.ClampAim:126", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonRules.ClampAim:126", RuleLog.StatusSeconds,
                 $"CannonRules.ClampAim: returns {clampAim} (line 126)");

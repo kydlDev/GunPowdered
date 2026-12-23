@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System;
-using GunPowdered.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -89,7 +88,7 @@ internal static partial class AshlandsTestHooks
         WearNTear w = TestFind.On<WearNTear>(piece);
         if (w == null)
         {
-            if (RuleLog.Due("AshlandsTestHooks.WearState:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AshlandsTestHooks.WearState:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AshlandsTestHooks.WearState:none", RuleLog.StatusSeconds,
                     "AshlandsTestHooks.WearState: returns \"gone\" because there is no WearNTear");
@@ -107,7 +106,7 @@ internal static partial class AshlandsTestHooks
             $"biome {t.Field("m_biome").GetValue<Heightmap.Biome>()}, in Ashlands " +
             $"{t.Field("m_inAshlands").GetValue<bool>()}, ash roof {t.Field("m_haveAshRoof").GetValue<bool>()} " +
             $"({roofText}), lava {t.Field("m_lavaValue").GetValue<float>():0.00}";
-        if (RuleLog.Due("AshlandsTestHooks.WearState", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.WearState", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.WearState", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.WearState: returns {s}");
@@ -145,7 +144,7 @@ internal static partial class AshlandsTestHooks
     {
         if (piece == null)
         {
-            if (RuleLog.Due("AshlandsTestHooks.Health:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AshlandsTestHooks.Health:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AshlandsTestHooks.Health:none", RuleLog.StatusSeconds,
                     "AshlandsTestHooks.Health: returns NaN because piece == null (line 261)");
@@ -170,7 +169,7 @@ internal static partial class AshlandsTestHooks
             h = w.m_health;
         }
 
-        if (RuleLog.Due("AshlandsTestHooks.Health", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.Health", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.Health", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.Health: returns {h} for {piece.name}");

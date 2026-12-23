@@ -5,7 +5,6 @@
 
 using System;
 using System.Reflection;
-using GunPowdered.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -35,7 +34,7 @@ internal static class DamageWatchTestPatch
         Hits = 0;
         if (_applied)
         {
-            if (RuleLog.Due("DamageWatchTestPatch.Apply:26", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DamageWatchTestPatch.Apply:26", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DamageWatchTestPatch.Apply:26", RuleLog.StatusSeconds,
                     $"DamageWatchTestPatch.Apply: returns because _applied (line 26) - watch={RuleLog.Shown(watch)}, " +
@@ -57,7 +56,7 @@ internal static class DamageWatchTestPatch
     {
         if (_watch == null || hit == null || !_watch(__instance))
         {
-            if (RuleLog.Due("DamageWatchTestPatch.Prefix:38", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DamageWatchTestPatch.Prefix:38", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DamageWatchTestPatch.Prefix:38", RuleLog.StatusSeconds,
                     "DamageWatchTestPatch.Prefix: returns because _watch == null || hit == null || " +
@@ -82,7 +81,7 @@ internal static class DamageWatchTestPatch
     {
         if (_watch == null || hit == null || !_watch(__instance))
         {
-            if (RuleLog.Due("DamageWatchTestPatch.Postfix:48", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DamageWatchTestPatch.Postfix:48", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DamageWatchTestPatch.Postfix:48", RuleLog.StatusSeconds,
                     "DamageWatchTestPatch.Postfix: returns because _watch == null || hit == null || " +

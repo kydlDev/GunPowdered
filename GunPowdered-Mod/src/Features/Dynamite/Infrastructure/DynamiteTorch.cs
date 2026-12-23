@@ -1,10 +1,5 @@
 // DynamiteTorch.cs - is there a lit torch in the hand
 
-using GunPowdered.Core;
-using GunPowdered.Features.Dynamite.Domain;
-using GunPowdered.Features.Skilling.Domain;
-using GunPowdered.Features.Skilling.Infrastructure;
-using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 

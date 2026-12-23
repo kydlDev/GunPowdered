@@ -30,68 +30,14 @@ internal static class InGameTests
     private const int WantedPrefabs = 22;
 
     /// The player config is bound and the mod is switched on.
-    internal static string Startup_ConfigBound()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose("InGameTests.Startup_ConfigBound()");
-        }
-
-        if (ModSettings.EnableMod == null)
-        {
-            return "FAIL: ModSettings.Bind did not run (EnableMod is null)";
-        }
-
-        string startup_ConfigBound = ModSettings.On ? "PASS: EnableMod on" : "SKIP: EnableMod is off in the config";
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"InGameTests.Startup_ConfigBound: returns {startup_ConfigBound} (line 23)");
-        }
-
-        return startup_ConfigBound;
-    }
+    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
+        ModSettings.DebugLog);
 
     /// The installer ran and the feature registry holds the mod's features (each started per its Enable switch).
-    internal static string Startup_FeaturesInstalled()
-    {
-        ModInstaller inst = ModInstaller.Current;
-        if (inst == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    "InGameTests.Startup_FeaturesInstalled: returns \"FAIL: ModInstaller.Install did not run\" " +
-                        "because inst == null (line 30)");
-            }
-
-            return "FAIL: ModInstaller.Install did not run";
-        }
-
-        int running = 0;
-        foreach (IFeature f in inst.Features.All)
-        {
-            if (inst.Features.IsRunning(f.Id))
-            {
-                running++;
-            }
-        }
-
-        ModLog.Verbose("InGameTests: Startup_FeaturesInstalled " + inst.Features.Count + " feature(s), " + running +
-                       " running");
-        return inst.Features.Count > 0
-            ? "PASS: " + inst.Features.Count + " feature(s), " + running + " running"
-            : "FAIL: no feature registered";
-    }
+    internal static string Startup_FeaturesInstalled() => TestLabSupport.FeaturesInstalled(ModInstaller.Current);
 
     /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
-    internal static string Startup_CoreLoaded()
-    {
-        bool loaded = Chainloader.PluginInfos.ContainsKey("com.kydldev.KydlCore");
-        ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
-        return loaded
-            ? "PASS: com.kydldev.KydlCore is loaded"
-            : "FAIL: com.kydldev.KydlCore is not loaded (this mod requires it)";
-    }
+    internal static string Startup_CoreLoaded() => TestLabSupport.PluginLoaded("com.kydldev.KydlCore");
 
     /// The AssetBundle was loaded (embedded in the DLL) and holds the prefabs and icons (D-027 / D-028).
     internal static string Startup_BundleLoaded()
@@ -246,12 +192,5 @@ internal static class InGameTests
     }
 
     /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
-    internal static string World_PlayerPresent()
-    {
-        Player p = Player.m_localPlayer;
-        ModLog.Verbose("InGameTests: World_PlayerPresent player " + (p != null ? p.GetPlayerName() : "null"));
-        return p != null
-            ? "PASS: " + p.GetPlayerName() + " at " + p.transform.position.ToString("F1")
-            : "FAIL: no local player 5 s after the world loaded";
-    }
+    internal static string World_PlayerPresent() => TestLabSupport.PlayerPresent();
 }

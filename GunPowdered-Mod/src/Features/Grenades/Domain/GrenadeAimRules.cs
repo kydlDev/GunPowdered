@@ -1,6 +1,5 @@
 // GrenadeAimRules.cs - The Spiked Grenade's throw controls (D-050): hold the left button to aim, let go to ...
 
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Grenades.Domain;
 
@@ -29,7 +28,7 @@ internal static class GrenadeAimRules
                 ? new AimStep(AimPhase.Aiming, true, false, true, AimEvent.Started)
                 : new AimStep(AimPhase.Idle, false, false, false, AimEvent.None)
         };
-        if (RuleLog.Due("GrenadeAimRules.Next", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeAimRules.Next", RuleLog.StatusSeconds))
         {
             RuleLog.Every("GrenadeAimRules.Next", RuleLog.StatusSeconds,
                 $"GrenadeAimRules.Next(phase={phase}, attackHeld={attackHeld}, blockPressed={blockPressed}): returns " +
@@ -55,7 +54,7 @@ internal static class GrenadeAimRules
             step = new AimStep(AimPhase.Idle, true, true, true, AimEvent.Thrown);
         }
 
-        if (RuleLog.Due("GrenadeAimRules.WhileAiming", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GrenadeAimRules.WhileAiming", RuleLog.StatusSeconds))
         {
             RuleLog.Every("GrenadeAimRules.WhileAiming", RuleLog.StatusSeconds,
                 $"GrenadeAimRules.WhileAiming: returns {step}");

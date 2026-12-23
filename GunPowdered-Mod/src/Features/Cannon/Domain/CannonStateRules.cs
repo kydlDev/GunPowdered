@@ -1,6 +1,5 @@
 // CannonStateRules.cs - What a Cannon Stock holds, as its network object stores it
 
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Cannon.Domain;
 
@@ -9,7 +8,7 @@ internal readonly record struct CannonStatus
 {
     internal CannonStatus(bool mounted, bool loaded, bool lit)
     {
-        if (RuleLog.Due("CannonStatus.CannonStatus", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonStatus.CannonStatus", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonStatus.CannonStatus", RuleLog.StatusSeconds,
                 $"CannonStatus.CannonStatus(mounted={RuleLog.Shown(mounted)}, loaded={RuleLog.Shown(loaded)}, " +
@@ -48,7 +47,7 @@ internal static class CannonStateRules
     /// <summary>Mounting needs an empty stock and a Hand Cannon in the inventory.</summary>
     internal static string WhyNotMount(CannonStatus s, bool haveCannon)
     {
-        if (RuleLog.Due("CannonStateRules.WhyNotMount", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonStateRules.WhyNotMount", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonStateRules.WhyNotMount", RuleLog.StatusSeconds,
                 $"CannonStateRules.WhyNotMount(s={RuleLog.Shown(s)}, haveCannon={RuleLog.Shown(haveCannon)})");
@@ -56,7 +55,7 @@ internal static class CannonStateRules
 
         if (s.Mounted)
         {
-            if (RuleLog.Due("CannonStateRules.WhyNotMount:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonStateRules.WhyNotMount:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotMount:1", RuleLog.StatusSeconds,
                     $"CannonStateRules.WhyNotMount: returns {RuleLog.Shown(AlreadyMounted)} because s.Mounted");
@@ -66,7 +65,7 @@ internal static class CannonStateRules
         }
 
         string whyNotMount = haveCannon ? null : NeedCannon;
-        if (RuleLog.Due("CannonStateRules.WhyNotMount:37", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonStateRules.WhyNotMount:37", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonStateRules.WhyNotMount:37", RuleLog.StatusSeconds,
                 $"CannonStateRules.WhyNotMount: returns {whyNotMount} (line 37)");
@@ -78,7 +77,7 @@ internal static class CannonStateRules
     /// <summary>Taking the cannon off needs a mounted cannon whose fuse is not burning.</summary>
     internal static string WhyNotUnmount(CannonStatus s)
     {
-        if (RuleLog.Due("CannonStateRules.WhyNotUnmount", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonStateRules.WhyNotUnmount", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonStateRules.WhyNotUnmount", RuleLog.StatusSeconds,
                 $"CannonStateRules.WhyNotUnmount(s={RuleLog.Shown(s)})");
@@ -86,7 +85,7 @@ internal static class CannonStateRules
 
         if (!s.Mounted)
         {
-            if (RuleLog.Due("CannonStateRules.WhyNotUnmount:2", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonStateRules.WhyNotUnmount:2", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotUnmount:2", RuleLog.StatusSeconds,
                     $"CannonStateRules.WhyNotUnmount: returns {RuleLog.Shown(NotMounted)} because !s.Mounted");
@@ -96,7 +95,7 @@ internal static class CannonStateRules
         }
 
         string whyNotUnmount = s.Lit ? FuseBurning : null;
-        if (RuleLog.Due("CannonStateRules.WhyNotUnmount:45", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonStateRules.WhyNotUnmount:45", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonStateRules.WhyNotUnmount:45", RuleLog.StatusSeconds,
                 $"CannonStateRules.WhyNotUnmount: returns {whyNotUnmount} (line 45)");
@@ -111,7 +110,7 @@ internal static class CannonStateRules
     /// </summary>
     internal static string WhyNotLoad(CannonStatus s, int powderHave, int powderNeed, int ballsHave)
     {
-        if (RuleLog.Due("CannonStateRules.WhyNotLoad", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonStateRules.WhyNotLoad", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonStateRules.WhyNotLoad", RuleLog.StatusSeconds,
                 $"CannonStateRules.WhyNotLoad(s={RuleLog.Shown(s)}, powderHave={RuleLog.Shown(powderHave)}, " +
@@ -120,7 +119,7 @@ internal static class CannonStateRules
 
         if (!s.Mounted)
         {
-            if (RuleLog.Due("CannonStateRules.WhyNotLoad:3", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonStateRules.WhyNotLoad:3", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotLoad:3", RuleLog.StatusSeconds,
                     $"CannonStateRules.WhyNotLoad: returns {RuleLog.Shown(NotMounted)} because !s.Mounted");
@@ -132,7 +131,7 @@ internal static class CannonStateRules
         if (s.Loaded)
         {
             const string whyNotLoad = AlreadyLoaded;
-            if (RuleLog.Due("CannonStateRules.WhyNotLoad:53", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonStateRules.WhyNotLoad:53", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotLoad:53", RuleLog.StatusSeconds,
                     $"CannonStateRules.WhyNotLoad: returns {whyNotLoad} because s.Loaded={s.Loaded} (line 53)");
@@ -144,7 +143,7 @@ internal static class CannonStateRules
         if (powderHave < powderNeed)
         {
             string whyNotLoadResult = "You need " + powderNeed + " Gunpowder";
-            if (RuleLog.Due("CannonStateRules.WhyNotLoad:54", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonStateRules.WhyNotLoad:54", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotLoad:54", RuleLog.StatusSeconds,
                     $"CannonStateRules.WhyNotLoad: returns {whyNotLoadResult} because powderHave < powderNeed (line " +
@@ -155,7 +154,7 @@ internal static class CannonStateRules
         }
 
         string whyNotLoadValue = ballsHave >= 1 ? null : NeedBall;
-        if (RuleLog.Due("CannonStateRules.WhyNotLoad:55", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonStateRules.WhyNotLoad:55", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonStateRules.WhyNotLoad:55", RuleLog.StatusSeconds,
                 $"CannonStateRules.WhyNotLoad: returns {whyNotLoadValue} (line 55)");
@@ -167,7 +166,7 @@ internal static class CannonStateRules
     /// <summary>Aiming needs a loaded cannon.</summary>
     internal static string WhyNotAim(CannonStatus s)
     {
-        if (RuleLog.Due("CannonStateRules.WhyNotAim", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonStateRules.WhyNotAim", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonStateRules.WhyNotAim", RuleLog.StatusSeconds,
                 $"CannonStateRules.WhyNotAim(s={RuleLog.Shown(s)})");
@@ -175,7 +174,7 @@ internal static class CannonStateRules
 
         if (!s.Mounted)
         {
-            if (RuleLog.Due("CannonStateRules.WhyNotAim:4", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonStateRules.WhyNotAim:4", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotAim:4", RuleLog.StatusSeconds,
                     $"CannonStateRules.WhyNotAim: returns {RuleLog.Shown(NotMounted)} because !s.Mounted");
@@ -185,7 +184,7 @@ internal static class CannonStateRules
         }
 
         string whyNotAim = s.Loaded ? null : NotLoaded;
-        if (RuleLog.Due("CannonStateRules.WhyNotAim:63", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonStateRules.WhyNotAim:63", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonStateRules.WhyNotAim:63", RuleLog.StatusSeconds,
                 $"CannonStateRules.WhyNotAim: returns {whyNotAim} (line 63)");
@@ -197,7 +196,7 @@ internal static class CannonStateRules
     /// <summary>Lighting the fuse needs a loaded cannon, no fuse burning yet and a torch in hand.</summary>
     internal static string WhyNotLight(CannonStatus s, bool torchInHand)
     {
-        if (RuleLog.Due("CannonStateRules.WhyNotLight", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonStateRules.WhyNotLight", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonStateRules.WhyNotLight", RuleLog.StatusSeconds,
                 $"CannonStateRules.WhyNotLight(s={RuleLog.Shown(s)}, torchInHand={RuleLog.Shown(torchInHand)})");
@@ -207,7 +206,7 @@ internal static class CannonStateRules
         if (aim != null)
         {
             string whyNotLight = aim;
-            if (RuleLog.Due("CannonStateRules.WhyNotLight:71", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonStateRules.WhyNotLight:71", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotLight:71", RuleLog.StatusSeconds,
                     $"CannonStateRules.WhyNotLight: returns {whyNotLight} because aim != null (line 71)");
@@ -219,7 +218,7 @@ internal static class CannonStateRules
         if (s.Lit)
         {
             const string whyNotLightResult = FuseBurning;
-            if (RuleLog.Due("CannonStateRules.WhyNotLight:72", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonStateRules.WhyNotLight:72", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotLight:72", RuleLog.StatusSeconds,
                     $"CannonStateRules.WhyNotLight: returns {whyNotLightResult} because s.Lit={s.Lit} (line 72)");
@@ -229,7 +228,7 @@ internal static class CannonStateRules
         }
 
         string whyNotLightValue = torchInHand ? null : NeedTorch;
-        if (RuleLog.Due("CannonStateRules.WhyNotLight:73", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonStateRules.WhyNotLight:73", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CannonStateRules.WhyNotLight:73", RuleLog.StatusSeconds,
                 $"CannonStateRules.WhyNotLight: returns {whyNotLightValue} (line 73)");

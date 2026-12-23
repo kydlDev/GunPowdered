@@ -3,9 +3,6 @@
 using HarmonyLib;
 using System.Collections.Generic;
 using System.Reflection;
-using GunPowdered.Configuration;
-using GunPowdered.Core;
-using GunPowdered.Features.Grenades.Domain;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -24,7 +21,7 @@ internal static class ThrowSolids
     {
         bool isLocalPlayerResult = Player.m_localPlayer != null
             && c.GetComponentInParent<Player>() == Player.m_localPlayer;
-        if (RuleLog.Due("ThrowSolids.IsLocalPlayer:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowSolids.IsLocalPlayer:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowSolids.IsLocalPlayer:1", RuleLog.StatusSeconds,
                 $"ThrowSolids.IsLocalPlayer: returns {RuleLog.Shown(isLocalPlayerResult)}");
@@ -39,7 +36,7 @@ internal static class ThrowSolids
     /// </summary>
     internal static int SolidsMask()
     {
-        if (RuleLog.Due("ThrowSolids.SolidsMask", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowSolids.SolidsMask", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowSolids.SolidsMask", RuleLog.StatusSeconds,
                 $"ThrowSolids.SolidsMask - tick {System.Environment.TickCount}");
@@ -51,7 +48,7 @@ internal static class ThrowSolids
         }
 
         int solidsMask = _solidsMask;
-        if (RuleLog.Due("ThrowSolids.SolidsMask:176", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ThrowSolids.SolidsMask:176", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowSolids.SolidsMask:176", RuleLog.StatusSeconds,
                 $"ThrowSolids.SolidsMask: returns {solidsMask} (line 176)");

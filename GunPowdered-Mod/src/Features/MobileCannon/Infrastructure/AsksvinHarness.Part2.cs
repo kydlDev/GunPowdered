@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Text;
 using GunPowdered.Bootstrap;
 using GunPowdered.Core;
-using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -19,7 +18,7 @@ internal sealed partial class AsksvinHarness
     // drawn this frame.
     private string TailReport(Vector3 ring)
     {
-        if (RuleLog.Due("AsksvinHarness.TailReport", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.TailReport", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.TailReport", RuleLog.StatusSeconds,
                 $"AsksvinHarness.TailReport(ring={RuleLog.Shown(ring)})");
@@ -35,7 +34,7 @@ internal sealed partial class AsksvinHarness
         {
             if (t.Key == null)
             {
-                if (RuleLog.Due("AsksvinHarness.TailReport:221", RuleLog.StatusSeconds))
+                if (RuleLog.Take("AsksvinHarness.TailReport:221", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("AsksvinHarness.TailReport:221", RuleLog.StatusSeconds,
                         "AsksvinHarness.TailReport: skips to the next item (continue) because t.Key == null (line " +
@@ -49,7 +48,7 @@ internal sealed partial class AsksvinHarness
             Vector3[] v = _baked.vertices;
             if (t.Value >= v.Length)
             {
-                if (RuleLog.Due("AsksvinHarness.TailReport:224", RuleLog.StatusSeconds))
+                if (RuleLog.Take("AsksvinHarness.TailReport:224", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("AsksvinHarness.TailReport:224", RuleLog.StatusSeconds,
                         "AsksvinHarness.TailReport: skips to the next item (continue) because t.Value >= v.Length " +
@@ -67,7 +66,7 @@ internal sealed partial class AsksvinHarness
         }
 
         string tails = sb.Length > 0 ? sb.ToString() : "; no skinned harness meshes";
-        if (RuleLog.Due("AsksvinHarness.TailReport:end", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.TailReport:end", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.TailReport:end", RuleLog.StatusSeconds, "AsksvinHarness.TailReport: returns "
                 + tails);
@@ -78,7 +77,7 @@ internal sealed partial class AsksvinHarness
 
     private GameObject MakeVisual()
     {
-        if (RuleLog.Due("AsksvinHarness.MakeVisual", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.MakeVisual", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.MakeVisual", RuleLog.StatusSeconds,
                 $"AsksvinHarness.MakeVisual - tick {System.Environment.TickCount}");
@@ -87,7 +86,7 @@ internal sealed partial class AsksvinHarness
         Transform model = Model();
         if (model == null)
         {
-            if (RuleLog.Due("AsksvinHarness.MakeVisual:365", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinHarness.MakeVisual:365", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarness.MakeVisual:365", RuleLog.StatusSeconds,
                     $"AsksvinHarness.MakeVisual: returns null because model == null (line 365) - " +
@@ -113,7 +112,7 @@ internal sealed partial class AsksvinHarness
         }
 
         GameObject makeVisual = v;
-        if (RuleLog.Due("AsksvinHarness.MakeVisual:373", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.MakeVisual:373", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.MakeVisual:373", RuleLog.StatusSeconds,
                 $"AsksvinHarness.MakeVisual: returns {makeVisual} (line 373)");
@@ -124,7 +123,7 @@ internal sealed partial class AsksvinHarness
 
     private static Transform Model()
     {
-        if (RuleLog.Due("AsksvinHarness.Model", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.Model", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.Model", RuleLog.StatusSeconds,
                 $"AsksvinHarness.Model - tick {System.Environment.TickCount}");
@@ -134,7 +133,7 @@ internal sealed partial class AsksvinHarness
             ? Plugin.Bundle.LoadAsset<GameObject>(GunPowderedPrefabs.AsksvinHarness)
             : null;
         Transform modelResult = source != null ? source.transform.Find("model") : null;
-        if (RuleLog.Due("AsksvinHarness.Model:380", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.Model:380", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.Model:380", RuleLog.StatusSeconds,
                 $"AsksvinHarness.Model: returns {modelResult} (line 380)");

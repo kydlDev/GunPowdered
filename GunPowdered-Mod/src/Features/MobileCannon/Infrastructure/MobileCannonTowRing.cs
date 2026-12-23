@@ -1,6 +1,5 @@
 // MobileCannonTowRing.cs - The tow ring a player looks at to hitch or unhitch a Mobile Cannon
 
-using GunPowdered.Core;
 using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
@@ -15,7 +14,7 @@ internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactab
 
     public string GetHoverName()
     {
-        if (RuleLog.Due("MobileCannonTowRing.GetHoverName:8", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowRing.GetHoverName:8", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowRing.GetHoverName:8", RuleLog.StatusSeconds,
                 $"MobileCannonTowRing.GetHoverName: returns 'Mobile Cannon tow ring' - tick " +
@@ -36,7 +35,7 @@ internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactab
         string getHoverText =
             Localization.instance.Localize(
                 PlayerText.Shown("Mobile Cannon tow ring\n[<color=yellow><b>$KEY_Use</b></color>] " + what));
-        if (RuleLog.Due("MobileCannonTowRing.GetHoverText:420", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowRing.GetHoverText:420", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowRing.GetHoverText:420", RuleLog.StatusSeconds,
                 $"MobileCannonTowRing.GetHoverText: returns {getHoverText} (line 420)");
@@ -47,7 +46,7 @@ internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactab
 
     public float GetHoverOffset()
     {
-        if (RuleLog.Due("MobileCannonTowRing.GetHoverOffset:9", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowRing.GetHoverOffset:9", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowRing.GetHoverOffset:9", RuleLog.StatusSeconds,
                 $"MobileCannonTowRing.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
@@ -59,7 +58,7 @@ internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactab
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
         bool interactResult = !hold && Tow != null && Tow.Use(user as Player);
-        if (RuleLog.Due("MobileCannonTowRing.Interact:10", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowRing.Interact:10", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowRing.Interact:10", RuleLog.StatusSeconds,
                 $"MobileCannonTowRing.Interact: returns {RuleLog.Shown(interactResult)}");
@@ -70,7 +69,7 @@ internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactab
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
     {
-        if (RuleLog.Due("MobileCannonTowRing.UseItem:12", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTowRing.UseItem:12", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowRing.UseItem:12", RuleLog.StatusSeconds,
                 $"MobileCannonTowRing.UseItem: returns false - user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}");

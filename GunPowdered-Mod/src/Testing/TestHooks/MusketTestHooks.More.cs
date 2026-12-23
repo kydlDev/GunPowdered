@@ -3,7 +3,6 @@
 using System.Linq;
 using System;
 using System.Collections.Generic;
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -445,7 +444,7 @@ internal sealed class MusketZdoSync : MonoBehaviour
             }
         }
 
-        if (RuleLog.Due("MusketPeerCopy.Update", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPeerCopy.Update", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketPeerCopy.Update", RuleLog.StatusSeconds,
                 $"MusketPeerCopy.Update: own data there {from != null}, copied to {copied} player(s)");
@@ -456,7 +455,7 @@ internal sealed class MusketZdoSync : MonoBehaviour
     {
         bool peer = p != null && p.gameObject != gameObject &&
                     p.GetPlayerName().IndexOf(PeerName, StringComparison.OrdinalIgnoreCase) >= 0;
-        if (RuleLog.Due("MusketPeerCopy.IsPeer", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPeerCopy.IsPeer", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketPeerCopy.IsPeer", RuleLog.StatusSeconds, $"MusketPeerCopy.IsPeer: returns {peer}");
         }
@@ -468,7 +467,7 @@ internal sealed class MusketZdoSync : MonoBehaviour
     {
         ZNetView view = TestFind.On<ZNetView>(p);
         ZDO zdo = view != null && view.IsValid() ? view.GetZDO() : null;
-        if (RuleLog.Due("MusketPeerCopy.ZdoOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPeerCopy.ZdoOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketPeerCopy.ZdoOf", RuleLog.StatusSeconds, $"MusketPeerCopy.ZdoOf: found {zdo != null}");
         }
@@ -484,7 +483,7 @@ internal sealed class MusketZdoSync : MonoBehaviour
         to.Set(MusketRig.ActionSeqKey, from.GetInt(MusketRig.ActionSeqKey));
         to.Set(MusketRig.StrokeKey, from.GetFloat(MusketRig.StrokeKey));
         to.Set(MusketRig.LoweredKey, from.GetBool(MusketRig.LoweredKey));
-        if (RuleLog.Due("MusketPeerCopy.Copy", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketPeerCopy.Copy", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketPeerCopy.Copy", RuleLog.StatusSeconds,
                 $"MusketPeerCopy.Copy: right item {from.GetInt(ZDOVars.s_rightItem)}");

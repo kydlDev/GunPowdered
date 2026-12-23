@@ -66,7 +66,7 @@ internal static class DepositSpawner
         floor = found ? hit.point : around;
         if (found)
         {
-            if (RuleLog.Due("DepositSpawner.Floor:56", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DepositSpawner.Floor:56", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DepositSpawner.Floor:56", RuleLog.StatusSeconds,
                     $"DepositSpawner.Floor: returns true because found (line 56) - around={RuleLog.Shown(around)}, " +
@@ -98,7 +98,7 @@ internal static class DepositSpawner
         ModLog.Verbose("DepositSpawner: no collider under " + around.ToString("0.0") + ", terrain height "
                        + (loaded ? ground.ToString("0.0") : "not loaded") + (inWindow ? " used" : " not used"));
         bool floorResult = inWindow;
-        if (RuleLog.Due("DepositSpawner.Floor:65", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DepositSpawner.Floor:65", RuleLog.StatusSeconds))
         {
             ModLog.Every("DepositSpawner.Floor:65", RuleLog.StatusSeconds,
                 $"DepositSpawner.Floor: returns {floorResult} (line 65)");
@@ -110,7 +110,7 @@ internal static class DepositSpawner
     /// <summary>A random point on the ring [minR, maxR] around the centre, from a seeded source of numbers.</summary>
     internal static Vector3 OnRing(Vector3 centre, float minR, float maxR, SeededRandom rng)
     {
-        if (RuleLog.Due("DepositSpawner.OnRing", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DepositSpawner.OnRing", RuleLog.StatusSeconds))
         {
             ModLog.Every("DepositSpawner.OnRing", RuleLog.StatusSeconds,
                 $"DepositSpawner.OnRing(centre={RuleLog.Shown(centre)}, minR={RuleLog.Shown(minR)}, " +
@@ -120,7 +120,7 @@ internal static class DepositSpawner
         float angle = (float)(rng.NextDouble() * Math.PI * 2d);
         float r = minR + (float)rng.NextDouble() * (maxR - minR);
         Vector3 onRing = centre + new Vector3(Mathf.Cos(angle) * r, 0f, Mathf.Sin(angle) * r);
-        if (RuleLog.Due("DepositSpawner.OnRing:74", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DepositSpawner.OnRing:74", RuleLog.StatusSeconds))
         {
             ModLog.Every("DepositSpawner.OnRing:74", RuleLog.StatusSeconds,
                 $"DepositSpawner.OnRing: returns {onRing} (line 74)");
@@ -133,7 +133,7 @@ internal static class DepositSpawner
     /// source.</summary>
     internal static List<T> Pick<T>(IList<T> source, int count, SeededRandom rng)
     {
-        if (RuleLog.Due("DepositSpawner.Pick", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DepositSpawner.Pick", RuleLog.StatusSeconds))
         {
             ModLog.Every("DepositSpawner.Pick", RuleLog.StatusSeconds,
                 $"DepositSpawner.Pick(source={RuleLog.Shown(source)}, count={RuleLog.Shown(count)}, " +

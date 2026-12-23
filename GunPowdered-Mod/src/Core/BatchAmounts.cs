@@ -11,7 +11,7 @@ internal readonly record struct BatchAmounts
         First = first;
         Second = second;
         Third = third;
-        if (RuleLog.Due("BatchAmounts", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BatchAmounts", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BatchAmounts", RuleLog.StatusSeconds, $"BatchAmounts({first}/{second}/{third})");
         }

@@ -37,7 +37,7 @@ internal sealed class SaltpeterFeature : IFeature
     public bool IsEnabled()
     {
         bool isEnabledResult = _lifecycle.IsEnabled();
-        if (RuleLog.Due("SaltpeterFeature.IsEnabled:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SaltpeterFeature.IsEnabled:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("SaltpeterFeature.IsEnabled:1", RuleLog.StatusSeconds,
                 $"SaltpeterFeature.IsEnabled: returns {RuleLog.Shown(isEnabledResult)}");
@@ -49,7 +49,7 @@ internal sealed class SaltpeterFeature : IFeature
     public bool Start()
     {
         bool startResult = _lifecycle.Start(() => ItemRegistry.SetEnabled(FeatureId, true));
-        if (RuleLog.Due("SaltpeterFeature.Start:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SaltpeterFeature.Start:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("SaltpeterFeature.Start:3", RuleLog.StatusSeconds,
                 $"SaltpeterFeature.Start: returns {RuleLog.Shown(startResult)}");
@@ -61,7 +61,7 @@ internal sealed class SaltpeterFeature : IFeature
     public bool Stop()
     {
         bool stopResult = _lifecycle.Stop(() => ItemRegistry.SetEnabled(FeatureId, false));
-        if (RuleLog.Due("SaltpeterFeature.Stop:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SaltpeterFeature.Stop:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("SaltpeterFeature.Stop:5", RuleLog.StatusSeconds,
                 $"SaltpeterFeature.Stop: returns {RuleLog.Shown(stopResult)}");

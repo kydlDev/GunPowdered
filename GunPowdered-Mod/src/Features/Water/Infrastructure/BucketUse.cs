@@ -28,7 +28,7 @@ internal static class BucketUse
     /// <summary>The name of the prefab an item was made from ("" when unknown).</summary>
     internal static string PrefabOf(ItemDrop.ItemData item)
     {
-        if (RuleLog.Due("BucketUse.PrefabOf", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BucketUse.PrefabOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("BucketUse.PrefabOf", RuleLog.StatusSeconds,
                 $"BucketUse.PrefabOf(item={RuleLog.Shown(item)})");
@@ -43,7 +43,7 @@ internal static class BucketUse
     /// </summary>
     internal static bool Use(Player player, ItemDrop.ItemData held)
     {
-        if (RuleLog.Due("BucketUse.Use", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BucketUse.Use", RuleLog.StatusSeconds))
         {
             ModLog.Every("BucketUse.Use", RuleLog.StatusSeconds,
                 $"BucketUse.Use(player={RuleLog.Shown(player)}, held={RuleLog.Shown(held)})");
@@ -53,7 +53,7 @@ internal static class BucketUse
         bool isEmpty = prefab == GunPowderedPrefabs.Bucket, isFull = prefab == GunPowderedPrefabs.BucketFull;
         if (!isEmpty && !isFull)
         {
-            if (RuleLog.Due("BucketUse.Use:37", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BucketUse.Use:37", RuleLog.StatusSeconds))
             {
                 ModLog.Every("BucketUse.Use:37", RuleLog.StatusSeconds,
                     $"BucketUse.Use: returns false because !isEmpty && !isFull (line 37) - " +
@@ -67,7 +67,7 @@ internal static class BucketUse
         if (!ModSettings.FeatureOn(ModSettings.EnableWater))
         {
             player.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_water_off"));
-            if (RuleLog.Due("BucketUse.Use:38", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BucketUse.Use:38", RuleLog.StatusSeconds))
             {
                 ModLog.Every("BucketUse.Use:38", RuleLog.StatusSeconds,
                     $"BucketUse.Use: returns true because !ModSettings.FeatureOn(ModSettings.EnableWater) (line 38) " +
@@ -79,7 +79,7 @@ internal static class BucketUse
 
         if (_busy)
         {
-            if (RuleLog.Due("BucketUse.Use:39", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BucketUse.Use:39", RuleLog.StatusSeconds))
             {
                 ModLog.Every("BucketUse.Use:39", RuleLog.StatusSeconds,
                     $"BucketUse.Use: returns true because _busy (line 39) - player={RuleLog.Shown(player)}, " +
@@ -91,7 +91,7 @@ internal static class BucketUse
 
         PourOrFill(player, held, isFull);
 
-        if (RuleLog.Due("BucketUse.Use:44", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BucketUse.Use:44", RuleLog.StatusSeconds))
         {
             ModLog.Every("BucketUse.Use:44", RuleLog.StatusSeconds,
                 $"BucketUse.Use: returns true (line 44) - player={RuleLog.Shown(player)}, held={RuleLog.Shown(held)}");
@@ -161,7 +161,7 @@ internal static class BucketUse
 
     private static IEnumerator PourRoutine(Player p, ItemDrop.ItemData item)
     {
-        if (RuleLog.Due("BucketUse.PourRoutine", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BucketUse.PourRoutine", RuleLog.StatusSeconds))
         {
             ModLog.Every("BucketUse.PourRoutine", RuleLog.StatusSeconds,
                 $"BucketUse.PourRoutine(p={RuleLog.Shown(p)}, item={RuleLog.Shown(item)})");
@@ -170,7 +170,7 @@ internal static class BucketUse
         _busy = true;
         Pour(p, item);
         _busy = false;
-        if (RuleLog.Due("BucketUse.PourRoutine:88", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BucketUse.PourRoutine:88", RuleLog.StatusSeconds))
         {
             ModLog.Every("BucketUse.PourRoutine:88", RuleLog.StatusSeconds,
                 $"BucketUse.PourRoutine: stops (yield break) (line 88) - p={RuleLog.Shown(p)}, " +
@@ -192,7 +192,7 @@ internal static class BucketUse
             if (water == null || !p.GetInventory().CanAddItem(water, amount))
             {
                 p.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_inventory_full"));
-                if (RuleLog.Due("BucketUse.Pour:101", RuleLog.StatusSeconds))
+                if (RuleLog.Take("BucketUse.Pour:101", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("BucketUse.Pour:101", RuleLog.StatusSeconds,
                         $"BucketUse.Pour: returns (line 101) - p={RuleLog.Shown(p)}, item={RuleLog.Shown(item)}");
@@ -223,7 +223,7 @@ internal static class BucketUse
     // follows.
     private static bool Turn(Player p, ItemDrop.ItemData item, string toPrefab)
     {
-        if (RuleLog.Due("BucketUse.Turn", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BucketUse.Turn", RuleLog.StatusSeconds))
         {
             ModLog.Every("BucketUse.Turn", RuleLog.StatusSeconds,
                 $"BucketUse.Turn(p={RuleLog.Shown(p)}, item={RuleLog.Shown(item)}, " +
@@ -234,7 +234,7 @@ internal static class BucketUse
         ItemDrop drop = to != null ? to.GetComponent<ItemDrop>() : null;
         if (drop == null)
         {
-            if (RuleLog.Due("BucketUse.Turn:128", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BucketUse.Turn:128", RuleLog.StatusSeconds))
             {
                 ModLog.Every("BucketUse.Turn:128", RuleLog.StatusSeconds,
                     $"BucketUse.Turn: returns false because drop == null (line 128) - p={RuleLog.Shown(p)}, " +
@@ -258,7 +258,7 @@ internal static class BucketUse
         }
 
         bool turn = PrefabOf(item) == toPrefab;
-        if (RuleLog.Due("BucketUse.Turn:134", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BucketUse.Turn:134", RuleLog.StatusSeconds))
         {
             ModLog.Every("BucketUse.Turn:134", RuleLog.StatusSeconds, $"BucketUse.Turn: returns {turn} (line 134)");
         }

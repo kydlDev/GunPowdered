@@ -5,8 +5,6 @@ using System.IO;
 using System.Text;
 using BepInEx;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
-using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Features.Musket.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
@@ -109,14 +107,14 @@ internal static partial class MusketTestHooks
     [TestHook("GunPowdered.musketLoaded")]
     private static int Loaded()
     {
-        if (RuleLog.Due("MusketTestHooks.Loaded", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketTestHooks.Loaded", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketTestHooks.Loaded", RuleLog.StatusSeconds, "MusketTestHooks.Loaded()");
         }
 
         ItemDrop.ItemData m = MusketGun.Held(Player.m_localPlayer);
         int loadedResult = m != null ? MusketGun.Loaded(m) : -1;
-        if (RuleLog.Due("MusketTestHooks.Loaded:207", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketTestHooks.Loaded:207", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketTestHooks.Loaded:207", RuleLog.StatusSeconds,
                 $"MusketTestHooks.Loaded: returns {loadedResult} (line 207)");

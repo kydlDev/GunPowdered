@@ -5,8 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using GunPowdered.Bootstrap;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -37,7 +35,7 @@ internal sealed partial class AsksvinHarness
             }
         }
 
-        if (RuleLog.Due("AsksvinHarness.FollowSaddle", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.FollowSaddle", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.FollowSaddle", RuleLog.StatusSeconds,
                 $"AsksvinHarness.FollowSaddle: first call {first}, saddle {_saddle != null}");
@@ -286,7 +284,7 @@ internal sealed partial class AsksvinHarness
         {
             boneIndex0 = work.Hook, weight0 = onRing, boneIndex1 = work.Drop, weight1 = 1f - onRing
         };
-        if (RuleLog.Due("AsksvinHarness.OnChain", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.OnChain", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.OnChain", RuleLog.StatusSeconds,
                 $"AsksvinHarness.OnChain: z {z:0.00}, returns {onRing:0.00} on the ring");
@@ -313,7 +311,7 @@ internal sealed partial class AsksvinHarness
         }
 
         BoneWeight weight = SkinDonor.Blend(body, onSaddle, work.Drop);
-        if (RuleLog.Due("AsksvinHarness.OnAnimal", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinHarness.OnAnimal", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.OnAnimal", RuleLog.StatusSeconds,
                 $"AsksvinHarness.OnAnimal: share {onSaddle:0.00}, returns the weights of a skin vertex {near}");

@@ -59,7 +59,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En); // Ui. = GunPowdered.Ui (the Unity project's views and texts, linked into the mod)
 
-        Bundle = LoadBundle();
+        Bundle = KyBundles.Load(BundleName);
         GunSkills.Register(); // D-157: Explosives, Muskets, Cannons (icons from the bundle)
         // Harmony patches live in src/Integrations/Harmony (MIGRATION_DECISIONS A5); each one asks the FeatureRegistry
         // whether its feature runs
@@ -76,7 +76,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
     private void Update()
     {
-        if (RuleLog.Due("Plugin.Update", RuleLog.StatusSeconds))
+        if (RuleLog.Take("Plugin.Update", RuleLog.StatusSeconds))
         {
             ModLog.Every("Plugin.Update", RuleLog.StatusSeconds,
                 $"Plugin.Update - tick {System.Environment.TickCount}");
@@ -119,80 +119,5 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         {
             _installer.Refresh();
         }
-    }
-
-    // 1) embedded in the DLL (Kydl.Mod.targets embeds Assets\<bundle>; read fully into memory: LoadFromStream breaks
-    // once the stream
-    //    is disposed), 2) the file next to the DLL (the Gale test profile gets both). No bundle at all is normal for a
-    //    new mod.
-    private static AssetBundle LoadBundle()
-    {
-        var asm = typeof(Plugin).Assembly;
-        foreach (string res in asm.GetManifestResourceNames())
-        {
-            if (res != BundleName && !res.EndsWith("." + BundleName))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        "Plugin.LoadBundle: skips to the next item (continue) because res != BundleName && " +
-                            "!res.EndsWith(\".\" + BundleName) (line 76)");
-                }
-
-                continue;
-            }
-
-            using (Stream stream = asm.GetManifestResourceStream(res))
-            {
-                using (var ms = new MemoryStream())
-                {
-                    if (stream != null)
-                    {
-                        stream.CopyTo(ms);
-                    }
-
-                    var b = AssetBundle.LoadFromMemory(ms.ToArray());
-                    if (b != null)
-                    {
-                        ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
-                                       b.GetAllAssetNames().Length + " asset(s))");
-                        return b;
-                    }
-
-                    ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
-                }
-            }
-        }
-
-        return LoadBundleFile(asm);
-    }
-
-    private static AssetBundle LoadBundleFile(System.Reflection.Assembly asm)
-    {
-        string path = Path.Combine(Path.GetDirectoryName(asm.Location) ?? "", BundleName);
-        if (!File.Exists(path))
-        {
-            ModLog.Verbose("Plugin: no bundle '" + BundleName + "' (not embedded, not at " + path +
-                           ") - fine until the mod has assets");
-            return null;
-        }
-
-        var fromFile = AssetBundle.LoadFromFile(path);
-        if (fromFile == null)
-        {
-            ModLog.Warn("Plugin: bundle file " + path + " could not be loaded");
-        }
-        else
-        {
-            ModLog.Verbose("Plugin: bundle loaded from " + path);
-        }
-
-        AssetBundle loadBundle = fromFile;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Plugin.LoadBundle: returns {loadBundle} (line 91)");
-        }
-
-        return loadBundle;
     }
 }

@@ -31,7 +31,7 @@ internal static partial class MobileCannonTestHooks
     [TestHook("GunPowdered.mobileCannonInfo")]
     private static string Info()
     {
-        if (RuleLog.Due("MobileCannonTestHooks.Info", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Info", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Info", RuleLog.StatusSeconds, "MobileCannonTestHooks.Info()");
         }
@@ -41,7 +41,7 @@ internal static partial class MobileCannonTestHooks
         if (vagon == null)
         {
             const string info = "no cart in " + GunPowderedPrefabs.MobileCannon;
-            if (RuleLog.Due("MobileCannonTestHooks.Info:28", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTestHooks.Info:28", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTestHooks.Info:28", RuleLog.StatusSeconds,
                     $"MobileCannonTestHooks.Info: returns {info} because vagon == null (line 28)");
@@ -73,7 +73,7 @@ internal static partial class MobileCannonTestHooks
     [TestHook("GunPowdered.mobileCannonPlace")]
     private static string Place(double metres)
     {
-        if (RuleLog.Due("MobileCannonTestHooks.Place", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Place", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Place", RuleLog.StatusSeconds,
                 $"MobileCannonTestHooks.Place(metres={metres})");
@@ -83,7 +83,7 @@ internal static partial class MobileCannonTestHooks
         GameObject prefab = TestFind.Prefab(GunPowderedPrefabs.MobileCannon);
         if (p == null || prefab == null)
         {
-            if (RuleLog.Due("MobileCannonTestHooks.Place:43", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTestHooks.Place:43", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTestHooks.Place:43", RuleLog.StatusSeconds,
                     "MobileCannonTestHooks.Place: returns \"no player or no prefab\" because p == null || prefab == " +
@@ -101,7 +101,7 @@ internal static partial class MobileCannonTestHooks
         _placedAt = at;
         TrackCannon(Cannon);
         string place = "placed at " + at.ToString("0.0");
-        if (RuleLog.Due("MobileCannonTestHooks.Place:49", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Place:49", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Place:49", RuleLog.StatusSeconds,
                 $"MobileCannonTestHooks.Place: returns {place} (line 49)");
@@ -216,7 +216,7 @@ internal static partial class MobileCannonTestHooks
     [TestHook("GunPowdered.mobileCannonAttached")]
     private static bool Attached()
     {
-        if (RuleLog.Due("MobileCannonTestHooks.Attached", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Attached", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Attached", RuleLog.StatusSeconds, "MobileCannonTestHooks.Attached()");
         }
@@ -224,7 +224,7 @@ internal static partial class MobileCannonTestHooks
         Vagon vagon = TestFind.On<Vagon>(Cannon);
         bool attachedResult =
             vagon != null && Player.m_localPlayer != null && vagon.IsAttached(Player.m_localPlayer);
-        if (RuleLog.Due("MobileCannonTestHooks.Attached:111", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Attached:111", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Attached:111", RuleLog.StatusSeconds,
                 $"MobileCannonTestHooks.Attached: returns {attachedResult} (line 111)");
@@ -299,7 +299,7 @@ internal static partial class MobileCannonTestHooks
     {
         if (Cannon == null)
         {
-            if (RuleLog.Due("MobileCannonTestHooks.State:148", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonTestHooks.State:148", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonTestHooks.State:148", RuleLog.StatusSeconds,
                     "MobileCannonTestHooks.State: returns \"no cannon\" because _cannon == null (line 148)");
@@ -321,7 +321,7 @@ internal static partial class MobileCannonTestHooks
     [TestHook("GunPowdered.mobileCannonRemove")]
     private static string Remove()
     {
-        if (RuleLog.Due("MobileCannonTestHooks.Remove", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Remove", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Remove", RuleLog.StatusSeconds, "MobileCannonTestHooks.Remove()");
         }
@@ -342,7 +342,7 @@ internal static partial class MobileCannonTestHooks
         }
 
         Cannon = null;
-        if (RuleLog.Due("MobileCannonTestHooks.Remove:165", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonTestHooks.Remove:165", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTestHooks.Remove:165", RuleLog.StatusSeconds,
                 "MobileCannonTestHooks.Remove: returns \"removed\" (line 165)");

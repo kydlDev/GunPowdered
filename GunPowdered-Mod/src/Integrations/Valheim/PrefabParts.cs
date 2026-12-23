@@ -1,7 +1,6 @@
 // PrefabParts.cs - takes parts off a prefab copy and puts parts on it
 
 using System;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -56,7 +55,7 @@ internal static class PrefabParts
     {
         Transform[] all = root != null ? root.GetComponentsInChildren<Transform>(true) : new Transform[0];
         Transform found = Array.Find(all, t => t != root && t.name == childName);
-        if (RuleLog.Due("PrefabParts.FindChild", RuleLog.StatusSeconds))
+        if (RuleLog.Take("PrefabParts.FindChild", RuleLog.StatusSeconds))
         {
             ModLog.Every("PrefabParts.FindChild", RuleLog.StatusSeconds,
                 $"PrefabParts.FindChild: {childName} among {all.Length} parts, found {found != null}");

@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Infrastructure;
 using GunPowdered.Integrations.HarmonyPatches;
 using HarmonyLib;

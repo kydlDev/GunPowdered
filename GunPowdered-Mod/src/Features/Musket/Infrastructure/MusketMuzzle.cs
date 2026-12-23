@@ -3,10 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using GunPowdered.Core;
-using GunPowdered.Features.Musket.Domain;
-using GunPowdered.Features.Skilling.Infrastructure;
-using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -25,7 +21,7 @@ internal static class MusketMuzzle
 
     internal static Vector3 Spread(Vector3 aim, float degrees)
     {
-        if (RuleLog.Due("MusketBulletTrace.Spread", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketBulletTrace.Spread", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketBulletTrace.Spread", RuleLog.StatusSeconds,
                 $"MusketBulletTrace.Spread(aim={RuleLog.Shown(aim)}, degrees={RuleLog.Shown(degrees)})");
@@ -39,7 +35,7 @@ internal static class MusketMuzzle
 
         Vector3 d = Quaternion.AngleAxis(Random.Range(-degrees, degrees), side) * aim;
         Vector3 spread = (Quaternion.AngleAxis(Random.Range(-degrees, degrees), Vector3.up) * d).normalized;
-        if (RuleLog.Due("MusketBulletTrace.Spread:189", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketBulletTrace.Spread:189", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketBulletTrace.Spread:189", RuleLog.StatusSeconds,
                 $"MusketBulletTrace.Spread: returns {spread} (line 189)");
@@ -50,7 +46,7 @@ internal static class MusketMuzzle
 
     internal static int PlayMuzzle(Vector3 at, Vector3 forward)
     {
-        if (RuleLog.Due("MusketBulletTrace.PlayMuzzle", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketBulletTrace.PlayMuzzle", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketBulletTrace.PlayMuzzle", RuleLog.StatusSeconds,
                 $"MusketBulletTrace.PlayMuzzle(at={RuleLog.Shown(at)}, forward={RuleLog.Shown(forward)})");
@@ -58,7 +54,7 @@ internal static class MusketMuzzle
 
         if (ZNetScene.instance == null)
         {
-            if (RuleLog.Due("MusketMuzzle.PlayMuzzle:5", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketMuzzle.PlayMuzzle:5", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketMuzzle.PlayMuzzle:5", RuleLog.StatusSeconds,
                     $"MusketMuzzle.PlayMuzzle: returns 0 because ZNetScene.instance == null - " +
@@ -74,7 +70,7 @@ internal static class MusketMuzzle
             GameObject fx = ZNetScene.instance.GetPrefab(n);
             if (fx == null)
             {
-                if (RuleLog.Due("MusketBulletTrace.PlayMuzzle:200", RuleLog.StatusSeconds))
+                if (RuleLog.Take("MusketBulletTrace.PlayMuzzle:200", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("MusketBulletTrace.PlayMuzzle:200", RuleLog.StatusSeconds,
                         "MusketBulletTrace.PlayMuzzle: skips to the next item (continue) because fx == null (line " +
@@ -89,7 +85,7 @@ internal static class MusketMuzzle
         }
 
         int playMuzzle = made;
-        if (RuleLog.Due("MusketBulletTrace.PlayMuzzle:204", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketBulletTrace.PlayMuzzle:204", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketBulletTrace.PlayMuzzle:204", RuleLog.StatusSeconds,
                 $"MusketBulletTrace.PlayMuzzle: returns {playMuzzle} (line 204)");

@@ -24,7 +24,7 @@ internal static class GuanoPlacer
     internal static int Place(CaveKind kind, IList<Vector3> spots, int seed)
     {
         int placeResult = Place(kind, spots, seed, out _);
-        if (RuleLog.Due("GuanoPlacer.Place:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("GuanoPlacer.Place:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("GuanoPlacer.Place:1", RuleLog.StatusSeconds,
                 $"GuanoPlacer.Place: returns {RuleLog.Shown(placeResult)}");

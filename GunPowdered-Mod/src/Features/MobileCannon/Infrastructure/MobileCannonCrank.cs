@@ -1,7 +1,6 @@
 // MobileCannonCrank.cs - The look-at handle of the Mobile Cannon's crank (D-104): its hover text shows the ...
 
 using GunPowdered.Integrations.Valheim;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -32,7 +31,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
 
     private void Awake()
     {
-        if (RuleLog.Due("MobileCannonCrank.Awake", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonCrank.Awake", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.Awake", RuleLog.StatusSeconds,
                 $"MobileCannonCrank.Awake - tick {System.Environment.TickCount}");
@@ -40,7 +39,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
 
         if (_padClaimed)
         {
-            if (RuleLog.Due("MobileCannonCrank.Awake:claimed", IdleLogSeconds))
+            if (RuleLog.Take("MobileCannonCrank.Awake:claimed", IdleLogSeconds))
             {
                 ModLog.Every("MobileCannonCrank.Awake:claimed", IdleLogSeconds,
                     $"MobileCannonCrank.Awake: the D-pad claim is already there - tick {System.Environment.TickCount}");
@@ -70,7 +69,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
     {
         if (Aim == null || Hovered() != this)
         {
-            if (RuleLog.Due("MobileCannonCrank.Update:idle", IdleLogSeconds))
+            if (RuleLog.Take("MobileCannonCrank.Update:idle", IdleLogSeconds))
             {
                 ModLog.Every("MobileCannonCrank.Update:idle", IdleLogSeconds,
                     $"MobileCannonCrank.Update: not looked at - nothing - tick {System.Environment.TickCount}");
@@ -82,7 +81,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
         int notches = MobileCannonAimRules.PadNotches(KyPadMask.RealDown(PadUp), KyPadMask.RealDown(PadDown));
         if (notches == 0)
         {
-            if (RuleLog.Due("MobileCannonCrank.Update:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonCrank.Update:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonCrank.Update:none", RuleLog.StatusSeconds,
                     $"MobileCannonCrank.Update: no D-pad press - tick {System.Environment.TickCount}");
@@ -99,7 +98,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
 
     public string GetHoverName()
     {
-        if (RuleLog.Due("MobileCannonCrank.GetHoverName:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonCrank.GetHoverName:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.GetHoverName:1", RuleLog.StatusSeconds,
                 $"MobileCannonCrank.GetHoverName: returns 'Elevation crank' - tick {System.Environment.TickCount}");
@@ -110,7 +109,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
 
     public float GetHoverOffset()
     {
-        if (RuleLog.Due("MobileCannonCrank.GetHoverOffset:2", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonCrank.GetHoverOffset:2", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.GetHoverOffset:2", RuleLog.StatusSeconds,
                 $"MobileCannonCrank.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
@@ -124,7 +123,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
         string getHoverTextResult = PlayerText.Shown("Elevation crank: " + (Aim != null ? Aim.Pitch.ToString("0") : "?")
             + " deg\n[<color=yellow><b>" +
                TurnKeys() + "</b></color>] Raise / lower the barrel");
-        if (RuleLog.Due("MobileCannonCrank.GetHoverText:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonCrank.GetHoverText:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.GetHoverText:3", RuleLog.StatusSeconds,
                 $"MobileCannonCrank.GetHoverText: returns {RuleLog.Shown(getHoverTextResult)}");
@@ -144,7 +143,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
             ? Localization.instance.GetBoundKeyString(PadUp, true) + " " +
               Localization.instance.GetBoundKeyString(PadDown, true)
             : PlayerText.Shown("Mouse wheel");
-        if (RuleLog.Due("MobileCannonCrank.TurnKeys", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonCrank.TurnKeys", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.TurnKeys", RuleLog.StatusSeconds,
                 $"MobileCannonCrank.TurnKeys: returns '{keys}' (gamepad {pad})");
@@ -156,7 +155,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
     /// <summary>The crank the local player looks at right now (null when none).</summary>
     internal static MobileCannonCrank Hovered()
     {
-        if (RuleLog.Due("MobileCannonCrank.Hovered", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonCrank.Hovered", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.Hovered", RuleLog.StatusSeconds,
                 $"MobileCannonCrank.Hovered - tick {System.Environment.TickCount}");
@@ -165,7 +164,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
         Player p = Player.m_localPlayer;
         if (TestHover != null)
         {
-            if (RuleLog.Due("MobileCannonCrank.Hovered:test", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonCrank.Hovered:test", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonCrank.Hovered:test", RuleLog.StatusSeconds,
                     $"MobileCannonCrank.Hovered: returns the test crank - tick {System.Environment.TickCount}");
@@ -176,7 +175,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
 
         GameObject go = p != null ? p.GetHoverObject() : null;
         MobileCannonCrank hovered = go != null ? go.GetComponent<MobileCannonCrank>() : null;
-        if (RuleLog.Due("MobileCannonCrank.Hovered:26", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonCrank.Hovered:26", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.Hovered:26", RuleLog.StatusSeconds,
                 $"MobileCannonCrank.Hovered: returns {hovered} (line 26)");

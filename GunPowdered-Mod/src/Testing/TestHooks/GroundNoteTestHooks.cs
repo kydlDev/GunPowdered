@@ -1,7 +1,6 @@
 // GroundNoteTestHooks.cs - Hooks of the arena-cleanup-terrain test (D-142): notes the ground height in front of ...
 
 using System.Globalization;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 

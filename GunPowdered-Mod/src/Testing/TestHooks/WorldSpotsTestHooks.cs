@@ -5,7 +5,6 @@
 using System.Linq;
 using System;
 using System.Collections.Generic;
-using GunPowdered.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;

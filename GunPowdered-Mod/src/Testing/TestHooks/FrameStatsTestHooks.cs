@@ -5,7 +5,6 @@
 using System;
 using System.Collections.Generic;
 using GunPowdered.Bootstrap;
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -100,7 +99,7 @@ internal sealed class FrameStatsProbe : MonoBehaviour
             _lastGc = gc;
         }
 
-        if (RuleLog.Due("frame-stats-probe", ProbeLogSeconds))
+        if (RuleLog.Take("frame-stats-probe", ProbeLogSeconds))
         {
             ModLog.Every("frame-stats-probe", ProbeLogSeconds, "FrameStatsProbe: " + _ms.Count + " frames recorded");
         }

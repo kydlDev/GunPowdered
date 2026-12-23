@@ -1,6 +1,5 @@
 // MusketFacePatch.cs - D-182: a player with the musket in both hands always turns with the camera (the game's ...
 
-using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Features.Musket.Infrastructure;
 using HarmonyLib;
@@ -21,7 +20,7 @@ internal static class MusketFacePatch
     {
         if (__result || __instance == null)
         {
-            if (RuleLog.Due("MusketFacePatch.Postfix:skip", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MusketFacePatch.Postfix:skip", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketFacePatch.Postfix:skip", RuleLog.StatusSeconds,
                     $"MusketFacePatch.Postfix: returns because __result || __instance == null (line 18) - " +
@@ -35,7 +34,7 @@ internal static class MusketFacePatch
         bool faces =
             MusketPoseRules.FacesAim(rig != null && MusketGun.Held(__instance) != null, rig != null && rig.Raised);
         __result = faces;
-        if (RuleLog.Due("MusketFacePatch.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketFacePatch.Postfix", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketFacePatch.Postfix", RuleLog.StatusSeconds,
                 $"MusketFacePatch.Postfix: {__instance.GetPlayerName()} faces the aim {faces} - returns (line 22)");

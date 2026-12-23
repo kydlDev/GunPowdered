@@ -1,6 +1,5 @@
 // RainCover.cs - is there a roof over a rain barrel
 
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -15,7 +14,7 @@ internal static class RainCover
     // not count.
     internal static bool IsCovered(Transform barrel)
     {
-        if (RuleLog.Due("RainCover.IsCovered", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainCover.IsCovered", RuleLog.StatusSeconds))
         {
             ModLog.Every("RainCover.IsCovered", RuleLog.StatusSeconds,
                 $"RainCover.IsCovered - tick {System.Environment.TickCount}");
@@ -28,7 +27,7 @@ internal static class RainCover
         {
             if (h.collider != null && !h.collider.transform.IsChildOf(barrel))
             {
-                if (RuleLog.Due("RainCover.IsCovered:77", RuleLog.StatusSeconds))
+                if (RuleLog.Take("RainCover.IsCovered:77", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("RainCover.IsCovered:77", RuleLog.StatusSeconds,
                         "RainCover.IsCovered: returns true because h.collider != null && " +
@@ -39,7 +38,7 @@ internal static class RainCover
             }
         }
 
-        if (RuleLog.Due("RainCover.IsCovered:78", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainCover.IsCovered:78", RuleLog.StatusSeconds))
         {
             ModLog.Every("RainCover.IsCovered:78", RuleLog.StatusSeconds,
                 $"RainCover.IsCovered: returns false (line 78) - tick {System.Environment.TickCount}");

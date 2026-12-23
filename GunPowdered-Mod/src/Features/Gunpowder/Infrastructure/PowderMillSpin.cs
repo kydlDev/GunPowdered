@@ -2,7 +2,6 @@
 
 using GunPowdered.Integrations.Valheim;
 using System;
-using GunPowdered.Core;
 using GunPowdered.Features.Gunpowder.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -41,7 +40,7 @@ internal sealed class PowderMillSpin : MonoBehaviour
         {
             if (_mill == null || !_mill.IsGrinding)
             {
-                if (RuleLog.Due("PowderMillSpin.Update:idle", RuleLog.StatusSeconds))
+                if (RuleLog.Take("PowderMillSpin.Update:idle", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("PowderMillSpin.Update:idle", RuleLog.StatusSeconds,
                         $"PowderMillSpin.Update: not grinding - returns - tick {System.Environment.TickCount}");

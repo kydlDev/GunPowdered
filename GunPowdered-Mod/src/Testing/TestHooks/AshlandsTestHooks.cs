@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System;
-using GunPowdered.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -144,7 +143,7 @@ internal static partial class AshlandsTestHooks
         bool fits = lava
             ? Array.TrueForAll(both, at => MaskLava(g, at, z) >= 0.7f)
             : Array.TrueForAll(both, at => g.GetHeight(at, z) > AboveSea) && DryAround(g, x, z, 8f);
-        if (RuleLog.Due("AshlandsTestHooks.Fits", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.Fits", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.Fits", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.Fits: lava {lava}, ({x:0}, {z:0}), returns {fits}");
@@ -161,7 +160,7 @@ internal static partial class AshlandsTestHooks
             new Vector2(x, z - 48f)
         };
         bool deep = Array.TrueForAll(spots, at => g.GetBiome(at.x, at.y) == Heightmap.Biome.AshLands);
-        if (RuleLog.Due("AshlandsTestHooks.DeepInAshlands", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.DeepInAshlands", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.DeepInAshlands", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.DeepInAshlands: returns {deep} at ({x:0}, {z:0})");
@@ -173,7 +172,7 @@ internal static partial class AshlandsTestHooks
     private static float MaskLava(WorldGenerator g, float x, float z)
     {
         g.GetHeight(x, z, out Color mask);
-        if (RuleLog.Due("AshlandsTestHooks.MaskLava", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.MaskLava", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.MaskLava", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.MaskLava: returns {mask.a:0.00} at ({x:0}, {z:0})");
@@ -194,7 +193,7 @@ internal static partial class AshlandsTestHooks
             }
         }
 
-        if (RuleLog.Due("AshlandsTestHooks.DryAround", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.DryAround", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.DryAround", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.DryAround: ({x:0}, {z:0}) within {r:0} m, returns {dry}");
@@ -220,7 +219,7 @@ internal static partial class AshlandsTestHooks
         Vector3 at = p.transform.position;
         bool loaded = ZoneSystem.instance != null && ZoneSystem.instance.IsZoneLoaded(at);
         string s = $"biome {Heightmap.FindBiome(at)}, teleporting {p.IsTeleporting()}, zone loaded {loaded}";
-        if (RuleLog.Due("AshlandsTestHooks.WhereAmI", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.WhereAmI", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.WhereAmI", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.WhereAmI: returns {s}");
@@ -279,7 +278,7 @@ internal static partial class AshlandsTestHooks
     {
         var points = new[] { at, at + Vector3.left * 2.5f };
         bool fits = Array.TrueForAll(points, point => lava ? Lava(point) >= 0.6f : IsDryAndOpen(point));
-        if (RuleLog.Due("AshlandsTestHooks.SpotFits", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.SpotFits", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.SpotFits", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.SpotFits: lava {lava}, {at:0.0}, returns {fits}");
@@ -291,7 +290,7 @@ internal static partial class AshlandsTestHooks
     private static bool IsDryAndOpen(Vector3 at)
     {
         bool dry = !float.IsNaN(Lava(at)) && Dry(at, 6f) && OpenSky(at) && Ground(at) > AboveSea - 3f;
-        if (RuleLog.Due("AshlandsTestHooks.IsDryAndOpen", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.IsDryAndOpen", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.IsDryAndOpen", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.IsDryAndOpen: {at:0.0}, returns {dry}");
@@ -324,7 +323,7 @@ internal static partial class AshlandsTestHooks
         bool open = !Physics.Raycast(from, Vector3.up, 60f,
             LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "terrain"),
             QueryTriggerInteraction.Ignore);
-        if (RuleLog.Due("AshlandsTestHooks.OpenSky", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.OpenSky", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.OpenSky", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.OpenSky: returns {open} at {from:F0}");
@@ -337,7 +336,7 @@ internal static partial class AshlandsTestHooks
     {
         var h = Heightmap.FindHeightmap(at);
         float l = h != null ? h.GetLava(at) : float.NaN;
-        if (RuleLog.Due("AshlandsTestHooks.Lava", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.Lava", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.Lava", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.Lava: returns {l} at {at:F0}");
@@ -358,7 +357,7 @@ internal static partial class AshlandsTestHooks
             }
         }
 
-        if (RuleLog.Due("AshlandsTestHooks.Dry", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.Dry", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.Dry", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.Dry: {RuleLog.Shown(at)} within {radius:0} m, returns {dry}");
@@ -385,7 +384,7 @@ internal static partial class AshlandsTestHooks
         {
             if (IsTree(hit.collider))
             {
-                if (RuleLog.Due("AshlandsTestHooks.Ground:tree", RuleLog.StatusSeconds))
+                if (RuleLog.Take("AshlandsTestHooks.Ground:tree", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("AshlandsTestHooks.Ground:tree", RuleLog.StatusSeconds,
                         $"AshlandsTestHooks.Ground: skips to the next item (continue) because {hit.collider.name} at " +
@@ -395,7 +394,7 @@ internal static partial class AshlandsTestHooks
                 continue;
             }
 
-            if (RuleLog.Due("AshlandsTestHooks.Ground:ray", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AshlandsTestHooks.Ground:ray", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AshlandsTestHooks.Ground:ray", RuleLog.StatusSeconds,
                     $"AshlandsTestHooks.Ground: returns {hit.point.y:0.0} - the ray down hit {hit.collider.name}");
@@ -418,7 +417,7 @@ internal static partial class AshlandsTestHooks
             h = at.y;
         }
 
-        if (RuleLog.Due("AshlandsTestHooks.Ground:map", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.Ground:map", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.Ground:map", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.Ground: returns {h:0.0} from the heightmap - the ray down hit nothing");
@@ -435,7 +434,7 @@ internal static partial class AshlandsTestHooks
     {
         bool tree = c.GetComponentInParent<TreeBase>() != null ||
                     c.transform.root.name.IndexOf("Tree", StringComparison.OrdinalIgnoreCase) >= 0;
-        if (RuleLog.Due("AshlandsTestHooks.IsTree", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AshlandsTestHooks.IsTree", RuleLog.StatusSeconds))
         {
             ModLog.Every("AshlandsTestHooks.IsTree", RuleLog.StatusSeconds,
                 $"AshlandsTestHooks.IsTree: returns {tree} for {c.transform.root.name}");

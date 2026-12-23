@@ -7,7 +7,6 @@ using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using GunPowdered.Bootstrap;
-using GunPowdered.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -69,7 +68,7 @@ internal static class SpotVisitRun
         if (!Spots.TryGetValue(kind, out Vector3[] spots))
         {
             string start = "FAIL: no spots for " + kind;
-            if (RuleLog.Due("SpotVisitRun.Start:39", RuleLog.StatusSeconds))
+            if (RuleLog.Take("SpotVisitRun.Start:39", RuleLog.StatusSeconds))
             {
                 ModLog.Every("SpotVisitRun.Start:39", RuleLog.StatusSeconds,
                     $"SpotVisitRun.Start: returns {start} because !Spots.TryGetValue(kind, out var spots) (line 39)");
@@ -84,7 +83,7 @@ internal static class SpotVisitRun
         _seen.Clear();
         Plugin.Instance.StartCoroutine(Run(spots, n));
         string startResult = "started " + n;
-        if (RuleLog.Due("SpotVisitRun.Start:43", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SpotVisitRun.Start:43", RuleLog.StatusSeconds))
         {
             ModLog.Every("SpotVisitRun.Start:43", RuleLog.StatusSeconds,
                 $"SpotVisitRun.Start: returns {startResult} (line 43)");

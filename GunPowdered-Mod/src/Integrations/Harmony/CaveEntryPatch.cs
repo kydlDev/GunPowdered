@@ -4,7 +4,6 @@
 // cave
 
 using System;
-using GunPowdered.Core;
 using GunPowdered.Features.Guano.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -20,7 +19,7 @@ internal static class CaveEntryPatch
     [HarmonyPrefix]
     private static void Prefix(Humanoid character, ref bool __state)
     {
-        if (RuleLog.Due("CaveEntryPatch.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CaveEntryPatch.Prefix", RuleLog.StatusSeconds))
         {
             ModLog.Every("CaveEntryPatch.Prefix", RuleLog.StatusSeconds,
                 $"CaveEntryPatch.Prefix(character={RuleLog.Shown(character)}, __state={RuleLog.Shown(__state)})");
@@ -36,7 +35,7 @@ internal static class CaveEntryPatch
         {
             if (!__result || __instance.m_targetPoint == null)
             {
-                if (RuleLog.Due("CaveEntryPatch.Postfix:24", RuleLog.StatusSeconds))
+                if (RuleLog.Take("CaveEntryPatch.Postfix:24", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("CaveEntryPatch.Postfix:24", RuleLog.StatusSeconds,
                         "CaveEntryPatch.Postfix: returns because !__result || __instance.m_targetPoint == null (line " +

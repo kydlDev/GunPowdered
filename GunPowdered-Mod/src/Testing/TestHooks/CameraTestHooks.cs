@@ -2,7 +2,6 @@
 
 // kydl:read-only-observer - test-only: reads where the player is in the picture camera's view; changes nothing
 
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 

@@ -1,7 +1,6 @@
 // AsksvinReverse.cs - D-144 (T-014): backing an Asksvin up, so it can be put in front of the Mobile Cannon ...
 
 using System.Collections.Generic;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using HarmonyLib;
 using KydlCore.Common;
@@ -110,14 +109,14 @@ internal sealed class AsksvinReverse : MonoBehaviour
     /// creature.</summary>
     internal static AsksvinReverse Of(MonsterAI ai)
     {
-        if (RuleLog.Due("AsksvinReverse.Of", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.Of", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.Of", RuleLog.StatusSeconds, "AsksvinReverse.Of(ai=" + RuleLog.Shown(ai) + ")");
         }
 
         AsksvinReverse r;
         AsksvinReverse ofResult = ai != null && ByAi.Count > 0 && ByAi.TryGetValue(ai, out r) ? r : null;
-        if (RuleLog.Due("AsksvinReverse.Of:70", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.Of:70", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.Of:70", RuleLog.StatusSeconds,
                 $"AsksvinReverse.Of: returns {ofResult} (line 70)");
@@ -136,7 +135,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
         int turn = back ? AsksvinReverseRules.TurnInput(moveDir.x) : 0;
         if (back == _sentBack && turn == _sentTurn)
         {
-            if (RuleLog.Due("AsksvinReverse.RiderInput:same", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinReverse.RiderInput:same", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinReverse.RiderInput:same", RuleLog.StatusSeconds,
                     $"AsksvinReverse.RiderInput: unchanged - returns - moveDir={RuleLog.Shown(moveDir)}, " +
@@ -235,7 +234,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             driven = false;
         }
 
-        if (RuleLog.Due("AsksvinReverse.Drive", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.Drive", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.Drive", RuleLog.StatusSeconds,
                 $"AsksvinReverse.Drive: moved here {ours}, ridden {ridden}, returns {driven}");
@@ -251,7 +250,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
     {
         bool alive = _character != null && _ai != null && !_character.IsDead();
         bool moved = alive && _nview.IsValid() && _nview.IsOwner();
-        if (RuleLog.Due("AsksvinReverse.IsMoved", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.IsMoved", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.IsMoved", RuleLog.StatusSeconds, $"AsksvinReverse.IsMoved: returns {moved}");
         }
@@ -268,7 +267,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
         }
 
         StopBacking();
-        if (RuleLog.Due("AsksvinReverse.StandDown", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.StandDown", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.StandDown", RuleLog.StatusSeconds, $"AsksvinReverse.StandDown: ours {ours}");
         }
@@ -283,7 +282,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             LetGo("the leader is not loaded");
         }
 
-        if (RuleLog.Due("AsksvinReverse.FollowLeader", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.FollowLeader", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.FollowLeader", RuleLog.StatusSeconds,
                 $"AsksvinReverse.FollowLeader: leader loaded {go != null}, returns {led}");
@@ -312,7 +311,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
         if (what == "let go")
         {
             LetGo("the player walked off");
-            if (RuleLog.Due("AsksvinReverse.Lead:letgo", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinReverse.Lead:letgo", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinReverse.Lead:letgo", RuleLog.StatusSeconds,
                     $"AsksvinReverse.Lead: returns false (let go) - leader={RuleLog.Shown(leader)}, " +
@@ -326,7 +325,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
         {
             EndLeadWalk();
             Back(dt, 0f);
-            if (RuleLog.Due("AsksvinReverse.Lead:back", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinReverse.Lead:back", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinReverse.Lead:back", RuleLog.StatusSeconds,
                     $"AsksvinReverse.Lead: returns true (back) - leader={RuleLog.Shown(leader)}, " +
@@ -342,7 +341,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             _character.SetWalk(true);
             _leadWalk = true;
             _ai.MoveTowards(fwd, false);
-            if (RuleLog.Due("AsksvinReverse.Lead:forward", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinReverse.Lead:forward", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinReverse.Lead:forward", RuleLog.StatusSeconds,
                     $"AsksvinReverse.Lead: returns true (forward) - leader={RuleLog.Shown(leader)}, " +
@@ -354,7 +353,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
 
         EndLeadWalk();
         _ai.StopMoving();
-        if (RuleLog.Due("AsksvinReverse.Lead:stay", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.Lead:stay", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.Lead:stay", RuleLog.StatusSeconds,
                 $"AsksvinReverse.Lead: returns true (stay) - leader={RuleLog.Shown(leader)}, " +
@@ -372,7 +371,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             _grabAhead = ahead;
             ModLog.Info($"AsksvinReverse: {name} rope taken, player {ahead:0.00} m ahead of the rope");
         }
-        if (RuleLog.Due("AsksvinReverse.TakeRope", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.TakeRope", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.TakeRope", RuleLog.StatusSeconds,
                 $"AsksvinReverse.TakeRope: led by {_ledBy}, first {_grabAhead:0.00} m ahead");
@@ -384,7 +383,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
     {
         if (!_leadWalk)
         {
-            if (RuleLog.Due("AsksvinReverse.EndLeadWalk:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinReverse.EndLeadWalk:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinReverse.EndLeadWalk:none", RuleLog.StatusSeconds,
                     $"AsksvinReverse.EndLeadWalk: not walking - returns - tick {System.Environment.TickCount}");
@@ -420,7 +419,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
         _character.SetMoveDir(-f * AsksvinReverseRules.BackSpeedFactor);
         if (!Backing.Add(_character))
         {
-            if (RuleLog.Due("AsksvinReverse.Back:180", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinReverse.Back:180", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinReverse.Back:180", RuleLog.StatusSeconds,
                     $"AsksvinReverse.Back: returns because !Backing.Add(_character) (line 180) - " +
@@ -440,7 +439,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
     {
         if (_character == null || !Backing.Remove(_character))
         {
-            if (RuleLog.Due("AsksvinReverse.StopBacking:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinReverse.StopBacking:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinReverse.StopBacking:none", RuleLog.StatusSeconds,
                     $"AsksvinReverse.StopBacking: was not backing - returns - tick {System.Environment.TickCount}");
@@ -456,7 +455,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
 
     private bool Ridden()
     {
-        if (RuleLog.Due("AsksvinReverse.Ridden", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.Ridden", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.Ridden", RuleLog.StatusSeconds,
                 $"AsksvinReverse.Ridden - tick {System.Environment.TickCount}");
@@ -464,7 +463,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
 
         Sadle s = _tame != null ? _tame.m_saddle : null;
         bool ridden = s != null && s.HaveValidUser();
-        if (RuleLog.Due("AsksvinReverse.Ridden:198", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.Ridden:198", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.Ridden:198", RuleLog.StatusSeconds,
                 $"AsksvinReverse.Ridden: returns {ridden} (line 198)");
@@ -475,7 +474,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
 
     private static Vector3 Flat(Vector3 v)
     {
-        if (RuleLog.Due("AsksvinReverse.Flat", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.Flat", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.Flat", RuleLog.StatusSeconds, "AsksvinReverse.Flat(v=" + RuleLog.Shown(v)
                 + ")");
@@ -483,7 +482,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
 
         v.y = 0f;
         Vector3 flat = v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.forward;
-        if (RuleLog.Due("AsksvinReverse.Flat:205", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinReverse.Flat:205", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.Flat:205", RuleLog.StatusSeconds,
                 $"AsksvinReverse.Flat: returns {flat} (line 205)");

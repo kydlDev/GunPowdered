@@ -4,8 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
-using GunPowdered.Core;
-using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Cannon.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;

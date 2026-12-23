@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using GunPowdered.Core;
 using GunPowdered.Features.Dynamite.Domain;
 using HarmonyLib;
 using KydlCore.Common;
@@ -54,7 +53,7 @@ internal static class MineRockBlastPatch
                 $"{BlastRockRules.GameBuffer}), {Pieces.Count} rock pieces found, {hitPieces} hit");
         }
 
-        if (RuleLog.Due("MineRockBlastPatch.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MineRockBlastPatch.Prefix", RuleLog.StatusSeconds))
         {
             ModLog.Every("MineRockBlastPatch.Prefix", RuleLog.StatusSeconds,
                 $"MineRockBlastPatch.Prefix: a blast {blast}, {n} collider(s), the game does it itself {!ours}");
@@ -67,7 +66,7 @@ internal static class MineRockBlastPatch
     {
         ZNetView view = View(rock);
         bool ready = view != null && view.IsValid() && Areas != null && Areas.GetValue(rock) != null;
-        if (RuleLog.Due("MineRockBlastPatch.IsReady", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MineRockBlastPatch.IsReady", RuleLog.StatusSeconds))
         {
             ModLog.Every("MineRockBlastPatch.IsReady", RuleLog.StatusSeconds,
                 $"MineRockBlastPatch.IsReady: {rock.name}, returns {ready}");

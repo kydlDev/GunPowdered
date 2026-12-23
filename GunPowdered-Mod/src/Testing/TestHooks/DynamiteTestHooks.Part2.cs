@@ -1,8 +1,6 @@
 // DynamiteTestHooks.Part2.cs - more members of DynamiteTestHooks (class split: no class over 500 lines)
 
 using System.Collections.Generic;
-using GunPowdered.Core;
-using GunPowdered.Features.Dynamite.Domain;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -303,7 +301,7 @@ internal static partial class DynamiteTestHooks
 
     private static DynamiteCharge Nearest(Vector3 at)
     {
-        if (RuleLog.Due("DynamiteTestHooks.Nearest", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteTestHooks.Nearest", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteTestHooks.Nearest", RuleLog.StatusSeconds, $"DynamiteTestHooks.Nearest(at={at})");
         }
@@ -321,7 +319,7 @@ internal static partial class DynamiteTestHooks
         }
 
         DynamiteCharge nearestResult = best;
-        if (RuleLog.Due("DynamiteTestHooks.Nearest:309", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteTestHooks.Nearest:309", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteTestHooks.Nearest:309", RuleLog.StatusSeconds,
                 $"DynamiteTestHooks.Nearest: returns {nearestResult} (line 309)");

@@ -1,7 +1,6 @@
 // RainBarrelRules.cs - The Rain Barrel (D-009, D-010, D-012): fills only while it rains and nothing covers ...
 
 using System;
-using GunPowdered.Core;
 using KydlCore.Core;
 
 namespace GunPowdered.Features.Water.Domain;
@@ -31,7 +30,7 @@ internal static class RainBarrelRules
     internal static OperationResponse<float> Fill(float current, float capacity, float ratePerMinute,
         float elapsedSeconds, bool isRaining, bool isCovered)
     {
-        if (RuleLog.Due("RainBarrelRules.Fill", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrelRules.Fill", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RainBarrelRules.Fill", RuleLog.StatusSeconds,
                 $"RainBarrelRules.Fill(current={RuleLog.Shown(current)}, capacity={RuleLog.Shown(capacity)}, " +
@@ -42,7 +41,7 @@ internal static class RainBarrelRules
         if (!AreUsable(current, capacity, ratePerMinute, elapsedSeconds))
         {
             var fill = OperationResponse<float>.Rejected(BadInput);
-            if (RuleLog.Due("RainBarrelRules.Fill:24", RuleLog.StatusSeconds))
+            if (RuleLog.Take("RainBarrelRules.Fill:24", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RainBarrelRules.Fill:24", RuleLog.StatusSeconds,
                     $"RainBarrelRules.Fill: returns {fill} (line 24)");
@@ -54,7 +53,7 @@ internal static class RainBarrelRules
         if (current >= capacity)
         {
             var fillResult = OperationResponse<float>.Success(capacity, Full);
-            if (RuleLog.Due("RainBarrelRules.Fill:26", RuleLog.StatusSeconds))
+            if (RuleLog.Take("RainBarrelRules.Fill:26", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RainBarrelRules.Fill:26", RuleLog.StatusSeconds,
                     $"RainBarrelRules.Fill: returns {fillResult} because current >= capacity (line 26)");
@@ -67,7 +66,7 @@ internal static class RainBarrelRules
         if (dry != null)
         {
             var unchanged = OperationResponse<float>.Success(current, dry);
-            if (RuleLog.Due("RainBarrelRules.Fill:dry", RuleLog.StatusSeconds))
+            if (RuleLog.Take("RainBarrelRules.Fill:dry", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RainBarrelRules.Fill:dry", RuleLog.StatusSeconds,
                     $"RainBarrelRules.Fill: returns {unchanged} (no rain gets in)");
@@ -78,7 +77,7 @@ internal static class RainBarrelRules
 
         float grown = current + ratePerMinute * elapsedSeconds / 60f;
         var success = OperationResponse<float>.Success(Math.Min(grown, capacity), Filled);
-        if (RuleLog.Due("RainBarrelRules.Fill:30", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrelRules.Fill:30", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RainBarrelRules.Fill:30", RuleLog.StatusSeconds,
                 $"RainBarrelRules.Fill: returns {success} (line 30)");
@@ -94,7 +93,7 @@ internal static class RainBarrelRules
     {
         string raining = isRaining ? null : NotRaining;
         string why = isCovered ? Covered : raining;
-        if (RuleLog.Due("RainBarrelRules.WhyDry", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrelRules.WhyDry", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RainBarrelRules.WhyDry", RuleLog.StatusSeconds,
                 $"RainBarrelRules.WhyDry: raining {isRaining}, covered {isCovered}, returns {why ?? "null"}");
@@ -109,7 +108,7 @@ internal static class RainBarrelRules
     /// </summary>
     internal static OperationResponse<int> Take(float current, int requested)
     {
-        if (RuleLog.Due("RainBarrelRules.Take", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrelRules.Take", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RainBarrelRules.Take", RuleLog.StatusSeconds,
                 $"RainBarrelRules.Take(current={RuleLog.Shown(current)}, requested={RuleLog.Shown(requested)})");
@@ -118,7 +117,7 @@ internal static class RainBarrelRules
         if (!IsUsable(current) || requested < 1)
         {
             OperationResponse<int> takeResult = OperationResponse<int>.Rejected(BadInput);
-            if (RuleLog.Due("RainBarrelRules.Take:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("RainBarrelRules.Take:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RainBarrelRules.Take:1", RuleLog.StatusSeconds,
                     $"RainBarrelRules.Take: returns {RuleLog.Shown(takeResult)} because !IsUsable(current) || " +
@@ -132,7 +131,7 @@ internal static class RainBarrelRules
         if (available < 1)
         {
             var rejected = OperationResponse<int>.Rejected(Empty);
-            if (RuleLog.Due("RainBarrelRules.Take:42", RuleLog.StatusSeconds))
+            if (RuleLog.Take("RainBarrelRules.Take:42", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RainBarrelRules.Take:42", RuleLog.StatusSeconds,
                     $"RainBarrelRules.Take: returns {rejected} because available < 1 (line 42)");
@@ -142,7 +141,7 @@ internal static class RainBarrelRules
         }
 
         var success = OperationResponse<int>.Success(Math.Min(requested, available), Taken);
-        if (RuleLog.Due("RainBarrelRules.Take:43", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrelRules.Take:43", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RainBarrelRules.Take:43", RuleLog.StatusSeconds,
                 $"RainBarrelRules.Take: returns {success} (line 43)");
@@ -153,7 +152,7 @@ internal static class RainBarrelRules
 
     private static bool IsUsable(float value)
     {
-        if (RuleLog.Due("RainBarrelRules.IsUsable", RuleLog.StatusSeconds))
+        if (RuleLog.Take("RainBarrelRules.IsUsable", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RainBarrelRules.IsUsable", RuleLog.StatusSeconds,
                 $"RainBarrelRules.IsUsable(value={RuleLog.Shown(value)})");

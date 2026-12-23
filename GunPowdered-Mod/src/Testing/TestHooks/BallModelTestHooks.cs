@@ -2,7 +2,6 @@
 
 // kydl:read-only-observer - test-only: reads which models a dropped cannon ball draws (T-017); it drives no creature
 
-using GunPowdered.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -98,7 +97,7 @@ internal static class BallModelTestHooks
     {
         if (model == null || !model.gameObject.activeInHierarchy)
         {
-            if (RuleLog.Due("BallModelTestHooks.Shown:none", RuleLog.StatusSeconds))
+            if (RuleLog.Take("BallModelTestHooks.Shown:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("BallModelTestHooks.Shown:none", RuleLog.StatusSeconds,
                     "BallModelTestHooks.Shown: missing or inactive - returns false");
@@ -111,7 +110,7 @@ internal static class BallModelTestHooks
         {
             if (r.enabled)
             {
-                if (RuleLog.Due("BallModelTestHooks.Shown:yes", RuleLog.StatusSeconds))
+                if (RuleLog.Take("BallModelTestHooks.Shown:yes", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("BallModelTestHooks.Shown:yes", RuleLog.StatusSeconds,
                         "BallModelTestHooks.Shown: returns true");
@@ -121,7 +120,7 @@ internal static class BallModelTestHooks
             }
         }
 
-        if (RuleLog.Due("BallModelTestHooks.Shown:no", RuleLog.StatusSeconds))
+        if (RuleLog.Take("BallModelTestHooks.Shown:no", RuleLog.StatusSeconds))
         {
             ModLog.Every("BallModelTestHooks.Shown:no", RuleLog.StatusSeconds,
                 "BallModelTestHooks.Shown: returns false");

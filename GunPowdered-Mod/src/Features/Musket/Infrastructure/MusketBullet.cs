@@ -7,7 +7,6 @@ using System.Globalization;
 using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Features.Skilling.Infrastructure;
-using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -46,7 +45,7 @@ internal static class MusketBullet
     // own pushback
     internal static float Shove(Player player, Vector3 dir)
     {
-        if (RuleLog.Due("MusketBulletTrace.Shove", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketBulletTrace.Shove", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketBulletTrace.Shove", RuleLog.StatusSeconds,
                 $"MusketBulletTrace.Shove(player={RuleLog.Shown(player)}, dir={RuleLog.Shown(dir)})");
@@ -61,7 +60,7 @@ internal static class MusketBullet
         }
 
         float shoveResult = push;
-        if (RuleLog.Due("MusketBulletTrace.Shove:169", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MusketBulletTrace.Shove:169", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketBulletTrace.Shove:169", RuleLog.StatusSeconds,
                 $"MusketBulletTrace.Shove: returns {shoveResult} (line 169)");

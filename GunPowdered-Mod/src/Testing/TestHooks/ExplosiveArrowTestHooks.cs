@@ -1,7 +1,6 @@
 // ExplosiveArrowTestHooks.cs - TestLab hooks for the Explosive Arrow (D-100). The shot uses the arrow's own flight ...
 
 using System.Collections.Generic;
-using GunPowdered.Core;
 using GunPowdered.Features.ExplosiveArrows.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
@@ -29,7 +28,7 @@ internal static class ExplosiveArrowTestHooks
     [TestHook("GunPowdered.explosiveArrowInfo")]
     private static string Info()
     {
-        if (RuleLog.Due("ExplosiveArrowTestHooks.Info", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ExplosiveArrowTestHooks.Info", RuleLog.StatusSeconds))
         {
             ModLog.Every("ExplosiveArrowTestHooks.Info", RuleLog.StatusSeconds, "ExplosiveArrowTestHooks.Info()");
         }
@@ -37,7 +36,7 @@ internal static class ExplosiveArrowTestHooks
         GameObject item = ExplosiveArrowSetup.Item;
         if (item == null)
         {
-            if (RuleLog.Due("ExplosiveArrowTestHooks.Info:24", RuleLog.StatusSeconds))
+            if (RuleLog.Take("ExplosiveArrowTestHooks.Info:24", RuleLog.StatusSeconds))
             {
                 ModLog.Every("ExplosiveArrowTestHooks.Info:24", RuleLog.StatusSeconds,
                     "ExplosiveArrowTestHooks.Info: returns \"no arrow\" because item == null (line 24)");
@@ -236,7 +235,7 @@ internal static class ExplosiveArrowTestHooks
 
     private static Vector3? Nearest(string prefab, Vector3 from)
     {
-        if (RuleLog.Due("ExplosiveArrowTestHooks.Nearest", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ExplosiveArrowTestHooks.Nearest", RuleLog.StatusSeconds))
         {
             ModLog.Every("ExplosiveArrowTestHooks.Nearest", RuleLog.StatusSeconds,
                 $"ExplosiveArrowTestHooks.Nearest(prefab={prefab}, from={from})");
@@ -248,7 +247,7 @@ internal static class ExplosiveArrowTestHooks
         {
             if (Utils.GetPrefabName(v.gameObject) != prefab)
             {
-                if (RuleLog.Due("ExplosiveArrowTestHooks.Nearest:113", RuleLog.StatusSeconds))
+                if (RuleLog.Take("ExplosiveArrowTestHooks.Nearest:113", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("ExplosiveArrowTestHooks.Nearest:113", RuleLog.StatusSeconds,
                         "ExplosiveArrowTestHooks.Nearest: skips to the next item (continue) because " +
@@ -269,7 +268,7 @@ internal static class ExplosiveArrowTestHooks
         }
 
         Vector3? nearestResult = best;
-        if (RuleLog.Due("ExplosiveArrowTestHooks.Nearest:119", RuleLog.StatusSeconds))
+        if (RuleLog.Take("ExplosiveArrowTestHooks.Nearest:119", RuleLog.StatusSeconds))
         {
             ModLog.Every("ExplosiveArrowTestHooks.Nearest:119", RuleLog.StatusSeconds,
                 $"ExplosiveArrowTestHooks.Nearest: returns {nearestResult} (line 119)");

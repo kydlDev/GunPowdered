@@ -1,7 +1,6 @@
 // SkillRules.cs - D-157 (user 2026-11-23): the three GunPowdered skills - Explosives, Muskets, Cannons. ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Skilling.Domain;
 
@@ -47,7 +46,7 @@ internal static class SkillRules
     internal static float Share(float level)
     {
         float s = float.IsNaN(level) ? 0f : Math.Max(0f, Math.Min(1f, level / 100f));
-        if (RuleLog.Due("SkillRules.Share", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkillRules.Share", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SkillRules.Share", RuleLog.StatusSeconds, $"SkillRules.Share(level={level}): returns {s}");
         }
@@ -62,7 +61,7 @@ internal static class SkillRules
     internal static float Lerp(float atZero, float atHundred, float level)
     {
         float v = atZero + (atHundred - atZero) * Share(level);
-        if (RuleLog.Due("SkillRules.Lerp", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkillRules.Lerp", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SkillRules.Lerp", RuleLog.StatusSeconds,
                 $"SkillRules.Lerp(atZero={atZero}, atHundred={atHundred}, level={level}): returns {v}");
@@ -75,7 +74,7 @@ internal static class SkillRules
     internal static float MusketReloadSeconds(float level)
     {
         float musketReloadSecondsResult = Lerp(MusketReloadAtZero, MusketReloadAtHundred, level);
-        if (RuleLog.Due("SkillRules.MusketReloadSeconds:1", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkillRules.MusketReloadSeconds:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SkillRules.MusketReloadSeconds:1", RuleLog.StatusSeconds,
                 $"SkillRules.MusketReloadSeconds: returns {RuleLog.Shown(musketReloadSecondsResult)}");
@@ -89,7 +88,7 @@ internal static class SkillRules
     internal static float DynamiteFuseSeconds(float level)
     {
         float dynamiteFuseSecondsResult = Lerp(DynamiteFuseAtZero, DynamiteFuseAtHundred, level);
-        if (RuleLog.Due("SkillRules.DynamiteFuseSeconds:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkillRules.DynamiteFuseSeconds:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SkillRules.DynamiteFuseSeconds:3", RuleLog.StatusSeconds,
                 $"SkillRules.DynamiteFuseSeconds: returns {RuleLog.Shown(dynamiteFuseSecondsResult)}");
@@ -103,7 +102,7 @@ internal static class SkillRules
     internal static float GrenadeFuseSeconds(float level)
     {
         float grenadeFuseSecondsResult = Lerp(GrenadeFuseAtZero, GrenadeFuseAtHundred, level);
-        if (RuleLog.Due("SkillRules.GrenadeFuseSeconds:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkillRules.GrenadeFuseSeconds:5", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SkillRules.GrenadeFuseSeconds:5", RuleLog.StatusSeconds,
                 $"SkillRules.GrenadeFuseSeconds: returns {RuleLog.Shown(grenadeFuseSecondsResult)}");
@@ -117,7 +116,7 @@ internal static class SkillRules
     internal static float CannonLoadSeconds(float configured, float level)
     {
         float cannonLoadSecondsResult = configured * Lerp(CannonLoadShareAtZero, CannonLoadShareAtHundred, level);
-        if (RuleLog.Due("SkillRules.CannonLoadSeconds:7", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkillRules.CannonLoadSeconds:7", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SkillRules.CannonLoadSeconds:7", RuleLog.StatusSeconds,
                 $"SkillRules.CannonLoadSeconds: returns {RuleLog.Shown(cannonLoadSecondsResult)}");
@@ -130,7 +129,7 @@ internal static class SkillRules
     internal static float CannonBluntFactor(float level)
     {
         float cannonBluntFactorResult = Lerp(CannonBluntAtZero, CannonBluntAtHundred, level);
-        if (RuleLog.Due("SkillRules.CannonBluntFactor:9", RuleLog.StatusSeconds))
+        if (RuleLog.Take("SkillRules.CannonBluntFactor:9", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SkillRules.CannonBluntFactor:9", RuleLog.StatusSeconds,
                 $"SkillRules.CannonBluntFactor: returns {RuleLog.Shown(cannonBluntFactorResult)}");

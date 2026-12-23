@@ -1,7 +1,6 @@
 // MobileCannonPullRules.cs - Moving the Mobile Cannon by hand (D-105, user 2026-11-19): slow and tiring, so a ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.MobileCannon.Domain;
 
@@ -21,7 +20,7 @@ internal static class MobileCannonPullRules
     /// </summary>
     internal static float CapSpeed(float speed, float maxSpeed)
     {
-        if (RuleLog.Due("MobileCannonPullRules.CapSpeed", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPullRules.CapSpeed", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonPullRules.CapSpeed", RuleLog.StatusSeconds,
                 $"MobileCannonPullRules.CapSpeed(speed={RuleLog.Shown(speed)}, maxSpeed={RuleLog.Shown(maxSpeed)})");
@@ -31,7 +30,7 @@ internal static class MobileCannonPullRules
         // (a11gate Stryker: 3 such survivors)
         float max = Math.Max(maxSpeed, 0f);
         float min = Math.Min(Math.Max(speed, 0f), max);
-        if (RuleLog.Due("MobileCannonPullRules.CapSpeed:19", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPullRules.CapSpeed:19", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonPullRules.CapSpeed:19", RuleLog.StatusSeconds,
                 $"MobileCannonPullRules.CapSpeed: returns {min} (line 19)");
@@ -46,7 +45,7 @@ internal static class MobileCannonPullRules
     /// </summary>
     internal static float StaminaCost(float speed, float deltaSeconds, float perSecond)
     {
-        if (RuleLog.Due("MobileCannonPullRules.StaminaCost", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPullRules.StaminaCost", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonPullRules.StaminaCost", RuleLog.StatusSeconds,
                 $"MobileCannonPullRules.StaminaCost(speed={RuleLog.Shown(speed)}, " +
@@ -55,7 +54,7 @@ internal static class MobileCannonPullRules
 
         if (speed <= StandingSpeed || deltaSeconds <= 0f || perSecond <= 0f)
         {
-            if (RuleLog.Due("MobileCannonPullRules.StaminaCost:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("MobileCannonPullRules.StaminaCost:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MobileCannonPullRules.StaminaCost:1", RuleLog.StatusSeconds,
                     $"MobileCannonPullRules.StaminaCost: returns 0f because speed <= StandingSpeed || deltaSeconds " +
@@ -67,7 +66,7 @@ internal static class MobileCannonPullRules
         }
 
         float staminaCost = perSecond * deltaSeconds;
-        if (RuleLog.Due("MobileCannonPullRules.StaminaCost:27", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPullRules.StaminaCost:27", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonPullRules.StaminaCost:27", RuleLog.StatusSeconds,
                 $"MobileCannonPullRules.StaminaCost: returns {staminaCost} (line 27)");
@@ -80,7 +79,7 @@ internal static class MobileCannonPullRules
     internal static bool LetsGo(float stamina)
     {
         bool letsGoResult = stamina <= 0.01f;
-        if (RuleLog.Due("MobileCannonPullRules.LetsGo:2", RuleLog.StatusSeconds))
+        if (RuleLog.Take("MobileCannonPullRules.LetsGo:2", RuleLog.StatusSeconds))
         {
             RuleLog.Every("MobileCannonPullRules.LetsGo:2", RuleLog.StatusSeconds,
                 $"MobileCannonPullRules.LetsGo: returns {RuleLog.Shown(letsGoResult)}");

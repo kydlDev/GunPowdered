@@ -83,7 +83,7 @@ public static class AsksvinTowRules
     /// </summary>
     public static string WhyNotHarness(bool tamed, bool saddled, bool harnessed)
     {
-        if (RuleLog.Due("AsksvinTowRules.WhyNotHarness", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.WhyNotHarness", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.WhyNotHarness", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.WhyNotHarness(tamed={RuleLog.Shown(tamed)}, saddled={RuleLog.Shown(saddled)}, " +
@@ -92,7 +92,7 @@ public static class AsksvinTowRules
 
         if (!tamed)
         {
-            if (RuleLog.Due("AsksvinTowRules.WhyNotHarness:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowRules.WhyNotHarness:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.WhyNotHarness:1", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.WhyNotHarness: returns {RuleLog.Shown(NotTamed)} because !tamed");
@@ -104,7 +104,7 @@ public static class AsksvinTowRules
         if (!saddled)
         {
             const string whyNotHarness = NoSaddle;
-            if (RuleLog.Due("AsksvinTowRules.WhyNotHarness:21", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowRules.WhyNotHarness:21", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.WhyNotHarness:21", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.WhyNotHarness: returns {whyNotHarness} because saddled={saddled} (line 21)");
@@ -114,7 +114,7 @@ public static class AsksvinTowRules
         }
 
         string whyNotHarnessResult = harnessed ? HasHarness : null;
-        if (RuleLog.Due("AsksvinTowRules.WhyNotHarness:22", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.WhyNotHarness:22", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.WhyNotHarness:22", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.WhyNotHarness: returns {whyNotHarnessResult} (line 22)");
@@ -127,7 +127,7 @@ public static class AsksvinTowRules
     /// player.</summary>
     public static string WhyNotHitch(bool towed, bool heldByPlayer, bool animalNear, float range)
     {
-        if (RuleLog.Due("AsksvinTowRules.WhyNotHitch", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.WhyNotHitch", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.WhyNotHitch", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.WhyNotHitch(towed={RuleLog.Shown(towed)}, " +
@@ -137,7 +137,7 @@ public static class AsksvinTowRules
 
         if (towed)
         {
-            if (RuleLog.Due("AsksvinTowRules.WhyNotHitch:2", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowRules.WhyNotHitch:2", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.WhyNotHitch:2", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.WhyNotHitch: returns {RuleLog.Shown(AlreadyTowed)} because towed");
@@ -149,7 +149,7 @@ public static class AsksvinTowRules
         if (heldByPlayer)
         {
             const string whyNotHitch = HeldByPlayer;
-            if (RuleLog.Due("AsksvinTowRules.WhyNotHitch:30", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowRules.WhyNotHitch:30", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.WhyNotHitch:30", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.WhyNotHitch: returns {whyNotHitch} because heldByPlayer={heldByPlayer} (line " +
@@ -160,7 +160,7 @@ public static class AsksvinTowRules
         }
 
         string whyNotHitchResult = animalNear ? null : NoAnimal(range);
-        if (RuleLog.Due("AsksvinTowRules.WhyNotHitch:31", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.WhyNotHitch:31", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.WhyNotHitch:31", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.WhyNotHitch: returns {whyNotHitchResult} (line 31)");
@@ -173,7 +173,7 @@ public static class AsksvinTowRules
     public static string NoAnimal(float range)
     {
         string noAnimalResult = "No harnessed Asksvin within " + range.ToString("0") + " m of the tow ring";
-        if (RuleLog.Due("AsksvinTowRules.NoAnimal:3", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.NoAnimal:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.NoAnimal:3", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.NoAnimal: returns {RuleLog.Shown(noAnimalResult)}");
@@ -189,7 +189,7 @@ public static class AsksvinTowRules
     public static bool KeepsTowing(bool animalExists, bool animalDead, bool harnessed)
     {
         bool keepsTowingResult = animalExists && !animalDead && harnessed;
-        if (RuleLog.Due("AsksvinTowRules.KeepsTowing:5", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.KeepsTowing:5", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.KeepsTowing:5", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.KeepsTowing: returns {RuleLog.Shown(keepsTowingResult)}");
@@ -205,7 +205,7 @@ public static class AsksvinTowRules
     public static bool Nearer(float candidate, float best, float range)
     {
         bool nearerResult = candidate <= range && (best < 0f || candidate < best);
-        if (RuleLog.Due("AsksvinTowRules.Nearer:7", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.Nearer:7", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.Nearer:7", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.Nearer: returns {RuleLog.Shown(nearerResult)}");
@@ -222,7 +222,7 @@ public static class AsksvinTowRules
     /// </summary>
     public static float SaddleWeight(float z, float front, float rear)
     {
-        if (RuleLog.Due("AsksvinTowRules.SaddleWeight", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.SaddleWeight", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.SaddleWeight", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.SaddleWeight(z={RuleLog.Shown(z)}, front={RuleLog.Shown(front)}, " +
@@ -232,7 +232,7 @@ public static class AsksvinTowRules
         if (front <= rear)
         {
             float saddleWeightResult = z >= front ? 1f : 0f;
-            if (RuleLog.Due("AsksvinTowRules.SaddleWeight:9", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowRules.SaddleWeight:9", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.SaddleWeight:9", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.SaddleWeight: returns {RuleLog.Shown(saddleWeightResult)} because front <= rear");
@@ -256,7 +256,7 @@ public static class AsksvinTowRules
             saddleWeight = t;
         }
 
-        if (RuleLog.Due("AsksvinTowRules.SaddleWeight:52", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.SaddleWeight:52", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.SaddleWeight:52", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.SaddleWeight: returns {saddleWeight} (line 52)");
@@ -273,7 +273,7 @@ public static class AsksvinTowRules
     public static float UprightAccel(float angleDeg, float rateRad)
     {
         float uprightAccelResult = -angleDeg * 0.0174533f * 60f - rateRad * 14f;
-        if (RuleLog.Due("AsksvinTowRules.UprightAccel:11", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.UprightAccel:11", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.UprightAccel:11", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.UprightAccel: returns {RuleLog.Shown(uprightAccelResult)}");
@@ -288,7 +288,7 @@ public static class AsksvinTowRules
     /// </summary>
     public static float SlipScale(float relativeSpeed, float limit)
     {
-        if (RuleLog.Due("AsksvinTowRules.SlipScale", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.SlipScale", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.SlipScale", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.SlipScale(relativeSpeed={RuleLog.Shown(relativeSpeed)}, " +
@@ -297,7 +297,7 @@ public static class AsksvinTowRules
 
         if (relativeSpeed <= limit || relativeSpeed <= 0f)
         {
-            if (RuleLog.Due("AsksvinTowRules.SlipScale:within", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowRules.SlipScale:within", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.SlipScale:within", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.SlipScale: returns 1f because relativeSpeed <= limit || relativeSpeed <= 0f - " +
@@ -308,7 +308,7 @@ public static class AsksvinTowRules
         }
 
         float scale = limit / relativeSpeed;
-        if (RuleLog.Due("AsksvinTowRules.SlipScale:over", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.SlipScale:over", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.SlipScale:over", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.SlipScale: returns {scale} (over the limit)");
@@ -327,7 +327,7 @@ public static class AsksvinTowRules
     /// </summary>
     public static float SidePush(float side, float ahead)
     {
-        if (RuleLog.Due("AsksvinTowRules.SidePush", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.SidePush", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.SidePush", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.SidePush(side={RuleLog.Shown(side)}, ahead={RuleLog.Shown(ahead)})");
@@ -336,7 +336,7 @@ public static class AsksvinTowRules
         float across = Math.Abs(side);
         if (across >= DodgeClearance || ahead > DodgeAhead || ahead < -DodgeBehind)
         {
-            if (RuleLog.Due("AsksvinTowRules.SidePush:outside", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowRules.SidePush:outside", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.SidePush:outside", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.SidePush: returns 0 because the obstacle is outside the field - " +
@@ -350,7 +350,7 @@ public static class AsksvinTowRules
         float soon = ahead <= 0f ? 1f : 1f - ahead / DodgeAhead;
         float away = side > 0f ? -1f : 1f;
         float push = away * DodgeStrength * near * soon;
-        if (RuleLog.Due("AsksvinTowRules.SidePush:inside", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.SidePush:inside", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.SidePush:inside", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.SidePush: returns {push} (inside the field)");
@@ -366,7 +366,7 @@ public static class AsksvinTowRules
     public static float Tighter(float a, float b)
     {
         float tighterResult = Math.Abs(a) >= Math.Abs(b) ? a : b;
-        if (RuleLog.Due("AsksvinTowRules.Tighter:13", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.Tighter:13", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.Tighter:13", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.Tighter: returns {RuleLog.Shown(tighterResult)}");
@@ -381,7 +381,7 @@ public static class AsksvinTowRules
     /// </summary>
     public static float Excess(float angleDeg, float limit)
     {
-        if (RuleLog.Due("AsksvinTowRules.Excess", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.Excess", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.Excess", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.Excess(angleDeg={RuleLog.Shown(angleDeg)}, limit={RuleLog.Shown(limit)})");
@@ -390,7 +390,7 @@ public static class AsksvinTowRules
         if (angleDeg > limit)
         {
             float excessResult2 = angleDeg - limit;
-            if (RuleLog.Due("AsksvinTowRules.Excess:15", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowRules.Excess:15", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.Excess:15", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.Excess: returns {RuleLog.Shown(excessResult2)} because angleDeg > limit");
@@ -402,7 +402,7 @@ public static class AsksvinTowRules
         if (angleDeg < -limit)
         {
             float excessResult = angleDeg + limit;
-            if (RuleLog.Due("AsksvinTowRules.Excess:81", RuleLog.StatusSeconds))
+            if (RuleLog.Take("AsksvinTowRules.Excess:81", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.Excess:81", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.Excess: returns {excessResult} because angleDeg < -limit (line 81)");
@@ -411,7 +411,7 @@ public static class AsksvinTowRules
             return excessResult;
         }
 
-        if (RuleLog.Due("AsksvinTowRules.Excess:82", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.Excess:82", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.Excess:82", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.Excess: returns 0f (line 82) - angleDeg={RuleLog.Shown(angleDeg)}, " +
@@ -431,7 +431,7 @@ public static class AsksvinTowRules
     /// </summary>
     public static float HookDrop(float groundUnderAnimal, float groundUnderHook, float current, float maxStep)
     {
-        if (RuleLog.Due("AsksvinTowRules.HookDrop", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.HookDrop", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.HookDrop", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.HookDrop(groundUnderAnimal={RuleLog.Shown(groundUnderAnimal)}, " +
@@ -455,7 +455,7 @@ public static class AsksvinTowRules
             drop = target;
         }
 
-        if (RuleLog.Due("AsksvinTowRules.HookDrop:end", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.HookDrop:end", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.HookDrop:end", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.HookDrop: returns {RuleLog.Shown(drop)}");
@@ -478,7 +478,7 @@ public static class AsksvinTowRules
             move = cannonIsMine ? "push" : "pull";
         }
 
-        if (RuleLog.Due("AsksvinTowRules.OwnerMove", RuleLog.StatusSeconds))
+        if (RuleLog.Take("AsksvinTowRules.OwnerMove", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.OwnerMove", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.OwnerMove: me {me}, cannon {cannonOwner}, animal {animalOwner}, returns " +

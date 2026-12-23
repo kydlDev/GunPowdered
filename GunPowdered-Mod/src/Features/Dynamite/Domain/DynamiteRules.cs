@@ -2,7 +2,6 @@
 
 using System;
 using System.Globalization;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Dynamite.Domain;
 
@@ -73,7 +72,7 @@ internal static class DynamiteRules
     internal static bool SwallowsPunch(float secondsSincePlaced, bool handsEmpty)
     {
         bool swallow = handsEmpty && secondsSincePlaced >= 0f && secondsSincePlaced < NoPunchSeconds;
-        if (RuleLog.Due("DynamiteRules.SwallowsPunch", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteRules.SwallowsPunch", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DynamiteRules.SwallowsPunch", RuleLog.StatusSeconds,
                 $"DynamiteRules.SwallowsPunch(secondsSincePlaced={secondsSincePlaced}, handsEmpty={handsEmpty}): " +
@@ -129,7 +128,7 @@ internal static class DynamiteRules
     /// </summary>
     internal static bool ShowsTimer(float distance, float blastRadius)
     {
-        if (RuleLog.Due("DynamiteRules.ShowsTimer", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteRules.ShowsTimer", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DynamiteRules.ShowsTimer", RuleLog.StatusSeconds,
                 $"DynamiteRules.ShowsTimer(distance={RuleLog.Shown(distance)}, " +
@@ -145,7 +144,7 @@ internal static class DynamiteRules
     /// </summary>
     internal static string TimerText(string name, float secondsLeft)
     {
-        if (RuleLog.Due("DynamiteRules.TimerText", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteRules.TimerText", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DynamiteRules.TimerText", RuleLog.StatusSeconds,
                 $"DynamiteRules.TimerText(name={RuleLog.Shown(name)}, secondsLeft={RuleLog.Shown(secondsLeft)})");
@@ -153,7 +152,7 @@ internal static class DynamiteRules
 
         float s = secondsLeft > 0f ? secondsLeft : 0f;
         string timerText = name + ": " + s.ToString("0.0", CultureInfo.InvariantCulture) + " s - get away!";
-        if (RuleLog.Due("DynamiteRules.TimerText:71", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteRules.TimerText:71", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DynamiteRules.TimerText:71", RuleLog.StatusSeconds,
                 $"DynamiteRules.TimerText: returns {timerText} (line 71)");
@@ -182,7 +181,7 @@ internal static class DynamiteRules
     /// </summary>
     internal static float FuseLeft(double litAt, double now, float fuseSeconds = FuseSeconds)
     {
-        if (RuleLog.Due("DynamiteRules.FuseLeft", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteRules.FuseLeft", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DynamiteRules.FuseLeft", RuleLog.StatusSeconds,
                 $"DynamiteRules.FuseLeft(litAt={RuleLog.Shown(litAt)}, now={RuleLog.Shown(now)})");
@@ -190,7 +189,7 @@ internal static class DynamiteRules
 
         if (litAt < 0d)
         {
-            if (RuleLog.Due("DynamiteRules.FuseLeft:1", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteRules.FuseLeft:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("DynamiteRules.FuseLeft:1", RuleLog.StatusSeconds,
                     $"DynamiteRules.FuseLeft: returns {RuleLog.Shown(fuseSeconds)} because litAt < 0d");
@@ -201,7 +200,7 @@ internal static class DynamiteRules
 
         double left = fuseSeconds - (now - litAt);
         float fuseLeft = left > 0d ? (float)left : 0f;
-        if (RuleLog.Due("DynamiteRules.FuseLeft:87", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteRules.FuseLeft:87", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DynamiteRules.FuseLeft:87", RuleLog.StatusSeconds,
                 $"DynamiteRules.FuseLeft: returns {fuseLeft} (line 87)");
@@ -214,7 +213,7 @@ internal static class DynamiteRules
     /// one).</summary>
     internal static bool Blows(double litAt, double now, float fuseSeconds = FuseSeconds)
     {
-        if (RuleLog.Due("DynamiteRules.Blows", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteRules.Blows", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DynamiteRules.Blows", RuleLog.StatusSeconds,
                 $"DynamiteRules.Blows(litAt={RuleLog.Shown(litAt)}, now={RuleLog.Shown(now)})");
@@ -226,7 +225,7 @@ internal static class DynamiteRules
     /// <summary>Why a stick cannot be lit (null = it can): it burns already, or the player holds no Torch.</summary>
     internal static string WhyNotLight(bool lit, bool torchInHand)
     {
-        if (RuleLog.Due("DynamiteRules.WhyNotLight", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteRules.WhyNotLight", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DynamiteRules.WhyNotLight", RuleLog.StatusSeconds,
                 $"DynamiteRules.WhyNotLight(lit={RuleLog.Shown(lit)}, torchInHand={RuleLog.Shown(torchInHand)})");
@@ -234,7 +233,7 @@ internal static class DynamiteRules
 
         if (lit)
         {
-            if (RuleLog.Due("DynamiteRules.WhyNotLight:2", RuleLog.StatusSeconds))
+            if (RuleLog.Take("DynamiteRules.WhyNotLight:2", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("DynamiteRules.WhyNotLight:2", RuleLog.StatusSeconds,
                     $"DynamiteRules.WhyNotLight: returns {RuleLog.Shown(Burning)} because lit");
@@ -244,7 +243,7 @@ internal static class DynamiteRules
         }
 
         string whyNotLight = torchInHand ? null : NeedTorch;
-        if (RuleLog.Due("DynamiteRules.WhyNotLight:102", RuleLog.StatusSeconds))
+        if (RuleLog.Take("DynamiteRules.WhyNotLight:102", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DynamiteRules.WhyNotLight:102", RuleLog.StatusSeconds,
                 $"DynamiteRules.WhyNotLight: returns {whyNotLight} (line 102)");

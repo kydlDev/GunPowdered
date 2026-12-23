@@ -1,10 +1,8 @@
 // CannonLaunch.cs - Speed and direction of the Hand Cannon's shot
 
-using GunPowdered.Integrations.Valheim;
 using System;
 using System.Reflection;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Grenades.Domain;
 using HarmonyLib;
@@ -23,7 +21,7 @@ internal static class CannonLaunch
     {
         float speedResult = CannonRules.SpeedForRange(ModSettings.CannonRange.Value, ModSettings.CannonGravity.Value,
             ModSettings.CannonPitch.Value);
-        if (RuleLog.Due("CannonLaunch.Speed:9", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonLaunch.Speed:9", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonLaunch.Speed:9", RuleLog.StatusSeconds,
                 $"CannonLaunch.Speed: returns {RuleLog.Shown(speedResult)}");
@@ -40,7 +38,7 @@ internal static class CannonLaunch
         elevation = s.ElevationDegrees;
         reachable = s.Reachable;
         var direction = new Vector3(s.Direction.X, s.Direction.Y, s.Direction.Z);
-        if (RuleLog.Due("CannonLaunch.Aim", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonLaunch.Aim", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonLaunch.Aim", RuleLog.StatusSeconds,
                 $"CannonLaunch.Aim: elevation {elevation:0.0}, reachable {reachable}, returns {direction}");
@@ -52,7 +50,7 @@ internal static class CannonLaunch
     private static ArcVector ToArc(Vector3 v)
     {
         ArcVector toArcResult = new ArcVector(v.x, v.y, v.z);
-        if (RuleLog.Due("CannonLaunch.ToArc:4", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonLaunch.ToArc:4", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonLaunch.ToArc:4", RuleLog.StatusSeconds,
                 $"CannonLaunch.ToArc: returns {RuleLog.Shown(toArcResult)}");

@@ -141,7 +141,7 @@ internal static partial class CannonTestHooks
         Player p = Player.m_localPlayer;
         if (p == null || _stock == null)
         {
-            if (RuleLog.Due("CannonTestHooks.Use:84", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonTestHooks.Use:84", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonTestHooks.Use:84", RuleLog.StatusSeconds,
                     "CannonTestHooks.Use: returns false because p == null || _stock == null (line 84)");
@@ -160,7 +160,7 @@ internal static partial class CannonTestHooks
     [TestHook("GunPowdered.cannonState")]
     private static string State()
     {
-        if (RuleLog.Due("CannonTestHooks.State", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonTestHooks.State", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonTestHooks.State", RuleLog.StatusSeconds, "CannonTestHooks.State()");
         }
@@ -174,7 +174,7 @@ internal static partial class CannonTestHooks
         bool barrel = _stock.Barrel != null && _stock.Barrel.gameObject.activeSelf;
         string stateResult = "mounted " + s.Mounted + ", loaded " + s.Loaded + ", barrel shown " + barrel +
                              ", loading " + _stock.Loading + ", aiming " + (CannonAim.Current == _stock);
-        if (RuleLog.Due("CannonTestHooks.State:98", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonTestHooks.State:98", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonTestHooks.State:98", RuleLog.StatusSeconds,
                 $"CannonTestHooks.State: returns {stateResult} (line 98)");
@@ -209,7 +209,7 @@ internal static partial class CannonTestHooks
     [TestHook("GunPowdered.cannonAim")]
     private static string Aim(double distance, double side)
     {
-        if (RuleLog.Due("CannonTestHooks.Aim", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonTestHooks.Aim", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonTestHooks.Aim", RuleLog.StatusSeconds,
                 $"CannonTestHooks.Aim(distance={distance}, side={side})");
@@ -218,7 +218,7 @@ internal static partial class CannonTestHooks
         Player p = Player.m_localPlayer;
         if (p == null || _stock == null)
         {
-            if (RuleLog.Due("CannonTestHooks.Aim:117", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonTestHooks.Aim:117", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonTestHooks.Aim:117", RuleLog.StatusSeconds,
                     "CannonTestHooks.Aim: returns \"no stock\" because p == null || _stock == null (line 117)");
@@ -234,7 +234,7 @@ internal static partial class CannonTestHooks
         }
 
         string aimResult = "aiming " + (CannonAim.Current == _stock) + " at " + F(CannonAim.TargetDistance) + " m";
-        if (RuleLog.Due("CannonTestHooks.Aim:120", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonTestHooks.Aim:120", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonTestHooks.Aim:120", RuleLog.StatusSeconds,
                 $"CannonTestHooks.Aim: returns {aimResult} (line 120)");
@@ -247,7 +247,7 @@ internal static partial class CannonTestHooks
     [TestHook("GunPowdered.cannonLight")]
     private static string Light()
     {
-        if (RuleLog.Due("CannonTestHooks.Light", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonTestHooks.Light", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonTestHooks.Light", RuleLog.StatusSeconds, "CannonTestHooks.Light()");
         }
@@ -255,7 +255,7 @@ internal static partial class CannonTestHooks
         Player p = Player.m_localPlayer;
         if (p == null)
         {
-            if (RuleLog.Due("CannonTestHooks.Light:129", RuleLog.StatusSeconds))
+            if (RuleLog.Take("CannonTestHooks.Light:129", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonTestHooks.Light:129", RuleLog.StatusSeconds,
                     "CannonTestHooks.Light: returns \"no player\" because p == null (line 129)");
@@ -267,7 +267,7 @@ internal static partial class CannonTestHooks
         CannonBallFlight.ClearLast();
         p.StartAttack(null, false);
         string light = CannonAim.LastLight;
-        if (RuleLog.Due("CannonTestHooks.Light:132", RuleLog.StatusSeconds))
+        if (RuleLog.Take("CannonTestHooks.Light:132", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonTestHooks.Light:132", RuleLog.StatusSeconds,
                 $"CannonTestHooks.Light: returns {light} (line 132)");

@@ -2,7 +2,6 @@
 
 using GunPowdered.Integrations.Valheim;
 using System.Collections.Generic;
-using GunPowdered.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
