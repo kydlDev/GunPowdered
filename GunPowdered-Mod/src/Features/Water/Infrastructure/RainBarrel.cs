@@ -24,6 +24,7 @@ namespace GunPowdered.Features.Water.Infrastructure;
 /// </summary>
 internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
 {
+    private const string UseKey = "[<color=yellow><b>$KEY_Use</b></color>] ";
     private const float FirstTickSeconds = 0.5f;
     private const double MillisecondsPerSecond = 1000d;
     private const float SmallestChange = 0.001f;
@@ -71,7 +72,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
             ModLog.Verbose($"RainBarrel.GetHoverText - tick {System.Environment.TickCount}");
         }
 
-        string line = Localization.instance.Localize("[<color=yellow><b>$KEY_Use</b></color>] Take all water");
+        string line = Localization.instance.Localize(UseKey + Loc.T("gunpowdered_use_take_water"));
         string getHoverText = ItemCatalog.RainBarrel.Name + " (" + Mathf.FloorToInt(Water) + "/" +
                               Mathf.FloorToInt(ModSettings.RainBarrelCapacity.Value) + ")\n" + line;
         if (RuleLog.Due("RainBarrel.GetHoverText:85", RuleLog.StatusSeconds))

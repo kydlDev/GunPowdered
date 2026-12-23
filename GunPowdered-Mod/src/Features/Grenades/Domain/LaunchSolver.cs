@@ -55,26 +55,12 @@ internal static class LaunchSolver
 
         if (gravity <= 0f)
         {
-            if (RuleLog.Due("LaunchSolver.Solve:31", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("LaunchSolver.Solve:31", RuleLog.StatusSeconds,
-                    "LaunchSolver.Solve: throws new ArgumentOutOfRangeException(nameof(gravity), gravity, \"the " +
-                        "gravity must be  because gravity <= 0f (line 31)");
-            }
-
             RuleLog.Verbose($"LaunchSolver: refuses gravity {RuleLog.Shown(gravity)}");
             throw new ArgumentOutOfRangeException(nameof(gravity), gravity, "the gravity must be above 0");
         }
 
         if (step < 0f)
         {
-            if (RuleLog.Due("LaunchSolver.Solve:32", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("LaunchSolver.Solve:32", RuleLog.StatusSeconds,
-                    "LaunchSolver.Solve: throws new ArgumentOutOfRangeException(nameof(step), step, \"the step must " +
-                        "not be negat because step < 0f (line 32)");
-            }
-
             RuleLog.Verbose($"LaunchSolver: refuses step {RuleLog.Shown(step)}");
             throw new ArgumentOutOfRangeException(nameof(step), step, "the step must not be negative");
         }

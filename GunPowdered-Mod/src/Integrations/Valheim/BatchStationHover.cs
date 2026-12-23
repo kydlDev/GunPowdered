@@ -59,7 +59,7 @@ internal static class BatchStationHover
             double left = BatchStationRules.SecondsLeft(zdo.GetLong(c.KeyStart) / 1000d, ZNet.instance.GetTimeSeconds(),
                 zdo.GetFloat(c.KeyMinutes, (float)c.MinutesAt(0)));
             line =
-                $"{c.RunVerb} {zdo.GetInt(c.KeyOut)} {c.OutputName} " +
+                $"{Loc.T(c.RunVerb)} {zdo.GetInt(c.KeyOut)} {c.OutputName} " +
                     $"({Mathf.CeilToInt((float)(left / SecondsPerMinute))} min left)";
         }
         else

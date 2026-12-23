@@ -23,11 +23,13 @@ internal sealed class BatchStationConfig
 
     internal BatchStationSpec Spec { get; set; }
 
-    /// <summary>"Leaching" / "Grinding": the hover text while a run goes.</summary>
+    /// <summary>The text key of "Leaching" / "Grinding": the hover text while a run goes.</summary>
     internal string RunVerb { get; set; }
 
-    /// <summary>The message when nothing was taken or added while a run goes ("The saltpeter is forming").</summary>
-    internal string RunningMessage { get; set; }
+    /// <summary>
+    ///     The text key of the message when nothing was taken or added while a run goes ("The saltpeter is forming").
+    /// </summary>
+    internal string RunningKey { get; set; }
 
     internal string KeyState { get; set; }
     internal string KeyFirst { get; set; }

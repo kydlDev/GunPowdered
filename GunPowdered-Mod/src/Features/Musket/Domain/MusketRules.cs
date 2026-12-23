@@ -340,8 +340,8 @@ internal static class MusketRules
             if (RuleLog.Due("MusketRules.RecoilPushForce:124", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MusketRules.RecoilPushForce:124", RuleLog.StatusSeconds,
-                    "MusketRules.RecoilPushForce: returns 0f because metres <= 0f || mass <= 0f || factor <= 0f " +
-                        "(line 124)");
+                    $"MusketRules.RecoilPushForce: returns 0 because one of these is not above 0 - metres={metres}, " +
+                        $"mass={mass}, factor={factor}");
             }
 
             return 0f;

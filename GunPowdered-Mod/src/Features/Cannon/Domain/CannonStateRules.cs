@@ -135,7 +135,7 @@ internal static class CannonStateRules
             if (RuleLog.Due("CannonStateRules.WhyNotLoad:53", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotLoad:53", RuleLog.StatusSeconds,
-                    $"CannonStateRules.WhyNotLoad: returns {whyNotLoad} because s.Loaded (line 53)");
+                    $"CannonStateRules.WhyNotLoad: returns {whyNotLoad} because s.Loaded={s.Loaded} (line 53)");
             }
 
             return whyNotLoad;
@@ -222,7 +222,7 @@ internal static class CannonStateRules
             if (RuleLog.Due("CannonStateRules.WhyNotLight:72", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CannonStateRules.WhyNotLight:72", RuleLog.StatusSeconds,
-                    $"CannonStateRules.WhyNotLight: returns {whyNotLightResult} because s.Lit (line 72)");
+                    $"CannonStateRules.WhyNotLight: returns {whyNotLightResult} because s.Lit={s.Lit} (line 72)");
             }
 
             return whyNotLightResult;

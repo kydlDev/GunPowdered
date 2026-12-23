@@ -90,7 +90,7 @@ internal static class MobileCannonFireRules
             if (RuleLog.Due("MobileCannonFireRules.WhyNotLight:29", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("MobileCannonFireRules.WhyNotLight:29", RuleLog.StatusSeconds,
-                    $"MobileCannonFireRules.WhyNotLight: returns {whyNotLight} because lit (line 29)");
+                    $"MobileCannonFireRules.WhyNotLight: returns {whyNotLight} because lit={lit} (line 29)");
             }
 
             return whyNotLight;

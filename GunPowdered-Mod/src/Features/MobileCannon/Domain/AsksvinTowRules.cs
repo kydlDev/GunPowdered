@@ -107,7 +107,7 @@ public static class AsksvinTowRules
             if (RuleLog.Due("AsksvinTowRules.WhyNotHarness:21", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.WhyNotHarness:21", RuleLog.StatusSeconds,
-                    $"AsksvinTowRules.WhyNotHarness: returns {whyNotHarness} because !saddled (line 21)");
+                    $"AsksvinTowRules.WhyNotHarness: returns {whyNotHarness} because saddled={saddled} (line 21)");
             }
 
             return whyNotHarness;
@@ -152,7 +152,8 @@ public static class AsksvinTowRules
             if (RuleLog.Due("AsksvinTowRules.WhyNotHitch:30", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.WhyNotHitch:30", RuleLog.StatusSeconds,
-                    $"AsksvinTowRules.WhyNotHitch: returns {whyNotHitch} because heldByPlayer (line 30)");
+                    $"AsksvinTowRules.WhyNotHitch: returns {whyNotHitch} because heldByPlayer={heldByPlayer} (line " +
+                        $"30)");
             }
 
             return whyNotHitch;
@@ -338,8 +339,8 @@ public static class AsksvinTowRules
             if (RuleLog.Due("AsksvinTowRules.SidePush:outside", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.SidePush:outside", RuleLog.StatusSeconds,
-                    "AsksvinTowRules.SidePush: returns 0f because the obstacle is outside the field (across >= " +
-                        "DodgeClearance || ahead > DodgeAhead || ahead < -DodgeBehind)");
+                    $"AsksvinTowRules.SidePush: returns 0 because the obstacle is outside the field - " +
+                        $"across={across}, ahead={ahead}");
             }
 
             return 0f;
@@ -494,8 +495,8 @@ public static class AsksvinTowRules
             if (RuleLog.Due("AsksvinTowRules.OwnerMove:116", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.OwnerMove:116", RuleLog.StatusSeconds,
-                    "AsksvinTowRules.OwnerMove: returns \"push\" because cannonOwner == me && animalOwner != me " +
-                        "(line 116)");
+                    $"AsksvinTowRules.OwnerMove: returns push - me={me}, cannonOwner={cannonOwner}, " +
+                        $"animalOwner={animalOwner} (line 116)");
             }
 
             return "push";
@@ -506,8 +507,8 @@ public static class AsksvinTowRules
             if (RuleLog.Due("AsksvinTowRules.OwnerMove:117", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("AsksvinTowRules.OwnerMove:117", RuleLog.StatusSeconds,
-                    "AsksvinTowRules.OwnerMove: returns \"pull\" because cannonOwner != me && animalOwner == me " +
-                        "(line 117)");
+                    $"AsksvinTowRules.OwnerMove: returns pull - me={me}, cannonOwner={cannonOwner}, " +
+                        $"animalOwner={animalOwner} (line 117)");
             }
 
             return "pull";

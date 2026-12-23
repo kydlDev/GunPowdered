@@ -105,26 +105,12 @@ internal static class CannonRules
 
         if (gravity <= 0f)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose(
-                    "CannonRules.SpeedForRange: throws new ArgumentOutOfRangeException(nameof(gravity), gravity, " +
-                        "\"the gravity must be  because gravity <= 0f (line 66)");
-            }
-
             RuleLog.Verbose($"CannonRules: refuses gravity {RuleLog.Shown(gravity)}");
             throw new ArgumentOutOfRangeException(nameof(gravity), gravity, "the gravity must be above 0");
         }
 
         if (pitchDegrees <= 0f || pitchDegrees >= StraightUpDegrees)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose(
-                    "CannonRules.SpeedForRange: throws new ArgumentOutOfRangeException(nameof(pitchDegrees), " +
-                        "pitchDegrees, \"the pitch  (line 68)");
-            }
-
             RuleLog.Verbose($"CannonRules: refuses pitchDegrees {RuleLog.Shown(pitchDegrees)}");
             throw new ArgumentOutOfRangeException(nameof(pitchDegrees), pitchDegrees,
                 "the pitch must be between 0 and 90 degrees");

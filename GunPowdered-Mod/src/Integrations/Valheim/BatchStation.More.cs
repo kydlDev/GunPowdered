@@ -150,7 +150,7 @@ internal partial class BatchStation
         }
         else if (State == StateRunning)
         {
-            text = c.RunningMessage;
+            text = Loc.T(c.RunningKey);
         }
         else
         {
