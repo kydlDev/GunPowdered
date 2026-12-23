@@ -65,4 +65,19 @@ internal static class WaterRoom
 
         return 0;
     }
+
+    /// <summary>Puts water into the inventory, stack by stack. Expected outcome: false when there is nothing to
+    /// add.</summary>
+    internal static bool Add(Inventory inv, int amount)
+    {
+        GameObject water = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.Water) : null;
+        bool add = water != null && amount > 0;
+        for (int left = add ? amount : 0; left > 0; left -= ItemCatalog.Water.Stack)
+        {
+            inv.AddItem(water, Mathf.Min(left, ItemCatalog.Water.Stack));
+        }
+
+        ModLog.Verbose($"WaterRoom.Add: {amount}, returns {add}");
+        return add;
+    }
 }

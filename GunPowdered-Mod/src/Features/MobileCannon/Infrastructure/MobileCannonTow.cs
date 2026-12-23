@@ -260,7 +260,7 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
         else
         {
             p.Message(MessageHud.MessageType.Center, PlayerText.Shown(why));
-            ModLog.Decision("mobile cannon hitch", "refused", why + "; " + Candidates());
+            ModLog.Decision("mobile cannon hitch", "refused", why + "; " + TowRing.Candidates(Ring, HeldByHand()));
         }
 
         ModLog.Verbose($"MobileCannonTow.AskHitch: {name}, returns {why == null}");
@@ -282,7 +282,7 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
         {
             AsksvinHarness h = c != null ? c.GetComponent<AsksvinHarness>() : null;
             bool fits = h != null && h.Harnessed && c.IsTamed() && !c.IsDead();
-            float d = fits ? RingDistance(c.transform) : -1f;
+            float d = fits ? TowRing.Distance(Ring, c.transform) : -1f;
             if (d >= 0f && AsksvinTowRules.Nearer(d, bestDist, Range()))
             {
                 best = h;
@@ -292,41 +292,6 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
 
         ModLog.Verbose($"MobileCannonTow.Nearest: returns {(best != null ? best.name : "none")} at {bestDist:0.0} m");
         return best;
-    }
-
-    /// <summary>
-    ///     The nearer of the hook behind the tail and the body: the player need not line the tail up, the cannon snaps
-    ///     behind it.
-    /// </summary>
-    private float RingDistance(Transform animal)
-    {
-        float hook = Vector3.Distance(Ring.position, animal.TransformPoint(AsksvinHarness.HookLocal));
-        float body = Vector3.Distance(Ring.position, animal.position);
-        ModLog.Verbose($"MobileCannonTow.RingDistance: {animal.name}, hook {hook:0.0} m, body {body:0.0} m");
-        return Mathf.Min(hook, body);
-    }
-
-    /// <summary>
-    ///     Diagnostics for a refused hitch: every Asksvin loaded here with its harness / tame / dead state and its hook
-    ///     and body distance from the tow ring.
-    /// </summary>
-    private string Candidates()
-    {
-        var sb = new StringBuilder($"ring at {(Ring != null ? Ring.position.ToString("0.0") : "?")}, cart held " +
-                                   HeldByHand());
-        foreach (Character c in Character.GetAllCharacters())
-        {
-            AsksvinHarness h = c != null ? c.GetComponent<AsksvinHarness>() : null;
-            if (h != null && Ring != null)
-            {
-                sb.Append($"; {c.name} harnessed {h.Harnessed} tamed {c.IsTamed()} dead {c.IsDead()} distance " +
-                          $"{RingDistance(c.transform):0.0} m up {c.transform.up.y:0.00}");
-            }
-        }
-
-        string candidates = sb.ToString();
-        ModLog.Verbose($"MobileCannonTow.Candidates: returns {candidates.Length} characters");
-        return candidates;
     }
 
     private static float Range()

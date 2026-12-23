@@ -26,8 +26,6 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     internal const string LitKey = "gp_dyn_lit", LighterKey = "gp_dyn_lighter", FuseKey = "gp_dyn_fuse";
     private const string LightRpc = "GP_DynamiteLight";
     private const float SparkEvery = 0.35f;
-    private const int FuseSoundEvery = 3;
-    private static readonly string[] SparkEffects = { "vfx_torch_hit", DynamiteSetup.QuietFuseSound };
 
     /// <summary>
     ///     The charge prefab this one was made from (ChargeKind): the stick or the Deep North Dynamite Pack.
@@ -114,7 +112,8 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         if (Time.time >= _nextSpark)
         {
             _nextSpark = Time.time + SparkEvery;
-            Sparks();
+            _sparks++;
+            DynamiteSparkle.FuseSparks(transform.position + Vector3.up * 0.35f, _sparks);
         }
 
         if (DynamiteRules.Blows(lit, now, Fuse))
@@ -244,22 +243,6 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
                        transform.position.ToString("0.0"));
     }
 
-    /// <summary>D-158 test hooks: whether the light red sparkle shows now, and its colour.</summary>
-    internal string SparkleReport()
-    {
-        Transform s = transform.Find(DynamiteSetup.SparkleName);
-        ParticleSystem ps = s != null ? s.GetComponent<ParticleSystem>() : null;
-        string r = "sparkle none";
-        if (ps != null)
-        {
-            string seen = s.gameObject.activeInHierarchy ? "shown" : "hidden";
-            r = $"sparkle {seen}, playing {ps.isPlaying}, colour {ps.main.startColor.color.ToString("0.00")}";
-        }
-
-        ModLog.Verbose("DynamiteCharge.SparkleReport: returns " + r);
-        return r;
-    }
-
     /// <summary>
     ///     Lights the fuse for this user. Expected outcome: null when it now burns, otherwise why not (also told on
     ///     screen).
@@ -376,31 +359,6 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
                     Kind.Radius().ToString("0.#") + " m)" + ", " + made + " object(s) made, lit by " +
                     (lighter != null ? lighter.GetPlayerName() : "nobody known"));
         ZNetScene.instance.Destroy(gameObject);
-    }
-
-    // sparks at the end of the fuse while it burns (vanilla effects with a network view: only the owner makes them,
-    // everyone sees them)
-    private void Sparks()
-    {
-        Vector3 top = transform.position + Vector3.up * 0.35f;
-        int made = 0;
-        _sparks++;
-        foreach (string n in SparkEffects)
-        {
-            GameObject fx = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(n) : null;
-            bool sound = fx != null && fx.GetComponentInChildren<ZSFX>(true) != null;
-            if (fx != null && (!sound || _sparks % FuseSoundEvery == 0))
-            {
-                Instantiate(fx, top, Quaternion.LookRotation(Vector3.up));
-                made++;
-            }
-        }
-
-        if (RuleLog.Due("DynamiteCharge.Sparks", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("DynamiteCharge.Sparks", RuleLog.StatusSeconds,
-                $"DynamiteCharge.Sparks: spark {_sparks}, {made} effect(s) made");
-        }
     }
 
     private static double Now()

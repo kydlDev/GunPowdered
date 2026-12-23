@@ -259,7 +259,7 @@ internal static class MusketGun
         }
 
         Vector3 dir = MusketMuzzle.Spread(player.GetAimDir(muzzle), MusketRules.BulletSpreadDegrees);
-        GameObject bullet = MakeBullet(player, musket, muzzle, dir);
+        GameObject bullet = MusketBullet.MakeBullet(player, musket, muzzle, dir);
         GunNoise.Alert(muzzle, NoiseRules.MusketShotRadius, player, "musket shot"); // D-149: mobs hear it
         int left = SetLoaded(musket, MusketRules.AfterShot(Loaded(musket)));
         _lastShot = Time.time;
@@ -273,7 +273,7 @@ internal static class MusketGun
             rig.Play(MusketAction.Fire);
         }
 
-        float push = Shove(player, dir);
+        float push = MusketBullet.Shove(player, dir);
         LastShot = $"fired from {muzzle:0.00} along {dir:0.00}, effects {fx}, shove {push:0.0}, {left} left";
         ModLog.Info("MusketGun: " + player.GetPlayerName() + " " + LastShot);
         RaiseFired(new GunPowderedApi.MusketShotEventArgs(player, musket, muzzle, dir, left, bullet));
@@ -282,73 +282,11 @@ internal static class MusketGun
         return "fired, " + left + " left";
     }
 
-    private static GameObject MakeBullet(Player player, ItemDrop.ItemData musket, Vector3 muzzle, Vector3 dir)
-    {
-        GameObject bullet = Object.Instantiate(MusketSetup.Bullet, muzzle, Quaternion.LookRotation(dir));
-        Projectile flight = bullet.GetComponent<Projectile>();
-        var hit = new HitData();
-        hit.m_damage.m_pierce = MusketRules.BulletPierce;
-        hit.m_damage.m_fire = BurnRules.Total(MusketRules.BulletFirePerSecond);
-        hit.m_pushForce = musket.m_shared.m_attackForce;
-        hit.m_skill = GunSkills.Muskets; // D-157: a hit trains Muskets (the game raises it on a creature hit)
-        hit.m_blockable = true;
-        hit.m_dodgeable = true;
-        if (flight != null)
-        {
-            flight.Setup(player, dir * MusketRules.BulletSpeed, -1f, hit, musket, null);
-        }
-
-        bullet.AddComponent<MusketBulletTrace>().From = muzzle;
-        ModLog.Verbose($"MusketGun.MakeBullet: from {muzzle:0.00} along {dir:0.00}, flight {flight != null}");
-        return bullet;
-    }
-
-    // the recoil shoves the shooter back along the flat shot direction (D-087 "recoil pushback"), through the game's
-    // own pushback
-    private static float Shove(Player player, Vector3 dir)
-    {
-        if (RuleLog.Due("MusketBulletTrace.Shove", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MusketBulletTrace.Shove", RuleLog.StatusSeconds,
-                $"MusketBulletTrace.Shove(player={RuleLog.Shown(player)}, dir={RuleLog.Shown(dir)})");
-        }
-
-        Rigidbody body = player.GetComponent<Rigidbody>();
-        float push = MusketRules.RecoilPushForce(MusketRules.RecoilShoveMetres, body != null ? body.mass : 0f,
-            player.GetEquipmentMovementModifier());
-        if (push > 0f)
-        {
-            player.ApplyPushback(-dir, push);
-        }
-
-        float shoveResult = push;
-        if (RuleLog.Due("MusketBulletTrace.Shove:169", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MusketBulletTrace.Shove:169", RuleLog.StatusSeconds,
-                $"MusketBulletTrace.Shove: returns {shoveResult} (line 169)");
-        }
-
-        return shoveResult;
-    }
-
+    // the only listener is the public API: it passes the shot on and catches what other mods' listeners throw
     private static void RaiseFired(GunPowderedApi.MusketShotEventArgs shot)
     {
-        Delegate[] listeners = Fired?.GetInvocationList() ?? new Delegate[0];
-        ModLog.Verbose($"MusketGun.RaiseFired: {listeners.Length} listener(s), {shot.CartridgesLeft} left");
-        foreach (Delegate d in listeners)
-        {
-            try
-            {
-                ((EventHandler<GunPowderedApi.MusketShotEventArgs>)d)(null, shot);
-            }
-            catch (Exception e)
-            {
-                // foreign code: another mod's listener ran here - its exception types are not ours to know, so the
-                // catch-all is the only catch
-                ModLog.Warn("MusketGun: a shot listener failed (" + d.Method.DeclaringType + "." + d.Method.Name +
-                            "): " + e.GetType().FullName + ": " + e.Message + "\n" + e.StackTrace);
-            }
-        }
+        ModLog.Verbose($"MusketGun.RaiseFired: heard {Fired != null}, {shot.CartridgesLeft} left");
+        Fired?.Invoke(null, shot);
     }
 
     /// <summary>On the bullet this client fired: notes how far it got (MusketGun.LastBulletReach).</summary>

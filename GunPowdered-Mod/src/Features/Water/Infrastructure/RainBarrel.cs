@@ -171,7 +171,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
             bool wet = EnvMan.instance != null && EnvMan.IsWet();
             OperationResponse<float> r = RainBarrelRules.Fill(Water, ModSettings.RainBarrelCapacity.Value,
                 ModSettings.RainBarrelRatePerMinute.Value, (float)(now - last / 1000d),
-                wet && ModSettings.FeatureOn(ModSettings.EnableWater), IsCovered());
+                wet && ModSettings.FeatureOn(ModSettings.EnableWater), RainCover.IsCovered(transform));
             if (r.Status == ResponseStatus.Success && Math.Abs(r.Value - Water) > SmallestChange)
             {
                 zdo.Set(KeyWater, r.Value);
@@ -205,43 +205,6 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
         {
             ModLog.Warn("RainBarrel.Tick: " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
         }
-    }
-
-    // A roof, a floor or the terrain within 20 m straight above blocks the rain (D-010). The barrel's own colliders do
-    // not count.
-    private bool IsCovered()
-    {
-        if (RuleLog.Due("RainBarrel.IsCovered", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("RainBarrel.IsCovered", RuleLog.StatusSeconds,
-                $"RainBarrel.IsCovered - tick {System.Environment.TickCount}");
-        }
-
-        Vector3 from = transform.position + Vector3.up * 1.2f;
-        RaycastHit[] hits = Physics.RaycastAll(from, Vector3.up, 20f, Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Ignore);
-        foreach (RaycastHit h in hits)
-        {
-            if (h.collider != null && !h.collider.transform.IsChildOf(transform))
-            {
-                if (RuleLog.Due("RainBarrel.IsCovered:77", RuleLog.StatusSeconds))
-                {
-                    ModLog.Every("RainBarrel.IsCovered:77", RuleLog.StatusSeconds,
-                        "RainBarrel.IsCovered: returns true because h.collider != null && " +
-                            "!h.collider.transform.IsChildOf(transform) (line 77)");
-                }
-
-                return true;
-            }
-        }
-
-        if (RuleLog.Due("RainBarrel.IsCovered:78", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("RainBarrel.IsCovered:78", RuleLog.StatusSeconds,
-                $"RainBarrel.IsCovered: returns false (line 78) - tick {System.Environment.TickCount}");
-        }
-
-        return false;
     }
 
     // owner: take the water out of the barrel and tell the asking player how much arrived
@@ -289,23 +252,11 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
         }
 
         Player p = Player.m_localPlayer;
-        GameObject water = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.Water) : null;
-        if (p == null || water == null || amount <= 0)
+        if (p == null || !WaterRoom.Add(p.GetInventory(), amount))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"RainBarrel.OnTaken: returns because p == null || water == null || amount <= 0 (line 121) - " +
-                        $"sender={RuleLog.Shown(sender)}, amount={RuleLog.Shown(amount)}, p={RuleLog.Shown(p)}, " +
-                        $"water={RuleLog.Shown(water)}");
-            }
-
+            ModLog.Verbose($"RainBarrel.OnTaken: returns, no player or no water - amount={amount}, " +
+                $"p={RuleLog.Shown(p)}");
             return;
-        }
-
-        for (int left = amount; left > 0; left -= ItemCatalog.Water.Stack)
-        {
-            p.GetInventory().AddItem(water, Mathf.Min(left, ItemCatalog.Water.Stack));
         }
 
         p.Message(MessageHud.MessageType.TopLeft,

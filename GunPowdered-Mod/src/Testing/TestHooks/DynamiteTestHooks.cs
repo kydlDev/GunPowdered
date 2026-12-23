@@ -219,7 +219,7 @@ internal static partial class DynamiteTestHooks
     {
         ModLog.Verbose("DynamiteTestHooks.Sparkle()");
         DynamiteCharge c = _placed.HasValue ? Nearest(_placed.Value) : null;
-        string s = c == null ? "no stick" : c.SparkleReport();
+        string s = c == null ? "no stick" : DynamiteSparkle.Report(c.transform);
         ModLog.Info("DynamiteTestHooks.Sparkle: returns " + s);
         return s;
     }
