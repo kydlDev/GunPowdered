@@ -27,6 +27,7 @@ public class CannonAimBenchmarks
         _wanted = Distance;
     }
 
+    // Runs: every frame
     [Benchmark(Baseline = true)]
     public float AimFrame()
     {
@@ -37,6 +38,7 @@ public class CannonAimBenchmarks
         return d + e1 + e2;
     }
 
+    // Runs: key press
     [Benchmark]
     public float ImpactRules()
     {
@@ -46,6 +48,7 @@ public class CannonAimBenchmarks
 
     /// D-055 addendum: the friendly-fire rule runs once per creature the flight meets (and OnImpact for a building:
     /// Solid).
+    // Runs: every frame
     [Benchmark]
     public int FriendlyFireRule()
     {

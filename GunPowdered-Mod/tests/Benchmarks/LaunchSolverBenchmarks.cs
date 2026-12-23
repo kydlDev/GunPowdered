@@ -8,6 +8,7 @@ namespace GunPowdered.Benchmarks;
 /// throw. Comparison axis: the exact parabola (Exact, baseline) against the step-aware solution the game needs (Stepped
 /// = the exact one plus 3 refinements). The distances are a close spot, a far one inside the throw's reach (~14 m at 12
 /// m/s) and one beyond it (the not-reachable branch).
+// Runs: every frame
 [MemoryDiagnoser]
 public class LaunchSolverBenchmarks
 {

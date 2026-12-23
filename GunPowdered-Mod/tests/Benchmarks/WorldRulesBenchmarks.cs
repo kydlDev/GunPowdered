@@ -34,54 +34,63 @@ public class WorldRulesBenchmarks
         return _random.NextDouble();
     }
 
+    // Runs: key press
     [Benchmark]
     public int[] GuanoPlan()
     {
         return GuanoDepositRules.Plan(CaveKind.MountainCave, Next);
     }
 
+    // Runs: key press
     [Benchmark]
     public int DepositCount()
     {
         return GuanoDepositRules.DepositCount(CaveKind.SwampBatArea, Next);
     }
 
+    // Runs: key press
     [Benchmark]
     public int MaxDeposits()
     {
         return GuanoDepositRules.MaxDeposits(CaveKind.TrollCaveOrBurialChamber);
     }
 
+    // Runs: key press
     [Benchmark]
     public int[] FloorOrder()
     {
         return GuanoSpreadRules.FloorOrder(_heights, Next);
     }
 
+    // Runs: key press
     [Benchmark]
     public List<List<int>> Floors()
     {
         return GuanoSpreadRules.Floors(_heights);
     }
 
+    // Runs: key press
     [Benchmark]
     public bool ShouldPlace()
     {
         return CaveEntryRules.ShouldPlace(true, CaveKind.MountainCave, false);
     }
 
+    // Runs: loaded object
     [Benchmark]
     public int SulfurAmount()
     {
         return SulfurRules.Amount(SulfurSource.Blob, Next);
     }
 
+    // Runs: loaded object
     [Benchmark]
     public double SulfurChance()
     {
         return SulfurRules.KillChance(SulfurSource.Blob, 0.5, 0.3);
     }
 
+    // Runs: every frame
     [Benchmark]
     public string Aim()
     {

@@ -29,66 +29,77 @@ public class CannonRulesBenchmarks
         _status = new CannonStatus(true, false, false);
     }
 
+    // Runs: key press
     [Benchmark]
     public string ChooseBall()
     {
         return CannonAmmoRules.Choose(CannonAmmoRules.MobileCannonMinTier, _carried);
     }
 
+    // Runs: key press
     [Benchmark]
     public int CountBalls()
     {
         return CannonAmmoRules.CountTaken(CannonAmmoRules.HandCannonMinTier, _carried);
     }
 
+    // Runs: key press
     [Benchmark]
     public int TierOfBall()
     {
         return CannonAmmoRules.TierOf("GP_FlametalCannonBall");
     }
 
+    // Runs: every frame
     [Benchmark]
     public float LaunchSpeed()
     {
         return CannonRules.SpeedForRange(_range, _gravity, _pitch);
     }
 
+    // Runs: key press
     [Benchmark]
     public float PassThrough()
     {
         return CannonRules.PassThroughLanding(_target, _hit);
     }
 
+    // Runs: key press
     [Benchmark]
     public int Impact()
     {
         return (int)CannonRules.OnImpact(ImpactKind.Passable, 2);
     }
 
+    // Runs: every frame
     [Benchmark]
     public bool HitsCreature()
     {
         return CannonRules.HitsCreature(_check);
     }
 
+    // Runs: key press
     [Benchmark]
     public float Momentum()
     {
         return CannonRules.MomentumAfter(2, 0.7f);
     }
 
+    // Runs: every frame
     [Benchmark]
     public float Clamp()
     {
         return CannonRules.ClampAim(_wanted, -10f, 45f);
     }
 
+    // Runs: key press
     [Benchmark]
     public string WhyNotLoad()
     {
         return CannonStateRules.WhyNotLoad(_status, 3, 5, 1);
     }
 
+    // Runs: key press
     [Benchmark]
     public string WhyNotLight()
     {

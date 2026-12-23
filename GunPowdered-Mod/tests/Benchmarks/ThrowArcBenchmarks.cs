@@ -9,6 +9,7 @@ namespace GunPowdered.Benchmarks;
 /// EVERY FRAME while a grenade is in hand. Comparison axis: builds. The floor test stands in for the game's raycast
 /// (measured in game, not here); the cases are a short throw at the feet, the best-angle throw (~15 m) and a throw that
 /// never lands within the fuse (the longest loop).
+// Runs: every frame
 [MemoryDiagnoser]
 public class ThrowArcBenchmarks
 {

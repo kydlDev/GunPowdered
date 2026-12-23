@@ -9,6 +9,7 @@ namespace GunPowdered.Benchmarks;
 /// (LeachingVat.Tick). Comparison axis: builds (before / after a change of these rules), numbers kept in
 /// ..\_quality\benchmarks.md. Inputs live in fields set from [Params], so the JIT cannot fold them; the cases cover the
 /// branches a tick really takes (raining and open, covered, full barrel).
+// Runs: loaded object
 [MemoryDiagnoser]
 public class TickRulesBenchmarks
 {
