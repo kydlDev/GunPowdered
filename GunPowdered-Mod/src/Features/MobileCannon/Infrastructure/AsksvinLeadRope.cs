@@ -15,7 +15,6 @@ namespace GunPowdered.Features.MobileCannon.Infrastructure;
 /// </summary>
 internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
 {
-    private const double StatusLogSeconds = 10d;
     private const int BoxCorners = 8;
     private const int CornerBitY = 2;
     private const int CornerBitZ = 4;

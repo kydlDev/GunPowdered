@@ -27,8 +27,6 @@ internal sealed partial class MusketRig : MonoBehaviour, System.IDisposable
     private readonly Transform[] _kept = new Transform[KeptBones.Length];
     private readonly Vector3[] _keptAt = new Vector3[KeptBones.Length];
 
-    private const float RigLogSeconds = 2f;
-
     /// <summary>How far the chest turns the musket up or down with the look, at most (degrees).</summary>
     internal const float MaxAimPitch = 40f;
 

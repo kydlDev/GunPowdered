@@ -29,7 +29,6 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
     private const float FirstTickSeconds = 0.5f;
     private const double MillisecondsPerSecond = 1000d;
     private const float SmallestChange = 0.001f;
-    private const double StatusLogSeconds = 30d;
 
     private const string KeyWater = "gp_water", KeyTime = "gp_time", RpcTake = "GP_RainTake", RpcTaken = "GP_RainTaken";
     private const float TickSeconds = 2f;
