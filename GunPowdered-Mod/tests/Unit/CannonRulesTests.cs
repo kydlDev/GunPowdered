@@ -38,13 +38,15 @@ public class CannonRulesTests
         Assert.That(v, Is.EqualTo(30.4f).Within(0.2f));
     }
 
-    [TestCase(0f, 10f, 9f)]
-    [TestCase(30f, 0f, 9f)]
-    [TestCase(30f, 10f, 0f)]
-    [TestCase(30f, 10f, 90f)]
-    public void SpeedForRange_RefusesImpossibleInputs(float range, float gravity, float pitch)
+    [TestCase(0f, 10f, 9f, "the range must be above 0")]
+    [TestCase(30f, 0f, 9f, "the gravity must be above 0")]
+    [TestCase(30f, 10f, 0f, "the pitch must be between 0 and 90 degrees")]
+    [TestCase(30f, 10f, 90f, "the pitch must be between 0 and 90 degrees")]
+    public void SpeedForRange_RefusesImpossibleInputs(float range, float gravity, float pitch, string why)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => CannonRules.SpeedForRange(range, gravity, pitch));
+        var refused =
+            Assert.Throws<ArgumentOutOfRangeException>(() => CannonRules.SpeedForRange(range, gravity, pitch));
+        Assert.That(refused.Message, Does.StartWith(why));
     }
 
     [Test]
