@@ -3,10 +3,11 @@ using GunPowdered.Features.Grenades.Domain;
 
 namespace GunPowdered.Benchmarks;
 
-/// Coverage-suite benchmark (PROJECT_RULES 30) of the launch solver (D-050): while a grenade is aimed, GrenadeAim solves the launch for the chosen spot
-/// every frame (the arc preview) and again for every GetAimDir call of the real throw. Comparison axis: the exact parabola (Exact, baseline) against the
-/// step-aware solution the game needs (Stepped = the exact one plus 3 refinements). The distances are a close spot, a far one inside the throw's
-/// reach (~14 m at 12 m/s) and one beyond it (the not-reachable branch).
+/// Coverage-suite benchmark (PROJECT_RULES 30) of the launch solver (D-050): while a grenade is aimed, GrenadeAim
+/// solves the launch for the chosen spot every frame (the arc preview) and again for every GetAimDir call of the real
+/// throw. Comparison axis: the exact parabola (Exact, baseline) against the step-aware solution the game needs (Stepped
+/// = the exact one plus 3 refinements). The distances are a close spot, a far one inside the throw's reach (~14 m at 12
+/// m/s) and one beyond it (the not-reachable branch).
 [MemoryDiagnoser]
 public class LaunchSolverBenchmarks
 {
@@ -28,8 +29,14 @@ public class LaunchSolverBenchmarks
     }
 
     [Benchmark(Baseline = true)]
-    public float Exact() => LaunchSolver.Solve(_spawn, _target, _speed, _gravity).ElevationDegrees;
+    public float Exact()
+    {
+        return LaunchSolver.Solve(_spawn, _target, _speed, _gravity).ElevationDegrees;
+    }
 
     [Benchmark]
-    public float Stepped() => LaunchSolver.Solve(_spawn, _target, _speed, _gravity, _step).ElevationDegrees;
+    public float Stepped()
+    {
+        return LaunchSolver.Solve(_spawn, _target, _speed, _gravity, _step).ElevationDegrees;
+    }
 }

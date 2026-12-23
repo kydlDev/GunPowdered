@@ -1,5 +1,5 @@
-﻿// Builds textures, materials, prefabs and icons for the weapon / vehicle models (D-075).
-// Menu: GunPowdered/Build weapon art. Safe to run again: it overwrites its own output only.
+﻿// Builds textures, materials, prefabs and icons for the weapon / vehicle models (D-075). Menu: GunPowdered/Build weapon
+// art. Safe to run again: it overwrites its own output only.
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
@@ -10,26 +10,32 @@ public static class GunPowderedArtBuilder
     private const string Art = "Assets/GunPowdered_Art";
     private const string Bundle = "gunpowdered";
 
-    private enum Kind { Wood, Ash, Iron, Metal, Leather, Horn, Powder, Wax, Feather, Twine, Paper, Dark, Glow, Flametal, Grausten, Marble, Glass }
+    private enum Kind { Wood, Ash, Iron, Metal, Leather, Horn, Powder, Wax, Feather, Twine, Paper, Dark, Glow, Flametal,
+        Grausten, Marble, Glass }
 
     private sealed class MatDef
     {
         public string Name; public Kind Kind; public Color Color; public float Smooth; public float Metal;
-        public MatDef(string n, Kind k, float r, float g, float b, float smooth, float metal = 0f) { Name = n; Kind = k; Color = new Color(r, g, b, 1f); Smooth = smooth; Metal = metal; }
+        public MatDef(string n, Kind k, float r, float g, float b, float smooth,
+            float metal = 0f) { Name = n; Kind = k; Color = new Color(r, g, b, 1f); Smooth = smooth; Metal = metal; }
     }
 
-    // Base colours are the Blender colours already converted to sRGB (what the FBX import shows); smoothness = 1 - roughness.
+    // Base colours are the Blender colours already converted to sRGB (what the FBX import shows); smoothness = 1 -
+    // roughness.
     private static readonly MatDef[] Mats =
     {
         new MatDef("musket_wood", Kind.Wood, 0.48f, 0.37f, 0.26f, 0.20f),
         new MatDef("musket_iron", Kind.Iron, 0.27f, 0.27f, 0.28f, 0.45f),
         new MatDef("musket_brass", Kind.Metal, 0.77f, 0.65f, 0.38f, 0.60f),
         new MatDef("musket_steel", Kind.Metal, 0.58f, 0.58f, 0.60f, 0.60f),
-        new MatDef("flametal", Kind.Flametal, 0.24f, 0.28f, 0.32f, 0.40f, 0.6f),         // D-192: our own look like the game's FlametalNew (slate blue-grey, speckled)
-        new MatDef("flametal_wheel", Kind.Flametal, 0.56f, 0.64f, 0.72f, 0.82f, 0.85f),  // D-192: the Mobile Cannon's wheel metal, shinier and lighter than the ash wood
+        // D-192: our own look like the game's FlametalNew (slate blue-grey, speckled)
+        new MatDef("flametal", Kind.Flametal, 0.24f, 0.28f, 0.32f, 0.40f, 0.6f),
+        // D-192: the Mobile Cannon's wheel metal, shinier and lighter than the ash wood
+        new MatDef("flametal_wheel", Kind.Flametal, 0.56f, 0.64f, 0.72f, 0.82f, 0.85f),
         new MatDef("ashwood", Kind.Wood, 0.40f, 0.36f, 0.33f, 0.15f),
         new MatDef("carriage_blackiron", Kind.Iron, 0.25f, 0.25f, 0.26f, 0.40f),
-        new MatDef("flametal_glow", Kind.Glow, 0.35f, 0.62f, 1.00f, 0.50f),             // D-192: blue glow like the game's new flametal (was orange)
+        // D-192: blue glow like the game's new flametal (was orange)
+        new MatDef("flametal_glow", Kind.Glow, 0.35f, 0.62f, 1.00f, 0.50f),
         new MatDef("arrow_ash", Kind.Ash, 0.77f, 0.68f, 0.55f, 0.15f),
         new MatDef("arrow_feather", Kind.Feather, 0.70f, 0.29f, 0.25f, 0.10f),
         new MatDef("arrow_horn", Kind.Horn, 0.93f, 0.91f, 0.84f, 0.50f),
@@ -60,21 +66,27 @@ public static class GunPowderedArtBuilder
         new MatDef("ext_brine", Kind.Wax, 0.67f, 0.66f, 0.53f, 0.90f),
         new MatDef("ext_finewood", Kind.Wood, 0.67f, 0.53f, 0.38f, 0.30f),
         new MatDef("ext_blackmetal", Kind.Iron, 0.20f, 0.22f, 0.20f, 0.60f, 0.9f),
-        new MatDef("ext_yggwood", Kind.Wood, 0.62f, 0.66f, 0.74f, 0.35f),          // D-138: pale blue-grey like the game's Yggdrasil wood
+        // D-138: pale blue-grey like the game's Yggdrasil wood
+        new MatDef("ext_yggwood", Kind.Wood, 0.62f, 0.66f, 0.74f, 0.35f),
         new MatDef("ext_copper", Kind.Metal, 0.79f, 0.56f, 0.38f, 0.65f, 0.8f),
         new MatDef("ext_marble", Kind.Marble, 0.24f, 0.24f, 0.26f, 0.70f),
         new MatDef("ext_ashwood", Kind.Wood, 0.40f, 0.37f, 0.35f, 0.15f),
-        new MatDef("ext_flametal", Kind.Flametal, 0.24f, 0.28f, 0.32f, 0.40f, 0.6f),     // D-192: like the game's FlametalNew (was D-138's dark metal with orange veins)
+        // D-192: like the game's FlametalNew (was D-138's dark metal with orange veins)
+        new MatDef("ext_flametal", Kind.Flametal, 0.24f, 0.28f, 0.32f, 0.40f, 0.6f),
         new MatDef("ext_glow", Kind.Glow, 0.98f, 0.58f, 0.25f, 0.50f),
-        new MatDef("ext_grausten", Kind.Grausten, 0.46f, 0.48f, 0.52f, 0.10f),   // D-138: the Flametal Drying Oven's table, like Grausten
-        new MatDef("ext_glass", Kind.Glass, 1.00f, 0.55f, 0.20f, 0.90f),        // D-138: the see-through orange panes of the fire boxes
-        new MatDef("ext_flame", Kind.Glow, 1.00f, 0.72f, 0.28f, 0.50f),         // D-138: the flames inside (shown only while the station runs)
+        // D-138: the Flametal Drying Oven's table, like Grausten
+        new MatDef("ext_grausten", Kind.Grausten, 0.46f, 0.48f, 0.52f, 0.10f),
+        // D-138: the see-through orange panes of the fire boxes
+        new MatDef("ext_glass", Kind.Glass, 1.00f, 0.55f, 0.20f, 0.90f),
+        // D-138: the flames inside (shown only while the station runs)
+        new MatDef("ext_flame", Kind.Glow, 1.00f, 0.72f, 0.28f, 0.50f),
     };
 
     private sealed class ItemDef
     {
         public string Model, Prefab, Icon; public Vector3 IconDir; public bool Rigid; public float Mass;
-        public ItemDef(string m, string p, string i, Vector3 dir, bool rigid, float mass) { Model = m; Prefab = p; Icon = i; IconDir = dir; Rigid = rigid; Mass = mass; }
+        public ItemDef(string m, string p, string i, Vector3 dir, bool rigid,
+            float mass) { Model = m; Prefab = p; Icon = i; IconDir = dir; Rigid = rigid; Mass = mass; }
     }
 
     // Unity axes: the weapons point along +Z. IconDir = direction from the object to the camera.
@@ -82,7 +94,8 @@ public static class GunPowderedArtBuilder
     {
         new ItemDef("Musket", "GP_Musket", "Musket", new Vector3(1f, 0.30f, -0.45f), true, 4f),
         new ItemDef("MobileCannon", "GP_MobileCannon", "MobileCannon", new Vector3(1f, 0.45f, -0.75f), true, 400f),
-        new ItemDef("ExplosiveArrow", "GP_ExplosiveArrow", "ExplosiveArrow", new Vector3(1f, 0.35f, -0.40f), true, 0.3f),
+        new ItemDef("ExplosiveArrow", "GP_ExplosiveArrow", "ExplosiveArro" +
+            "w", new Vector3(1f, 0.35f, -0.40f), true, 0.3f),
         new ItemDef("Dynamite", "GP_Dynamite", "Dynamite", new Vector3(1f, 0.55f, -0.65f), true, 0.5f),
         new ItemDef("Harness", "GP_AsksvinHarness", "AsksvinHarness", new Vector3(1f, 0.55f, -0.80f), false, 0f),
         new ItemDef("Paper", "GP_Paper", "Paper", new Vector3(0.4f, 1.0f, -0.9f), true, 0.1f),
@@ -90,8 +103,10 @@ public static class GunPowderedArtBuilder
         new ItemDef("Cartridge", "GP_PaperCartridge", "PaperCartridge", new Vector3(1f, 0.55f, -0.65f), true, 0.05f),
         new ItemDef("LeachBarrel", "GP_LeachBarrel", "LeachBarrel", new Vector3(1f, 0.55f, -0.80f), false, 0f),
         new ItemDef("SettlingTank", "GP_SettlingTank", "SettlingTank", new Vector3(1f, 0.55f, -0.80f), false, 0f),
-        new ItemDef("BlackMetalBoiler", "GP_BlackMetalBoiler", "BlackMetalBoiler", new Vector3(1f, 0.55f, -0.80f), false, 0f),
-        new ItemDef("DvergrDripPipes", "GP_DvergrDripPipes", "DvergrDripPipes", new Vector3(1f, 0.55f, -0.80f), false, 0f),
+        new ItemDef("BlackMetalBoiler", "GP_BlackMetalBoiler", "BlackMetalBoile" +
+            "r", new Vector3(1f, 0.55f, -0.80f), false, 0f),
+        new ItemDef("DvergrDripPipes", "GP_DvergrDripPipes", "DvergrDripPipe" +
+            "s", new Vector3(1f, 0.55f, -0.80f), false, 0f),
         new ItemDef("FlametalHeater", "GP_FlametalHeater", "FlametalHeater", new Vector3(-0.6f, 0.5f, 1f), false, 0f),
         new ItemDef("MillGrindstone", "GP_MillGrindstone", "MillGrindstone", new Vector3(1f, 0.55f, -0.80f), false, 0f),
         new ItemDef("MillSieve", "GP_MillSieve", "MillSieve", new Vector3(1f, 0.55f, -0.80f), false, 0f),
@@ -117,13 +132,15 @@ public static class GunPowderedArtBuilder
         foreach (var it in Items) MakeIcon(it);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log("[GunPowdered] weapon art built: " + Mats.Length + " materials, " + Items.Length + " prefabs, " + Items.Length + " icons");
+        Debug.Log("[GunPowdered] weapon art built: " + Mats.Length + " materials, " + Items.Length + " " +
+            "prefabs, " + Items.Length + " icons");
     }
 
     // ---------- textures: 64x64 point-filtered procedural, base colour baked in (like D-029) ----------
     private static float Hash(int x, int y, int seed)
     {
-        unchecked { int h = x * 374761393 + y * 668265263 + seed * 1274126177; h = (h ^ (h >> 13)) * 1103515245; return ((h ^ (h >> 16)) & 0xffff) / 65535f; }
+        unchecked { int h = x * 374761393 + y * 668265263 + seed * 1274126177; h =
+            (h ^ (h >> 13)) * 1103515245; return ((h ^ (h >> 16)) & 0xffff) / 65535f; }
     }
 
     private static void WriteTexture(MatDef d)
@@ -136,7 +153,8 @@ public static class GunPowderedArtBuilder
             for (int x = 0; x < N; x++)
             {
                 float v = Shade(d.Kind, x, y, N, seed);                        // 1 = base colour
-                var c = new Color(Mathf.Clamp01(d.Color.r * v), Mathf.Clamp01(d.Color.g * v), Mathf.Clamp01(d.Color.b * v), 1f);
+                var c = new Color(Mathf.Clamp01(d.Color.r * v), Mathf.Clamp01(d.Color.g * v),
+                    Mathf.Clamp01(d.Color.b * v), 1f);
                 if (d.Kind == Kind.Flametal) c = FlametalSpeck(c, x, y, seed);
                 tex.SetPixel(x, y, c);
             }
@@ -155,14 +173,17 @@ public static class GunPowderedArtBuilder
         imp.SaveAndReimport();
     }
 
-    // D-192: the game's FlametalNew ingot is slate blue-grey with darker blotches and a few lighter teal-grey flecks (measured from the game's
-    // texture as a reference only: base ~(57,67,77), dark ~(41,51,62), light ~(105,122,118)); our own pattern, nothing of the game copied
+    // D-192: the game's FlametalNew ingot is slate blue-grey with darker blotches and a few lighter teal-grey flecks
+    // (measured from the game's texture as a reference only: base ~(57,67,77), dark ~(41,51,62), light ~(105,122,118));
+    // our own pattern, nothing of the game copied
     private static Color FlametalSpeck(Color c, int x, int y, int seed)
     {
         float blot = Hash(x / 4, y / 4, seed + 3);
-        if (blot > 0.82f) return new Color(c.r * 0.72f, c.g * 0.74f, c.b * 0.78f, 1f);                              // darker patches
+        // darker patches
+        if (blot > 0.82f) return new Color(c.r * 0.72f, c.g * 0.74f, c.b * 0.78f, 1f);
         float fleck = Hash(x / 2, y / 2, seed + 11);
-        if (fleck > 0.93f) return Color.Lerp(c, new Color(c.r * 1.65f, c.g * 1.75f, c.b * 1.5f, 1f), 0.8f);          // lighter teal-grey flecks
+        // lighter teal-grey flecks
+        if (fleck > 0.93f) return Color.Lerp(c, new Color(c.r * 1.65f, c.g * 1.75f, c.b * 1.5f, 1f), 0.8f);
         return c;
     }
 
@@ -172,7 +193,9 @@ public static class GunPowderedArtBuilder
         switch (k)
         {
             case Kind.Wood:   // grain runs along v: columns differ, with soft rings and a few pores
-            { float col = Hash(x / 2, 0, seed); float ring = 0.5f + 0.5f * Mathf.Sin(x * 0.55f + Hash(x / 4, y / 16, seed) * 3f); return 0.80f + 0.14f * col + 0.12f * ring + (r > 0.96f ? -0.12f : 0f); }
+            { float col = Hash(x / 2, 0, seed); float ring = 0.5f
+                + 0.5f * Mathf.Sin(x * 0.55f + Hash(x / 4, y / 16, seed) * 3f); return 0.80f + 0.14f * col
+                + 0.12f * ring + (r > 0.96f ? -0.12f : 0f); }
             case Kind.Ash:
             { float col = Hash(x / 3, 0, seed); return 0.90f + 0.10f * col + 0.05f * (r - 0.5f); }
             case Kind.Iron:   // dark speckled iron
@@ -180,7 +203,8 @@ public static class GunPowderedArtBuilder
             case Kind.Metal:  // brushed: streaks across the part
             { float row = Hash(0, y, seed); return 0.88f + 0.16f * row + 0.04f * (r - 0.5f); }
             case Kind.Leather:
-            { float blot = Hash(x / 5, y / 5, seed); return 0.86f + 0.20f * blot + 0.06f * (r - 0.5f) + ((x % 16 == 0 || y % 16 == 0) ? -0.04f : 0f); }
+            { float blot = Hash(x / 5, y / 5, seed); return 0.86f + 0.20f * blot + 0.06f * (r - 0.5f)
+                + ((x % 16 == 0 || y % 16 == 0) ? -0.04f : 0f); }
             case Kind.Horn:
             { float st = Hash(0, y / 2, seed); return 0.92f + 0.08f * st - 0.03f * r; }
             case Kind.Powder:
@@ -194,9 +218,11 @@ public static class GunPowderedArtBuilder
             case Kind.Paper:
                 return 0.95f + 0.08f * (Hash(x / 2, y, seed) - 0.5f) + 0.03f * (r - 0.5f);
             case Kind.Grausten:   // grey stone with darker and lighter speckles and faint blocks
-            { float blot = Hash(x / 6, y / 6, seed); return 0.86f + 0.16f * blot + 0.10f * (r - 0.5f) + ((y % 21 == 0) ? -0.10f : 0f); }
+            { float blot = Hash(x / 6, y / 6, seed); return 0.86f + 0.16f * blot + 0.10f * (r - 0.5f)
+                + ((y % 21 == 0) ? -0.10f : 0f); }
             case Kind.Marble:     // dark stone with thin light veins
-            { float vein = Mathf.Abs(Mathf.Sin((x + 1.7f * y + 9f * Hash(x / 8, y / 8, seed)) * 0.35f)); return 0.85f + 0.08f * (r - 0.5f) + (vein < 0.06f ? 1.6f : 0f); }
+            { float vein = Mathf.Abs(Mathf.Sin((x + 1.7f * y + 9f * Hash(x / 8, y / 8, seed)) * 0.35f)); return 0.85f
+                + 0.08f * (r - 0.5f) + (vein < 0.06f ? 1.6f : 0f); }
             default:
                 return 0.94f + 0.12f * (r - 0.5f);
         }
@@ -246,7 +272,8 @@ public static class GunPowderedArtBuilder
         string p = Art + "/Models/" + model + "/" + model + ".fbx";
         var imp = (ModelImporter)AssetImporter.GetAtPath(p);
         imp.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
-        imp.isReadable = true;                                                 // the game's navmesh builder needs readable meshes on pieces (like the older models)
+        // the game's navmesh builder needs readable meshes on pieces (like the older models)
+        imp.isReadable = true;
         var go = AssetDatabase.LoadAssetAtPath<GameObject>(p);
         var seen = new HashSet<string>();
         foreach (var r in go.GetComponentsInChildren<Renderer>(true))
@@ -255,7 +282,9 @@ public static class GunPowderedArtBuilder
                 if (m == null || !seen.Add(m.name)) continue;
                 if (m.name.EndsWith("_mat")) continue;                 // already remapped by an earlier run
                 Material target;
-                if (mats.TryGetValue(m.name, out target)) imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name), target);
+                if (mats.TryGetValue(m.name,
+                    out target)) imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name),
+                    target);
                 else Debug.LogWarning("[GunPowdered] no material definition for " + m.name + " in " + model);
             }
         imp.SaveAndReimport();
@@ -278,7 +307,8 @@ public static class GunPowderedArtBuilder
         model.name = "model";
         model.transform.SetParent(root.transform, false);
         var b = Measure(root);
-        // every prefab gets the box: the mod copies it onto the item, and an item without one falls through the ground when dropped
+        // every prefab gets the box: the mod copies it onto the item, and an item without one falls through the ground
+        // when dropped
         var box = root.AddComponent<BoxCollider>();
         box.center = root.transform.InverseTransformPoint(b.center);
         box.size = b.size;
@@ -289,14 +319,18 @@ public static class GunPowderedArtBuilder
         var imp = AssetImporter.GetAtPath(path);
         imp.assetBundleName = Bundle;
         imp.SaveAndReimport();
-        if (it.Prefab == "GP_MobileCannon") SetWheelMetal(path, AssetDatabase.LoadAssetAtPath<Material>(Art + "/Materials/flametal_wheel_mat.mat"));   // D-192
+        // D-192
+        if (it.Prefab == "GP_MobileCannon") SetWheelMetal(path, AssetDatabase.LoadAssetAtPath<Material>(Art + "/Mater" +
+            "ials/flametal_wheel_mat.mat"));
     }
 
-    // ---------- icons: 256 px, transparent background, rendered from the prefab ----------
-    // D-192 (user 2026-11-24 18:22 "a bit bigger, proportional to the window, not to each other"): these icons are fitted to their own square - the
-    // camera frames the bounding box's sphere, which leaves a round model (the cannon ball) at about half the square; after a first render the visible
-    // pixels are measured and, when the longer side fills less than GoodFill, the camera comes closer so it fills TargetFill.
-    private static readonly HashSet<string> FitIcons = new HashSet<string> { "MobileCannon", "FlametalHeater", "MillOven", "FlametalCannonBall" };
+    // ---------- icons: 256 px, transparent background, rendered from the prefab ---------- D-192 (user 2026-11-24
+    // 18:22 "a bit bigger, proportional to the window, not to each other"): these icons are fitted to their own square
+    // - the camera frames the bounding box's sphere, which leaves a round model (the cannon ball) at about half the
+    // square; after a first render the visible pixels are measured and, when the longer side fills less than GoodFill,
+    // the camera comes closer so it fills TargetFill.
+    private static readonly HashSet<string> FitIcons = new HashSet<string> { "MobileCannon", "FlametalHeater", "MillO" +
+        "ven", "FlametalCannonBall" };
     private const float TargetFill = 0.9f;
     private const float GoodFill = 0.85f;
 
@@ -317,7 +351,8 @@ public static class GunPowderedArtBuilder
                 {
                     Object.DestroyImmediate(tex);
                     tex = RenderIcon(pru, b, it.IconDir, fill / TargetFill);
-                    Debug.Log("[GunPowdered] icon " + it.Icon + ": first render filled " + fill.ToString("0.00") + ", drawn again closer, now " + LongSideFill(tex).ToString("0.00"));
+                    Debug.Log("[GunPowdered] icon " + it.Icon + ": first render filled " + fill.ToString("0.0" +
+                        "0") + ", drawn again closer, now " + LongSideFill(tex).ToString("0.00"));
                 }
                 else Debug.Log("[GunPowdered] icon " + it.Icon + " fills " + fill.ToString("0.00") + " of its square");
             }
@@ -342,13 +377,14 @@ public static class GunPowderedArtBuilder
         cam.fieldOfView = 25f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 100f;
         float radius = b.extents.magnitude;
         Vector3 dir = iconDir.normalized;
-        cam.transform.position = b.center + dir * (radius / Mathf.Sin(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)) * 1.12f * distance;
+        cam.transform.position = b.center
+            + dir * (radius / Mathf.Sin(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)) * 1.12f * distance;
         cam.transform.LookAt(b.center);
         pru.lights[0].intensity = 1.3f; pru.lights[0].transform.rotation = Quaternion.Euler(40f, -35f, 0f);
         pru.lights[1].intensity = 0.7f; pru.lights[1].transform.rotation = Quaternion.Euler(340f, 150f, 0f);
         RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.6f);
-        // EndStaticPreview returns an RGB texture (no alpha: the icons had a black background, user 2026-11-19), so the preview renders into our
-        // own ARGB target and is read back as RGBA
+        // EndStaticPreview returns an RGB texture (no alpha: the icons had a black background, user 2026-11-19), so the
+        // preview renders into our own ARGB target and is read back as RGBA
         pru.BeginStaticPreview(new Rect(0, 0, 256, 256));
         var rt = new RenderTexture(256, 256, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
         cam.targetTexture = rt;
@@ -366,7 +402,8 @@ public static class GunPowderedArtBuilder
         return tex;
     }
 
-    // how much of the square (0..1) the visible pixels (alpha above 0.1) cover on their longer side; 0 when nothing is visible
+    // how much of the square (0..1) the visible pixels (alpha above 0.1) cover on their longer side; 0 when nothing is
+    // visible
     private static float LongSideFill(Texture2D t)
     {
         var px = t.GetPixels32();
@@ -384,24 +421,29 @@ public static class GunPowderedArtBuilder
 
     // ---------- D-192: our own Flametal look ----------
     private static readonly string[] FlametalMats = { "flametal", "flametal_wheel", "flametal_glow", "ext_flametal" };
-    private static readonly string[] WheelTyres = { "model/wheel_left/wheel_left_tyre", "model/wheel_right/wheel_right_tyre" };
+    private static readonly string[] WheelTyres = { "model/wheel_left/wheel_left_tyre", "model/wheel_right/wheel_righ" +
+        "t_tyre" };
 
-    // Rebuilds only the flametal textures and materials, gives the Mobile Cannon's tyres the shiny wheel metal and redraws the icons of the four
-    // flametal prefabs. Leaves every other prefab and icon alone (BuildAll rebuilds all prefabs). Then: GunPowdered/Build AssetBundles.
+    // Rebuilds only the flametal textures and materials, gives the Mobile Cannon's tyres the shiny wheel metal and
+    // redraws the icons of the four flametal prefabs. Leaves every other prefab and icon alone (BuildAll rebuilds all
+    // prefabs). Then: GunPowdered/Build AssetBundles.
     [MenuItem("GunPowdered/Build Flametal look (D-192)")]
     public static void BuildFlametalLook()
     {
         var made = new Dictionary<string, Material>();
         foreach (var d in Mats) if (System.Array.IndexOf(FlametalMats, d.Name) >= 0) WriteTexture(d);
         AssetDatabase.Refresh();
-        foreach (var d in Mats) if (System.Array.IndexOf(FlametalMats, d.Name) >= 0) { ConfigureTexture(d); made[d.Name] = MakeMaterial(d); }
+        foreach (var d in Mats) if (System.Array.IndexOf(FlametalMats,
+            d.Name) >= 0) { ConfigureTexture(d); made[d.Name] = MakeMaterial(d); }
         AssetDatabase.SaveAssets();
         SetWheelMetal(Art + "/Prefabs/GP_MobileCannon.prefab", made["flametal_wheel"]);
         foreach (var it in Items) if (FitIcons.Contains(it.Icon)) MakeIcon(it);
-        MakeIcon(new ItemDef("FlametalCannonBall", "GP_FlametalCannonBall", "FlametalCannonBall", new Vector3(1f, 0.55f, -0.65f), true, 0f));
+        MakeIcon(new ItemDef("FlametalCannonBall", "GP_FlametalCannonBall", "FlametalCannonBal" +
+            "l", new Vector3(1f, 0.55f, -0.65f), true, 0f));
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log("[GunPowdered] D-192 flametal look built: " + made.Count + " materials, tyres on flametal_wheel_mat, " + FitIcons.Count + " icons");
+        Debug.Log("[GunPowdered] D-192 flametal look built: " + made.Count + " materials, tyres on " +
+            "flametal_wheel_mat, " + FitIcons.Count + " icons");
     }
 
     private static void SetWheelMetal(string prefabPath, Material wheel)
@@ -414,7 +456,8 @@ public static class GunPowderedArtBuilder
             {
                 var t = root.transform.Find(p);
                 var r = t != null ? t.GetComponent<Renderer>() : null;
-                if (r == null) { Debug.LogWarning("[GunPowdered] no tyre renderer at " + p + " in " + prefabPath); continue; }
+                if (r == null) { Debug.LogWarning("[GunPowdered] no tyre renderer at " + p + " " +
+                    "in " + prefabPath); continue; }
                 r.sharedMaterial = wheel; set++;
             }
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);

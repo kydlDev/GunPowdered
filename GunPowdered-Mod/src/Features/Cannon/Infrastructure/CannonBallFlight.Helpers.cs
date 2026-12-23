@@ -1,143 +1,355 @@
-using GunPowdered.Features.Skilling.Domain;
-using GunPowdered.Features.Skilling.Infrastructure;
-using System;
+// CannonBallFlight.Helpers.cs - CannonBallFlight, part 2 (G04 class size): arming, damage, hit data, sparks, stopping
+// ...
+
 using System.Collections.Generic;
 using System.Globalization;
-using KydlCore.Common;
-using KydlCore.Features.Diagnostics.Contracts;
-using UnityEngine;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Grenades.Domain;
+using KydlCore.Common;
+using UnityEngine;
 
-namespace GunPowdered.Features.Cannon.Infrastructure
+namespace GunPowdered.Features.Cannon.Infrastructure;
+
+/// <summary>CannonBallFlight, part 2 (G04 class size): arming, damage, hit data, sparks, stopping and the small
+/// helpers.</summary>
+internal sealed partial class CannonBallFlight
 {
-    /// <summary>CannonBallFlight, part 2 (G04 class size): arming, damage, hit data, sparks, stopping and the small helpers.</summary>
-    internal sealed partial class CannonBallFlight
+    /// <summary>
+    ///     What fired this ball (D-145): the cannon's part of the damage (the Mobile Cannon's heavier one, D-107, or
+    ///     the Hand Cannon's) and the ball whose part adds to it; the same ball lies where the flight stops. Call
+    ///     before <see cref="Launch" />.
+    /// </summary>
+    internal void Arm(bool mobileCannon, string ball)
     {
-        /// <summary>
-        /// What fired this ball (D-145): the cannon's part of the damage (the Mobile Cannon's heavier one, D-107, or the Hand Cannon's) and the ball
-        /// whose part adds to it; the same ball lies where the flight stops. Call before <see cref="Launch"/>.
-        /// </summary>
-        internal void Arm(bool mobileCannon, string ball)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"CannonBallFlight.Arm(mobileCannon={RuleLog.Shown(mobileCannon)}, ball={RuleLog.Shown(ball)})");
-            _mobile = mobileCannon;
-            _ball = CannonAmmoRules.LoadedOrOld(ball);
-            LastBall = _ball;
-            LastShotDamage = Damage().ToString();
-            ModLog.Verbose("CannonBallFlight: armed by the " + (_mobile ? "Mobile Cannon" : "Hand Cannon") + " with " + _ball + ": " + LastShotDamage);
+            ModLog.Verbose(
+                $"CannonBallFlight.Arm(mobileCannon={RuleLog.Shown(mobileCannon)}, ball={RuleLog.Shown(ball)})");
         }
 
-        // D-145: the shot = the cannon's part + the ball's part
-        ShotDamage Damage()
+        _mobile = mobileCannon;
+        _ball = CannonAmmoRules.LoadedOrOld(ball);
+        LastBall = _ball;
+        LastShotDamage = Damage().ToString();
+        ModLog.Verbose("CannonBallFlight: armed by the " + (_mobile ? "Mobile Cannon" : "Hand Cannon") + " with " +
+                       _ball + ": " + LastShotDamage);
+    }
+
+    // D-145: the shot = the cannon's part + the ball's part
+    private ShotDamage Damage()
+    {
+        if (RuleLog.Due("CannonBallFlight.Damage", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("CannonBallFlight.Damage", 2d)) ModLog.Every("CannonBallFlight.Damage", 2d, $"CannonBallFlight.Damage()");
-            var cannon = _mobile
-                ? new ShotDamage(0f, ModSettings.MobileCannonBlunt.Value * _blunt, ModSettings.MobileCannonPickaxe.Value, ModSettings.MobileCannonFire.Value, 0)
-                : new ShotDamage(0f, ModSettings.CannonBlunt.Value * _blunt, ModSettings.CannonPickaxe.Value, ModSettings.CannonFire.Value, 0);
-            { var sum = ShotDamage.Sum(cannon, BallDamage(_ball)); if (RuleLog.Due("CannonBallFlight.Damage:40", 2d)) ModLog.Every("CannonBallFlight.Damage:40", 2d, $"CannonBallFlight.Damage: returns {sum} (line 40)"); return sum; }
+            ModLog.Every("CannonBallFlight.Damage", RuleLog.StatusSeconds,
+                $"CannonBallFlight.Damage - tick {System.Environment.TickCount}");
         }
 
-        /// <summary>A ball's part of the shot (D-145), from its Tunables.</summary>
-        internal static ShotDamage BallDamage(string ball)
+        ShotDamage cannon = _mobile
+            ? new ShotDamage(0f, ModSettings.MobileCannonBlunt.Value * _blunt, ModSettings.MobileCannonPickaxe.Value,
+                ModSettings.MobileCannonFire.Value, 0)
+            : new ShotDamage(0f, ModSettings.CannonBlunt.Value * _blunt, ModSettings.CannonPickaxe.Value,
+                ModSettings.CannonFire.Value, 0);
+        var sum = ShotDamage.Sum(cannon, BallDamage(_ball));
+        if (RuleLog.Due("CannonBallFlight.Damage:40", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("CannonBallFlight.BallDamage", 2d)) ModLog.Every("CannonBallFlight.BallDamage", 2d, $"CannonBallFlight.BallDamage(ball={RuleLog.Shown(ball)})");
-            if (ball == GunPowderedPrefabs.FlametalCannonBall) return new ShotDamage(ModSettings.FlametalBallPierce.Value, 0f, 0f, 0f, Mathf.RoundToInt(ModSettings.FlametalBallToolTier.Value));
-            { var ballDamage = new ShotDamage(ModSettings.IronBallPierce.Value, 0f, 0f, 0f, Mathf.RoundToInt(ModSettings.IronBallToolTier.Value)); if (RuleLog.Due("CannonBallFlight.BallDamage:48", 2d)) ModLog.Every("CannonBallFlight.BallDamage:48", 2d, $"CannonBallFlight.BallDamage: returns {ballDamage} (line 48)"); return ballDamage; }
+            ModLog.Every("CannonBallFlight.Damage:40", RuleLog.StatusSeconds,
+                $"CannonBallFlight.Damage: returns {sum} (line 40)");
         }
 
-        HitData MakeHit(Vector3 at)
+        return sum;
+    }
+
+    /// <summary>A ball's part of the shot (D-145), from its Tunables.</summary>
+    internal static ShotDamage BallDamage(string ball)
+    {
+        if (RuleLog.Due("CannonBallFlight.BallDamage", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("CannonBallFlight.MakeHit", 2d)) ModLog.Every("CannonBallFlight.MakeHit", 2d, $"CannonBallFlight.MakeHit(at={RuleLog.Shown(at)})");
-            var hit = new HitData();
-            ShotDamage d = Damage().Times(_momentum);
-            hit.m_damage.m_pierce = d.Pierce;
-            hit.m_damage.m_blunt = d.Blunt;
-            hit.m_damage.m_pickaxe = d.Pickaxe;
-            hit.m_damage.m_fire = GunPowdered.Core.BurnRules.Total(d.FirePerSecond);
-            hit.m_point = at;
-            hit.m_dir = _vel.sqrMagnitude > 0f ? _vel.normalized : _flatDir;
-            hit.m_pushForce = 30f * _momentum;
-            hit.m_toolTier = (short)d.ToolTier;
-            if (_shooter != null) hit.SetAttacker(_shooter);
-            { var makeHit = hit; if (RuleLog.Due("CannonBallFlight.MakeHit:65", 2d)) ModLog.Every("CannonBallFlight.MakeHit:65", 2d, $"CannonBallFlight.MakeHit: returns {makeHit} (line 65)"); return makeHit; }
+            ModLog.Every("CannonBallFlight.BallDamage", RuleLog.StatusSeconds,
+                $"CannonBallFlight.BallDamage(ball={RuleLog.Shown(ball)})");
         }
 
-        void Spark(Vector3 at, Vector3 normal)
+        if (ball == GunPowderedPrefabs.FlametalCannonBall)
         {
-            if (RuleLog.Due("CannonBallFlight.Spark", 2d)) ModLog.Every("CannonBallFlight.Spark", 2d, $"CannonBallFlight.Spark(at={RuleLog.Shown(at)}, normal={RuleLog.Shown(normal)})");
-            CannonEffects.PlayImpact(at, normal);
+            ShotDamage ballDamageResult = new ShotDamage(ModSettings.FlametalBallPierce.Value, 0f, 0f, 0f,
+                Mathf.RoundToInt(ModSettings.FlametalBallToolTier.Value));
+            if (RuleLog.Due("CannonBallFlight.BallDamage:1", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonBallFlight.BallDamage:1", RuleLog.StatusSeconds,
+                    $"CannonBallFlight.BallDamage: returns {RuleLog.Shown(ballDamageResult)} because ball == " +
+                        $"GunPowderedPrefabs.FlametalCannonBall");
+            }
+
+            return ballDamageResult;
         }
 
-        // the flight ends: a Cannon Ball item lies there to be picked up and used again (D-053), the flying ball goes away a moment later
-        void Stop(Vector3 at, string why)
+        var ballDamage = new ShotDamage(ModSettings.IronBallPierce.Value, 0f, 0f, 0f,
+            Mathf.RoundToInt(ModSettings.IronBallToolTier.Value));
+        if (RuleLog.Due("CannonBallFlight.BallDamage:48", RuleLog.StatusSeconds))
         {
-            if (!_flying) { if (RuleLog.Due("CannonBallFlight.Stop:77", 2d)) ModLog.Every("CannonBallFlight.Stop:77", 2d, $"CannonBallFlight.Stop: returns because !_flying (line 77)"); return; }
-            _flying = false;
-            InFlight = false;
-            CannonInventory.Drop(_ball, 1, at + (Vector3.up * 0.05f));
-            foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = false;
-            LastStop = at;
-            LastDistance = Flat(_origin, at);
-            LastPassed = _passed;
-            LastHitCount = _hits.Count;
-            LastReport = "landed at " + Fmt(LastDistance) + " m (aimed " + Fmt(_target) + " m), passed " + _passed + ", " + why + ", hits: "
-                + (_hits.Count == 0 ? "none" : string.Join(", ", _hits.ToArray()));
-            ModLog.Info("CannonBallFlight: " + LastReport);
-            Invoke(nameof(Remove), RemoveDelay);
+            ModLog.Every("CannonBallFlight.BallDamage:48", RuleLog.StatusSeconds,
+                $"CannonBallFlight.BallDamage: returns {ballDamage} (line 48)");
         }
 
-        void Remove()
+        return ballDamage;
+    }
+
+    private HitData MakeHit(Vector3 at)
+    {
+        if (RuleLog.Due("CannonBallFlight.MakeHit", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("CannonBallFlight.Remove", 2d)) ModLog.Every("CannonBallFlight.Remove", 2d, $"CannonBallFlight.Remove()");
-            if (_nview != null && _nview.IsValid() && _nview.IsOwner()) ZNetScene.instance.Destroy(gameObject);
+            ModLog.Every("CannonBallFlight.MakeHit", RuleLog.StatusSeconds,
+                $"CannonBallFlight.MakeHit(at={RuleLog.Shown(at)})");
         }
 
-        static float GroundY(Vector3 spot)
+        var hit = new HitData();
+        ShotDamage d = Damage().Times(_momentum);
+        hit.m_damage.m_pierce = d.Pierce;
+        hit.m_damage.m_blunt = d.Blunt;
+        hit.m_damage.m_pickaxe = d.Pickaxe;
+        hit.m_damage.m_fire = BurnRules.Total(d.FirePerSecond);
+        hit.m_point = at;
+        hit.m_dir = _vel.sqrMagnitude > 0f ? _vel.normalized : _flatDir;
+        hit.m_pushForce = 30f * _momentum;
+        hit.m_toolTier = (short)d.ToolTier;
+        if (_shooter != null)
         {
-            if (RuleLog.Due("CannonBallFlight.GroundY", 2d)) ModLog.Every("CannonBallFlight.GroundY", 2d, $"CannonBallFlight.GroundY(spot={RuleLog.Shown(spot)})");
-            RaycastHit h;
-            int ground = LayerMask.GetMask("Default", "static_solid", "terrain", "piece");
-            if (Physics.Raycast(spot + (Vector3.up * 60f), Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore)) { var groundY = h.point.y; if (RuleLog.Due("CannonBallFlight.GroundY:103", 2d)) ModLog.Every("CannonBallFlight.GroundY:103", 2d, $"CannonBallFlight.GroundY: returns {groundY} because Physics.Raycast(spot + (Vector3.up * 60f), Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore) (line 103)"); return groundY; }
-            { var groundYResult = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(spot) : spot.y; if (RuleLog.Due("CannonBallFlight.GroundY:104", 2d)) ModLog.Every("CannonBallFlight.GroundY:104", 2d, $"CannonBallFlight.GroundY: returns {groundYResult} (line 104)"); return groundYResult; }
+            hit.SetAttacker(_shooter);
         }
 
-        internal static int Mask()
+        HitData makeHit = hit;
+        if (RuleLog.Due("CannonBallFlight.MakeHit:65", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("CannonBallFlight.Mask", 2d)) ModLog.Every("CannonBallFlight.Mask", 2d, $"CannonBallFlight.Mask()");
-            if (_mask == 0)
-                _mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "piece_nonsolid", "terrain", "vehicle", "character",
-                    "character_net", "character_ghost", "character_noenv", "hitbox");
-            { var mask = _mask; if (RuleLog.Due("CannonBallFlight.Mask:113", 2d)) ModLog.Every("CannonBallFlight.Mask:113", 2d, $"CannonBallFlight.Mask: returns {mask} (line 113)"); return mask; }
+            ModLog.Every("CannonBallFlight.MakeHit:65", RuleLog.StatusSeconds,
+                $"CannonBallFlight.MakeHit: returns {makeHit} (line 65)");
         }
 
-        static int RootId(Collider c)
+        return makeHit;
+    }
+
+    private void Spark(Vector3 at, Vector3 normal)
+    {
+        if (RuleLog.Due("CannonBallFlight.Spark", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("CannonBallFlight.RootId", 2d)) ModLog.Every("CannonBallFlight.RootId", 2d, $"CannonBallFlight.RootId(c={RuleLog.Shown(c)})");
-            Component owner = (Component)c.GetComponentInParent<Character>() ?? (Component)c.GetComponentInParent<TreeBase>()
-                ?? (Component)c.GetComponentInParent<TreeLog>() ?? c.transform.root;
-            { var instanceID = owner.gameObject.GetInstanceID(); if (RuleLog.Due("CannonBallFlight.RootId:121", 2d)) ModLog.Every("CannonBallFlight.RootId:121", 2d, $"CannonBallFlight.RootId: returns {instanceID} (line 121)"); return instanceID; }
+            ModLog.Every("CannonBallFlight.Spark", RuleLog.StatusSeconds,
+                $"CannonBallFlight.Spark(at={RuleLog.Shown(at)}, normal={RuleLog.Shown(normal)})");
         }
 
-        static string Name(Collider c)
+        CannonEffects.PlayImpact(at, normal);
+    }
+
+    // the flight ends: a Cannon Ball item lies there to be picked up and used again (D-053), the flying ball goes away
+    // a moment later
+    private void Stop(Vector3 at, string why)
+    {
+        if (!_flying)
         {
-            if (RuleLog.Due("CannonBallFlight.Name", 2d)) ModLog.Every("CannonBallFlight.Name", 2d, $"CannonBallFlight.Name(c={RuleLog.Shown(c)})");
-            Character ch = c.GetComponentInParent<Character>();
-            GameObject go = ch != null ? ch.gameObject : (c.attachedRigidbody != null ? c.attachedRigidbody.gameObject : c.transform.root.gameObject);
-            { var nameResult = Utils.GetPrefabName(go.name); if (RuleLog.Due("CannonBallFlight.Name:129", 2d)) ModLog.Every("CannonBallFlight.Name:129", 2d, $"CannonBallFlight.Name: returns {nameResult} (line 129)"); return nameResult; }
+            if (RuleLog.Due("CannonBallFlight.Stop:77", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonBallFlight.Stop:77", RuleLog.StatusSeconds,
+                    $"CannonBallFlight.Stop: returns because !_flying (line 77) - at={RuleLog.Shown(at)}, " +
+                        $"why={RuleLog.Shown(why)}, _flying={RuleLog.Shown(_flying)}");
+            }
+
+            return;
         }
 
-        static float Flat(Vector3 a, Vector3 b) => new Vector2(b.x - a.x, b.z - a.z).magnitude;
-        static ArcVector ToArc(Vector3 v) => new ArcVector(v.x, v.y, v.z);
-        static Vector3 ToVec(ArcVector v) => new Vector3(v.X, v.Y, v.Z);
-        static string Fmt(float f) => f.ToString("0.0", CultureInfo.InvariantCulture);
-
-        sealed class HitOrder : IComparer<RaycastHit>
+        _flying = false;
+        InFlight = false;
+        CannonInventory.Drop(_ball, 1, at + Vector3.up * 0.05f);
+        foreach (Renderer r in GetComponentsInChildren<Renderer>())
         {
-            internal static readonly HitOrder Instance = new HitOrder();
-            public int Compare(RaycastHit a, RaycastHit b) => a.distance.CompareTo(b.distance);
+            r.enabled = false;
+        }
+
+        LastStop = at;
+        LastDistance = Flat(_origin, at);
+        LastPassed = _passed;
+        LastHitCount = _hits.Count;
+        LastReport = "landed at " + Fmt(LastDistance) + " m (aimed " + Fmt(_target) + " m), passed " + _passed + ", " +
+                     why + ", hits: "
+                     + (_hits.Count == 0 ? "none" : string.Join(", ", _hits.ToArray()));
+        ModLog.Info("CannonBallFlight: " + LastReport);
+        Invoke(nameof(Remove), RemoveDelay);
+    }
+
+    private void Remove()
+    {
+        if (RuleLog.Due("CannonBallFlight.Remove", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.Remove", RuleLog.StatusSeconds,
+                $"CannonBallFlight.Remove - tick {System.Environment.TickCount}");
+        }
+
+        if (_nview != null && _nview.IsValid() && _nview.IsOwner())
+        {
+            ZNetScene.instance.Destroy(gameObject);
+        }
+    }
+
+    private static float GroundY(Vector3 spot)
+    {
+        if (RuleLog.Due("CannonBallFlight.GroundY", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.GroundY", RuleLog.StatusSeconds,
+                $"CannonBallFlight.GroundY(spot={RuleLog.Shown(spot)})");
+        }
+
+        RaycastHit h;
+        int ground = LayerMask.GetMask("Default", "static_solid", "terrain", "piece");
+        if (Physics.Raycast(spot + Vector3.up * 60f, Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore))
+        {
+            float groundY = h.point.y;
+            if (RuleLog.Due("CannonBallFlight.GroundY:103", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonBallFlight.GroundY:103", RuleLog.StatusSeconds,
+                    $"CannonBallFlight.GroundY: returns {groundY} because Physics.Raycast(spot + (Vector3.up * 60f), " +
+                        $"Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore) (line 103)");
+            }
+
+            return groundY;
+        }
+
+        float groundYResult = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(spot) : spot.y;
+        if (RuleLog.Due("CannonBallFlight.GroundY:104", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.GroundY:104", RuleLog.StatusSeconds,
+                $"CannonBallFlight.GroundY: returns {groundYResult} (line 104)");
+        }
+
+        return groundYResult;
+    }
+
+    internal static int Mask()
+    {
+        if (RuleLog.Due("CannonBallFlight.Mask", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.Mask", RuleLog.StatusSeconds,
+                $"CannonBallFlight.Mask - tick {System.Environment.TickCount}");
+        }
+
+        if (_mask == 0)
+        {
+            _mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "piece_nonsolid", "terrain",
+                "vehicle", "character",
+                "character_net", "character_ghost", "character_noenv", "hitbox");
+        }
+
+        int mask = _mask;
+        if (RuleLog.Due("CannonBallFlight.Mask:113", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.Mask:113", RuleLog.StatusSeconds,
+                $"CannonBallFlight.Mask: returns {mask} (line 113)");
+        }
+
+        return mask;
+    }
+
+    private static int RootId(Collider c)
+    {
+        if (RuleLog.Due("CannonBallFlight.RootId", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.RootId", RuleLog.StatusSeconds,
+                $"CannonBallFlight.RootId(c={RuleLog.Shown(c)})");
+        }
+
+        Component owner = (Component)c.GetComponentInParent<Character>() ??
+                          (Component)c.GetComponentInParent<TreeBase>()
+                          ?? (Component)c.GetComponentInParent<TreeLog>() ?? c.transform.root;
+        int instanceID = owner.gameObject.GetInstanceID();
+        if (RuleLog.Due("CannonBallFlight.RootId:121", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.RootId:121", RuleLog.StatusSeconds,
+                $"CannonBallFlight.RootId: returns {instanceID} (line 121)");
+        }
+
+        return instanceID;
+    }
+
+    private static string Name(Collider c)
+    {
+        if (RuleLog.Due("CannonBallFlight.Name", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.Name", RuleLog.StatusSeconds,
+                $"CannonBallFlight.Name(c={RuleLog.Shown(c)})");
+        }
+
+        Character ch = c.GetComponentInParent<Character>();
+        GameObject go = ch != null ? ch.gameObject :
+            c.attachedRigidbody != null ? c.attachedRigidbody.gameObject : c.transform.root.gameObject;
+        string nameResult = Utils.GetPrefabName(go.name);
+        if (RuleLog.Due("CannonBallFlight.Name:129", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.Name:129", RuleLog.StatusSeconds,
+                $"CannonBallFlight.Name: returns {nameResult} (line 129)");
+        }
+
+        return nameResult;
+    }
+
+    private static float Flat(Vector3 a, Vector3 b)
+    {
+        float flatResult = new Vector2(b.x - a.x, b.z - a.z).magnitude;
+        if (RuleLog.Due("CannonBallFlight.Flat:3", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.Flat:3", RuleLog.StatusSeconds,
+                $"CannonBallFlight.Flat: returns {RuleLog.Shown(flatResult)}");
+        }
+
+        return flatResult;
+    }
+
+    private static ArcVector ToArc(Vector3 v)
+    {
+        ArcVector toArcResult = new ArcVector(v.x, v.y, v.z);
+        if (RuleLog.Due("CannonBallFlight.ToArc:5", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.ToArc:5", RuleLog.StatusSeconds,
+                $"CannonBallFlight.ToArc: returns {RuleLog.Shown(toArcResult)}");
+        }
+
+        return toArcResult;
+    }
+
+    private static Vector3 ToVec(ArcVector v)
+    {
+        Vector3 toVecResult = new Vector3(v.X, v.Y, v.Z);
+        if (RuleLog.Due("CannonBallFlight.ToVec:7", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.ToVec:7", RuleLog.StatusSeconds,
+                $"CannonBallFlight.ToVec: returns {RuleLog.Shown(toVecResult)}");
+        }
+
+        return toVecResult;
+    }
+
+    private static string Fmt(float f)
+    {
+        string fmtResult = f.ToString("0.0", CultureInfo.InvariantCulture);
+        if (RuleLog.Due("CannonBallFlight.Fmt:9", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonBallFlight.Fmt:9", RuleLog.StatusSeconds,
+                $"CannonBallFlight.Fmt: returns {RuleLog.Shown(fmtResult)}");
+        }
+
+        return fmtResult;
+    }
+
+    private sealed class HitOrder : IComparer<RaycastHit>
+    {
+        internal static readonly HitOrder Instance = new();
+
+        public int Compare(RaycastHit a, RaycastHit b)
+        {
+            int compareResult = a.distance.CompareTo(b.distance);
+            if (RuleLog.Due("HitOrder.Compare:11", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("HitOrder.Compare:11", RuleLog.StatusSeconds,
+                    $"HitOrder.Compare: returns {RuleLog.Shown(compareResult)}");
+            }
+
+            return compareResult;
         }
     }
 }

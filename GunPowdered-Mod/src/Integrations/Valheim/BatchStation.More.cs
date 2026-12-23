@@ -1,191 +1,387 @@
+// BatchStation.More.cs - Batch station, second half (G04 split)
+
 using System;
-using System.Collections.Generic;
+using System.Globalization;
+using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
-using GunPowdered.Core;
 
-namespace GunPowdered.Integrations.Valheim
+namespace GunPowdered.Integrations.Valheim;
+
+/// <summary>Batch station, second half (G04 split).</summary>
+internal partial class BatchStation
 {
-    /// <summary>Batch station, second half (G04 split).</summary>
-    internal partial class BatchStation
+    public string GetHoverName()
     {
-        public string GetHoverName() { return Config.HoverName; }
-
-        public float GetHoverOffset() { return 0f; }
-
-        public string GetHoverText()
+        string getHoverNameResult = Config.HoverName;
+        if (RuleLog.Due("BatchStation.GetHoverName:1", RuleLog.StatusSeconds))
         {
-            BatchStationConfig c = Config;
-            if (!_nview.IsValid()) { if (RuleLog.Due("BatchStation.GetHoverText:invalid", 2d)) ModLog.Every("BatchStation.GetHoverText:invalid", 2d, $"BatchStation.GetHoverText({c.Label}): no network view - returns the name"); return GetHoverName(); }
-            int step = Step, ready = Ready;
-            BatchAmounts held = Held, unit = c.Unit(), full = BatchStationRules.FullBatch(c.Spec, unit, step);
-            string run = BatchStationHover.RunLine(c, _nview.GetZDO(), State == StateRunning, held, unit);
-            string text = GetHoverName() + "\n" + BatchStationHover.UpgradeLine(c, step) + "\n" + run + "\nHolds " + BatchStationHover.Holds(c, held, full) + "\n" + UseKey + "Fill";
-            if (ready > 0) text += "\n" + UseKey + "Collect " + ready + " " + c.OutputName;
-            text = Localization.instance.Localize(text);
-            if (RuleLog.IsOn()) ModLog.Every("BatchStation.GetHoverText:" + c.Label, 2d, $"BatchStation.GetHoverText({c.Label}): returns {RuleLog.Shown(text)}");
-            return text;
+            ModLog.Every("BatchStation.GetHoverName:1", RuleLog.StatusSeconds,
+                $"BatchStation.GetHoverName: returns {RuleLog.Shown(getHoverNameResult)}");
         }
 
-        // ---------- use ----------
+        return getHoverNameResult;
+    }
 
-        // E takes the whole pile and puts in half a batch (up to what the station holds), at any time; nothing to take and nothing to add says why
-        public bool Interact(Humanoid user, bool hold, bool alt)
+    public float GetHoverOffset()
+    {
+        if (RuleLog.Due("BatchStation.GetHoverOffset:3", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("BatchStation.Interact", 2d)) ModLog.Every("BatchStation.Interact", 2d, $"BatchStation.Interact({Config.Label}, user={RuleLog.Shown(user)}, hold={hold}, alt={alt})");
-            if (hold || user == null || !_nview.IsValid()) { if (RuleLog.Due("BatchStation.Interact:no", 2d)) ModLog.Every("BatchStation.Interact:no", 2d, "BatchStation.Interact: held, no user or no network view - returns false"); return false; }
-            int collected = Collect(user);
-            int sent = Fill(user, -1);
-            if (collected == 0 && sent == 0) TellWhyNothing(user);
-            if (RuleLog.Due("BatchStation.Interact:end", 2d)) ModLog.Every("BatchStation.Interact:end", 2d, $"BatchStation.Interact({Config.Label}): collected {collected}, put in {sent} - returns {collected + sent >= 0}");
-            return collected + sent >= 0;
+            ModLog.Every("BatchStation.GetHoverOffset:3", RuleLog.StatusSeconds,
+                $"BatchStation.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
         }
 
-        // nothing collected and nothing put in: say why (what is missing for a base batch, the run is going, or the next run starts)
-        void TellWhyNothing(Humanoid user)
-        {
-            BatchStationConfig c = Config;
-            BatchAmounts held = Held;
-            string missing = BatchStationRules.Missing(c.Spec, held, c.Unit());
-            string text;
-            if (missing.Length > 0) text = missing;
-            else if (State == StateRunning) text = c.RunningMessage;
-            else text = c.HoverName + " starts";
-            user.Message(MessageHud.MessageType.Center, text);
-            ModLog.Decision(c.Label + " use", "nothing to take or add", $"told '{text}', state {State}, holds {BatchStationRules.Text(held)}");
-        }
+        return 0f;
+    }
 
-        // holding the station's held input (the Leaching Station's Wood) and using the station puts in that input only
-        public bool UseItem(Humanoid user, ItemDrop.ItemData item)
+    public string GetHoverText()
+    {
+        BatchStationConfig c = Config;
+        if (!_nview.IsValid())
         {
-            BatchStationConfig c = Config;
-            int slot = c.HeldInputSharedName == null || item == null ? -1 : Array.IndexOf(c.InputSharedNames, item.m_shared.m_name);
-            if (user == null || item == null || slot < 0 || item.m_shared.m_name != c.HeldInputSharedName || !_nview.IsValid())
+            if (RuleLog.Due("BatchStation.GetHoverText:invalid", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BatchStation.UseItem({c.Label}): not the held input or no station - returns false");
-                return false;
+                ModLog.Every("BatchStation.GetHoverText:invalid", RuleLog.StatusSeconds,
+                    $"BatchStation.GetHoverText({c.Label}): no network view - returns the name");
             }
-            int sent = Fill(user, slot);
-            if (RuleLog.IsOn()) ModLog.Verbose($"BatchStation.UseItem({c.Label}): {sent} of input {slot} put in - returns {sent >= 0}");
-            return sent >= 0;
+
+            return GetHoverName();
         }
 
-        // client: half a full batch per use, or what the player has; only one input when onlySlot is 0..2; returns how many items went in
-        int Fill(Humanoid user, int onlySlot)
+        int step = Step, ready = Ready;
+        BatchAmounts held = Held, unit = c.Unit(), full = BatchStationRules.FullBatch(c.Spec, unit, step);
+        string run = BatchStationHover.RunLine(c, _nview.GetZDO(), State == StateRunning, held, unit);
+        string text = GetHoverName() + "\n" + BatchStationHover.UpgradeLine(c, step) + "\n" + run + "\nHolds " +
+                      BatchStationHover.Holds(c, held, full) + "\n" + UseKey + "Fill";
+        if (ready > 0)
         {
-            BatchStationConfig c = Config;
-            int step = Step;
-            Inventory inv = user.GetInventory();
-            BatchAmounts unit = c.Unit(), held = Held;
-            var player = new BatchAmounts(
-                onlySlot < 0 || onlySlot == 0 ? inv.CountItems(c.InputSharedNames[0]) : 0,
-                onlySlot < 0 || onlySlot == 1 ? inv.CountItems(c.InputSharedNames[1]) : 0,
-                onlySlot < 0 || onlySlot == 2 ? inv.CountItems(c.InputSharedNames[2]) : 0);
-            BatchAmounts take = BatchStationRules.Take(held, BatchStationRules.FullBatch(c.Spec, unit, step), BatchStationRules.FillPerUse(c.Spec, unit, step), player);
-            int first = SendItems(user, 0, take.First);
-            int second = SendItems(user, 1, take.Second);
-            int third = SendItems(user, 2, take.Third);
-            int sent = first + second + third;
-            ModLog.Decision(c.Label + " fill", $"{first} {c.Spec.FirstName} + {second} {c.Spec.SecondName} + {third} {c.Spec.ThirdName} sent", $"step {step}, station held {BatchStationRules.Text(held)}, player had {BatchStationRules.Text(player)}");
-            if (sent > 0) user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_batch_added", first.ToString(System.Globalization.CultureInfo.InvariantCulture), c.Spec.FirstName, second.ToString(System.Globalization.CultureInfo.InvariantCulture), c.Spec.SecondName, third.ToString(System.Globalization.CultureInfo.InvariantCulture), c.Spec.ThirdName));
-            if (RuleLog.IsOn()) ModLog.Verbose($"BatchStation.Fill({c.Label}): returns {sent}");
-            return sent;
+            text += "\n" + UseKey + "Collect " + ready + " " + c.OutputName;
         }
 
-        // up to `wanted` items of one input: each one is removed from the inventory and announced to the owner by its prefab name
-        int SendItems(Humanoid user, int slot, int wanted)
+        text = Localization.instance.Localize(text);
+        if (RuleLog.IsOn())
         {
-            BatchStationConfig c = Config;
-            string sharedName = c.InputSharedNames[slot], prefab = c.InputPrefabs[slot];
-            Inventory inv = user.GetInventory();
-            int before = inv.CountItems(sharedName);
-            int give = Mathf.Min(Mathf.Max(wanted, 0), before);
-            int sent = 0;
-            for (int i = 0; i < give; i++)
+            ModLog.Every("BatchStation.GetHoverText:" + c.Label, RuleLog.StatusSeconds,
+                $"BatchStation.GetHoverText({c.Label}): returns {RuleLog.Shown(text)}");
+        }
+
+        return text;
+    }
+
+    // ---------- use ----------
+
+    // E takes the whole pile and puts in half a batch (up to what the station holds), at any time; nothing to take and
+    // nothing to add says why
+    public bool Interact(Humanoid user, bool hold, bool alt)
+    {
+        if (RuleLog.Due("BatchStation.Interact", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("BatchStation.Interact", RuleLog.StatusSeconds,
+                $"BatchStation.Interact({Config.Label}, user={RuleLog.Shown(user)}, hold={hold}, alt={alt})");
+        }
+
+        if (hold || user == null || !_nview.IsValid())
+        {
+            if (RuleLog.Due("BatchStation.Interact:no", RuleLog.StatusSeconds))
             {
-                // the item itself is removed (like the game's Smelter does for ore): removing by name left every item in the inventory in the test
-                // profile (run core4, another mod may patch that overload), and an item is only announced when it really left the inventory
-                ItemDrop.ItemData stack = FirstStack(inv, sharedName);
-                int stackBefore = stack != null ? stack.m_stack : -1;
-                bool removed = stack != null && inv.RemoveItem(stack, 1);
-                if (i == 0 || !removed)
-                    ModLog.Verbose($"BatchStation.SendItems({c.Label}): {prefab} #{i} stack {stackBefore} -> {(stack != null ? stack.m_stack : -1)}, removed {removed}, inventory count now {inv.CountItems(sharedName)}, user is the local player {user == Player.m_localPlayer}");
-                if (!removed) break;
-                _nview.InvokeRPC(c.RpcAdd, prefab);
-                sent++;
+                ModLog.Every("BatchStation.Interact:no", RuleLog.StatusSeconds,
+                    $"BatchStation.Interact: held, no user or no network view - returns false - " +
+                        $"user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}");
             }
-            int after = inv.CountItems(sharedName);
-            ModLog.Check(c.Label + ": " + prefab + " left in the inventory of " + user.GetHoverName(), after, before - sent, 0f, "items");
-            if (RuleLog.IsOn()) ModLog.Verbose($"BatchStation.SendItems({c.Label}, {prefab}, wanted {wanted}): returns {sent}");
-            return sent;
+
+            return false;
         }
 
-        static ItemDrop.ItemData FirstStack(Inventory inv, string sharedName)
+        int collected = Collect(user);
+        int sent = Fill(user, -1);
+        if (collected == 0 && sent == 0)
         {
-            foreach (ItemDrop.ItemData item in inv.GetAllItems())
+            TellWhyNothing(user);
+        }
+
+        if (RuleLog.Due("BatchStation.Interact:end", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("BatchStation.Interact:end", RuleLog.StatusSeconds,
+                $"BatchStation.Interact({Config.Label}): collected {collected}, put in {sent} - returns " +
+                    $"{collected + sent >= 0}");
+        }
+
+        return collected + sent >= 0;
+    }
+
+    // holding the station's held input (the Leaching Station's Wood) and using the station puts in that input only
+    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
+    {
+        BatchStationConfig c = Config;
+        int slot = c.HeldInputSharedName == null || item == null
+            ? -1
+            : Array.IndexOf(c.InputSharedNames, item.m_shared.m_name);
+        if (user == null || item == null || slot < 0 || item.m_shared.m_name != c.HeldInputSharedName ||
+            !_nview.IsValid())
+        {
+            if (RuleLog.IsOn())
             {
-                if (item.m_shared.m_name == sharedName && item.m_stack > 0) { if (RuleLog.Due("BatchStation.FirstStack", 2d)) ModLog.Every("BatchStation.FirstStack", 2d, $"BatchStation.FirstStack({sharedName}): returns a stack of {item.m_stack}"); return item; }
+                ModLog.Verbose($"BatchStation.UseItem({c.Label}): not the held input or no station - returns false");
             }
-            if (RuleLog.Due("BatchStation.FirstStack:none", 2d)) ModLog.Every("BatchStation.FirstStack:none", 2d, $"BatchStation.FirstStack({sharedName}): returns null");
-            return null;
+
+            return false;
         }
 
-        // client: ask the owner for the whole pile; returns how much was asked for (0 = nothing waiting or no room)
-        int Collect(Humanoid user)
+        int sent = Fill(user, slot);
+        if (RuleLog.IsOn())
         {
-            BatchStationConfig c = Config;
-            GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(c.OutputPrefab) : null;
-            int amount = Ready;
-            if (prefab == null || amount < 1) { if (RuleLog.Due("BatchStation.Collect:none", 2d)) ModLog.Every("BatchStation.Collect:none", 2d, $"BatchStation.Collect({c.Label}): nothing waiting (pile {amount}) - returns 0"); return 0; }
-            if (!user.GetInventory().CanAddItem(prefab, amount)) { user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_inventory_full")); ModLog.Decision(c.Label + " collect", "not asked", $"inventory has no room for {amount} {c.OutputName}"); return 0; }
-            _nview.InvokeRPC(c.RpcCollect);
-            ModLog.Decision(c.Label + " collect", "asked the owner", $"{amount} {c.OutputName} waiting");
-            return amount;
+            ModLog.Verbose($"BatchStation.UseItem({c.Label}): {sent} of input {slot} put in - returns {sent >= 0}");
         }
 
-        // owner: one item arrived; it counts only if it is one of the station's inputs and that slot has room up to the full batch (else refused and logged)
-        void OnAdd(long sender, string prefab)
+        return sent >= 0;
+    }
+
+    // nothing collected and nothing put in: say why (what is missing for a base batch, the run is going, or the next
+    // run starts)
+    private void TellWhyNothing(Humanoid user)
+    {
+        BatchStationConfig c = Config;
+        BatchAmounts held = Held;
+        string missing = BatchStationRules.Missing(c.Spec, held, c.Unit());
+        string text;
+        if (missing.Length > 0)
         {
-            BatchStationConfig c = Config;
-            if (!_nview.IsOwner()) { if (RuleLog.IsOn()) ModLog.Verbose($"BatchStation.OnAdd({c.Label}): not the owner - returns"); return; }
-            var zdo = _nview.GetZDO();
-            int step = Step;
-            BatchAmounts have = Held, full = BatchStationRules.FullBatch(c.Spec, c.Unit(), step);
-            int slot = BatchStationRules.SlotOf(prefab, c.InputPrefabs);
-            bool took = slot >= 0 && BatchStationRules.HasRoom(have, full, slot);
-            if (took)
+            text = missing;
+        }
+        else if (State == StateRunning)
+        {
+            text = c.RunningMessage;
+        }
+        else
+        {
+            text = c.HoverName + " starts";
+        }
+
+        user.Message(MessageHud.MessageType.Center, text);
+        ModLog.Decision(c.Label + " use", "nothing to take or add",
+            $"told '{text}', state {State}, holds {BatchStationRules.Text(held)}");
+    }
+
+    // client: half a full batch per use, or what the player has; only one input when onlySlot is 0..2; returns how many
+    // items went in
+    private int Fill(Humanoid user, int onlySlot)
+    {
+        BatchStationConfig c = Config;
+        int step = Step;
+        Inventory inv = user.GetInventory();
+        BatchAmounts unit = c.Unit(), held = Held;
+        var player = new BatchAmounts(
+            onlySlot < 0 || onlySlot == 0 ? inv.CountItems(c.InputSharedNames[0]) : 0,
+            onlySlot < 0 || onlySlot == 1 ? inv.CountItems(c.InputSharedNames[1]) : 0,
+            onlySlot < 0 || onlySlot == 2 ? inv.CountItems(c.InputSharedNames[2]) : 0);
+        BatchAmounts take = BatchStationRules.Take(held, BatchStationRules.FullBatch(c.Spec, unit, step),
+            BatchStationRules.FillPerUse(c.Spec, unit, step), player);
+        int first = SendItems(user, 0, take.First);
+        int second = SendItems(user, 1, take.Second);
+        int third = SendItems(user, 2, take.Third);
+        int sent = first + second + third;
+        ModLog.Decision(c.Label + " fill",
+            $"{first} {c.Spec.FirstName} + {second} {c.Spec.SecondName} + {third} {c.Spec.ThirdName} sent",
+            $"step {step}, station held {BatchStationRules.Text(held)}, player had {BatchStationRules.Text(player)}");
+        if (sent > 0)
+        {
+            user.Message(MessageHud.MessageType.Center,
+                Loc.T("gunpowdered_msg_batch_added", first.ToString(CultureInfo.InvariantCulture), c.Spec.FirstName,
+                    second.ToString(CultureInfo.InvariantCulture), c.Spec.SecondName,
+                    third.ToString(CultureInfo.InvariantCulture), c.Spec.ThirdName));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BatchStation.Fill({c.Label}): returns {sent}");
+        }
+
+        return sent;
+    }
+
+    // up to `wanted` items of one input: each one is removed from the inventory and announced to the owner by its
+    // prefab name
+    private int SendItems(Humanoid user, int slot, int wanted)
+    {
+        BatchStationConfig c = Config;
+        string sharedName = c.InputSharedNames[slot], prefab = c.InputPrefabs[slot];
+        Inventory inv = user.GetInventory();
+        int before = inv.CountItems(sharedName);
+        int give = Mathf.Min(Mathf.Max(wanted, 0), before);
+        int sent = 0;
+        for (int i = 0; i < give; i++)
+        {
+            // the item itself is removed (like the game's Smelter does for ore): removing by name left every item in
+            // the inventory in the test profile (run core4, another mod may patch that overload), and an item is only
+            // announced when it really left the inventory
+            ItemDrop.ItemData stack = FirstStack(inv, sharedName);
+            int stackBefore = stack != null ? stack.m_stack : -1;
+            bool removed = stack != null && inv.RemoveItem(stack, 1);
+            if (i == 0 || !removed)
             {
-                BatchAmounts after = BatchStationRules.AddOne(have, slot);
-                zdo.Set(c.KeyFirst, after.First);
-                zdo.Set(c.KeySecond, after.Second);
-                zdo.Set(c.KeyThird, after.Third);
+                ModLog.Verbose(
+                    $"BatchStation.SendItems({c.Label}): {prefab} #{i} stack {stackBefore} -> " +
+                        $"{(stack != null ? stack.m_stack : -1)}, removed {removed}, inventory count now " +
+                        $"{inv.CountItems(sharedName)}, user is the local player {user == Player.m_localPlayer}");
             }
-            ModLog.Decision(c.Label + " item", took ? "took " + prefab : "refused", $"item {prefab} (slot {slot}) from {sender}, state {State}, step {step}, now {BatchStationRules.Text(Held)} of {BatchStationRules.Text(full)}");
+
+            if (!removed)
+            {
+                break;
+            }
+
+            _nview.InvokeRPC(c.RpcAdd, prefab);
+            sent++;
         }
 
-        // owner: hand the whole pile over (collect always takes all); a running run and the inputs inside are not touched
-        void OnCollect(long sender)
+        int after = inv.CountItems(sharedName);
+        ModLog.Check(c.Label + ": " + prefab + " left in the inventory of " + user.GetHoverName(), after, before - sent,
+            0f, "items");
+        if (RuleLog.IsOn())
         {
-            BatchStationConfig c = Config;
-            if (!_nview.IsOwner()) { if (RuleLog.IsOn()) ModLog.Verbose($"BatchStation.OnCollect({c.Label}): not the owner - returns"); return; }
-            var zdo = _nview.GetZDO();
-            int amount = zdo.GetInt(c.KeyReady, 0);
-            if (amount < 1) { ModLog.Decision(c.Label + " collect", "nothing sent", "the pile is empty, asked by " + sender); return; }
-            zdo.Set(c.KeyReady, 0);
-            ModLog.Decision(c.Label + " collect", "sent " + amount + " " + c.OutputName, $"to {sender}, state {State}, holds {BatchStationRules.Text(Held)}");
-            _nview.InvokeRPC(sender, c.RpcCollected, amount);
+            ModLog.Verbose($"BatchStation.SendItems({c.Label}, {prefab}, wanted {wanted}): returns {sent}");
         }
 
-        // the collecting player's client: add the output to the inventory
-        void OnCollected(long sender, int amount)
+        return sent;
+    }
+
+    private static ItemDrop.ItemData FirstStack(Inventory inv, string sharedName)
+    {
+        foreach (ItemDrop.ItemData item in inv.GetAllItems())
         {
-            BatchStationConfig c = Config;
-            Player p = Player.m_localPlayer;
-            GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(c.OutputPrefab) : null;
-            if (p == null || prefab == null || amount <= 0) { if (RuleLog.IsOn()) ModLog.Verbose($"BatchStation.OnCollected({c.Label}, {amount}): no player, prefab or amount - returns"); return; }
-            p.GetInventory().AddItem(prefab, amount);
-            p.Message(MessageHud.MessageType.TopLeft, Loc.T("gunpowdered_msg_collected", amount.ToString(System.Globalization.CultureInfo.InvariantCulture), c.OutputName));
-            if (RuleLog.IsOn()) ModLog.Verbose($"BatchStation.OnCollected({c.Label}): {amount} {c.OutputName} added");
+            if (item.m_shared.m_name == sharedName && item.m_stack > 0)
+            {
+                if (RuleLog.Due("BatchStation.FirstStack", RuleLog.StatusSeconds))
+                {
+                    ModLog.Every("BatchStation.FirstStack", RuleLog.StatusSeconds,
+                        $"BatchStation.FirstStack({sharedName}): returns a stack of {item.m_stack}");
+                }
+
+                return item;
+            }
+        }
+
+        if (RuleLog.Due("BatchStation.FirstStack:none", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("BatchStation.FirstStack:none", RuleLog.StatusSeconds,
+                $"BatchStation.FirstStack({sharedName}): returns null");
+        }
+
+        return null;
+    }
+
+    // client: ask the owner for the whole pile; returns how much was asked for (0 = nothing waiting or no room)
+    private int Collect(Humanoid user)
+    {
+        BatchStationConfig c = Config;
+        GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(c.OutputPrefab) : null;
+        int amount = Ready;
+        if (prefab == null || amount < 1)
+        {
+            if (RuleLog.Due("BatchStation.Collect:none", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("BatchStation.Collect:none", RuleLog.StatusSeconds,
+                    $"BatchStation.Collect({c.Label}): nothing waiting (pile {amount}) - returns 0");
+            }
+
+            return 0;
+        }
+
+        if (!user.GetInventory().CanAddItem(prefab, amount))
+        {
+            user.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_inventory_full"));
+            ModLog.Decision(c.Label + " collect", "not asked", $"inventory has no room for {amount} {c.OutputName}");
+            return 0;
+        }
+
+        _nview.InvokeRPC(c.RpcCollect);
+        ModLog.Decision(c.Label + " collect", "asked the owner", $"{amount} {c.OutputName} waiting");
+        return amount;
+    }
+
+    // owner: one item arrived; it counts only if it is one of the station's inputs and that slot has room up to the
+    // full batch (else refused and logged)
+    private void OnAdd(long sender, string prefab)
+    {
+        BatchStationConfig c = Config;
+        if (!_nview.IsOwner())
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"BatchStation.OnAdd({c.Label}): not the owner - returns");
+            }
+
+            return;
+        }
+
+        ZDO zdo = _nview.GetZDO();
+        int step = Step;
+        BatchAmounts have = Held, full = BatchStationRules.FullBatch(c.Spec, c.Unit(), step);
+        int slot = BatchStationRules.SlotOf(prefab, c.InputPrefabs);
+        bool took = slot >= 0 && BatchStationRules.HasRoom(have, full, slot);
+        if (took)
+        {
+            BatchAmounts after = BatchStationRules.AddOne(have, slot);
+            zdo.Set(c.KeyFirst, after.First);
+            zdo.Set(c.KeySecond, after.Second);
+            zdo.Set(c.KeyThird, after.Third);
+        }
+
+        ModLog.Decision(c.Label + " item", took ? "took " + prefab : "refused",
+            $"item {prefab} (slot {slot}) from {sender}, state {State}, step {step}, now " +
+                $"{BatchStationRules.Text(Held)} of {BatchStationRules.Text(full)}");
+    }
+
+    // owner: hand the whole pile over (collect always takes all); a running run and the inputs inside are not touched
+    private void OnCollect(long sender)
+    {
+        BatchStationConfig c = Config;
+        if (!_nview.IsOwner())
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"BatchStation.OnCollect({c.Label}): not the owner - returns");
+            }
+
+            return;
+        }
+
+        ZDO zdo = _nview.GetZDO();
+        int amount = zdo.GetInt(c.KeyReady);
+        if (amount < 1)
+        {
+            ModLog.Decision(c.Label + " collect", "nothing sent", "the pile is empty, asked by " + sender);
+            return;
+        }
+
+        zdo.Set(c.KeyReady, 0);
+        ModLog.Decision(c.Label + " collect", "sent " + amount + " " + c.OutputName,
+            $"to {sender}, state {State}, holds {BatchStationRules.Text(Held)}");
+        _nview.InvokeRPC(sender, c.RpcCollected, amount);
+    }
+
+    // the collecting player's client: add the output to the inventory
+    private void OnCollected(long sender, int amount)
+    {
+        BatchStationConfig c = Config;
+        Player p = Player.m_localPlayer;
+        GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(c.OutputPrefab) : null;
+        if (p == null || prefab == null || amount <= 0)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"BatchStation.OnCollected({c.Label}, {amount}): no player, prefab or amount - returns");
+            }
+
+            return;
+        }
+
+        p.GetInventory().AddItem(prefab, amount);
+        p.Message(MessageHud.MessageType.TopLeft,
+            Loc.T("gunpowdered_msg_collected", amount.ToString(CultureInfo.InvariantCulture), c.OutputName));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BatchStation.OnCollected({c.Label}): {amount} {c.OutputName} added");
         }
     }
 }

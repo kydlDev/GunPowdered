@@ -1,349 +1,417 @@
+// MobileCannonTestHooks.cs - TestLab hooks for the Mobile Cannon (D-104). The cannon is placed, grabbed and pulled ...
+
 using System.Collections;
+using GunPowdered.Core;
+using GunPowdered.Features.Cannon.Infrastructure;
+using GunPowdered.Features.MobileCannon.Infrastructure;
+using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
 using UnityEngine;
-using GunPowdered.Core;
-using GunPowdered.Features.MobileCannon.Infrastructure;
 
-namespace GunPowdered.Testing.TestHooks
+namespace GunPowdered.Testing.TestHooks;
+
+/// <summary>
+///     TestLab hooks for the Mobile Cannon (D-104). The cannon is placed, grabbed and pulled through the game's own
+///     cart code (Vagon.Interact and its joint); only the walking is driven by the hook, because the lab has no walk
+///     step.
+/// </summary>
+internal static partial class MobileCannonTestHooks
 {
-    /// <summary>
-    /// TestLab hooks for the Mobile Cannon (D-104). The cannon is placed, grabbed and pulled through the game's own cart code (Vagon.Interact and its
-    /// joint); only the walking is driven by the hook, because the lab has no walk step.
-    /// </summary>
-    internal static class MobileCannonTestHooks
+    private static Vector3 _placedAt;
+
+    private static GameObject _target;
+
+    internal static GameObject Cannon { get; private set; }
+
+    /// <summary>The built prefab: "cart True, pull (x, y, z), colliders N, model True, wheels W".</summary>
+    [TestHook("GunPowdered.mobileCannonInfo")]
+    private static string Info()
     {
-        static GameObject _cannon;
-        static Vector3 _placedAt;
-
-        internal static GameObject Cannon => _cannon;
-
-        /// <summary>The built prefab: "cart True, pull (x, y, z), colliders N, model True, wheels W".</summary>
-        [TestHook("GunPowdered.mobileCannonInfo")]
-        static string Info()
+        if (RuleLog.Due("MobileCannonTestHooks.Info", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("MobileCannonTestHooks.Info", 2d)) ModLog.Every("MobileCannonTestHooks.Info", 2d, $"MobileCannonTestHooks.Info()");
-            GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.MobileCannon) : null;
-            Vagon vagon = prefab != null ? prefab.GetComponent<Vagon>() : null;
-            if (vagon == null) { var info = "no cart in " + GunPowderedPrefabs.MobileCannon; if (RuleLog.Due("MobileCannonTestHooks.Info:28", 2d)) ModLog.Every("MobileCannonTestHooks.Info:28", 2d, $"MobileCannonTestHooks.Info: returns {info} because vagon == null (line 28)"); return info; }
-            int colliders = 0;
-            foreach (Collider c in prefab.GetComponentsInChildren<Collider>(true)) if (c.enabled && !c.isTrigger) colliders++;
-            bool model = prefab.transform.Find(MobileCannonSetup.ModelName) != null;
-            return "cart True, pull " + vagon.m_attachPoint.localPosition.ToString("0.00") + ", colliders " + colliders + ", model " + model
-                + ", wheels " + (vagon.m_wheels != null ? vagon.m_wheels.Length : 0) + ", storage " + (prefab.GetComponentInChildren<Container>(true) != null);
+            ModLog.Every("MobileCannonTestHooks.Info", RuleLog.StatusSeconds, "MobileCannonTestHooks.Info()");
         }
 
-        /// <summary>Builds a Mobile Cannon <paramref name="metres"/> in front of the local player with its trail towards the player. Returns "placed at (x, y, z)".</summary>
-        [TestHook("GunPowdered.mobileCannonPlace")]
-        static string Place(double metres)
+        GameObject prefab = ZNetScene.instance != null
+            ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.MobileCannon)
+            : null;
+        Vagon vagon = prefab != null ? prefab.GetComponent<Vagon>() : null;
+        if (vagon == null)
         {
-            if (RuleLog.Due("MobileCannonTestHooks.Place", 2d)) ModLog.Every("MobileCannonTestHooks.Place", 2d, $"MobileCannonTestHooks.Place(metres={metres})");
-            Player p = Player.m_localPlayer;
-            GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.MobileCannon) : null;
-            if (p == null || prefab == null) { if (RuleLog.Due("MobileCannonTestHooks.Place:43", 2d)) ModLog.Every("MobileCannonTestHooks.Place:43", 2d, $"MobileCannonTestHooks.Place: returns \"no player or no prefab\" because p == null || prefab == null (line 43)"); return "no player or no prefab"; }
-            Vector3 at = p.transform.position + p.transform.forward * (float)metres;
-            at.y = AshlandsTestHooks.Ground(at) + 0.05f;      // the loaded heightmap first (a19ash2: GetGroundHeight answered 18 m low in a fresh Ashlands zone)
-            _cannon = Object.Instantiate(prefab, at, Quaternion.LookRotation(-p.transform.forward));
-            _placedAt = at;
-            TrackCannon(_cannon);
-            { var place = "placed at " + at.ToString("0.0"); if (RuleLog.Due("MobileCannonTestHooks.Place:49", 2d)) ModLog.Every("MobileCannonTestHooks.Place:49", 2d, $"MobileCannonTestHooks.Place: returns {place} (line 49)"); return place; }
-        }
-
-        /// <summary>
-        /// a19ash2 (Claude-Agent-20): a test cannon on the arena lost 3.5 health with no fire placed, and nothing in the log or the flight dump ("tracked 0")
-        /// showed its height, speed or health over time. The test cannon is tracked from now on, so a failed test's flight dump shows them every second.
-        /// </summary>
-        static void TrackCannon(GameObject cannon)
-        {
-            if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.TrackCannon(cannon={cannon})");
-            WearNTear wear = cannon != null ? cannon.GetComponent<WearNTear>() : null;
-            Rigidbody body = cannon != null ? cannon.GetComponent<Rigidbody>() : null;
-            if (wear == null) { ModLog.Warn("MobileCannonTestHooks.TrackCannon: the placed cannon has no WearNTear - not tracked (health cannot be read)"); return; }
-            bool tracked = FlightRecorder.Track(wear, "test Mobile Cannon", () => $"health {wear.GetHealthPercentage() * 100f:0.0} %, y {wear.transform.position.y:0.00} m, speed {(body != null ? body.linearVelocity.magnitude : 0f):0.00} m/s");
-            ModLog.Verbose("MobileCannonTestHooks.TrackCannon: tracked " + tracked);
-        }
-
-        /// <summary>Puts the local player at the trail end, facing away from the cannon, and presses E on the cart (the game attaches next frame). Returns "grab asked".</summary>
-        [TestHook("GunPowdered.mobileCannonGrab")]
-        static string Grab()
-        {
-            if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.Grab()");
-            Player p = Player.m_localPlayer;
-            Vagon vagon = _cannon != null ? _cannon.GetComponent<Vagon>() : null;
-            if (p == null || vagon == null) { if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.Grab: returns \"no player or no cannon\" because p == null || vagon == null (line 73)"); return "no player or no cannon"; }
-            Vector3 pull = vagon.m_attachPoint.position - vagon.m_attachOffset;
-            Vector3 away = _cannon.transform.forward;
-            Rigidbody body = p.GetComponent<Rigidbody>();
-            p.transform.position = pull + away * 0.1f;
-            p.transform.rotation = Quaternion.LookRotation(away);
-            if (body != null)
+            string info = "no cart in " + GunPowderedPrefabs.MobileCannon;
+            if (RuleLog.Due("MobileCannonTestHooks.Info:28", RuleLog.StatusSeconds))
             {
-                body.position = p.transform.position;           // the body, or the next physics step puts the player back
-                body.rotation = p.transform.rotation;
-                body.linearVelocity = Vector3.zero;
+                ModLog.Every("MobileCannonTestHooks.Info:28", RuleLog.StatusSeconds,
+                    $"MobileCannonTestHooks.Info: returns {info} because vagon == null (line 28)");
             }
-            p.SetLookDir(away);
-            // a20g16 run 1 (mobilecannon-pull red, "hitched -> False"): since D-182 E grabs only while the camera looks at the handle (MobileCannonLook,
-            // the game's hover ray); facing away the ray missed the cannon (metres NaN) and E loaded instead. A player looks at the handle when pressing E:
-            // the camera looks at it from 2.5 m out at eye height for this one press, then goes back.
-            GameCamera gc = GameCamera.instance;
-            Vector3 camPos = Vector3.zero;
-            Quaternion camRot = Quaternion.identity;
-            if (gc != null)
+
+            return info;
+        }
+
+        int colliders = 0;
+        foreach (Collider c in prefab.GetComponentsInChildren<Collider>(true))
+        {
+            if (c.enabled && !c.isTrigger)
             {
-                camPos = gc.transform.position;
-                camRot = gc.transform.rotation;
-                Vector3 eye = vagon.m_attachPoint.position + away * 2.5f + Vector3.up * 1.6f;
-                gc.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(vagon.m_attachPoint.position - eye));
+                colliders++;
             }
-            else ModLog.Warn("MobileCannonTestHooks.Grab: no game camera - E may load instead of grab (D-182 handle look)");
-            vagon.Interact(p, false, false);                  // the game's cart always answers false; it attaches in its next Update
-            if (gc != null) gc.transform.SetPositionAndRotation(camPos, camRot);
-            { var grabResult = "grab asked at " + p.transform.position.ToString("0.0"); if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.Grab: returns {grabResult} (line 102)"); return grabResult; }
         }
 
-        /// <summary>True while the local player is hitched to the placed cannon.</summary>
-        [TestHook("GunPowdered.mobileCannonAttached")]
-        static bool Attached()
+        bool model = prefab.transform.Find(MobileCannonSetup.ModelName) != null;
+        return "cart True, pull " + vagon.m_attachPoint.localPosition.ToString("0.00") + ", colliders " + colliders +
+               ", model " + model
+               + ", wheels " + (vagon.m_wheels != null ? vagon.m_wheels.Length : 0) + ", storage " +
+               (prefab.GetComponentInChildren<Container>(true) != null);
+    }
+
+    /// <summary>
+    ///     Builds a Mobile Cannon <paramref name="metres" /> in front of the local player with its trail towards the
+    ///     player. Returns "placed at (x, y, z)".
+    /// </summary>
+    [TestHook("GunPowdered.mobileCannonPlace")]
+    private static string Place(double metres)
+    {
+        if (RuleLog.Due("MobileCannonTestHooks.Place", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("MobileCannonTestHooks.Attached", 2d)) ModLog.Every("MobileCannonTestHooks.Attached", 2d, $"MobileCannonTestHooks.Attached()");
-            Vagon vagon = _cannon != null ? _cannon.GetComponent<Vagon>() : null;
-            { var attachedResult = vagon != null && Player.m_localPlayer != null && vagon.IsAttached(Player.m_localPlayer); if (RuleLog.Due("MobileCannonTestHooks.Attached:111", 2d)) ModLog.Every("MobileCannonTestHooks.Attached:111", 2d, $"MobileCannonTestHooks.Attached: returns {attachedResult} (line 111)"); return attachedResult; }
+            ModLog.Every("MobileCannonTestHooks.Place", RuleLog.StatusSeconds,
+                $"MobileCannonTestHooks.Place(metres={metres})");
         }
 
-        /// <summary>Walks the local player <paramref name="metres"/> straight on over <paramref name="seconds"/> (physics steps). Returns "walking".</summary>
-        [TestHook("GunPowdered.mobileCannonWalk")]
-        static string Walk(double metres, double seconds)
+        Player p = Player.m_localPlayer;
+        GameObject prefab = ZNetScene.instance != null
+            ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.MobileCannon)
+            : null;
+        if (p == null || prefab == null)
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.Walk(metres={metres}, seconds={seconds})");
-            Player p = Player.m_localPlayer;
-            if (p == null) { if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.Walk: returns \"no player\" because p == null (line 120)"); return "no player"; }
-            p.StartCoroutine(WalkRoutine(p, (float)metres, (float)seconds));
-            { var walkResult = "walking " + metres.ToString("0.0") + " m in " + seconds.ToString("0.0") + " s"; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.Walk: returns {walkResult} (line 122)"); return walkResult; }
-        }
-
-        static IEnumerator WalkRoutine(Player p, float metres, float seconds)
-        {
-            Rigidbody body = p.GetComponent<Rigidbody>();
-            Vector3 dir = p.transform.forward;
-            float done = 0f, speed = metres / Mathf.Max(0.1f, seconds);
-            var wait = new WaitForFixedUpdate();
-            while (done < metres && p != null && body != null)
+            if (RuleLog.Due("MobileCannonTestHooks.Place:43", RuleLog.StatusSeconds))
             {
-                float step = speed * Time.fixedDeltaTime;
-                Vector3 next = body.position + dir * step;
-                float h;
-                if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(next, out h)) next.y = h;
-                body.MovePosition(next);
-                done += step;
-                yield return wait;
+                ModLog.Every("MobileCannonTestHooks.Place:43", RuleLog.StatusSeconds,
+                    "MobileCannonTestHooks.Place: returns \"no player or no prefab\" because p == null || prefab == " +
+                        "null (line 43)");
             }
-            ModLog.Info("MobileCannonTestHooks: walked " + done.ToString("0.0") + " m");
+
+            return "no player or no prefab";
         }
 
-        /// <summary>"moved D m, wheels W deg, attached A": how far the placed cannon has rolled from where it was built and how far its wheels turned.</summary>
-        [TestHook("GunPowdered.mobileCannonState")]
-        static string State()
+        Vector3 at = p.transform.position + p.transform.forward * (float)metres;
+        at.y = AshlandsTestHooks.Ground(at) +
+               // the loaded heightmap first (a19ash2: GetGroundHeight answered 18 m low in a fresh Ashlands zone)
+               0.05f;
+        Cannon = Object.Instantiate(prefab, at, Quaternion.LookRotation(-p.transform.forward));
+        _placedAt = at;
+        TrackCannon(Cannon);
+        string place = "placed at " + at.ToString("0.0");
+        if (RuleLog.Due("MobileCannonTestHooks.Place:49", RuleLog.StatusSeconds))
         {
-            if (_cannon == null) { if (RuleLog.Due("MobileCannonTestHooks.State:148", 2d)) ModLog.Every("MobileCannonTestHooks.State:148", 2d, $"MobileCannonTestHooks.State: returns \"no cannon\" because _cannon == null (line 148)"); return "no cannon"; }
-            MobileCannonWheels wheels = _cannon.GetComponent<MobileCannonWheels>();
-            float moved = Vector3.Distance(new Vector3(_cannon.transform.position.x, 0f, _cannon.transform.position.z), new Vector3(_placedAt.x, 0f, _placedAt.z));
-            string s = "moved " + moved.ToString("0.0") + " m, wheels " + (wheels != null ? wheels.TurnedDegrees.ToString("0") : "?") + " deg, attached " + Attached();
-            ModLog.Info("MobileCannonTestHooks: " + s);
-            return s;
+            ModLog.Every("MobileCannonTestHooks.Place:49", RuleLog.StatusSeconds,
+                $"MobileCannonTestHooks.Place: returns {place} (line 49)");
         }
 
-        /// <summary>Lets go of the cannon and removes it. Returns "removed".</summary>
-        [TestHook("GunPowdered.mobileCannonRemove")]
-        static string Remove()
+        return place;
+    }
+
+    /// <summary>
+    ///     a19ash2 (Claude-Agent-20): a test cannon on the arena lost 3.5 health with no fire placed, and nothing in
+    ///     the log or the flight dump ("tracked 0") showed its height, speed or health over time. The test cannon is
+    ///     tracked from now on, so a failed test's flight dump shows them every second.
+    /// </summary>
+    private static void TrackCannon(GameObject cannon)
+    {
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.Due("MobileCannonTestHooks.Remove", 2d)) ModLog.Every("MobileCannonTestHooks.Remove", 2d, $"MobileCannonTestHooks.Remove()");
-            if (_cannon == null) return "nothing to remove";
-            ZNetView view = _cannon.GetComponent<ZNetView>();
-            if (view != null && view.IsValid()) view.Destroy(); else Object.Destroy(_cannon);
-            _cannon = null;
-            { if (RuleLog.Due("MobileCannonTestHooks.Remove:165", 2d)) ModLog.Every("MobileCannonTestHooks.Remove:165", 2d, $"MobileCannonTestHooks.Remove: returns \"removed\" (line 165)"); return "removed"; }
-        }
-        /// <summary>"max speed S m/s, stamina used U, facing A deg": the hitched local player's fastest speed and stamina since the hitch, and how far they look away from the cannon.</summary>
-        [TestHook("GunPowdered.mobileCannonPullStats")]
-        static string PullStats()
-        {
-            Player p = Player.m_localPlayer;
-            MobileCannonPull pull = _cannon != null ? _cannon.GetComponent<MobileCannonPull>() : null;
-            if (p == null || pull == null) { if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.PullStats: returns \"no player or no cannon\" because p == null || pull == null (line 173)"); return "no player or no cannon"; }
-            float facing = Quaternion.Angle(Quaternion.LookRotation(Vector3.ProjectOnPlane(p.transform.forward, Vector3.up)), pull.FacingFor(p));
-            string s = "max speed " + pull.MaxSpeedSeen.ToString("0.0") + " m/s, stamina used " + pull.StaminaUsed.ToString("0.0") + ", facing " + facing.ToString("0") + " deg, hands on handle " + pull.HandsOnHandle;
-            ModLog.Info("MobileCannonTestHooks: " + s);
-            return s;
-        }
-        /// <summary>Turns the placed cannon's crank by <paramref name="notches"/> wheel notches through the same RPC as the mouse wheel. Returns "turned N".</summary>
-        [TestHook("GunPowdered.mobileCannonCrank")]
-        static string Crank(int notches)
-        {
-            if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.Crank(notches={notches})");
-            MobileCannonAim aim = _cannon != null ? _cannon.GetComponent<MobileCannonAim>() : null;
-            if (aim == null) { if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.Crank: returns \"no cannon\" because aim == null (line 185)"); return "no cannon"; }
-            { var crankResult = aim.Turn(notches) ? "turned " + notches : "not sent"; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.Crank: returns {crankResult} (line 186)"); return crankResult; }
+            ModLog.Verbose($"MobileCannonTestHooks.TrackCannon(cannon={cannon})");
         }
 
-        /// <summary>"pitch P deg, barrel B deg, hover H": the stored elevation, the barrel's real tilt (+ = muzzle up) and whether a crank handle with a hover text exists.</summary>
-        [TestHook("GunPowdered.mobileCannonPitch")]
-        static string PitchInfo()
+        WearNTear wear = cannon != null ? cannon.GetComponent<WearNTear>() : null;
+        Rigidbody body = cannon != null ? cannon.GetComponent<Rigidbody>() : null;
+        if (wear == null)
         {
-            MobileCannonAim aim = _cannon != null ? _cannon.GetComponent<MobileCannonAim>() : null;
-            if (aim == null || aim.BarrelPart == null) { if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.PitchInfo: returns \"no cannon\" because aim == null || aim.BarrelPart == null (line 194)"); return "no cannon"; }
-            Vector3 muzzleDir = -_cannon.transform.forward;                       // the model is turned: the muzzle points to the cart's back
-            Vector3 barrelDir = aim.BarrelPart.forward;
-            float tilt = Mathf.Asin(Mathf.Clamp(Vector3.Dot(barrelDir, _cannon.transform.up), -1f, 1f)) * Mathf.Rad2Deg;     // against the carriage
-            float carriage = Mathf.Asin(Mathf.Clamp(Vector3.Dot(muzzleDir, Vector3.up), -1f, 1f)) * Mathf.Rad2Deg;           // the carriage's own lean, muzzle side up = +
-            MobileCannonCrank crank = _cannon.GetComponentInChildren<MobileCannonCrank>();
-            string s = "pitch " + aim.Pitch.ToString("0.0") + " deg, barrel " + tilt.ToString("0.0") + " deg, carriage " + carriage.ToString("0.0") + " deg, muzzle back " + (Vector3.Dot(Vector3.ProjectOnPlane(barrelDir, Vector3.up).normalized, muzzleDir) > 0.9f)
-                + ", hover " + (crank != null ? crank.GetHoverText().Split('\n')[0] : "none");
-            ModLog.Info("MobileCannonTestHooks: " + s);
-            return s;
-        }
-        /// <summary>Stands the local player next to the placed cannon's muzzle (1.2 m in front of it, facing it) and starts loading there. Returns "loading" or the reason.</summary>
-        [TestHook("GunPowdered.mobileCannonLoad")]
-        static string Load()
-        {
-            if (RuleLog.Due("MobileCannonTestHooks.Load", 2d)) ModLog.Every("MobileCannonTestHooks.Load", 2d, $"MobileCannonTestHooks.Load()");
-            Player p = Player.m_localPlayer;
-            MobileCannonGun gun = _cannon != null ? _cannon.GetComponent<MobileCannonGun>() : null;
-            if (p == null || gun == null || gun.MuzzlePoint == null) { if (RuleLog.Due("MobileCannonTestHooks.Load:212", 2d)) ModLog.Every("MobileCannonTestHooks.Load:212", 2d, $"MobileCannonTestHooks.Load: returns \"no player or no cannon\" because p == null || gun == null || gun.MuzzlePoint == null (line 212)"); return "no player or no cannon"; }
-            Vector3 outward = Vector3.ProjectOnPlane(gun.MuzzlePoint.forward, Vector3.up).normalized;
-            StandAt(p, gun.MuzzlePoint.position + outward * 1.2f, -outward);
-            { var loadResult = gun.Load(p) ? "loading" : "refused"; if (RuleLog.Due("MobileCannonTestHooks.Load:215", 2d)) ModLog.Every("MobileCannonTestHooks.Load:215", 2d, $"MobileCannonTestHooks.Load: returns {loadResult} (line 215)"); return loadResult; }
+            ModLog.Warn(
+                "MobileCannonTestHooks.TrackCannon: the placed cannon has no WearNTear - not tracked (health cannot " +
+                    "be read)");
+            return;
         }
 
-        /// <summary>"loaded L, lit F, loading G".</summary>
-        [TestHook("GunPowdered.mobileCannonGunState")]
-        static string GunState()
+        bool tracked = FlightRecorder.Track(wear, "test Mobile Cannon",
+            () =>
+                $"health {wear.GetHealthPercentage() * 100f:0.0} %, y {wear.transform.position.y:0.00} m, speed " +
+                    $"{(body != null ? body.linearVelocity.magnitude : 0f):0.00} m/s");
+        ModLog.Verbose("MobileCannonTestHooks.TrackCannon: tracked " + tracked);
+    }
+
+    /// <summary>
+    ///     Puts the local player at the trail end, facing away from the cannon, and presses E on the cart (the game
+    ///     attaches next frame). Returns "grab asked".
+    /// </summary>
+    [TestHook("GunPowdered.mobileCannonGrab")]
+    private static string Grab()
+    {
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.GunState()");
-            MobileCannonGun gun = _cannon != null ? _cannon.GetComponent<MobileCannonGun>() : null;
-            { var gunState = gun == null ? "no cannon" : "loaded " + gun.Loaded + ", lit " + gun.Lit + ", loading " + gun.Loading; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.GunState: returns {gunState} (line 224)"); return gunState; }
+            ModLog.Verbose("MobileCannonTestHooks.Grab()");
         }
 
-        /// <summary>Stands the local player beside the touch hole and lights the fuse with the torch in hand. Returns "lit" or the reason.</summary>
-        [TestHook("GunPowdered.mobileCannonLight")]
-        static string Light()
+        Player p = Player.m_localPlayer;
+        Vagon vagon = Cannon != null ? Cannon.GetComponent<Vagon>() : null;
+        if (p == null || vagon == null)
         {
-            if (RuleLog.Due("MobileCannonTestHooks.Light", 2d)) ModLog.Every("MobileCannonTestHooks.Light", 2d, $"MobileCannonTestHooks.Light()");
-            Player p = Player.m_localPlayer;
-            MobileCannonGun gun = _cannon != null ? _cannon.GetComponent<MobileCannonGun>() : null;
-            if (p == null || gun == null || gun.TouchHolePoint == null) { if (RuleLog.Due("MobileCannonTestHooks.Light:234", 2d)) ModLog.Every("MobileCannonTestHooks.Light:234", 2d, $"MobileCannonTestHooks.Light: returns \"no player or no cannon\" because p == null || gun == null || gun.TouchHolePoint == null (line 234)"); return "no player or no cannon"; }
-            Vector3 side = _cannon.transform.right;
-            StandAt(p, gun.TouchHolePoint.position + side * 1.3f, -side);
-            string why = gun.Light(p);
-            { var light = why ?? "lit"; if (RuleLog.Due("MobileCannonTestHooks.Light:238", 2d)) ModLog.Every("MobileCannonTestHooks.Light:238", 2d, $"MobileCannonTestHooks.Light: returns {light} (line 238)"); return light; }
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose(
+                    "MobileCannonTestHooks.Grab: returns \"no player or no cannon\" because p == null || vagon == " +
+                        "null (line 73)");
+            }
+
+            return "no player or no cannon";
         }
 
-        static GameObject _target;
-
-        /// <summary>D-107: puts a vanilla piece (an Ashlands fortress wall / gate) on the ground <paramref name="metres"/> in front of the Mobile Cannon's muzzle,
-        /// facing it. Returns "target P at D m, health H".</summary>
-        [TestHook("GunPowdered.mobileCannonTargetAhead")]
-        static string TargetAhead(string prefab, double metres)
+        Vector3 pull = vagon.m_attachPoint.position - vagon.m_attachOffset;
+        Vector3 away = Cannon.transform.forward;
+        Rigidbody body = p.GetComponent<Rigidbody>();
+        p.transform.position = pull + away * 0.1f;
+        p.transform.rotation = Quaternion.LookRotation(away);
+        if (body != null)
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.TargetAhead(prefab={prefab}, metres={metres})");
-            MobileCannonGun gun = _cannon != null ? _cannon.GetComponent<MobileCannonGun>() : null;
-            GameObject source = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
-            if (gun == null || gun.MuzzlePoint == null || source == null) { var targetAhead = "no cannon or no prefab " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.TargetAhead: returns {targetAhead} because gun == null || gun.MuzzlePoint == null || source == null (line 251)"); return targetAhead; }
-            Vector3 dir = Vector3.ProjectOnPlane(-_cannon.transform.forward, Vector3.up).normalized;      // the muzzle points to the cart's back
-            Vector3 at = gun.MuzzlePoint.position + dir * (float)metres;
+            body.position = p.transform.position; // the body, or the next physics step puts the player back
+            body.rotation = p.transform.rotation;
+            body.linearVelocity = Vector3.zero;
+        }
+
+        p.SetLookDir(away);
+        // a20g16 run 1 (mobilecannon-pull red, "hitched -> False"): since D-182 E grabs only while the camera looks at
+        // the handle (MobileCannonLook, the game's hover ray); facing away the ray missed the cannon (metres NaN) and E
+        // loaded instead. A player looks at the handle when pressing E: the camera looks at it from 2.5 m out at eye
+        // height for this one press, then goes back.
+        GameCamera gc = GameCamera.instance;
+        Vector3 camPos = Vector3.zero;
+        Quaternion camRot = Quaternion.identity;
+        if (gc != null)
+        {
+            camPos = gc.transform.position;
+            camRot = gc.transform.rotation;
+            Vector3 eye = vagon.m_attachPoint.position + away * 2.5f + Vector3.up * 1.6f;
+            gc.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(vagon.m_attachPoint.position - eye));
+        }
+        else
+        {
+            ModLog.Warn("MobileCannonTestHooks.Grab: no game camera - E may load instead of grab (D-182 handle look)");
+        }
+
+        vagon.Interact(p, false, false); // the game's cart always answers false; it attaches in its next Update
+        if (gc != null)
+        {
+            gc.transform.SetPositionAndRotation(camPos, camRot);
+        }
+
+        string grabResult = "grab asked at " + p.transform.position.ToString("0.0");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"MobileCannonTestHooks.Grab: returns {grabResult} (line 102)");
+        }
+
+        return grabResult;
+    }
+
+    /// <summary>True while the local player is hitched to the placed cannon.</summary>
+    [TestHook("GunPowdered.mobileCannonAttached")]
+    private static bool Attached()
+    {
+        if (RuleLog.Due("MobileCannonTestHooks.Attached", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonTestHooks.Attached", RuleLog.StatusSeconds, "MobileCannonTestHooks.Attached()");
+        }
+
+        Vagon vagon = Cannon != null ? Cannon.GetComponent<Vagon>() : null;
+        bool attachedResult =
+            vagon != null && Player.m_localPlayer != null && vagon.IsAttached(Player.m_localPlayer);
+        if (RuleLog.Due("MobileCannonTestHooks.Attached:111", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonTestHooks.Attached:111", RuleLog.StatusSeconds,
+                $"MobileCannonTestHooks.Attached: returns {attachedResult} (line 111)");
+        }
+
+        return attachedResult;
+    }
+
+    /// <summary>
+    ///     Walks the local player <paramref name="metres" /> straight on over <paramref name="seconds" /> (physics
+    ///     steps). Returns "walking".
+    /// </summary>
+    [TestHook("GunPowdered.mobileCannonWalk")]
+    private static string Walk(double metres, double seconds)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"MobileCannonTestHooks.Walk(metres={metres}, seconds={seconds})");
+        }
+
+        Player p = Player.m_localPlayer;
+        if (p == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose("MobileCannonTestHooks.Walk: returns \"no player\" because p == null (line 120)");
+            }
+
+            return "no player";
+        }
+
+        p.StartCoroutine(WalkRoutine(p, (float)metres, (float)seconds));
+        string walkResult = "walking " + metres.ToString("0.0") + " m in " + seconds.ToString("0.0") + " s";
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"MobileCannonTestHooks.Walk: returns {walkResult} (line 122)");
+        }
+
+        return walkResult;
+    }
+
+    private static IEnumerator WalkRoutine(Player p, float metres, float seconds)
+    {
+        Rigidbody body = p.GetComponent<Rigidbody>();
+        Vector3 dir = p.transform.forward;
+        float done = 0f, speed = metres / Mathf.Max(0.1f, seconds);
+        var wait = new WaitForFixedUpdate();
+        while (done < metres && p != null && body != null)
+        {
+            float step = speed * Time.fixedDeltaTime;
+            Vector3 next = body.position + dir * step;
             float h;
-            if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h)) at.y = h;
-            _target = Object.Instantiate(source, at, Quaternion.LookRotation(-dir));
-            { var targetAheadResult = "target " + prefab + " at " + metres.ToString("0") + " m, health " + TargetHealth(); if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.TargetAhead: returns {targetAheadResult} (line 257)"); return targetAheadResult; }
-        }
-
-        /// <summary>The target's health (WearNTear / Destructible / MineRock5), e.g. "6000". "none" without a target.</summary>
-        [TestHook("GunPowdered.mobileCannonTargetHealth")]
-        static string TargetHealth()
-        {
-            if (_target == null) { if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.TargetHealth: returns \"none\" because _target == null (line 264)"); return "none"; }
-            ZNetView v = _target.GetComponent<ZNetView>();
-            WearNTear w = _target.GetComponent<WearNTear>();
-            float max = w != null ? w.m_health : 0f;
-            float now = v != null && v.IsValid() ? v.GetZDO().GetFloat(ZDOVars.s_health, max) : max;
-            string s = now.ToString("0") + " of " + max.ToString("0");
-            ModLog.Info("MobileCannonTestHooks: target " + _target.name + " health " + s);
-            return s;
-        }
-
-        /// <summary>Removes the target piece. Returns "target removed".</summary>
-        [TestHook("GunPowdered.mobileCannonTargetRemove")]
-        static string TargetRemove()
-        {
-            if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.TargetRemove()");
-            if (_target != null) { ZNetView v = _target.GetComponent<ZNetView>(); if (v != null && v.IsValid()) { v.ClaimOwnership(); ZNetScene.instance.Destroy(_target); } }
-            _target = null;
-            { if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.TargetRemove: returns \"target removed\" (line 281)"); return "target removed"; }
-        }
-
-        /// <summary>Burning on the nearest creature of a prefab within 40 m (D-107): "burning True, per tick T, left L" (the game's SE_Burning: 1 tick a second
-        /// for 5 s), "burning False" or "no P".</summary>
-        [TestHook("GunPowdered.burningOn")]
-        static string BurningOn(string prefab)
-        {
-            Player p = Player.m_localPlayer;
-            Character best = null;
-            float bestDist = 40f;
-            foreach (Character c in Character.GetAllCharacters())
+            if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(next, out h))
             {
-                if (c == null || c == p || Utils.GetPrefabName(c.gameObject) != prefab) { if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.BurningOn: skips to the next item (continue) because c == null || c == p || Utils.GetPrefabName(c.gameObject) != prefab (line 294)"); continue; }
-                float d = p != null ? Vector3.Distance(c.transform.position, p.transform.position) : 0f;
-                if (d < bestDist) { best = c; bestDist = d; }
+                next.y = h;
             }
-            if (best == null) { var burningOnResult = "no " + prefab; if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.BurningOn: returns {burningOnResult} because best == null (line 298)"); return burningOnResult; }
-            StatusEffect se = best.GetSEMan() != null ? best.GetSEMan().GetStatusEffect(SEMan.s_statusEffectBurning) : null;
-            if (se == null) { var burningOnValue = "burning False" + (best.IsDead() ? " (dead)" : ""); if (RuleLog.IsOn()) ModLog.Verbose($"MobileCannonTestHooks.BurningOn: returns {burningOnValue} because se == null (line 300)"); return burningOnValue; }
-            float perHit = (float)HarmonyLib.AccessTools.Field(se.GetType(), "m_fireDamagePerHit").GetValue(se);
-            float left = (float)HarmonyLib.AccessTools.Field(se.GetType(), "m_fireDamageLeft").GetValue(se);
-            string s = "burning True, per tick " + perHit.ToString("0.0") + ", left " + left.ToString("0.0");
-            ModLog.Info("MobileCannonTestHooks: " + prefab + " " + s);
-            return s;
-        }
-        /// <summary>The last cannon ball's flight report (CannonBallFlight): "flew D m, stopped at ...".</summary>
-        [TestHook("GunPowdered.mobileCannonLastShot")]
-        static string LastShot()
-        {
-            string s = "flew " + GunPowdered.Features.Cannon.Infrastructure.CannonBallFlight.LastDistance.ToString("0") + " m, " + GunPowdered.Features.Cannon.Infrastructure.CannonBallFlight.LastReport;
-            ModLog.Info("MobileCannonTestHooks: " + s);
-            return s;
+
+            body.MovePosition(next);
+            done += step;
+            yield return wait;
         }
 
-        static void StandAt(Player p, Vector3 at, Vector3 facing)
+        ModLog.Info("MobileCannonTestHooks: walked " + done.ToString("0.0") + " m");
+    }
+
+    /// <summary>
+    ///     "moved D m, wheels W deg, attached A": how far the placed cannon has rolled from where it was built and how
+    ///     far its wheels turned.
+    /// </summary>
+    [TestHook("GunPowdered.mobileCannonState")]
+    private static string State()
+    {
+        if (Cannon == null)
         {
-            if (RuleLog.Due("MobileCannonTestHooks.StandAt", 2d)) ModLog.Every("MobileCannonTestHooks.StandAt", 2d, $"MobileCannonTestHooks.StandAt(p={p}, at={at}, facing={facing})");
-            float h;
-            if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out h)) at.y = h;
-            Rigidbody body = p.GetComponent<Rigidbody>();
-            p.transform.position = at;
-            p.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(facing, Vector3.up).normalized);
-            if (body != null)
+            if (RuleLog.Due("MobileCannonTestHooks.State:148", RuleLog.StatusSeconds))
             {
-                body.position = at;
-                body.rotation = p.transform.rotation;
-                body.linearVelocity = Vector3.zero;
+                ModLog.Every("MobileCannonTestHooks.State:148", RuleLog.StatusSeconds,
+                    "MobileCannonTestHooks.State: returns \"no cannon\" because _cannon == null (line 148)");
             }
+
+            return "no cannon";
         }
-        /// <summary>After a relog: takes the Mobile Cannon nearest to the local player (within 40 m) as the lab's cannon. Returns "found at D m" or "none".</summary>
-        [TestHook("GunPowdered.mobileCannonFind")]
-        static string Find()
+
+        MobileCannonWheels wheels = Cannon.GetComponent<MobileCannonWheels>();
+        float moved = Vector3.Distance(new Vector3(Cannon.transform.position.x, 0f, Cannon.transform.position.z),
+            new Vector3(_placedAt.x, 0f, _placedAt.z));
+        string s = "moved " + moved.ToString("0.0") + " m, wheels " +
+                   (wheels != null ? wheels.TurnedDegrees.ToString("0") : "?") + " deg, attached " + Attached();
+        ModLog.Info("MobileCannonTestHooks: " + s);
+        return s;
+    }
+
+    /// <summary>Lets go of the cannon and removes it. Returns "removed".</summary>
+    [TestHook("GunPowdered.mobileCannonRemove")]
+    private static string Remove()
+    {
+        if (RuleLog.Due("MobileCannonTestHooks.Remove", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("MobileCannonTestHooks.Find", 2d)) ModLog.Every("MobileCannonTestHooks.Find", 2d, $"MobileCannonTestHooks.Find()");
-            Player p = Player.m_localPlayer;
-            if (p == null) { if (RuleLog.Due("MobileCannonTestHooks.Find:337", 2d)) ModLog.Every("MobileCannonTestHooks.Find:337", 2d, $"MobileCannonTestHooks.Find: returns \"no player\" because p == null (line 337)"); return "no player"; }
-            GameObject best = null;
-            float bestDist = 40f;
-            foreach (MobileCannonGun gun in Object.FindObjectsByType<MobileCannonGun>(FindObjectsSortMode.None))
-            {
-                float d = Vector3.Distance(gun.transform.position, p.transform.position);
-                if (d < bestDist) { best = gun.gameObject; bestDist = d; }
-            }
-            _cannon = best;
-            { var find = best == null ? "none" : "found at " + bestDist.ToString("0") + " m"; if (RuleLog.Due("MobileCannonTestHooks.Find:346", 2d)) ModLog.Every("MobileCannonTestHooks.Find:346", 2d, $"MobileCannonTestHooks.Find: returns {find} (line 346)"); return find; }
+            ModLog.Every("MobileCannonTestHooks.Remove", RuleLog.StatusSeconds, "MobileCannonTestHooks.Remove()");
         }
+
+        if (Cannon == null)
+        {
+            return "nothing to remove";
+        }
+
+        ZNetView view = Cannon.GetComponent<ZNetView>();
+        if (view != null && view.IsValid())
+        {
+            view.Destroy();
+        }
+        else
+        {
+            Object.Destroy(Cannon);
+        }
+
+        Cannon = null;
+        if (RuleLog.Due("MobileCannonTestHooks.Remove:165", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonTestHooks.Remove:165", RuleLog.StatusSeconds,
+                "MobileCannonTestHooks.Remove: returns \"removed\" (line 165)");
+        }
+
+        return "removed";
+    }
+
+    /// <summary>
+    ///     "max speed S m/s, stamina used U, facing A deg": the hitched local player's fastest speed and stamina since
+    ///     the hitch, and how far they look away from the cannon.
+    /// </summary>
+    [TestHook("GunPowdered.mobileCannonPullStats")]
+    private static string PullStats()
+    {
+        Player p = Player.m_localPlayer;
+        MobileCannonPull pull = Cannon != null ? Cannon.GetComponent<MobileCannonPull>() : null;
+        if (p == null || pull == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose(
+                    "MobileCannonTestHooks.PullStats: returns \"no player or no cannon\" because p == null || pull " +
+                        "== null (line 173)");
+            }
+
+            return "no player or no cannon";
+        }
+
+        float facing =
+            Quaternion.Angle(Quaternion.LookRotation(Vector3.ProjectOnPlane(p.transform.forward, Vector3.up)),
+                pull.FacingFor(p));
+        string s = "max speed " + pull.MaxSpeedSeen.ToString("0.0") + " m/s, stamina used " +
+                   pull.StaminaUsed.ToString("0.0") + ", facing " + facing.ToString("0") + " deg, hands on handle " +
+                   pull.HandsOnHandle;
+        ModLog.Info("MobileCannonTestHooks: " + s);
+        return s;
+    }
+
+    /// <summary>
+    ///     Turns the placed cannon's crank by <paramref name="notches" /> wheel notches through the same RPC as the
+    ///     mouse wheel. Returns "turned N".
+    /// </summary>
+    [TestHook("GunPowdered.mobileCannonCrank")]
+    private static string Crank(int notches)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"MobileCannonTestHooks.Crank(notches={notches})");
+        }
+
+        MobileCannonAim aim = Cannon != null ? Cannon.GetComponent<MobileCannonAim>() : null;
+        if (aim == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose("MobileCannonTestHooks.Crank: returns \"no cannon\" because aim == null (line 185)");
+            }
+
+            return "no cannon";
+        }
+
+        string crankResult = aim.Turn(notches) ? "turned " + notches : "not sent";
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"MobileCannonTestHooks.Crank: returns {crankResult} (line 186)");
+        }
+
+        return crankResult;
     }
 }

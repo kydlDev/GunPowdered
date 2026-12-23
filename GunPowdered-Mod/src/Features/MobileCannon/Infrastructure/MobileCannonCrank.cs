@@ -1,67 +1,179 @@
-using UnityEngine;
+// MobileCannonCrank.cs - The look-at handle of the Mobile Cannon's crank (D-104): its hover text shows the ...
+
 using GunPowdered.Core;
+using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
+using UnityEngine;
 
-namespace GunPowdered.Features.MobileCannon.Infrastructure
+namespace GunPowdered.Features.MobileCannon.Infrastructure;
+
+/// <summary>
+///     The look-at handle of the Mobile Cannon's crank (D-104): its hover text shows the elevation, and while the local
+///     player looks at it the mouse wheel turns it (MobileCannonScrollPatch).
+/// </summary>
+internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
 {
-    /// <summary>The look-at handle of the Mobile Cannon's crank (D-104): its hover text shows the elevation, and while the local player looks at it the mouse wheel turns it (MobileCannonScrollPatch).</summary>
-    internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
+    internal const string ObjectName = "gp_crank_handle";
+
+    internal const string PadUp = "JoyDPadUp";
+    internal const string PadDown = "JoyDPadDown";
+    private static bool _padClaimed;
+
+    internal MobileCannonAim Aim { get; set; }
+
+    /// <summary>
+    ///     Test hook GunPowdered.crankPadHover: while set, this crank counts as the one the player looks at (the lab
+    ///     cannot aim at the small handle).
+    /// </summary>
+    internal static MobileCannonCrank TestHover { get; set; }
+
+    private void Awake()
     {
-        internal const string ObjectName = "gp_crank_handle";
-
-        internal MobileCannonAim Aim { get; set; }
-
-        public string GetHoverName() => "Elevation crank";
-
-        public float GetHoverOffset() => 0f;
-
-        public string GetHoverText() => "Elevation crank: " + (Aim != null ? Aim.Pitch.ToString("0") : "?") + " deg\n[<color=yellow><b>" + TurnKeys() + "</b></color>] Raise / lower the barrel";
-
-        /// <summary>D-200: the crank's keys as the hover text shows them: the D-pad glyphs while a gamepad is in use, else the mouse wheel.</summary>
-        static string TurnKeys()
+        if (RuleLog.Due("MobileCannonCrank.Awake", RuleLog.StatusSeconds))
         {
-            bool pad = ZInput.IsGamepadActive() && Localization.instance != null;
-            string keys = pad ? Localization.instance.GetBoundKeyString(PadUp, true) + " " + Localization.instance.GetBoundKeyString(PadDown, true) : "Mouse wheel";
-            if (RuleLog.Due("MobileCannonCrank.TurnKeys", 2d)) ModLog.Every("MobileCannonCrank.TurnKeys", 2d, $"MobileCannonCrank.TurnKeys: returns '{keys}' (gamepad {pad})");
-            return keys;
+            ModLog.Every("MobileCannonCrank.Awake", RuleLog.StatusSeconds,
+                $"MobileCannonCrank.Awake - tick {System.Environment.TickCount}");
         }
 
-        internal const string PadUp = "JoyDPadUp";
-        internal const string PadDown = "JoyDPadDown";
-        static bool _padClaimed;
-
-        /// <summary>Test hook GunPowdered.crankPadHover: while set, this crank counts as the one the player looks at (the lab cannot aim at the small handle).</summary>
-        internal static MobileCannonCrank TestHover { get; set; }
-
-        void Awake()
+        if (_padClaimed)
         {
-            if (RuleLog.Due("MobileCannonCrank.Awake", 2d)) ModLog.Every("MobileCannonCrank.Awake", 2d, "MobileCannonCrank.Awake()");
-            if (_padClaimed) { if (RuleLog.Due("MobileCannonCrank.Awake:claimed", 5d)) ModLog.Every("MobileCannonCrank.Awake:claimed", 5d, "MobileCannonCrank.Awake: the D-pad claim is already there"); return; }
-            // D-200 (user 2026-11-28 21:55): while the player looks at a crank, D-pad up / down turn it and the game gets no D-pad press (hotbar use, forsaken power, sit)
-            bool up = KyPadMask.Add(PadUp, () => Hovered() != null, "the player looks at a Mobile Cannon crank");
-            bool down = KyPadMask.Add(PadDown, () => Hovered() != null, "the player looks at a Mobile Cannon crank");
-            _padClaimed = up && down;
-            ModLog.Verbose($"MobileCannonCrank: D-pad claimed for the crank (up {up}, down {down})");
+            if (RuleLog.Due("MobileCannonCrank.Awake:claimed", 5d))
+            {
+                ModLog.Every("MobileCannonCrank.Awake:claimed", 5d,
+                    $"MobileCannonCrank.Awake: the D-pad claim is already there - tick {System.Environment.TickCount}");
+            }
+
+            return;
         }
 
-        /// <summary>D-200: every frame, the crank the player looks at turns one notch per D-pad press (the game's own D-pad repeat while held).</summary>
-        void Update()
+        // D-200 (user 2026-11-28 21:55): while the player looks at a crank, D-pad up / down turn it and the game gets
+        // no D-pad press (hotbar use, forsaken power, sit)
+        bool up = KyPadMask.Add(PadUp, () => Hovered() != null, "the player looks at a Mobile Cannon crank");
+        bool down = KyPadMask.Add(PadDown, () => Hovered() != null, "the player looks at a Mobile Cannon crank");
+        _padClaimed = up && down;
+        ModLog.Verbose($"MobileCannonCrank: D-pad claimed for the crank (up {up}, down {down})");
+    }
+
+    /// <summary>
+    ///     D-200: every frame, the crank the player looks at turns one notch per D-pad press (the game's own D-pad
+    ///     repeat while held).
+    /// </summary>
+    private void Update()
+    {
+        if (Aim == null || Hovered() != this)
         {
-            if (Aim == null || Hovered() != this) { if (RuleLog.Due("MobileCannonCrank.Update:idle", 5d)) ModLog.Every("MobileCannonCrank.Update:idle", 5d, "MobileCannonCrank.Update: not looked at - nothing"); return; }
-            int notches = Features.MobileCannon.Domain.MobileCannonAimRules.PadNotches(KyPadMask.RealDown(PadUp), KyPadMask.RealDown(PadDown));
-            if (notches == 0) { if (RuleLog.Due("MobileCannonCrank.Update:none", 2d)) ModLog.Every("MobileCannonCrank.Update:none", 2d, "MobileCannonCrank.Update: no D-pad press"); return; }
-            bool sent = Aim.Turn(notches);
-            ModLog.Info($"MobileCannonCrank: D-pad {(notches > 0 ? "up" : "down")} -> {notches} notch, sent {sent}, pitch {Aim.Pitch:0.0}");
+            if (RuleLog.Due("MobileCannonCrank.Update:idle", 5d))
+            {
+                ModLog.Every("MobileCannonCrank.Update:idle", 5d,
+                    $"MobileCannonCrank.Update: not looked at - nothing - tick {System.Environment.TickCount}");
+            }
+
+            return;
         }
 
-        /// <summary>The crank the local player looks at right now (null when none).</summary>
-        internal static MobileCannonCrank Hovered()
+        int notches = MobileCannonAimRules.PadNotches(KyPadMask.RealDown(PadUp), KyPadMask.RealDown(PadDown));
+        if (notches == 0)
         {
-            if (RuleLog.Due("MobileCannonCrank.Hovered", 2d)) ModLog.Every("MobileCannonCrank.Hovered", 2d, $"MobileCannonCrank.Hovered()");
-            Player p = Player.m_localPlayer;
-            if (TestHover != null) { if (RuleLog.Due("MobileCannonCrank.Hovered:test", 2d)) ModLog.Every("MobileCannonCrank.Hovered:test", 2d, "MobileCannonCrank.Hovered: returns the test crank"); return TestHover; }
-            GameObject go = p != null ? p.GetHoverObject() : null;
-            { var hovered = go != null ? go.GetComponent<MobileCannonCrank>() : null; if (RuleLog.Due("MobileCannonCrank.Hovered:26", 2d)) ModLog.Every("MobileCannonCrank.Hovered:26", 2d, $"MobileCannonCrank.Hovered: returns {hovered} (line 26)"); return hovered; }
+            if (RuleLog.Due("MobileCannonCrank.Update:none", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("MobileCannonCrank.Update:none", RuleLog.StatusSeconds,
+                    $"MobileCannonCrank.Update: no D-pad press - tick {System.Environment.TickCount}");
+            }
+
+            return;
         }
+
+        bool sent = Aim.Turn(notches);
+        ModLog.Info(
+            $"MobileCannonCrank: D-pad {(notches > 0 ? "up" : "down")} -> {notches} notch, sent {sent}, pitch " +
+                $"{Aim.Pitch:0.0}");
+    }
+
+    public string GetHoverName()
+    {
+        if (RuleLog.Due("MobileCannonCrank.GetHoverName:1", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonCrank.GetHoverName:1", RuleLog.StatusSeconds,
+                $"MobileCannonCrank.GetHoverName: returns 'Elevation crank' - tick {System.Environment.TickCount}");
+        }
+
+        return "Elevation crank";
+    }
+
+    public float GetHoverOffset()
+    {
+        if (RuleLog.Due("MobileCannonCrank.GetHoverOffset:2", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonCrank.GetHoverOffset:2", RuleLog.StatusSeconds,
+                $"MobileCannonCrank.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
+        }
+
+        return 0f;
+    }
+
+    public string GetHoverText()
+    {
+        string getHoverTextResult = "Elevation crank: " + (Aim != null ? Aim.Pitch.ToString("0") : "?")
+            + " deg\n[<color=yellow><b>" +
+               TurnKeys() + "</b></color>] Raise / lower the barrel";
+        if (RuleLog.Due("MobileCannonCrank.GetHoverText:3", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonCrank.GetHoverText:3", RuleLog.StatusSeconds,
+                $"MobileCannonCrank.GetHoverText: returns {RuleLog.Shown(getHoverTextResult)}");
+        }
+
+        return getHoverTextResult;
+    }
+
+    /// <summary>
+    ///     D-200: the crank's keys as the hover text shows them: the D-pad glyphs while a gamepad is in use, else the
+    ///     mouse wheel.
+    /// </summary>
+    private static string TurnKeys()
+    {
+        bool pad = ZInput.IsGamepadActive() && Localization.instance != null;
+        string keys = pad
+            ? Localization.instance.GetBoundKeyString(PadUp, true) + " " +
+              Localization.instance.GetBoundKeyString(PadDown, true)
+            : "Mouse wheel";
+        if (RuleLog.Due("MobileCannonCrank.TurnKeys", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonCrank.TurnKeys", RuleLog.StatusSeconds,
+                $"MobileCannonCrank.TurnKeys: returns '{keys}' (gamepad {pad})");
+        }
+
+        return keys;
+    }
+
+    /// <summary>The crank the local player looks at right now (null when none).</summary>
+    internal static MobileCannonCrank Hovered()
+    {
+        if (RuleLog.Due("MobileCannonCrank.Hovered", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonCrank.Hovered", RuleLog.StatusSeconds,
+                $"MobileCannonCrank.Hovered - tick {System.Environment.TickCount}");
+        }
+
+        Player p = Player.m_localPlayer;
+        if (TestHover != null)
+        {
+            if (RuleLog.Due("MobileCannonCrank.Hovered:test", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("MobileCannonCrank.Hovered:test", RuleLog.StatusSeconds,
+                    $"MobileCannonCrank.Hovered: returns the test crank - tick {System.Environment.TickCount}");
+            }
+
+            return TestHover;
+        }
+
+        GameObject go = p != null ? p.GetHoverObject() : null;
+        MobileCannonCrank hovered = go != null ? go.GetComponent<MobileCannonCrank>() : null;
+        if (RuleLog.Due("MobileCannonCrank.Hovered:26", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonCrank.Hovered:26", RuleLog.StatusSeconds,
+                $"MobileCannonCrank.Hovered: returns {hovered} (line 26)");
+        }
+
+        return hovered;
     }
 }

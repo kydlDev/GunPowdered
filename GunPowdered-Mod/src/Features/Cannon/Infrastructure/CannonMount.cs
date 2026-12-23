@@ -1,224 +1,513 @@
-// kydl:read-only-observer - Humanoid / Player here is only the player who uses the stock; no creature is moved, commanded or spawned
+// CannonMount.cs - The Cannon Stock piece with the Hand Cannon on it (D-052 addendum, D-053). Interacting ...
+
+// kydl:read-only-observer - Humanoid / Player here is only the player who uses the stock; no creature is moved,
+// commanded or spawned
+
 using System;
-using System.Collections;
-using System.Globalization;
-using HarmonyLib;
-using KydlCore.Common;
-using UnityEngine;
+using System.Reflection;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Grenades.Domain;
+using HarmonyLib;
+using KydlCore.Common;
+using UnityEngine;
 
-namespace GunPowdered.Features.Cannon.Infrastructure
+namespace GunPowdered.Features.Cannon.Infrastructure;
+
+/// <summary>
+///     The Cannon Stock piece with the Hand Cannon on it (D-052 addendum, D-053). Interacting mounts the cannon from
+///     the inventory, then loads it at the muzzle (gunpowder + a Cannon Ball, 4 s, the ball in the player's hand), then
+///     starts aiming from the stock (CannonAim). Shift + interact takes the cannon (and its load) back. Breaking or
+///     dismantling the stock drops the cannon (and its load) next to the wood. The state lives in the stock's ZDO:
+///     mounted, loaded, the fuse's world time (ms) and the aim (yaw / pitch); the client that acts claims the stock
+///     first. Every client shows the barrel, its aim and the fuse / muzzle effects from that state.
+/// </summary>
+internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactable
 {
-    /// <summary>
-    /// The Cannon Stock piece with the Hand Cannon on it (D-052 addendum, D-053). Interacting mounts the cannon from the inventory, then loads it at
-    /// the muzzle (gunpowder + a Cannon Ball, 4 s, the ball in the player's hand), then starts aiming from the stock (CannonAim). Shift + interact
-    /// takes the cannon (and its load) back. Breaking or dismantling the stock drops the cannon (and its load) next to the wood. The state lives in
-    /// the stock's ZDO: mounted, loaded, the fuse's world time (ms) and the aim (yaw / pitch); the client that acts claims the stock first.
-    /// Every client shows the barrel, its aim and the fuse / muzzle effects from that state.
-    /// </summary>
-    internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactable
+    internal const string KeyMounted = "gp_cannon_mounted",
+        KeyLoaded = "gp_cannon_loaded",
+        KeyFuse = "gp_cannon_fuse",
+        KeyYaw = "gp_cannon_yaw",
+        KeyPitch = "gp_cannon_pitch",
+        KeyBall = "gp_cannon_ball"; // D-145: which ball is loaded
+
+    internal const string PivotName = "gp_pivot", BarrelName = "gp_barrel";
+    private const float UseRange = 3.5f, AnimEvery = 1.2f, AnimTail = 0.9f, FuseSparkEvery = 0.12f, SyncEvery = 0.1f;
+    private static readonly MethodInfo UseHandVisual = AccessTools.Method(typeof(Humanoid), "SetUseHandVisual");
+    private float _lastSync, _localYaw, _localPitch;
+    private bool _fireQueued;
+
+    private ZNetView _nview;
+    private Transform _pivot;
+
+    internal bool Loading { get; private set; }
+
+    internal Transform Muzzle { get; private set; }
+
+    internal Transform TouchHole { get; private set; }
+
+    internal Transform Barrel { get; private set; }
+
+    internal bool IsValid => _nview != null && _nview.IsValid();
+
+    private void Awake()
     {
-        internal const string KeyMounted = "gp_cannon_mounted", KeyLoaded = "gp_cannon_loaded", KeyFuse = "gp_cannon_fuse",
-            KeyYaw = "gp_cannon_yaw", KeyPitch = "gp_cannon_pitch", KeyBall = "gp_cannon_ball";   // D-145: which ball is loaded
-        internal const string PivotName = "gp_pivot", BarrelName = "gp_barrel";
-        const float UseRange = 3.5f, AnimEvery = 1.2f, AnimTail = 0.9f, FuseSparkEvery = 0.12f, SyncEvery = 0.1f;
-        static readonly System.Reflection.MethodInfo UseHandVisual = AccessTools.Method(typeof(Humanoid), "SetUseHandVisual");
-
-        ZNetView _nview;
-        Transform _pivot, _barrel, _muzzle, _touchHole;
-        float _lastSync, _localYaw, _localPitch;
-        bool _loading, _fireQueued;
-
-        internal bool Loading => _loading;
-        internal Transform Muzzle => _muzzle;
-        internal Transform TouchHole => _touchHole;
-        internal Transform Barrel => _barrel;
-        internal bool IsValid => _nview != null && _nview.IsValid();
-
-        void Awake()
+        _nview = GetComponent<ZNetView>();
+        _pivot = transform.Find(PivotName);
+        Barrel = _pivot != null ? _pivot.Find(BarrelName) : null;
+        Muzzle = Deep(Barrel, "Muzzle");
+        TouchHole = Deep(Barrel, "TouchHole");
+        WearNTear wnt = GetComponent<WearNTear>();
+        if (wnt != null)
         {
-            _nview = GetComponent<ZNetView>();
-            _pivot = transform.Find(PivotName);
-            _barrel = _pivot != null ? _pivot.Find(BarrelName) : null;
-            _muzzle = Deep(_barrel, "Muzzle");
-            _touchHole = Deep(_barrel, "TouchHole");
-            WearNTear wnt = GetComponent<WearNTear>();
-            if (wnt != null) wnt.m_onDestroyed = (Action)Delegate.Combine(wnt.m_onDestroyed, new Action(OnDestroyed));
-            if (_barrel == null || _muzzle == null) ModLog.Warn("CannonMount: stock without barrel parts (barrel " + (_barrel != null) + ", muzzle " + (_muzzle != null) + ")");
+            wnt.m_onDestroyed = (Action)Delegate.Combine(wnt.m_onDestroyed, new Action(OnDestroyed));
         }
 
-        void OnDisable()
+        if (Barrel == null || Muzzle == null)
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"CannonMount.OnDisable()");
-            if (CannonAim.Current == this) CannonAim.End("the stock is gone");
+            ModLog.Warn("CannonMount: stock without barrel parts (barrel " + (Barrel != null) + ", muzzle " +
+                        (Muzzle != null) + ")");
         }
+    }
 
-        internal CannonStatus Status()
+    private void Update()
+    {
+        try
         {
-            if (RuleLog.Due("CannonMount.Status", 2d)) ModLog.Every("CannonMount.Status", 2d, $"CannonMount.Status()");
-            if (!IsValid) return new CannonStatus(false, false, false);
+            if (!IsValid)
+            {
+                if (RuleLog.Due("CannonMount.Update:72", RuleLog.StatusSeconds))
+                {
+                    ModLog.Every("CannonMount.Update:72", RuleLog.StatusSeconds,
+                        $"CannonMount.Update: returns because !IsValid (line 72) - tick " +
+                            $"{System.Environment.TickCount}");
+                }
+
+                return;
+            }
+
             ZDO z = _nview.GetZDO();
-            bool loaded = z.GetBool(KeyLoaded, false);
-            { var status = new CannonStatus(z.GetBool(KeyMounted, false), loaded, loaded && FuseBurning(z.GetLong(KeyFuse, 0L))); if (RuleLog.Due("CannonMount.Status:65", 2d)) ModLog.Every("CannonMount.Status:65", 2d, $"CannonMount.Status: returns {status} (line 65)"); return status; }
-        }
+            bool mounted = z.GetBool(KeyMounted);
+            if (Barrel != null && Barrel.gameObject.activeSelf != mounted)
+            {
+                Barrel.gameObject.SetActive(mounted);
+            }
 
-        void Update()
-        {
-            try
+            if (CannonAim.Current == this)
             {
-                if (!IsValid) { if (RuleLog.Due("CannonMount.Update:72", 2d)) ModLog.Every("CannonMount.Update:72", 2d, $"CannonMount.Update: returns because !IsValid (line 72)"); return; }
-                ZDO z = _nview.GetZDO();
-                bool mounted = z.GetBool(KeyMounted, false);
-                if (_barrel != null && _barrel.gameObject.activeSelf != mounted) _barrel.gameObject.SetActive(mounted);
-                if (CannonAim.Current == this) CannonAim.Tick(this);
-                else ShowAim(z.GetFloat(KeyYaw, 0f), z.GetFloat(KeyPitch, ModSettings.CannonPitch.Value));
-                ModLog.Every("cannon-mount-" + GetInstanceID(), 30d, "CannonMount: mounted " + mounted + ", loaded " + z.GetBool(KeyLoaded, false)
-                    + ", aiming " + (CannonAim.Current == this) + ", yaw " + Fmt(z.GetFloat(KeyYaw, 0f)) + ", pitch " + Fmt(z.GetFloat(KeyPitch, 0f)));
+                CannonAim.Tick(this);
             }
-            catch (System.NullReferenceException e)
+            else
             {
-                ModLog.Warn("CannonMount.Update: NullReferenceException - an object it used is not set or was taken away - " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
+                ShowAim(z.GetFloat(KeyYaw), z.GetFloat(KeyPitch, ModSettings.CannonPitch.Value));
             }
-            catch (UnityEngine.MissingReferenceException e)
+
+            if (RuleLog.IsOn())
             {
-                ModLog.Warn("CannonMount.Update: MissingReferenceException - a destroyed Unity object was used - " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
-            }
-            catch (Exception e)
-            {
-                ModLog.Warn("CannonMount.Update: " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
+                ModLog.Every("cannon-mount-" + GetInstanceID(), 30d, "CannonMount: mounted " + mounted + ", loaded " +
+                                                                     z.GetBool(KeyLoaded)
+                                                                     + ", aiming " + (CannonAim.Current == this) +
+                                                                     ", yaw " + Fmt(z.GetFloat(KeyYaw)) + ", pitch " +
+                                                                     Fmt(z.GetFloat(KeyPitch)));
             }
         }
-
-        static bool FuseBurning(long fuse)
+        catch (NullReferenceException e)
         {
-            if (RuleLog.Due("CannonMount.FuseBurning", 2d)) ModLog.Every("CannonMount.FuseBurning", 2d, $"CannonMount.FuseBurning(fuse={RuleLog.Shown(fuse)})");
-            if (fuse == 0L || ZNet.instance == null) return false;
-            double since = ZNet.instance.GetTimeSeconds() - (fuse / 1000d);
-            { var fuseBurning = since >= 0d && since < ModSettings.CannonFuseSeconds.Value; if (RuleLog.Due("CannonMount.FuseBurning:100", 2d)) ModLog.Every("CannonMount.FuseBurning:100", 2d, $"CannonMount.FuseBurning: returns {fuseBurning} (line 100)"); return fuseBurning; }
+            ModLog.Warn(
+                "CannonMount.Update: NullReferenceException - an object it used is not set or was taken away - " +
+                e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
+        }
+        catch (MissingReferenceException e)
+        {
+            ModLog.Warn("CannonMount.Update: MissingReferenceException - a destroyed Unity object was used - " +
+                        e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
+        }
+        catch (Exception e)
+        {
+            ModLog.Warn("CannonMount.Update: " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"CannonMount.OnDisable - tick {System.Environment.TickCount}");
         }
 
-        /// <summary>Turns the barrel to the aim: yaw degrees about the stock's up axis, pitch degrees above the horizon. Local only.</summary>
-        internal void ShowAim(float yaw, float pitch)
+        if (CannonAim.Current == this)
         {
-            if (RuleLog.Due("CannonMount.ShowAim", 2d)) ModLog.Every("CannonMount.ShowAim", 2d, $"CannonMount.ShowAim(yaw={RuleLog.Shown(yaw)}, pitch={RuleLog.Shown(pitch)})");
-            if (_pivot == null || _barrel == null) return;
-            _pivot.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            _barrel.localRotation = Quaternion.Euler(-pitch, 0f, 0f);
+            CannonAim.End("the stock is gone");
+        }
+    }
+
+    public string GetHoverName()
+    {
+        string getHoverNameResult = ItemCatalog.CannonStock.Name;
+        if (RuleLog.Due("CannonMount.GetHoverName:1", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonMount.GetHoverName:1", RuleLog.StatusSeconds,
+                $"CannonMount.GetHoverName: returns {RuleLog.Shown(getHoverNameResult)}");
         }
 
-        /// <summary>
-        /// Aims the barrel at a spot (the aiming player): sets yaw and pitch for the low arc at the cannon's speed and stores them for the others (at
-        /// most every 0.1 s). Expected outcome: the launch velocity from the muzzle; reachable false when the spot is out of reach.
-        /// </summary>
-        internal Vector3 AimAt(Vector3 spot, out bool reachable)
+        return getHoverNameResult;
+    }
+
+    public float GetHoverOffset()
+    {
+        if (RuleLog.Due("CannonMount.GetHoverOffset:3", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("CannonMount.AimAt", 2d)) ModLog.Every("CannonMount.AimAt", 2d, $"CannonMount.AimAt(spot={RuleLog.Shown(spot)})");
-            reachable = false;
-            if (_pivot == null || _muzzle == null) { var aimAt = Vector3.zero; if (RuleLog.Due("CannonMount.AimAt:120", 2d)) ModLog.Every("CannonMount.AimAt:120", 2d, $"CannonMount.AimAt: returns {aimAt} because _pivot == null || _muzzle == null (line 120)"); return aimAt; }
-            Vector3 flat = spot - transform.position;
-            flat.y = 0f;
-            if (flat.sqrMagnitude > 0.0001f) _localYaw = Mathf.DeltaAngle(transform.eulerAngles.y, Quaternion.LookRotation(flat).eulerAngles.y);
-            float speed = Speed();
-            LaunchSolution s = default(LaunchSolution);
-            for (int i = 0; i < 2; i++)                // the muzzle moves with the pitch: solve, turn, solve again from where it is now
+            ModLog.Every("CannonMount.GetHoverOffset:3", RuleLog.StatusSeconds,
+                $"CannonMount.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
+        }
+
+        return 0f;
+    }
+
+    public string GetHoverText()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"CannonMount.GetHoverText - tick {System.Environment.TickCount}");
+        }
+
+        if (!IsValid)
+        {
+            if (RuleLog.Due("CannonMount.GetHoverText:4", RuleLog.StatusSeconds))
             {
-                ShowAim(_localYaw, _localPitch);
-                s = LaunchSolver.Solve(ToArc(_muzzle.position), ToArc(spot), speed, ModSettings.CannonGravity.Value, Time.fixedDeltaTime);
-                _localPitch = s.ElevationDegrees;
+                ModLog.Every("CannonMount.GetHoverText:4", RuleLog.StatusSeconds,
+                    $"CannonMount.GetHoverText: returns '' because !IsValid - tick {System.Environment.TickCount}");
             }
+
+            return "";
+        }
+
+        CannonStatus s = Status();
+        string use = "[<color=yellow><b>$KEY_Use</b></color>] ",
+            alt = "[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] ";
+        string text;
+        if (!s.Mounted)
+        {
+            text = ItemCatalog.CannonStock.Name + "\n" + use + "Mount " + ItemCatalog.Cannon.Name;
+        }
+        else if (Loading)
+        {
+            text = ItemCatalog.Cannon.Name + " (loading ...)";
+        }
+        else if (s.Lit)
+        {
+            text = ItemCatalog.Cannon.Name + " (the fuse burns!)";
+        }
+        else if (!s.Loaded)
+        {
+            text = ItemCatalog.Cannon.Name + " (empty)\n" + use + "Load (" + PowderPerShot() + " Gunpowder + 1 " +
+                   ItemCatalog.CannonBall.Name + " or better)\n" + alt + "Take the cannon off";
+        }
+        else
+        {
+            text = ItemCatalog.Cannon.Name + " (loaded)\n" + use + (CannonAim.Current == this ? "Stop aiming" : "Aim") +
+                   "\n" + alt + "Take the cannon off";
+        }
+
+        string getHoverText = Localization.instance != null ? Localization.instance.Localize(text) : text;
+        if (RuleLog.Due("CannonMount.GetHoverText:162", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonMount.GetHoverText:162", RuleLog.StatusSeconds,
+                $"CannonMount.GetHoverText: returns {getHoverText} (line 162)");
+        }
+
+        return getHoverText;
+    }
+
+    public bool Interact(Humanoid user, bool hold, bool alt)
+    {
+        if (RuleLog.Due("CannonMount.Interact", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonMount.Interact", RuleLog.StatusSeconds,
+                $"CannonMount.Interact(user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, " +
+                    $"alt={RuleLog.Shown(alt)})");
+        }
+
+        var p = user as Player;
+        if (hold || p == null || p != Player.m_localPlayer || !IsValid)
+        {
+            if (RuleLog.Due("CannonMount.Interact:169", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonMount.Interact:169", RuleLog.StatusSeconds,
+                    "CannonMount.Interact: returns false because hold || p == null || p != Player.m_localPlayer || " +
+                        "!IsValid (line 169)");
+            }
+
+            return false;
+        }
+
+        CannonStatus s = Status();
+        if (alt)
+        {
+            bool unmount = Unmount(p, s);
+            if (RuleLog.Due("CannonMount.Interact:171", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonMount.Interact:171", RuleLog.StatusSeconds,
+                    $"CannonMount.Interact: returns {unmount} because alt (line 171)");
+            }
+
+            return unmount;
+        }
+
+        if (!s.Mounted)
+        {
+            bool interactResult = Mount(p, s);
+            if (RuleLog.Due("CannonMount.Interact:172", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonMount.Interact:172", RuleLog.StatusSeconds,
+                    $"CannonMount.Interact: returns {interactResult} because !s.Mounted (line 172)");
+            }
+
+            return interactResult;
+        }
+
+        if (Loading || CannonAim.Current == this)
+        {
+            if (RuleLog.Due("CannonMount.Interact:173", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonMount.Interact:173", RuleLog.StatusSeconds,
+                    $"CannonMount.Interact: returns false because _loading || CannonAim.Current == this (line 173) - " +
+                        $"user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}, " +
+                        $"loading={RuleLog.Shown(Loading)}");
+            }
+
+            return false;
+        } // the aim itself ends on the next Use press
+
+        if (!s.Loaded)
+        {
+            bool loadResult = Load(p, s);
+            if (RuleLog.Due("CannonMount.Interact:174", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonMount.Interact:174", RuleLog.StatusSeconds,
+                    $"CannonMount.Interact: returns {loadResult} because !s.Loaded (line 174)");
+            }
+
+            return loadResult;
+        }
+
+        string why = CannonStateRules.WhyNotAim(s);
+        if (why != null)
+        {
+            bool tell = Tell(p, why);
+            if (RuleLog.Due("CannonMount.Interact:176", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonMount.Interact:176", RuleLog.StatusSeconds,
+                    $"CannonMount.Interact: returns {tell} because why != null (line 176)");
+            }
+
+            return tell;
+        }
+
+        bool begin = CannonAim.Begin(this, p);
+        if (RuleLog.Due("CannonMount.Interact:177", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonMount.Interact:177", RuleLog.StatusSeconds,
+                $"CannonMount.Interact: returns {begin} (line 177)");
+        }
+
+        return begin;
+    }
+
+    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"CannonMount.UseItem(user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)})");
+        }
+
+        var p = user as Player;
+        if (p == null || item == null || item.m_dropPrefab == null ||
+            item.m_dropPrefab.name != GunPowderedPrefabs.Cannon || !IsValid)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose(
+                    "CannonMount.UseItem: returns false because p == null || item == null || item.m_dropPrefab == " +
+                        "null || item.m_dropPrefab.name != GunPowderedPrefabs.Cannon || !IsValid (line 184)");
+            }
+
+            return false;
+        }
+
+        bool useItem = Mount(p, Status());
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"CannonMount.UseItem: returns {useItem} (line 185)");
+        }
+
+        return useItem;
+    }
+
+    internal CannonStatus Status()
+    {
+        if (RuleLog.Due("CannonMount.Status", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonMount.Status", RuleLog.StatusSeconds,
+                $"CannonMount.Status - tick {System.Environment.TickCount}");
+        }
+
+        if (!IsValid)
+        {
+            CannonStatus statusResult = new CannonStatus(false, false, false);
+            if (RuleLog.Due("CannonMount.Status:5", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonMount.Status:5", RuleLog.StatusSeconds,
+                    $"CannonMount.Status: returns {RuleLog.Shown(statusResult)} because !IsValid");
+            }
+
+            return statusResult;
+        }
+
+        ZDO z = _nview.GetZDO();
+        bool loaded = z.GetBool(KeyLoaded);
+        var status = new CannonStatus(z.GetBool(KeyMounted), loaded, loaded && FuseBurning(z.GetLong(KeyFuse)));
+        if (RuleLog.Due("CannonMount.Status:65", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonMount.Status:65", RuleLog.StatusSeconds,
+                $"CannonMount.Status: returns {status} (line 65)");
+        }
+
+        return status;
+    }
+
+    private static bool FuseBurning(long fuse)
+    {
+        if (RuleLog.Due("CannonMount.FuseBurning", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonMount.FuseBurning", RuleLog.StatusSeconds,
+                $"CannonMount.FuseBurning(fuse={RuleLog.Shown(fuse)})");
+        }
+
+        if (fuse == 0L || ZNet.instance == null)
+        {
+            if (RuleLog.Due("CannonMount.FuseBurning:7", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonMount.FuseBurning:7", RuleLog.StatusSeconds,
+                    $"CannonMount.FuseBurning: returns false because fuse == 0L || ZNet.instance == null - " +
+                        $"fuse={RuleLog.Shown(fuse)}");
+            }
+
+            return false;
+        }
+
+        double since = ZNet.instance.GetTimeSeconds() - fuse / 1000d;
+        bool fuseBurning = since >= 0d && since < ModSettings.CannonFuseSeconds.Value;
+        if (RuleLog.Due("CannonMount.FuseBurning:100", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonMount.FuseBurning:100", RuleLog.StatusSeconds,
+                $"CannonMount.FuseBurning: returns {fuseBurning} (line 100)");
+        }
+
+        return fuseBurning;
+    }
+
+    /// <summary>
+    ///     Turns the barrel to the aim: yaw degrees about the stock's up axis, pitch degrees above the horizon. Local
+    ///     only.
+    /// </summary>
+    internal void ShowAim(float yaw, float pitch)
+    {
+        if (RuleLog.Due("CannonMount.ShowAim", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonMount.ShowAim", RuleLog.StatusSeconds,
+                $"CannonMount.ShowAim(yaw={RuleLog.Shown(yaw)}, pitch={RuleLog.Shown(pitch)})");
+        }
+
+        if (_pivot == null || Barrel == null)
+        {
+            if (RuleLog.Due("CannonMount.ShowAim:8", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonMount.ShowAim:8", RuleLog.StatusSeconds,
+                    $"CannonMount.ShowAim: returns because _pivot == null || Barrel == null - " +
+                        $"yaw={RuleLog.Shown(yaw)}, pitch={RuleLog.Shown(pitch)}, _pivot={RuleLog.Shown(_pivot)}");
+            }
+
+            return;
+        }
+
+        _pivot.localRotation = Quaternion.Euler(0f, yaw, 0f);
+        Barrel.localRotation = Quaternion.Euler(-pitch, 0f, 0f);
+    }
+
+    /// <summary>
+    ///     Aims the barrel at a spot (the aiming player): sets yaw and pitch for the low arc at the cannon's speed and
+    ///     stores them for the others (at most every 0.1 s). Expected outcome: the launch velocity from the muzzle;
+    ///     reachable false when the spot is out of reach.
+    /// </summary>
+    internal Vector3 AimAt(Vector3 spot, out bool reachable)
+    {
+        if (RuleLog.Due("CannonMount.AimAt", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("CannonMount.AimAt", RuleLog.StatusSeconds, $"CannonMount.AimAt(spot={RuleLog.Shown(spot)})");
+        }
+
+        reachable = false;
+        if (_pivot == null || Muzzle == null)
+        {
+            Vector3 aimAt = Vector3.zero;
+            if (RuleLog.Due("CannonMount.AimAt:120", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("CannonMount.AimAt:120", RuleLog.StatusSeconds,
+                    $"CannonMount.AimAt: returns {aimAt} because _pivot == null || _muzzle == null (line 120)");
+            }
+
+            return aimAt;
+        }
+
+        Vector3 flat = spot - transform.position;
+        flat.y = 0f;
+        if (flat.sqrMagnitude > 0.0001f)
+        {
+            _localYaw = Mathf.DeltaAngle(transform.eulerAngles.y, Quaternion.LookRotation(flat).eulerAngles.y);
+        }
+
+        float speed = Speed();
+        var s = default(LaunchSolution);
+        for (int i = 0; i < 2; i++) // the muzzle moves with the pitch: solve, turn, solve again from where it is now
+        {
             ShowAim(_localYaw, _localPitch);
-            reachable = s.Reachable;
-            if (Time.time - _lastSync >= SyncEvery && _nview.IsOwner())
-            {
-                _lastSync = Time.time;
-                _nview.GetZDO().Set(KeyYaw, _localYaw);
-                _nview.GetZDO().Set(KeyPitch, _localPitch);
-            }
-            { var aimAtResult = new Vector3(s.Direction.X, s.Direction.Y, s.Direction.Z) * speed; if (RuleLog.Due("CannonMount.AimAt:140", 2d)) ModLog.Every("CannonMount.AimAt:140", 2d, $"CannonMount.AimAt: returns {aimAtResult} (line 140)"); return aimAtResult; }
+            s = LaunchSolver.Solve(ToArc(Muzzle.position), ToArc(spot), speed, ModSettings.CannonGravity.Value,
+                Time.fixedDeltaTime);
+            _localPitch = s.ElevationDegrees;
         }
 
-        /// <summary>The ball's launch speed: the one that carries it the range at the stock's tilt (D-052).</summary>
-        internal static float Speed() => CannonRules.SpeedForRange(ModSettings.CannonRange.Value, ModSettings.CannonGravity.Value, ModSettings.CannonPitch.Value);
-
-        public string GetHoverName() => ItemCatalog.CannonStock.Name;
-
-        public float GetHoverOffset() => 0f;
-
-        public string GetHoverText()
+        ShowAim(_localYaw, _localPitch);
+        reachable = s.Reachable;
+        if (Time.time - _lastSync >= SyncEvery && _nview.IsOwner())
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"CannonMount.GetHoverText()");
-            if (!IsValid) return "";
-            CannonStatus s = Status();
-            string use = "[<color=yellow><b>$KEY_Use</b></color>] ", alt = "[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] ";
-            string text;
-            if (!s.Mounted) text = ItemCatalog.CannonStock.Name + "\n" + use + "Mount " + ItemCatalog.Cannon.Name;
-            else if (_loading) text = ItemCatalog.Cannon.Name + " (loading ...)";
-            else if (s.Lit) text = ItemCatalog.Cannon.Name + " (the fuse burns!)";
-            else if (!s.Loaded) text = ItemCatalog.Cannon.Name + " (empty)\n" + use + "Load (" + PowderPerShot() + " Gunpowder + 1 " + ItemCatalog.CannonBall.Name + " or better)\n" + alt + "Take the cannon off";
-            else text = ItemCatalog.Cannon.Name + " (loaded)\n" + use + (CannonAim.Current == this ? "Stop aiming" : "Aim") + "\n" + alt + "Take the cannon off";
-            { var getHoverText = Localization.instance != null ? Localization.instance.Localize(text) : text; if (RuleLog.Due("CannonMount.GetHoverText:162", 2d)) ModLog.Every("CannonMount.GetHoverText:162", 2d, $"CannonMount.GetHoverText: returns {getHoverText} (line 162)"); return getHoverText; }
+            _lastSync = Time.time;
+            _nview.GetZDO().Set(KeyYaw, _localYaw);
+            _nview.GetZDO().Set(KeyPitch, _localPitch);
         }
 
-        public bool Interact(Humanoid user, bool hold, bool alt)
+        Vector3 aimAtResult = new Vector3(s.Direction.X, s.Direction.Y, s.Direction.Z) * speed;
+        if (RuleLog.Due("CannonMount.AimAt:140", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("CannonMount.Interact", 2d)) ModLog.Every("CannonMount.Interact", 2d, $"CannonMount.Interact(user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)})");
-            Player p = user as Player;
-            if (hold || p == null || p != Player.m_localPlayer || !IsValid) { if (RuleLog.Due("CannonMount.Interact:169", 2d)) ModLog.Every("CannonMount.Interact:169", 2d, $"CannonMount.Interact: returns false because hold || p == null || p != Player.m_localPlayer || !IsValid (line 169)"); return false; }
-            CannonStatus s = Status();
-            if (alt) { var unmount = Unmount(p, s); if (RuleLog.Due("CannonMount.Interact:171", 2d)) ModLog.Every("CannonMount.Interact:171", 2d, $"CannonMount.Interact: returns {unmount} because alt (line 171)"); return unmount; }
-            if (!s.Mounted) { var interactResult = Mount(p, s); if (RuleLog.Due("CannonMount.Interact:172", 2d)) ModLog.Every("CannonMount.Interact:172", 2d, $"CannonMount.Interact: returns {interactResult} because !s.Mounted (line 172)"); return interactResult; }
-            if (_loading || CannonAim.Current == this) { if (RuleLog.Due("CannonMount.Interact:173", 2d)) ModLog.Every("CannonMount.Interact:173", 2d, $"CannonMount.Interact: returns false because _loading || CannonAim.Current == this (line 173)"); return false; }     // the aim itself ends on the next Use press
-            if (!s.Loaded) { var loadResult = Load(p, s); if (RuleLog.Due("CannonMount.Interact:174", 2d)) ModLog.Every("CannonMount.Interact:174", 2d, $"CannonMount.Interact: returns {loadResult} because !s.Loaded (line 174)"); return loadResult; }
-            string why = CannonStateRules.WhyNotAim(s);
-            if (why != null) { var tell = Tell(p, why); if (RuleLog.Due("CannonMount.Interact:176", 2d)) ModLog.Every("CannonMount.Interact:176", 2d, $"CannonMount.Interact: returns {tell} because why != null (line 176)"); return tell; }
-            { var begin = CannonAim.Begin(this, p); if (RuleLog.Due("CannonMount.Interact:177", 2d)) ModLog.Every("CannonMount.Interact:177", 2d, $"CannonMount.Interact: returns {begin} (line 177)"); return begin; }
+            ModLog.Every("CannonMount.AimAt:140", RuleLog.StatusSeconds,
+                $"CannonMount.AimAt: returns {aimAtResult} (line 140)");
         }
 
-        public bool UseItem(Humanoid user, ItemDrop.ItemData item)
+        return aimAtResult;
+    }
+
+    /// <summary>The ball's launch speed: the one that carries it the range at the stock's tilt (D-052).</summary>
+    internal static float Speed()
+    {
+        float speedResult = CannonRules.SpeedForRange(ModSettings.CannonRange.Value, ModSettings.CannonGravity.Value,
+            ModSettings.CannonPitch.Value);
+        if (RuleLog.Due("CannonMount.Speed:9", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"CannonMount.UseItem(user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)})");
-            Player p = user as Player;
-            if (p == null || item == null || item.m_dropPrefab == null || item.m_dropPrefab.name != GunPowderedPrefabs.Cannon || !IsValid) { if (RuleLog.IsOn()) ModLog.Verbose($"CannonMount.UseItem: returns false because p == null || item == null || item.m_dropPrefab == null || item.m_dropPrefab.name != GunPowderedPrefabs.Cannon || !IsValid (line 184)"); return false; }
-            { var useItem = Mount(p, Status()); if (RuleLog.IsOn()) ModLog.Verbose($"CannonMount.UseItem: returns {useItem} (line 185)"); return useItem; }
+            ModLog.Every("CannonMount.Speed:9", RuleLog.StatusSeconds,
+                $"CannonMount.Speed: returns {RuleLog.Shown(speedResult)}");
         }
 
-        bool Mount(Player p, CannonStatus s)
-        {
-            string why = CannonStateRules.WhyNotMount(s, CannonInventory.Count(p.GetInventory(), GunPowderedPrefabs.Cannon) > 0);
-            if (why != null) { var tell = Tell(p, why); if (RuleLog.Due("CannonMount.Mount:191", 2d)) ModLog.Every("CannonMount.Mount:191", 2d, $"CannonMount.Mount: returns {tell} because why != null (line 191)"); return tell; }
-            if (!CannonInventory.Take(p.GetInventory(), GunPowderedPrefabs.Cannon, 1)) { var mountResult = Tell(p, CannonStateRules.NeedCannon); if (RuleLog.Due("CannonMount.Mount:192", 2d)) ModLog.Every("CannonMount.Mount:192", 2d, $"CannonMount.Mount: returns {mountResult} because !CannonInventory.Take(p.GetInventory(), GunPowderedPrefabs.Cannon, 1) (line 192)"); return mountResult; }
-            Claim();
-            _nview.GetZDO().Set(KeyMounted, true);
-            _nview.GetZDO().Set(KeyLoaded, false);
-            ModLog.Verbose("CannonMount: cannon mounted at " + transform.position.ToString("0.0"));
-            p.Message(MessageHud.MessageType.TopLeft, ItemCatalog.Cannon.Name + " mounted");
-            { if (RuleLog.Due("CannonMount.Mount:198", 2d)) ModLog.Every("CannonMount.Mount:198", 2d, $"CannonMount.Mount: returns true (line 198)"); return true; }
-        }
-
-        bool Unmount(Player p, CannonStatus s)
-        {
-            string why = CannonStateRules.WhyNotUnmount(s);
-            if (why != null || _loading) { var unmount = Tell(p, why ?? "Wait for the loading to finish"); if (RuleLog.Due("CannonMount.Unmount:204", 2d)) ModLog.Every("CannonMount.Unmount:204", 2d, $"CannonMount.Unmount: returns {unmount} because why != null || _loading (line 204)"); return unmount; }
-            if (CannonAim.Current == this) CannonAim.End("the cannon was taken off");
-            Claim();
-            _nview.GetZDO().Set(KeyMounted, false);
-            _nview.GetZDO().Set(KeyLoaded, false);
-            CannonInventory.Give(p, GunPowderedPrefabs.Cannon, 1);
-            if (s.Loaded) GiveLoad(p);
-            ModLog.Verbose("CannonMount: cannon taken off" + (s.Loaded ? " with its load" : ""));
-            p.Message(MessageHud.MessageType.TopLeft, ItemCatalog.Cannon.Name + " taken off");
-            { if (RuleLog.Due("CannonMount.Unmount:213", 2d)) ModLog.Every("CannonMount.Unmount:213", 2d, $"CannonMount.Unmount: returns true (line 213)"); return true; }
-        }
-
-        /// <summary>The ball in the barrel (D-145; a cannon loaded before D-145 holds an Iron Cannon Ball).</summary>
-        internal string LoadedBall()
-        {
-            if (RuleLog.Due("CannonMount.LoadedBall", 2d)) ModLog.Every("CannonMount.LoadedBall", 2d, $"CannonMount.LoadedBall()");
-            return CannonAmmoRules.LoadedOrOld(IsValid ? _nview.GetZDO().GetString(KeyBall, "") : "");
-        }
-
+        return speedResult;
     }
 }

@@ -58,7 +58,7 @@ internal static class ConfigTextTestHooks
             }
         }
 
-        List<string> distinct = keys.Distinct().ToList();
+        var distinct = keys.Distinct().ToList();
         ModLog.Verbose($"ConfigTextTestHooks.Keys: returns {distinct.Count} key(s)");
         return distinct;
     }

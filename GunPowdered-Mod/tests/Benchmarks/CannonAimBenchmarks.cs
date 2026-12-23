@@ -4,10 +4,11 @@ using GunPowdered.Features.Grenades.Domain;
 
 namespace GunPowdered.Benchmarks;
 
-/// Coverage-suite benchmark (PROJECT_RULES 30) of the Hand Cannon's per-frame aim (D-052 .. D-054): while the cannon is aimed, every frame computes
-/// the ball speed (CannonRules.SpeedForRange), clamps the spot (ClampAim) and solves the launch twice (the muzzle moves with the pitch). Comparison
-/// axis: the aim frame (baseline) against the rules the flight calls once per impact (OnImpact, MomentumAfter, PassThroughLanding). The spots are
-/// a near one, the middle and the full range.
+/// Coverage-suite benchmark (PROJECT_RULES 30) of the Hand Cannon's per-frame aim (D-052 .. D-054): while the cannon is
+/// aimed, every frame computes the ball speed (CannonRules.SpeedForRange), clamps the spot (ClampAim) and solves the
+/// launch twice (the muzzle moves with the pitch). Comparison axis: the aim frame (baseline) against the rules the
+/// flight calls once per impact (OnImpact, MomentumAfter, PassThroughLanding). The spots are a near one, the middle and
+/// the full range.
 [MemoryDiagnoser]
 public class CannonAimBenchmarks
 {
@@ -43,7 +44,8 @@ public class CannonAimBenchmarks
         return CannonRules.MomentumAfter(passed, 0.5f) + CannonRules.PassThroughLanding(30f, _wanted * 0.5f);
     }
 
-    /// D-055 addendum: the friendly-fire rule runs once per creature the flight meets (and OnImpact for a building: Solid).
+    /// D-055 addendum: the friendly-fire rule runs once per creature the flight meets (and OnImpact for a building:
+    /// Solid).
     [Benchmark]
     public int FriendlyFireRule()
     {

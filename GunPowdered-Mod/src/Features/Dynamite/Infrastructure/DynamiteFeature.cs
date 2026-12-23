@@ -1,34 +1,72 @@
+// DynamiteFeature.cs - Dynamite (D-045 item 6, D-076): the item, cloned from a vanilla placeholder by the ...
 
-using KydlCore.Core;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Integrations.Items;
 using KydlCore.Common;
+using KydlCore.Core;
 
-namespace GunPowdered.Features.Dynamite.Infrastructure
+namespace GunPowdered.Features.Dynamite.Infrastructure;
+
+/// <summary>
+///     Dynamite (D-045 item 6, D-076): the item, cloned from a vanilla placeholder by the ItemRegistry. This adapter
+///     queues it and turns its recipe on and off with [General] Enable Dynamite. Setting it down, lighting it with a
+///     Torch, the blast and the crater: DynamiteSetup / DynamiteCharge (D-100).
+/// </summary>
+internal sealed class DynamiteFeature : IFeature
 {
-    /// <summary>
-    /// Dynamite (D-045 item 6, D-076): the item, cloned from a vanilla placeholder by the ItemRegistry. This adapter queues it and turns its recipe on and off
-    /// with [General] Enable Dynamite. Setting it down, lighting it with a Torch, the blast and the crater: DynamiteSetup / DynamiteCharge (D-100).
-    /// </summary>
-    internal sealed class DynamiteFeature : IFeature
-    {
-        internal const string FeatureId = "dynamite";
-        readonly FeatureLifecycle _lifecycle = new FeatureLifecycle(FeatureId, () => ModSettings.EnableDynamite);
+    internal const string FeatureId = "dynamite";
+    private readonly FeatureLifecycle _lifecycle = new(FeatureId, () => ModSettings.EnableDynamite);
 
-        internal DynamiteFeature()
+    internal DynamiteFeature()
+    {
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"DynamiteFeature.DynamiteFeature()");
-            ItemRegistry.Register(FeatureId, ItemCatalog.Dynamite, ItemCatalog.DeepNorthPack);      // D-124: the pack shares the dynamite switch (Agent-10: it was never registered, so it did not exist in game)
+            ModLog.Verbose($"DynamiteFeature.DynamiteFeature - tick {System.Environment.TickCount}");
         }
 
-        public string Id { get { return _lifecycle.Id; } }
+        ItemRegistry.Register(FeatureId, ItemCatalog.Dynamite,
+            // D-124: the pack shares the dynamite switch (Agent-10: it was never registered, so it did not exist in
+            // game)
+            ItemCatalog.DeepNorthPack);
+    }
 
-        public bool IsEnabled() { return _lifecycle.IsEnabled(); }
+    public string Id => _lifecycle.Id;
 
-        public bool Start() { return _lifecycle.Start(() => ItemRegistry.SetEnabled(FeatureId, true)); }
+    public bool IsEnabled()
+    {
+        bool isEnabledResult = _lifecycle.IsEnabled();
+        if (RuleLog.Due("DynamiteFeature.IsEnabled:1", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("DynamiteFeature.IsEnabled:1", RuleLog.StatusSeconds,
+                $"DynamiteFeature.IsEnabled: returns {RuleLog.Shown(isEnabledResult)}");
+        }
 
-        public bool Stop() { return _lifecycle.Stop(() => ItemRegistry.SetEnabled(FeatureId, false)); }
+        return isEnabledResult;
+    }
+
+    public bool Start()
+    {
+        bool startResult = _lifecycle.Start(() => ItemRegistry.SetEnabled(FeatureId, true));
+        if (RuleLog.Due("DynamiteFeature.Start:3", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("DynamiteFeature.Start:3", RuleLog.StatusSeconds,
+                $"DynamiteFeature.Start: returns {RuleLog.Shown(startResult)}");
+        }
+
+        return startResult;
+    }
+
+    public bool Stop()
+    {
+        bool stopResult = _lifecycle.Stop(() => ItemRegistry.SetEnabled(FeatureId, false));
+        if (RuleLog.Due("DynamiteFeature.Stop:5", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("DynamiteFeature.Stop:5", RuleLog.StatusSeconds,
+                $"DynamiteFeature.Stop: returns {RuleLog.Shown(stopResult)}");
+        }
+
+        return stopResult;
     }
 }

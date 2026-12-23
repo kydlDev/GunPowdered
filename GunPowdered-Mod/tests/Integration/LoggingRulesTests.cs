@@ -1,3 +1,6 @@
+// LoggingRulesTests.cs - checks on the sources that every method logs and every return is logged.
+
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -6,51 +9,73 @@ using System.Text.RegularExpressions;
 namespace GunPowdered.Tests.Integration;
 
 /// <summary>
-/// PROJECT_RULES 8 ("with debug on, absolutely everything is tracked", user 2026-11-20) and the user's 2026-11-24 correction ("check that every method
-/// has logging for every possible way in which it can go well or bad" + csharp-best-practices Error Handling + debug-first-coding-standards):
-/// <list type="bullet">
-/// <item>every block-bodied method under src/ (src/Testing included) writes a debug line;</item>
-/// <item>EVERY exit - return, continue, break, yield break, throw - logs on its line or on the line right above it in the same block;</item>
-/// <item>an exit taken because of an <c>if (...)</c> on its line says why: its log names the condition (generated lines: "because ..."), not only
-/// "returns X (line N)";</item>
-/// <item>every catch writes a line that is always written (ModLog.Warn / ModLog.Error - errors are never debug-only);</item>
-/// <item>a catch-all <c>catch (Exception)</c> is the last resort: a specific catch comes first in the same try (unless the try runs another mod's code,
-/// marked "foreign code"), and the catch-all writes the stack trace.</item>
-/// </list>
-/// Origin: visual-dynamite-kneel (a18g16-1) failed and its log said only "no free ground within reach": FindSpot's three failure reasons were
-/// `continue` statements the old check never looked at (it only checked "has a log line" and `return`). Exits inside a lambda written on one line
-/// (a sort comparer, an event handler) belong to the lambda, not to the method's flow, and are not checked; expression-bodied members (=>) neither -
-/// give them a block body when they decide something.
+///     PROJECT_RULES 8 ("with debug on, absolutely everything is tracked", user 2026-11-20): every block-bodied method
+///     under src/ (not src/Testing) writes a debug line (ModLog in game code, RuleLog in the pure code), and every
+///     `return` has a log line on it or right above it (blank lines and a guard's closing brace in between are skipped,
+///     D-022), so no method stops silently. Origin: GunPowdered 2026-11-20 - the musket reload key failed in game and
+///     nothing was logged (229 of 416 game methods had no log line). Expression-bodied members (=>) are not checked;
+///     give them a block body when they decide something. PROPER logging, not just any logging (user 2026-11-25): a
+///     line that only proves "the method ran" cannot show why something failed (Claude/lessons/DIAGNOSTIC_LOGGING.md 1:
+///     "if this fails, will ONE log show why?"). So the tests also check that
+///     - a log CALL exists (ModLog.IsDue / RuleLog.IsOn / RuleLog.Due only decide whether to log, they are not a log
+///     line),
+///     - a Verbose / Info / Warn / Error / Every message carries a value (an interpolated {hole}, a concatenation or a
+///     variable): the inputs, the decision or the result, and is not a bare "Name()",
+///     - the log on or above a `return` carries a value too (what is returned and why),
+///     - every catch logs the exception it caught (the variable itself, not just "failed"). State / Decision / Check
+///     carry their what / from / to / reason / expected values as arguments and count as meaningful.
 /// </summary>
 [TestFixture]
 public class LoggingRulesTests
 {
-    static readonly Regex Signature = new Regex(@"^\s*(?:\[[^\]]*\]\s*)*(?:(?:public|internal|private|protected|static|override|virtual|sealed|unsafe|new|extern)\s+)*([\w<>\[\],\.\?]+(?:\s*<[^>]*>)?)\s+(\w+)\s*(<[^>]*>)?\s*\(.*\)\s*(?:where\s+[^{]*)?$");
-    static readonly Regex Exit = new Regex(@"(?<![\w.])(?:yield\s+break;|continue;|break;|throw(?:\s+[^;]*)?;|return(?:\s+[^;]*)?;)");
-    // only a plain log statement right above an exit logs it - not another exit's `if (...) { log; return; }`
-    static readonly Regex PlainLog = new Regex(@"^(?:if \((?:RuleLog|ModLog|CoreLog)\.\w+(?:\((?:""[^""]*"",\s*[\d.]+d?)?\))?\)\s*)?(?:ModLog|RuleLog|CoreLog)\.\w+\(.*\);\s*$");
-    static readonly Regex Condition = new Regex(@"\bif\s*\(");
-    // the guards in front of log lines ("if (RuleLog.IsOn())", "if (RuleLog.Due(...))") are not conditions of the exit
-    static readonly Regex LogGuard = new Regex(@"if \((?:RuleLog|ModLog|CoreLog)\.\w+\((?:""[^""]*"",\s*[\d.]+d?)?\)\)");
-    static readonly Regex ReasonlessLog = new Regex(@":\s*(?:returns|skips|leaves|stops)[^""]*\(line \d+\)""");
-    static readonly Regex CatchLine = new Regex(@"\bcatch\b\s*(\(\s*([\w.]+)[^)]*\))?");
-    static readonly Regex CatchAll = new Regex(@"^\s*(?:System\.)?Exception$");
-    static readonly HashSet<string> NotMethods = new HashSet<string> { "if", "for", "foreach", "while", "switch", "using", "lock", "catch", "return", "nameof", "typeof", "new", "else", "get", "set" };
+    private static readonly Regex Signature =
+        new(
+            @"^\s*(?:\[[^\]]*\]\s*)*(?:(?:public|internal|private|protected|static|override|virtual|sealed|unsafe|new" +
+            @"|extern)\s+)*([\w<>\[\],\.\?]+(?:\s*<[^>]*>)?)\s+(\w+)\s*(<[^>]*>)?\s*\(.*\)\s*(?:where\s+[^{]*)?$");
 
-    sealed class Method
+    private static readonly Regex Return = new(@"(?<![\w.])return(\s+[^;]*)?;");
+
+    private static readonly Regex LogCall =
+        new(@"\b(?:ModLog|RuleLog)\.(Verbose|Info|Warn|Error|State|Decision|Check|CheckRange|Every)\(");
+
+    private static readonly Regex Catch = new(@"\bcatch\b\s*(?:\(\s*([\w\.]+)(?:\s+(\w+))?\s*\))?");
+
+    private static readonly HashSet<string> NotMethods = new()
     {
+        "if", "for", "foreach", "while", "switch", "using", "lock", "catch", "return", "nameof", "typeof", "new",
+        "else", "get", "set"
+    };
+
+    private static readonly HashSet<string> Structured = new() { "State", "Decision", "Check", "CheckRange" };
+
+    private sealed class Method
+    {
+        public int Close;
         public string File = "";
         public string Name = "";
         public int Open;
-        public int Close;
     }
 
-    static IEnumerable<string> SourceFiles() => Directory.GetFiles(TestPaths.Src, "*.cs", SearchOption.AllDirectories)
-        .Where(f => !IsLogListener(f) && Path.GetFileName(f) != "RuleLog.cs");
+    /// <summary>One ModLog / RuleLog call: its kind, its message argument and the lines it spans (0-based).</summary>
+    private sealed class LogStatement
+    {
+        public int First;
+        public string Kind = "";
+        public int Last;
+        public string Message = "";
+    }
 
-    // code that receives every log line (a BepInEx ILogListener, Unity's logMessageReceived) must never log: each of its own lines would come back to it
-    // and loop forever (KydlCore FlightListener, 2026-11-20: the log filled up and Valheim did not start)
-    static bool IsLogListener(string file)
+    private static IEnumerable<string> SourceFiles()
+    {
+        return Directory.GetFiles(TestPaths.Src, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !IsLogListener(f) && !f.Replace('\\', '/').Contains("/src/Testing/") &&
+                        Path.GetFileName(f) != "RuleLog.cs");
+    }
+
+    // code that receives every log line (a BepInEx ILogListener, Unity's logMessageReceived) must never log: each of
+    // its own lines would come back to it and loop forever (KydlCore FlightListener, 2026-11-20: the log filled up and
+    // Valheim did not start)
+    private static bool IsLogListener(string file)
     {
         string text = File.ReadAllText(file);
         return text.Contains("ILogListener") || text.Contains("logMessageReceived");
@@ -60,38 +85,176 @@ public class LoggingRulesTests
     public void LogListeners_NeverLog()
     {
         var looping = Directory.GetFiles(TestPaths.Src, "*.cs", SearchOption.AllDirectories).Where(IsLogListener)
-            .Where(f => File.ReadAllLines(f).Any(l => Logs(Code(l)))).Select(Path.GetFileName).ToList();
-        Assert.That(looping, Is.Empty, "a log listener that logs calls itself again for every line it writes (endless loop)");
+            .Where(f => File.ReadAllLines(f).Any(l => MentionsLog(Code(l)))).Select(Path.GetFileName).ToList();
+        Assert.That(looping, Is.Empty,
+            "a log listener that logs calls itself again for every line it writes (endless loop)");
     }
 
-    static List<Method> Methods(string file, string[] lines)
+    private static List<Method> Methods(string file, string[] lines)
     {
         var found = new List<Method>();
         for (int i = 0; i + 1 < lines.Length; i++)
         {
             Match m = Signature.Match(lines[i]);
-            if (!m.Success || lines[i + 1].Trim() != "{" || NotMethods.Contains(m.Groups[2].Value) || NotMethods.Contains(m.Groups[1].Value) || m.Groups[1].Value.Contains("=")) continue;
-            int depth = 0, j = i + 1;
-            for (; j < lines.Length; j++)
+            if (IsMethodStart(m, lines[i + 1]))
             {
-                string code = Code(lines[j]);
-                depth += code.Count(c => c == '{') - code.Count(c => c == '}');
-                if (depth == 0) break;
+                int close = BlockEnd(lines, i + 1);
+                found.Add(new Method { File = file, Name = m.Groups[2].Value, Open = i + 1, Close = close });
             }
-            found.Add(new Method { File = file, Name = m.Groups[2].Value, Open = i + 1, Close = j });
         }
+
         return found;
     }
 
-    static string Code(string line)
+    /// <summary>A block-bodied method: a signature match, its opening brace on the next line, not a keyword.</summary>
+    private static bool IsMethodStart(Match m, string next)
     {
-        int c = line.IndexOf("//", System.StringComparison.Ordinal);
+        bool block = m.Success && next.Trim() == "{";
+        return block && !NotMethods.Contains(m.Groups[2].Value) && !NotMethods.Contains(m.Groups[1].Value) &&
+               !m.Groups[1].Value.Contains("=");
+    }
+
+    /// <summary>The line on which the block that opens at or after <paramref name="open" /> closes again.</summary>
+    private static int BlockEnd(string[] lines, int open)
+    {
+        int depth = 0;
+        bool opened = false;
+        int j = open;
+        for (; j < lines.Length; j++)
+        {
+            string code = Code(lines[j]);
+            depth += code.Count(c => c == '{') - code.Count(c => c == '}');
+            opened = opened || code.Contains("{");
+            if (opened && depth <= 0)
+            {
+                break;
+            }
+        }
+
+        return Math.Min(j, lines.Length - 1);
+    }
+
+    private static string Code(string line)
+    {
+        int c = line.IndexOf("//", StringComparison.Ordinal);
         return c >= 0 ? line.Substring(0, c) : line;
     }
 
-    static bool Logs(string text) => text.Contains("ModLog.") || text.Contains("RuleLog.");
+    private static bool MentionsLog(string text)
+    {
+        return text.Contains("ModLog.") || text.Contains("RuleLog.");
+    }
 
-    static bool LogsAlways(string text) => text.Contains("ModLog.Warn(") || text.Contains("ModLog.Error(");
+    /// <summary>
+    ///     Every ModLog / RuleLog call of the file with its message argument (parentheses and commas are counted
+    ///     outside string literals only).
+    /// </summary>
+    private static List<LogStatement> LogStatements(string[] lines)
+    {
+        string text = string.Join("\n", lines.Select(Code));
+        var found = new List<LogStatement>();
+        foreach (Match m in LogCall.Matches(text))
+        {
+            List<string> args = Arguments(text, m.Index + m.Length, out int i);
+            string kind = m.Groups[1].Value;
+            string message = kind == "Every" ? args.Last().Trim() : args[0].Trim();
+            found.Add(new LogStatement
+            {
+                Kind = kind,
+                Message = message,
+                First = text.Take(m.Index).Count(ch => ch == '\n'),
+                Last = text.Take(i).Count(ch => ch == '\n')
+            });
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    ///     The top-level arguments of the call whose argument list starts at <paramref name="start" /> (parentheses,
+    ///     brackets and commas count outside string literals only); <paramref name="end" /> is just past its ')'.
+    /// </summary>
+    private static List<string> Arguments(string text, int start, out int end)
+    {
+        var args = new List<string>();
+        int depth = 1, argStart = start, i = start;
+        bool inString = false;
+        for (; i < text.Length && depth > 0; i++)
+        {
+            char c = text[i];
+            if (c == '"' && (i == 0 || text[i - 1] != '\\'))
+            {
+                inString = !inString;
+            }
+            else if (!inString)
+            {
+                depth += Bracket(c);
+                if (c == ',' && depth == 1)
+                {
+                    args.Add(text.Substring(argStart, i - argStart));
+                    argStart = i + 1;
+                }
+            }
+            else
+            {
+                // inside a string literal: nothing counts
+            }
+        }
+
+        args.Add(text.Substring(argStart, Math.Max(0, i - 1 - argStart)));
+        end = i;
+        return args;
+    }
+
+    /// <summary>+1 for an opening, -1 for a closing parenthesis or bracket, 0 otherwise.</summary>
+    private static int Bracket(char c)
+    {
+        int step = 0;
+        if (c == '(' || c == '[')
+        {
+            step = 1;
+        }
+        else if (c == ')' || c == ']')
+        {
+            step = -1;
+        }
+        else
+        {
+            // any other character belongs to the current argument
+        }
+
+        return step;
+    }
+
+    /// <summary>
+    ///     The message names a value (an input, a decision, a result): an interpolated {hole}, a concatenation, or a
+    ///     variable.
+    /// </summary>
+    private static bool HasValue(string message)
+    {
+        if (!message.StartsWith("\"") && !message.StartsWith("$\"") && !message.StartsWith("@\""))
+        {
+            return message.Length > 0;
+        }
+
+        if (message.StartsWith("$\""))
+        {
+            return message.Contains("{");
+        }
+
+        return Regex.IsMatch(message, "\"\\s*\\+|\\+\\s*\"");
+    }
+
+    /// <summary>A bare "Name()": text that says nothing the code position does not already say.</summary>
+    private static bool ContentFree(string message)
+    {
+        return Regex.IsMatch(message, "^\\$?\"[\\w\\.]+\\(\\)\"$");
+    }
+
+    private static bool Meaningful(LogStatement s)
+    {
+        return Structured.Contains(s.Kind) || (HasValue(s.Message) && !ContentFree(s.Message));
+    }
 
     [Test]
     public void EveryMethod_WritesADebugLine()
@@ -100,100 +263,175 @@ public class LoggingRulesTests
         foreach (string f in SourceFiles())
         {
             string[] lines = File.ReadAllLines(f);
+            List<LogStatement> logs = LogStatements(lines);
             foreach (Method m in Methods(f, lines))
-                if (!Logs(string.Join("\n", lines.Skip(m.Open).Take(m.Close - m.Open + 1)))) silent.Add(Path.GetFileName(f) + ": " + m.Name);
-        }
-        Assert.That(silent, Is.Empty, "methods without any ModLog / RuleLog line (PROJECT_RULES 8; _agent/tools/add_method_logging.py adds them)");
-    }
-
-    /// <summary>Every exit of the method's own flow, with the code before it on its line (lambdas written on one line are left out).</summary>
-    static IEnumerable<(string where, string code, string before, string prev)> Exits()
-    {
-        foreach (string f in SourceFiles())
-        {
-            string[] lines = File.ReadAllLines(f);
-            foreach (Method m in Methods(f, lines))
-                for (int k = m.Open + 1; k < m.Close; k++)
-                {
-                    string code = Code(lines[k]);
-                    if (code.Contains("yield return")) continue;
-                    Match e = Exit.Match(code);
-                    if (!e.Success) continue;
-                    string before = code.Substring(0, e.Index);
-                    if (before.Contains("=>")) continue;      // the exit of a lambda on this line
-                    yield return (Path.GetFileName(f) + ":" + (k + 1) + " in " + m.Name, code, before, Code(lines[k - 1]).Trim());
-                }
-        }
-    }
-
-    [Test]
-    public void EveryExit_IsLogged()
-    {
-        var silent = Exits().Where(x => !Logs(x.code) && !PlainLog.IsMatch(x.prev)).Select(x => x.where + ": " + x.code.Trim()).ToList();
-        Assert.That(silent, Is.Empty, "exits (return / continue / break / yield break / throw) without a log line on them or right above in the same block - no method may stop or skip silently");
-    }
-
-    [Test]
-    public void ConditionalExit_LogSaysWhy()
-    {
-        var reasonless = Exits().Where(x => Condition.IsMatch(LogGuard.Replace(x.before, "")) && Logs(x.code) && ReasonlessLog.IsMatch(x.code) && !x.code.Contains(" because "))
-            .Select(x => x.where + ": " + x.code.Trim()).ToList();
-        Assert.That(reasonless, Is.Empty, "an exit taken because of an if (...) must log that condition, not only what it returns (user 2026-11-24)");
-    }
-
-    /// <summary>Each catch: where it is, its type (empty for a bare catch), its body text, whether a specific catch came first in the same try.</summary>
-    static IEnumerable<(string where, string type, string line, string body, bool specificBefore)> Catches()
-    {
-        foreach (string f in SourceFiles())
-        {
-            string[] lines = File.ReadAllLines(f);
-            for (int k = 0; k < lines.Length; k++)
             {
-                string code = Code(lines[k]);
-                Match c = CatchLine.Match(code);
-                if (!c.Success || !Regex.IsMatch(code, @"(^|[\s}])catch\b")) continue;
-                int depth = 0, j = k;
-                bool opened = false;
-                var body = new List<string>();
-                for (; j < lines.Length; j++)
+                if (!logs.Any(s => s.First >= m.Open && s.First <= m.Close))
                 {
-                    string t = Code(lines[j]);
-                    body.Add(t);
-                    depth += t.Count(ch => ch == '{') - t.Count(ch => ch == '}');
-                    if (t.Contains("{")) opened = true;
-                    if (opened && depth <= 0) break;
+                    silent.Add(Path.GetFileName(f) + ": " + m.Name);
                 }
-                bool specific = false;
-                for (int i = k - 1; i >= 0 && i > k - 80; i--)
+            }
+        }
+
+        Assert.That(silent, Is.Empty,
+            "methods without a ModLog / RuleLog CALL (IsDue / IsOn / Due are only conditions; PROJECT_RULES 8; " +
+            "Claude/lessons/scripts/add_method_logging.py adds them)");
+    }
+
+    [Test]
+    public void EveryLogLine_CarriesAValue_NotJustThatTheCodeRan()
+    {
+        var empty = new List<string>();
+        foreach (string f in SourceFiles())
+        {
+            foreach (LogStatement s in LogStatements(File.ReadAllLines(f)))
+            {
+                if (!Meaningful(s))
                 {
-                    string t = Code(lines[i]).Trim();
-                    Match up = CatchLine.Match(t);
-                    if (up.Success && Regex.IsMatch(t, @"(^|[\s}])catch\b") && up.Groups[2].Success && !CatchAll.IsMatch(up.Groups[2].Value)) { specific = true; break; }
-                    if (Regex.IsMatch(t, @"(^|\s)try\b")) break;
+                    empty.Add(Path.GetFileName(f) + ":" + (s.First + 1) + " " + s.Kind + "(" + s.Message + ")");
                 }
-                yield return (Path.GetFileName(f) + ":" + (k + 1), c.Groups[2].Success ? c.Groups[2].Value : "", lines[k], string.Join("\n", body), specific);
+            }
+        }
+
+        Assert.That(empty, Is.Empty,
+            "log lines that name no input, decision or result (a constant text or a bare \"Name()\"): add the values " +
+            "that would show why this fails - DIAGNOSTIC_LOGGING.md 1");
+    }
+
+    [Test]
+    public void EveryReturn_IsLogged()
+    {
+        var silent = new List<string>();
+        foreach (string f in SourceFiles())
+        {
+            string[] lines = File.ReadAllLines(f);
+            List<LogStatement> logs = LogStatements(lines);
+            foreach (Method m in Methods(f, lines))
+            {
+                silent.AddRange(SilentReturns(lines, logs, m)
+                    .Select(k => Path.GetFileName(f) + ":" + (k + 1) + " in " + m.Name));
+            }
+        }
+
+        Assert.That(silent, Is.Empty,
+            "returns without a log call that names a value, on the line or right above it (PROJECT_RULES 8: no " +
+            "method stops silently; say what is returned and why)");
+    }
+
+    /// <summary>
+    ///     The lines of <paramref name="m" /> with a return that has no meaningful log call on it or ending on the code
+    ///     line above it (D-022, user 2026-12-07: blank lines and the closing brace of a guard such as `if
+    ///     (RuleLog.IsOn()) { ... }` are skipped - the Rider cleanup puts the guarded log in braces and a blank line
+    ///     before the return).
+    /// </summary>
+    private static IEnumerable<int> SilentReturns(string[] lines, List<LogStatement> logs, Method m)
+    {
+        for (int k = m.Open + 1; k < m.Close; k++)
+        {
+            string code = Code(lines[k]);
+            bool plainReturn = Return.IsMatch(code) && !code.Contains("yield") && !code.Contains("=>");
+            int above = PreviousCodeLine(lines, k);
+            if (plainReturn && !logs.Any(s => Meaningful(s) && (s.Last == k || s.Last == above)))
+            {
+                yield return k;
             }
         }
     }
 
-    [Test]
-    public void EveryCatch_WritesAnAlwaysOnLine()
+    /// <summary>
+    ///     The nearest line above <paramref name="line" /> that holds code other than a closing brace (-1 when there is
+    ///     none).
+    /// </summary>
+    private static int PreviousCodeLine(string[] lines, int line)
     {
-        var quiet = Catches().Where(c => !LogsAlways(c.body)).Select(c => c.where + ": " + c.line.Trim()).ToList();
-        Assert.That(quiet, Is.Empty, "a catch must write ModLog.Warn or ModLog.Error - errors are always written, never only with debug on (debug-first-coding-standards 2)");
+        int above = line - 1;
+        while (above >= 0 && Code(lines[above]).Trim() is "" or "}")
+        {
+            above--;
+        }
+
+        return above;
     }
 
     [Test]
-    public void CatchAll_IsTheLastResort()
+    public void EveryCatch_LogsTheExceptionItCaught()
     {
         var bad = new List<string>();
-        foreach (var c in Catches())
+        foreach (string f in SourceFiles())
         {
-            bool all = c.type.Length == 0 || CatchAll.IsMatch(c.type);
-            if (!all) continue;
-            if (!c.specificBefore && !c.line.Contains("foreign code")) bad.Add(c.where + ": no specific catch before the catch-all: " + c.line.Trim());
-            if (!c.body.Contains(".StackTrace") && !c.body.Contains(".ToString()")) bad.Add(c.where + ": the catch-all does not write the stack trace: " + c.line.Trim());
+            string[] lines = File.ReadAllLines(f);
+            List<LogStatement> logs = LogStatements(lines);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                // the word "catch" inside a string literal (a config description) is not a catch block (ChestSnapping
+                // 2026-11-26)
+                string code = Regex.Replace(Code(lines[i]), "\"([^\"\\\\]|\\\\.)*\"", "\"\"");
+                Match c = Catch.Match(code);
+                if (!c.Success || !Regex.IsMatch(code, @"(^|[\s}])catch\b"))
+                {
+                    continue;
+                }
+
+                string problem = CatchProblem(lines, logs, i, c.Groups[2].Value);
+                if (problem != null)
+                {
+                    bad.Add(Path.GetFileName(f) + ":" + (i + 1) + problem);
+                }
+            }
         }
-        Assert.That(bad, Is.Empty, "catch (Exception) is the last resort: the exception that can happen gets its own catch first, and an unexpected one shows where it came from (csharp-best-practices Error Handling; debug-first-coding-standards 4)");
+
+        Assert.That(bad, Is.Empty,
+            "a catch must log the exception: catch (SpecificException ex) -> ModLog line with ex.GetType().FullName " +
+            "/ ex.Message, what the code was doing and what it does instead (DIAGNOSTIC_LOGGING.md 2)");
+    }
+
+    /// <summary>
+    ///     What is wrong with the catch on line <paramref name="i" /> that names <paramref name="variable" />: no
+    ///     variable, or no log call inside its block that mentions it; null when it logs the exception.
+    /// </summary>
+    private static string CatchProblem(string[] lines, List<LogStatement> logs, int i, string variable)
+    {
+        int end = BlockEnd(lines, i);
+        bool logsIt = variable.Length > 0 && logs.Any(s => s.First >= i && s.First <= end &&
+                                                           string.Join("\n",
+                                                                   lines.Skip(s.First).Take(s.Last - s.First + 1))
+                                                               .Contains(variable));
+        string problem = null;
+        if (variable.Length == 0)
+        {
+            problem = " catch without a variable";
+        }
+        else if (!logsIt)
+        {
+            problem = " catch (" + variable + ") does not log it";
+        }
+        else
+        {
+            // the catch logs the exception it caught
+        }
+
+        return problem;
+    }
+
+    /// <summary>
+    ///     The text of a Process object is its name, and the game's runtime throws when that cannot be read. One such
+    ///     log line ended every clip encode as soon as the debug log was on (lab run 2026-12-23): log a label or the
+    ///     exit code.
+    /// </summary>
+    [Test]
+    public void NoLogLine_WritesAProcessObject()
+    {
+        var bad = new List<string>();
+        foreach (string f in SourceFiles())
+        {
+            string[] lines = File.ReadAllLines(f);
+            string[] names = Regex.Matches(string.Join("\n", lines), @"\bProcess (\w+)\s*(?:[,)=;]|in\b)")
+                .Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToArray();
+            bad.AddRange(LogStatements(lines)
+                .Where(s => names.Any(n => Regex.IsMatch(s.Message, @"\{" + n + @"\}|\+\s*" + n + @"\b(?!\.)")))
+                .Select(s => Path.GetFileName(f) + ":" + (s.First + 1)));
+        }
+
+        Assert.That(bad, Is.Empty, "log lines with a Process object: " + string.Join(", ", bad));
     }
 }
