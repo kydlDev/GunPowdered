@@ -1,4 +1,4 @@
-﻿// Builds textures, materials, prefabs and icons for the weapon / vehicle models (D-075). Menu: GunPowdered/Build weapon
+// Builds textures, materials, prefabs and icons for the weapon / vehicle models (D-075). Menu: GunPowdered/Build weapon
 // art. Safe to run again: it overwrites its own output only.
 using System.Collections.Generic;
 using System.IO;

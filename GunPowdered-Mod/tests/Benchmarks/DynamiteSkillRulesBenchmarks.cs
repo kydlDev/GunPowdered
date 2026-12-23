@@ -1,4 +1,4 @@
-﻿using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Attributes;
 using GunPowdered.Features.Dynamite.Domain;
 using GunPowdered.Features.Skilling.Domain;
 

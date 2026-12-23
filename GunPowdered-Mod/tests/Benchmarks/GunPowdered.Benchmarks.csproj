@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <!-- Benchmarks of the mod's game-free rules (PROJECT_RULES 30, skill microbenchmarking in .claude\skills; read its references folder before writing
        benchmarks). The pure files are linked like in the unit-test project, so the benchmarks measure the very code the mod ships. Run from this
        folder, Release only: dotnet run -c Release, then the BenchmarkDotNet flags filter and job after a double dash. Always a filter (the

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using BenchmarkDotNet.Attributes;
 using GunPowdered.Features.Grenades.Domain;

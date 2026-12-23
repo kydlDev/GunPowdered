@@ -1,4 +1,4 @@
-﻿using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Attributes;
 using GunPowdered.Core;
 using GunPowdered.Features.Gunpowder.Domain;
 using GunPowdered.Features.Saltpeter.Domain;

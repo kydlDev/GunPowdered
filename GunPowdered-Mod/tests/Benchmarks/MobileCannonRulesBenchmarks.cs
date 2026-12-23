@@ -1,4 +1,4 @@
-﻿using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Attributes;
 using GunPowdered.Features.MobileCannon.Domain;
 
 namespace GunPowdered.Benchmarks;
