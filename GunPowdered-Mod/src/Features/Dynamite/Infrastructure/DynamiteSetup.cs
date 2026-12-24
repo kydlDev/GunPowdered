@@ -44,25 +44,37 @@ internal static partial class DynamiteSetup
 
     internal static readonly ChargeKind StickKind = new()
     {
-        ItemId = GunPowderedPrefabs.Dynamite, ChargeId = StickId, ExplosionId = ExplosionId, CraterId = CraterId,
+        ItemId = GunPowderedPrefabs.Dynamite,
+        ChargeId = StickId,
+        ExplosionId = ExplosionId,
+        CraterId = CraterId,
         Name = "Dynamite",
-        Radius = () => ModSettings.DynamiteRadius.Value, Blunt = () => ModSettings.DynamiteDamage.Value,
+        Radius = () => ModSettings.DynamiteRadius.Value,
+        Blunt = () => ModSettings.DynamiteDamage.Value,
         Chop = () => ModSettings.DynamiteDamage.Value,
         Pickaxe = () => ModSettings.DynamiteDamage.Value,
         CreatureFirePerSecond = () => ModSettings.DynamiteCreatureFire.Value,
         CraterRadius = () => ModSettings.DynamiteCraterRadius.Value,
-        CraterDepth = () => ModSettings.DynamiteCraterDepth.Value, ToolTier = () => ModSettings.DynamiteToolTier.Value
+        CraterDepth = () => ModSettings.DynamiteCraterDepth.Value,
+        ToolTier = () => ModSettings.DynamiteToolTier.Value
     };
 
     internal static readonly ChargeKind PackKind = new()
     {
-        ItemId = GunPowderedPrefabs.DeepNorthPack, ChargeId = PackChargeId, ExplosionId = PackExplosionId,
-        CraterId = PackCraterId, Name = "Deep North Dynamite Pack",
-        ShowsTimer = true, ExplosionScale = 3f,
-        Radius = () => ModSettings.PackRadius.Value, Blunt = () => ModSettings.PackDamage.Value,
+        ItemId = GunPowderedPrefabs.DeepNorthPack,
+        ChargeId = PackChargeId,
+        ExplosionId = PackExplosionId,
+        CraterId = PackCraterId,
+        Name = "Deep North Dynamite Pack",
+        ShowsTimer = true,
+        ExplosionScale = 3f,
+        Radius = () => ModSettings.PackRadius.Value,
+        Blunt = () => ModSettings.PackDamage.Value,
         Chop = () => ModSettings.PackDamage.Value,
-        Pickaxe = () => ModSettings.PackPickaxe.Value, CreatureFirePerSecond = () => ModSettings.PackCreatureFire.Value,
-        CraterRadius = () => ModSettings.PackCraterRadius.Value, CraterDepth = () => ModSettings.PackCraterDepth.Value,
+        Pickaxe = () => ModSettings.PackPickaxe.Value,
+        CreatureFirePerSecond = () => ModSettings.PackCreatureFire.Value,
+        CraterRadius = () => ModSettings.PackCraterRadius.Value,
+        CraterDepth = () => ModSettings.PackCraterDepth.Value,
         ToolTier = () => ModSettings.PackToolTier.Value
     };
 
@@ -275,7 +287,9 @@ internal static partial class DynamiteSetup
         creatures.m_radius = r;
         creatures.m_damage = new HitData.DamageTypes
         {
-            m_blunt = c, m_chop = DynamiteRules.CreatureDamage(chop), m_pickaxe = DynamiteRules.CreatureDamage(pick),
+            m_blunt = c,
+            m_chop = DynamiteRules.CreatureDamage(chop),
+            m_pickaxe = DynamiteRules.CreatureDamage(pick),
             m_fire = BurnRules.Total(kind.CreatureFirePerSecond())
         }; // D-107: burns on top of the 20 %
         creatures.m_hitCharacters = true;

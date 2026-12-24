@@ -367,7 +367,9 @@ internal static class KyItemsContributions
 
         var recipeOf = new KyRecipe
         {
-            CraftingStation = station, MinStationLevel = s.StationLevel, Amount = s.Yield,
+            CraftingStation = station,
+            MinStationLevel = s.StationLevel,
+            Amount = s.Yield,
             Resources = resources
         };
         if (RuleLog.Take("KyItemsContributions.RecipeOf:119", RuleLog.StatusSeconds))

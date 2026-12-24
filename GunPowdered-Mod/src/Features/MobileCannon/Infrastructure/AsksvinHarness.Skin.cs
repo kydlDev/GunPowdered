@@ -279,7 +279,10 @@ internal sealed partial class AsksvinHarness
         float onRing = 1f - AsksvinTowRules.SaddleWeight(z, _rear, HookLocal.z + HookRingRadius);
         var weight = new BoneWeight
         {
-            boneIndex0 = work.Hook, weight0 = onRing, boneIndex1 = work.Drop, weight1 = 1f - onRing
+            boneIndex0 = work.Hook,
+            weight0 = onRing,
+            boneIndex1 = work.Drop,
+            weight1 = 1f - onRing
         };
         if (RuleLog.Take("AsksvinHarness.OnChain", RuleLog.StatusSeconds))
         {

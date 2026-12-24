@@ -562,10 +562,14 @@ internal static class DonorFile
         CultureInfo ci = CultureInfo.InvariantCulture;
         var weight = new BoneWeight
         {
-            boneIndex0 = int.Parse(f[FieldBone0], ci), weight0 = Number(f[FieldWeight0]),
-            boneIndex1 = int.Parse(f[FieldBone1], ci), weight1 = Number(f[FieldWeight1]),
-            boneIndex2 = int.Parse(f[FieldBone2], ci), weight2 = Number(f[FieldWeight2]),
-            boneIndex3 = int.Parse(f[FieldBone3], ci), weight3 = Number(f[FieldWeight3])
+            boneIndex0 = int.Parse(f[FieldBone0], ci),
+            weight0 = Number(f[FieldWeight0]),
+            boneIndex1 = int.Parse(f[FieldBone1], ci),
+            weight1 = Number(f[FieldWeight1]),
+            boneIndex2 = int.Parse(f[FieldBone2], ci),
+            weight2 = Number(f[FieldWeight2]),
+            boneIndex3 = int.Parse(f[FieldBone3], ci),
+            weight3 = Number(f[FieldWeight3])
         };
         if (RuleLog.Take("DonorFile.WeightOf", RuleLog.StatusSeconds))
         {
@@ -746,8 +750,14 @@ internal sealed class SkinDonor
 
         var blendResult2 = new BoneWeight
         {
-            boneIndex0 = idx[0], weight0 = wt[0] / sum, boneIndex1 = idx[1], weight1 = wt[1] / sum,
-            boneIndex2 = idx[2], weight2 = wt[2] / sum, boneIndex3 = idx[3], weight3 = wt[3] / sum
+            boneIndex0 = idx[0],
+            weight0 = wt[0] / sum,
+            boneIndex1 = idx[1],
+            weight1 = wt[1] / sum,
+            boneIndex2 = idx[2],
+            weight2 = wt[2] / sum,
+            boneIndex3 = idx[3],
+            weight3 = wt[3] / sum
         };
         if (RuleLog.Take("SkinDonor.Blend:8", RuleLog.StatusSeconds))
         {
