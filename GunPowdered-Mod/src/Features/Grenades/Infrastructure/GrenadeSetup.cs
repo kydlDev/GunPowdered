@@ -291,7 +291,7 @@ internal static class GrenadeSetup
     private static bool IsApplied(Attack attack, float speed, Aoe blast)
     {
         bool applied = Mathf.Approximately(attack.m_projectileVel, speed) &&
-               Mathf.Approximately(blast.m_radius, ModSettings.GrenadeRadius.Value) && blast.m_hitProps;
+                       Mathf.Approximately(blast.m_radius, ModSettings.GrenadeRadius.Value) && blast.m_hitProps;
         if (RuleLog.Take("GrenadeSetup.IsApplied", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeSetup.IsApplied", RuleLog.StatusSeconds,

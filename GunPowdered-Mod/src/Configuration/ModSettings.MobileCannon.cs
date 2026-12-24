@@ -36,7 +36,7 @@ internal static partial class ModSettings
         new("MobileCannon", "MobileCannonMuzzleSpeed", 30f,
             10f, 80f,
             "Speed of the Mobile Cannon's ball at the muzzle in m/s (10-80; 30 = about 45 m at 15 degrees, 69 m at " +
-                "25).");
+            "25).");
 
     internal static readonly Tunable<int> MobileCannonPowderPerShot =
         new("MobileCannon", "MobileCannonPowderPerShot", 3,
@@ -59,7 +59,7 @@ internal static partial class ModSettings
         new("MobileCannon", "MobileCannonHitchRange", 6f, 1f,
             20f,
             "Farthest a harnessed Asksvin's tow hook may be from the cannon's tow ring to hitch it, in m (1-20; " +
-                "D-116).");
+            "D-116).");
 
     internal static readonly Tunable<float> MobileCannonTowExtraMass = new("MobileCannon", "MobileCannonTowExtraMass",
         200f, 0f, 1000f,

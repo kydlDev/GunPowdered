@@ -410,7 +410,7 @@ public static class ItemCatalog
     public static readonly ItemSpec BlackMetalBoiler = new(new ItemText(GunPowderedPrefabs.BlackMetalBoiler,
             "Black Metal-banded Boiler",
             "A fine wood boiler bound with black metal bands that keeps the brine hot. Leaching Station upgrade " +
-                "(Plains)."),
+            "(Plains)."),
         ItemKind.Piece, "piece_chest_wood", 1, 0f, new Craft(Workbench, 1,
             new CostLine(FineWood, 10), new CostLine(BlackMetal, 6)));
 

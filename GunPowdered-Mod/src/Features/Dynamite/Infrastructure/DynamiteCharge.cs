@@ -158,7 +158,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         string localize =
             Localization.instance.Localize(PlayerText.Shown(Kind.Name +
                                                             "\n[<color=yellow><b>$KEY_Use</b></color>] Light the " +
-                                                                "fuse (hold a Torch)"));
+                                                            "fuse (hold a Torch)"));
         if (RuleLog.Take("DynamiteCharge.GetHoverText:82", RuleLog.StatusSeconds))
         {
             ModLog.Every("DynamiteCharge.GetHoverText:82", RuleLog.StatusSeconds,

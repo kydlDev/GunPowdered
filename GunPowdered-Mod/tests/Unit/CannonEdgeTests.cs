@@ -23,8 +23,8 @@ public class CannonEdgeTests
     [TestCase(50f, 9.81f, 90f, "pitchDegrees", "the pitch must be between 0 and 90 degrees")]
     public void SpeedForRange_Refusal_SaysWhy(float range, float gravity, float pitch, string name, string why)
     {
-        var refusal = Assert.Throws<ArgumentOutOfRangeException>(
-            () => CannonRules.SpeedForRange(range, gravity, pitch));
+        ArgumentOutOfRangeException refusal =
+            Assert.Throws<ArgumentOutOfRangeException>(() => CannonRules.SpeedForRange(range, gravity, pitch));
         using (Assert.EnterMultipleScope())
         {
             Assert.That(refusal.ParamName, Is.EqualTo(name));
