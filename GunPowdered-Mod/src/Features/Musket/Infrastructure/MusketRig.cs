@@ -496,16 +496,4 @@ internal sealed partial class MusketRig : MonoBehaviour, IDisposable
         ModLog.Verbose($"MusketRig: {_character?.name} plays {CurrentAction} from its owner (step {seq})");
         return true;
     }
-
-    private static bool[] BuildLeftMask()
-    {
-        bool[] mask = new bool[MusketPoses.Count];
-        for (int i = 0; i < mask.Length; i++)
-        {
-            mask[i] = MusketPoseRules.IsLeftArm(i);
-        }
-
-        ModLog.Verbose("MusketRig.BuildLeftMask: " + MusketPoses.Count + " pose muscles mapped");
-        return mask;
-    }
 }

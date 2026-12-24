@@ -10,7 +10,7 @@ namespace GunPowdered.Features.Musket.Domain;
 ///     <see cref="MusketPoses" />: the shouldered hold, the carry across the chest while running, a short recoil after
 ///     a shot, and the reload (musket muzzle up, one ramrod stroke per cartridge). Pure, so the unit tests check it.
 /// </summary>
-internal static class MusketPoseRules
+internal static partial class MusketPoseRules
 {
     /// <summary>How long the recoil of one shot lasts.</summary>
     internal const float FireSeconds = 0.35f;
@@ -481,35 +481,5 @@ internal static class MusketPoseRules
         }
 
         return clamp01Result;
-    }
-
-    private static void Blend(float[] a, float[] b, float w, float[] into)
-    {
-        if (RuleLog.Take("MusketPoseRules.Blend", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("MusketPoseRules.Blend", RuleLog.StatusSeconds,
-                $"MusketPoseRules.Blend(a={RuleLog.Shown(a)}, b={RuleLog.Shown(b)}, w={RuleLog.Shown(w)}, " +
-                $"into={RuleLog.Shown(into)})");
-        }
-
-        for (int i = 0; i < MusketPoses.Count; i++)
-        {
-            into[i] = a[i] + (b[i] - a[i]) * w;
-        }
-    }
-
-    private static void BlendOnto(float[] target, float w, float[] into)
-    {
-        if (RuleLog.Take("MusketPoseRules.BlendOnto", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("MusketPoseRules.BlendOnto", RuleLog.StatusSeconds,
-                $"MusketPoseRules.BlendOnto(target={RuleLog.Shown(target)}, w={RuleLog.Shown(w)}, " +
-                $"into={RuleLog.Shown(into)})");
-        }
-
-        for (int i = 0; i < MusketPoses.Count; i++)
-        {
-            into[i] += (target[i] - into[i]) * w;
-        }
     }
 }

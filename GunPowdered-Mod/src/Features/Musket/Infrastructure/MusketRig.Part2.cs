@@ -247,4 +247,16 @@ internal sealed partial class MusketRig
 
         return chest;
     }
+
+    private static bool[] BuildLeftMask()
+    {
+        bool[] mask = new bool[MusketPoses.Count];
+        for (int i = 0; i < mask.Length; i++)
+        {
+            mask[i] = MusketPoseRules.IsLeftArm(i);
+        }
+
+        ModLog.Verbose("MusketRig.BuildLeftMask: " + MusketPoses.Count + " pose muscles mapped");
+        return mask;
+    }
 }
