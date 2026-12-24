@@ -29,6 +29,12 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     private const float SparkEvery = 0.35f;
     private const float SparkHeight = 0.35f;
 
+    /// <summary>
+    ///     The charge prefab this one was made from (ChargeKind): the stick or the Deep North Dynamite Pack.
+    ///     Serialized, so clones keep it.
+    /// </summary>
+    [SerializeField] internal string m_kindId = DynamiteSetup.StickId;
+
     private bool _blown;
     private float _nextSpark, _nextTimer;
 
@@ -42,13 +48,6 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     // D-149 (user 2026-11-21: "dynamite burning sound is loud, too loud"): the crackle (DynamiteSetup.QuietFuseSound,
     // quieter) on every third spark
     private int _sparks;
-
-    /// <summary>
-    ///     The charge prefab this one was made from (ChargeKind): the stick or the Deep North Dynamite Pack.
-    ///     Serialized, so clones keep it.
-    /// </summary>
-    [SerializeField]
-    internal string m_kindId = DynamiteSetup.StickId;
 
     private ChargeKind Kind => DynamiteSetup.KindOfCharge(m_kindId);
 
