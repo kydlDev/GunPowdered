@@ -2,6 +2,8 @@
 
 using System;
 using FsCheck;
+// an alias: a mod namespace called Configuration would shadow the type, and the Rider cleanup removes a full name
+using CheckConfig = FsCheck.Configuration;
 
 namespace GunPowdered.Tests;
 
@@ -18,9 +20,7 @@ internal static class Props
 
     public static void Check(Property property, int runs = DefaultRuns)
     {
-        Configuration
-            config = Configuration
-                .QuickThrowOnFailure; // qualified: a mod namespace called Configuration would shadow it
+        CheckConfig config = CheckConfig.QuickThrowOnFailure;
         config.MaxNbOfTest = runs;
         config.QuietOnSuccess = true;
         property.Check(config);
