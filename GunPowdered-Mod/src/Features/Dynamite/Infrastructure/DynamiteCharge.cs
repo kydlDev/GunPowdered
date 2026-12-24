@@ -47,6 +47,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     ///     The charge prefab this one was made from (ChargeKind): the stick or the Deep North Dynamite Pack.
     ///     Serialized, so clones keep it.
     /// </summary>
+    [SerializeField]
     internal string m_kindId = DynamiteSetup.StickId;
 
     private ChargeKind Kind => DynamiteSetup.KindOfCharge(m_kindId);

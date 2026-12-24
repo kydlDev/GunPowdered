@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using GunPowdered.Bootstrap;
 using GunPowdered.Core;
 using GunPowdered.Integrations.KyRegistry;
 using KydlCore.Common;
@@ -236,6 +237,10 @@ internal static class ItemRegistry
             }
 
             KyItemsContributions.Start(); // the item viewer lists every item and piece of the mod
+
+            // the recipe settings were bound after the plugin's own registration: their texts join the table
+            int texts = KyConfigText.Register(Plugin.Instance.Config);
+            ModLog.Verbose($"ItemRegistry.CreateAll: {texts} config text(s) registered");
         }
     }
 

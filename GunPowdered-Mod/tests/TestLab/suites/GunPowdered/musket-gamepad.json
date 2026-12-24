@@ -23,6 +23,6 @@
     { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
     { "check": "noErrors", "source": "GunPowdered" },
     { "check": "noErrors", "source": "KydlCore" },
-    { "check": "logContains", "text": "MusketInput: reload gamepad button -> ", "label": "the gamepad press is logged (rule 8)", "source": "GunPowdered" }
+    { "check": "logContains", "text": "MusketInput.PadPressed: reload True, blocked by nothing", "label": "the gamepad press is logged (rule 8)", "source": "GunPowdered" }
   ]
 }
