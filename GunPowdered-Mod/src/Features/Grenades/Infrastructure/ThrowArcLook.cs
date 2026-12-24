@@ -23,7 +23,10 @@ internal static class ThrowArcLook
         }
 
         var tex = new Texture2D(8, 1, TextureFormat.RGBA32, false)
-            { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
+        {
+            wrapMode = TextureWrapMode.Repeat,
+            filterMode = FilterMode.Point
+        };
         for (int x = 0; x < DashPixels; x++)
         {
             tex.SetPixel(x, 0, x < DashOnPixels ? Color.white : Color.clear);
