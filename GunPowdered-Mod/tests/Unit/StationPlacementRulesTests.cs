@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using GunPowdered.Core;
 using GunPowdered.Features.Gunpowder.Domain;
 
-namespace GunPowdered.UnitTests;
+namespace GunPowdered.Tests.Unit;
 
 /// <summary>
 ///     D-140 (user 2026-11-20): the 5 m bubble, extensions never on a station, side-by-side snap points, extensions

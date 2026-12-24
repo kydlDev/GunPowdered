@@ -2,7 +2,7 @@
 
 using GunPowdered.Features.Skilling.Domain;
 
-namespace GunPowdered.UnitTests;
+namespace GunPowdered.Tests.Unit;
 
 /// <summary>
 ///     D-157 (user 2026-11-23): the skill values at level 0, 50 and 100 are the user's numbers, on a straight line,

@@ -2,7 +2,7 @@
 
 using GunPowdered.Core;
 
-namespace GunPowdered.UnitTests;
+namespace GunPowdered.Tests.Unit;
 
 public class BurnRulesTests
 {
