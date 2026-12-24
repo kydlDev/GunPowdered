@@ -24,13 +24,12 @@ public static partial class GunPowderedApi
     /// <summary>Bumped when a member is removed or changes meaning; adding members does not change it.</summary>
     internal const int ApiVersion = 1;
 
-    private static readonly IReadOnlyList<string> PrefabNames = ItemCatalog.All.Select(i => i.Id).ToList();
-
     /// <summary>Every prefab name the mod adds.</summary>
-    public static IReadOnlyList<string> AllPrefabs => PrefabNames;
+    public static IReadOnlyList<string> AllPrefabs { get; } = ItemCatalog.All.Select(i => i.Id).ToList();
 
-    /// <summary>The name the player sees for a prefab of this mod, or null when the prefab is not one of
-    /// ours.</summary>
+    /// <summary>
+    ///     The name the player sees for a prefab of this mod, or null when the prefab is not one of ours.
+    /// </summary>
     public static string DisplayName(string prefab)
     {
         if (RuleLog.IsOn())
@@ -62,15 +61,17 @@ public static partial class GunPowderedApi
         return prefab == Prefabs.Saltpeter || prefab == ItemCatalog.Charcoal || prefab == ItemCatalog.Sulfur;
     }
 
-    /// <summary>Gunpowder made from the given ingredients at the default recipe (3 Saltpeter + 1 Charcoal + 1 Sulfur
-    /// gives 5).</summary>
+    /// <summary>
+    ///     Gunpowder made from the given ingredients at the default recipe (3 Saltpeter + 1 Charcoal + 1 Sulfur gives
+    ///     5).
+    /// </summary>
     public static int GunpowderFrom(int saltpeter, int charcoal, int sulfur)
     {
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
                 $"Prefabs.GunpowderFrom(saltpeter={RuleLog.Shown(saltpeter)}, charcoal={RuleLog.Shown(charcoal)}, " +
-                    $"sulfur={RuleLog.Shown(sulfur)})");
+                $"sulfur={RuleLog.Shown(sulfur)})");
         }
 
         int batches = GunpowderRules.Batches(saltpeter, charcoal, sulfur, GunpowderRules.DefaultSaltpeter,
@@ -116,7 +117,7 @@ public static partial class GunPowderedApi
         {
             RuleLog.Verbose(
                 $"Prefabs.RainBarrelWater(current={RuleLog.Shown(current)}, seconds={RuleLog.Shown(seconds)}, " +
-                    $"raining={RuleLog.Shown(raining)}, covered={RuleLog.Shown(covered)})");
+                $"raining={RuleLog.Shown(raining)}, covered={RuleLog.Shown(covered)})");
         }
 
         OperationResponse<float> r = RainBarrelRules.Fill(current, RainBarrelRules.DefaultCapacity,
@@ -130,8 +131,9 @@ public static partial class GunPowderedApi
         return rainBarrelWater;
     }
 
-    /// <summary>Rolls how many guano deposits a cave of this kind gets (0 to 3) from a source of numbers in [0,
-    /// 1).</summary>
+    /// <summary>
+    ///     Rolls how many guano deposits a cave of this kind gets (0 to 3) from a source of numbers in [0, 1).
+    /// </summary>
     public static int GuanoDeposits(CaveKind kind, Func<double> next01)
     {
         if (RuleLog.IsOn())
@@ -142,8 +144,9 @@ public static partial class GunPowderedApi
         return GuanoDepositRules.DepositCount(kind, next01);
     }
 
-    /// <summary>Prefab names of everything the mod adds (Bat Guano, Saltpeter, Gunpowder, Water, Bucket,
-    /// ...).</summary>
+    /// <summary>
+    ///     Prefab names of everything the mod adds (Bat Guano, Saltpeter, Gunpowder, Water, Bucket, ...).
+    /// </summary>
     public static class Prefabs
     {
         internal const string BatGuano = GunPowderedPrefabs.BatGuano;
@@ -185,7 +188,7 @@ public static partial class GunPowderedApi
     ///     The Iron Musket (D-095, D-097): its magazine and its stats. The members here need no running game; reading
     ///     or setting the load of a musket item and the shot event are in the game-side part of this class.
     /// </summary>
-    public static partial class Musket
+    public static class Musket
     {
         /// <summary>The most cartridges a musket holds; a reload never goes above it.</summary>
         internal const int Capacity = MusketRules.Capacity;
@@ -211,8 +214,9 @@ public static partial class GunPowderedApi
         /// <summary>One cartridge goes in per this many seconds of reloading.</summary>
         internal const float ReloadSecondsPerCartridge = MusketRules.ReloadSecondsPerCartridge;
 
-        /// <summary>The prefab name of the ammunition the musket loads (shown to players as "Iron
-        /// Cartridge").</summary>
+        /// <summary>
+        ///     The prefab name of the ammunition the musket loads (shown to players as "Iron Cartridge").
+        /// </summary>
         internal const string Ammunition = GunPowderedPrefabs.PaperCartridge;
 
         /// <summary>

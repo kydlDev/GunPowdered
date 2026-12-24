@@ -27,8 +27,8 @@ internal static class GunpowderRules
         {
             RuleLog.Verbose(
                 $"GunpowderRules.Batches(saltpeter={RuleLog.Shown(saltpeter)}, charcoal={RuleLog.Shown(charcoal)}, " +
-                    $"sulfur={RuleLog.Shown(sulfur)}, saltpeterPer={RuleLog.Shown(saltpeterPer)}, " +
-                    $"charcoalPer={RuleLog.Shown(charcoalPer)}, sulfurPer={RuleLog.Shown(sulfurPer)})");
+                $"sulfur={RuleLog.Shown(sulfur)}, saltpeterPer={RuleLog.Shown(saltpeterPer)}, " +
+                $"charcoalPer={RuleLog.Shown(charcoalPer)}, sulfurPer={RuleLog.Shown(sulfurPer)})");
         }
 
         if (saltpeterPer < 1 || charcoalPer < 1 || sulfurPer < 1)
@@ -37,9 +37,9 @@ internal static class GunpowderRules
             {
                 RuleLog.Every("GunpowderRules.Batches:1", RuleLog.StatusSeconds,
                     $"GunpowderRules.Batches: returns 0 because saltpeterPer < 1 || charcoalPer < 1 || sulfurPer < 1 " +
-                        $"- saltpeter={RuleLog.Shown(saltpeter)}, charcoal={RuleLog.Shown(charcoal)}, " +
-                        $"sulfur={RuleLog.Shown(sulfur)}, saltpeterPer={RuleLog.Shown(saltpeterPer)}, " +
-                        $"charcoalPer={RuleLog.Shown(charcoalPer)}, sulfurPer={RuleLog.Shown(sulfurPer)}");
+                    $"- saltpeter={RuleLog.Shown(saltpeter)}, charcoal={RuleLog.Shown(charcoal)}, " +
+                    $"sulfur={RuleLog.Shown(sulfur)}, saltpeterPer={RuleLog.Shown(saltpeterPer)}, " +
+                    $"charcoalPer={RuleLog.Shown(charcoalPer)}, sulfurPer={RuleLog.Shown(sulfurPer)}");
             }
 
             return 0;
@@ -66,7 +66,7 @@ internal static class GunpowderRules
         {
             RuleLog.Verbose(
                 $"GunpowderRules.Output(batches={RuleLog.Shown(batches)}, " +
-                    $"yieldPerBatch={RuleLog.Shown(yieldPerBatch)})");
+                $"yieldPerBatch={RuleLog.Shown(yieldPerBatch)})");
         }
 
         return batches < 1 || yieldPerBatch < 1 ? 0 : batches * yieldPerBatch;

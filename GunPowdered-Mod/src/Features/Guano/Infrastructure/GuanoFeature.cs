@@ -26,7 +26,7 @@ internal sealed class GuanoFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"GuanoFeature.GuanoFeature - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"GuanoFeature.GuanoFeature - tick {Environment.TickCount}");
         }
 
         ItemRegistry.Register(FeatureId, ItemCatalog.BatGuano, ItemCatalog.GuanoDeposit);

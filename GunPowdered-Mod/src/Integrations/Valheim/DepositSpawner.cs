@@ -56,8 +56,9 @@ internal static class DepositSpawner
         }
     }
 
-    /// <summary>The floor under a point (looks 3 m up and 6 m down). Expected outcome: true when a floor was
-    /// found.</summary>
+    /// <summary>
+    ///     The floor under a point (looks 3 m up and 6 m down). Expected outcome: true when a floor was found.
+    /// </summary>
     internal static bool Floor(Vector3 around, out Vector3 floor)
     {
         RaycastHit hit;
@@ -70,7 +71,7 @@ internal static class DepositSpawner
             {
                 ModLog.Every("DepositSpawner.Floor:56", RuleLog.StatusSeconds,
                     $"DepositSpawner.Floor: returns true because found (line 56) - around={RuleLog.Shown(around)}, " +
-                        $"found={RuleLog.Shown(found)}");
+                    $"found={RuleLog.Shown(found)}");
             }
 
             return true;
@@ -114,7 +115,7 @@ internal static class DepositSpawner
         {
             ModLog.Every("DepositSpawner.OnRing", RuleLog.StatusSeconds,
                 $"DepositSpawner.OnRing(centre={RuleLog.Shown(centre)}, minR={RuleLog.Shown(minR)}, " +
-                    $"maxR={RuleLog.Shown(maxR)}, rng={RuleLog.Shown(rng)})");
+                $"maxR={RuleLog.Shown(maxR)}, rng={RuleLog.Shown(rng)})");
         }
 
         float angle = (float)(rng.NextDouble() * Math.PI * 2d);
@@ -129,15 +130,17 @@ internal static class DepositSpawner
         return onRing;
     }
 
-    /// <summary>Picks the given number of distinct entries (or all when there are fewer) from a list, using the seeded
-    /// source.</summary>
+    /// <summary>
+    ///     Picks the given number of distinct entries (or all when there are fewer) from a list, using the seeded
+    ///     source.
+    /// </summary>
     internal static List<T> Pick<T>(IList<T> source, int count, SeededRandom rng)
     {
         if (RuleLog.Take("DepositSpawner.Pick", RuleLog.StatusSeconds))
         {
             ModLog.Every("DepositSpawner.Pick", RuleLog.StatusSeconds,
                 $"DepositSpawner.Pick(source={RuleLog.Shown(source)}, count={RuleLog.Shown(count)}, " +
-                    $"rng={RuleLog.Shown(rng)})");
+                $"rng={RuleLog.Shown(rng)})");
         }
 
         var pool = new List<T>(source);

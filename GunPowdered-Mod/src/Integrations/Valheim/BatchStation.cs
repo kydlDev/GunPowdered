@@ -132,7 +132,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
         if (RuleLog.Take("BatchStation.FindParts", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.FindParts", RuleLog.StatusSeconds,
-                $"BatchStation.FindParts: tick {System.Environment.TickCount}");
+                $"BatchStation.FindParts: tick {Environment.TickCount}");
         }
     }
 
@@ -152,8 +152,8 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
                 {
                     ModLog.Every("BatchStation.AnyRunningNear:78", RuleLog.StatusSeconds,
                         $"BatchStation.AnyRunningNear: skips to the next item (continue) because s == null (line 78) " +
-                            $"- stationKey={RuleLog.Shown(stationKey)}, point={RuleLog.Shown(point)}, " +
-                            $"range={RuleLog.Shown(range)}, s={RuleLog.Shown(s)}");
+                        $"- stationKey={RuleLog.Shown(stationKey)}, point={RuleLog.Shown(point)}, " +
+                        $"range={RuleLog.Shown(range)}, s={RuleLog.Shown(s)}");
                 }
 
                 continue;
@@ -197,7 +197,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
                 {
                     ModLog.Every("BatchStation.StandsOn:96", RuleLog.StatusSeconds,
                         $"BatchStation.StandsOn: skips to the next item (continue) because s == null (line 96) - " +
-                            $"point={RuleLog.Shown(point)}, s={RuleLog.Shown(s)}");
+                        $"point={RuleLog.Shown(point)}, s={RuleLog.Shown(s)}");
                 }
 
                 continue;
@@ -236,7 +236,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
         Bounds f = _footprint;
         bool on = StationPlacementRules.IsOnStation(local.x, local.y, local.z, new StationBox(f.min.x, f.max.x, f.min.z,
             f.max.z,
-                f.max.y));
+            f.max.y));
         if (RuleLog.Take("BatchStation.Carries", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.Carries", RuleLog.StatusSeconds,
@@ -302,8 +302,8 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
             {
                 ModLog.Every(c.Label + "-" + gameObject.GetInstanceID(), StatusLogSeconds,
                     $"{c.Label} state {State}, step {Step}, holds {BatchStationRules.Text(Held)} of " +
-                        $"{BatchStationRules.Text(BatchStationRules.FullBatch(c.Spec, c.Unit(), Step))}, pile " +
-                        $"{Ready} {c.OutputName}");
+                    $"{BatchStationRules.Text(BatchStationRules.FullBatch(c.Spec, c.Unit(), Step))}, pile {Ready} " +
+                    $"{c.OutputName}");
             }
         }
         catch (MissingReferenceException e)
@@ -362,7 +362,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
             {
                 ModLog.Every("BatchStation.Advance:idle:" + c.Label, RuleLog.StatusSeconds,
                     $"BatchStation.Advance({c.Label}): idle, {BatchStationRules.Missing(c.Spec, Held, c.Unit())} - " +
-                        $"returns");
+                    $"returns");
             }
 
             return;
@@ -417,7 +417,7 @@ internal abstract partial class BatchStation : MonoBehaviour, Hoverable, Interac
         zdo.Set(c.KeyState, StateRunning);
         ModLog.State(c.Label, "idle", "running",
             $"{why}: step {step}, {units} base batch(es) = {BatchStationRules.Text(used)} -> {zdo.GetInt(c.KeyOut)} " +
-                $"{c.OutputName} in {minutes} min, left inside {BatchStationRules.Text(Held)}");
+            $"{c.OutputName} in {minutes} min, left inside {BatchStationRules.Text(Held)}");
     }
 
     // ---------- hover ----------

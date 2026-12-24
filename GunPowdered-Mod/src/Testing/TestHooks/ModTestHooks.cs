@@ -1,14 +1,9 @@
 // ModTestHooks.cs - DrakesTestLab hooks (spec 8.7) for the suite in tests/TestLab/suites/GunPowdered. A ...
 
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Reflection;
 using GunPowdered.Bootstrap;
 using GunPowdered.Features.Musket.Infrastructure;
-using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
 using UnityEngine;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
@@ -34,8 +29,9 @@ internal static partial class ModTestHooks
     private const float RayLength = 20f;
     private const float DropMetres = 80f;
 
-    /// <summary>Longest time (s) the player is held on the arena spot while the ground loads (user 2026-11-28: 15
-    /// s).</summary>
+    /// <summary>
+    ///     Longest time (s) the player is held on the arena spot while the ground loads (user 2026-11-28: 15 s).
+    /// </summary>
     internal const float HoldSeconds = 15f;
 
     private const float GroundTolerance = 0.3f;
@@ -164,7 +160,7 @@ internal static partial class ModTestHooks
 
         ModLog.Info(
             $"ModTestHooks.HoldLoop: player released after {Time.realtimeSinceStartup - start:0.0} s, ground level " +
-                $"{flat}");
+            $"{flat}");
     }
 
     /// <summary>
@@ -240,7 +236,10 @@ internal static partial class ModTestHooks
         return answer;
     }
 
-    private static float HeightAt(Vector3 at) => Heightmap.GetHeight(at, out float height) ? height : float.NaN;
+    private static float HeightAt(Vector3 at)
+    {
+        return Heightmap.GetHeight(at, out float height) ? height : float.NaN;
+    }
 
     /// <summary>False also when one of the two was not found (NaN).</summary>
     private static bool Near(float one, float other, float tolerance)
@@ -284,8 +283,7 @@ internal static partial class ModTestHooks
                 {
                     ModLog.Verbose(
                         "ModTestHooks.CleanArena: skips to the next item (continue) because drop == null || " +
-                            "UnityEngine.Vector3.Distance(drop.transform.position, p.transform.position) > 80f (line " +
-                            "98)");
+                        "UnityEngine.Vector3.Distance(drop.transform.position, p.transform.position) > 80f (line 98)");
                 }
 
                 continue;
@@ -298,7 +296,7 @@ internal static partial class ModTestHooks
                 {
                     ModLog.Verbose(
                         "ModTestHooks.CleanArena: skips to the next item (continue) because nv == null || " +
-                            "!nv.IsValid() (line 100)");
+                        "!nv.IsValid() (line 100)");
                 }
 
                 continue;

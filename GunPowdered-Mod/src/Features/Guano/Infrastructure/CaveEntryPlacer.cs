@@ -220,7 +220,7 @@ internal static class CaveEntryPlacer
 
     private static List<Vector3> RoomsNear(Vector3 target, float radius)
     {
-        List<Vector3> spots = Object.FindObjectsByType<Room>(FindObjectsSortMode.None)
+        var spots = Object.FindObjectsByType<Room>(FindObjectsSortMode.None)
             .Select(room => room.transform.position).Where(at => Vector3.Distance(at, target) <= radius).ToList();
         ModLog.Verbose($"CaveEntryPlacer.RoomsNear: within {radius:0} m of the arrival point, returns {spots.Count}");
         return spots;

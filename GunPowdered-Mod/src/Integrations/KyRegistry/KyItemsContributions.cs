@@ -2,10 +2,9 @@
 
 using System;
 using System.Collections.Generic;
-using GunPowdered.Configuration;
 using GunPowdered.Bootstrap;
+using GunPowdered.Configuration;
 using GunPowdered.Core;
-using GunPowdered.Integrations.Items;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using UnityEngine;
@@ -61,13 +60,14 @@ internal static class KyItemsContributions
         return _hooked;
     }
 
-    /// <summary>How many of the mod's items and pieces KY-Items lists now (test hook). Deposits and ingredients count
-    /// too.</summary>
+    /// <summary>
+    ///     How many of the mod's items and pieces KY-Items lists now (test hook). Deposits and ingredients count too.
+    /// </summary>
     internal static int ListedCount()
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"KyItemsContributions.ListedCount - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"KyItemsContributions.ListedCount - tick {Environment.TickCount}");
         }
 
         int n = 0;
@@ -119,7 +119,7 @@ internal static class KyItemsContributions
         if (RuleLog.Take("KyItemsContributions.Wanted", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.Wanted", RuleLog.StatusSeconds,
-                $"KyItemsContributions.Wanted - tick {System.Environment.TickCount}");
+                $"KyItemsContributions.Wanted - tick {Environment.TickCount}");
         }
 
         var list = new List<ItemSpec>();
@@ -159,7 +159,7 @@ internal static class KyItemsContributions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"KyItemsContributions.MaterialsListed - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"KyItemsContributions.MaterialsListed - tick {Environment.TickCount}");
         }
 
         int listed = 0, wanted = 0;
@@ -171,7 +171,7 @@ internal static class KyItemsContributions
                 {
                     ModLog.Verbose(
                         "KyItemsContributions.MaterialsListed: skips to the next item (continue) because " +
-                            "!IsMaterial(s) (line 73)");
+                        "!IsMaterial(s) (line 73)");
                 }
 
                 continue;
@@ -204,7 +204,7 @@ internal static class KyItemsContributions
         if (RuleLog.Take("KyItemsContributions.ContributeAll", RuleLog.StatusSeconds))
         {
             ModLog.Every("KyItemsContributions.ContributeAll", RuleLog.StatusSeconds,
-                $"KyItemsContributions.ContributeAll - tick {System.Environment.TickCount}");
+                $"KyItemsContributions.ContributeAll - tick {Environment.TickCount}");
         }
 
         int listed = 0;
@@ -235,7 +235,7 @@ internal static class KyItemsContributions
             {
                 ModLog.Every("KyItemsContributions.TryContribute:94", RuleLog.StatusSeconds,
                     $"KyItemsContributions.TryContribute: returns true because KyItems.FindById(id) != null (line " +
-                        $"94) - s={RuleLog.Shown(s)}, id={RuleLog.Shown(id)}");
+                    $"94) - s={RuleLog.Shown(s)}, id={RuleLog.Shown(id)}");
             }
 
             return true;
@@ -248,7 +248,7 @@ internal static class KyItemsContributions
             {
                 ModLog.Every("KyItemsContributions.TryContribute:96", RuleLog.StatusSeconds,
                     $"KyItemsContributions.TryContribute: returns false because prefab == null (line 96) - " +
-                        $"s={RuleLog.Shown(s)}, prefab={RuleLog.Shown(prefab)}");
+                    $"s={RuleLog.Shown(s)}, prefab={RuleLog.Shown(prefab)}");
             }
 
             return false;

@@ -1,10 +1,9 @@
 // MusketTestHooks.cs - TestLab hooks for the Iron Musket's hand look (D-088 step 0): set the hand pose and ...
 
-using System.Collections.Generic;
-using System.Linq;
 using System;
+using System.Collections.Generic;
 using System.IO;
-using System.Text;
+using System.Linq;
 using BepInEx;
 using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Features.Musket.Infrastructure;
@@ -14,8 +13,9 @@ using Object = UnityEngine.Object;
 
 namespace GunPowdered.Testing.TestHooks;
 
-/// <summary>TestLab hooks for the Iron Musket's hand look (D-088 step 0): set the hand pose and say what the player
-/// holds.</summary>
+/// <summary>
+///     TestLab hooks for the Iron Musket's hand look (D-088 step 0): set the hand pose and say what the player holds.
+/// </summary>
 internal static partial class MusketTestHooks
 {
     private const string FreeCamName = "gp_freecam";
@@ -110,7 +110,7 @@ internal static partial class MusketTestHooks
             {
                 ModLog.Verbose(
                     "MusketTestHooks.HandAxes: returns \"no hand\" because vis == null || vis.m_rightHand == null " +
-                        "(line 45)");
+                    "(line 45)");
             }
 
             return "no hand";
@@ -166,7 +166,7 @@ internal static partial class MusketTestHooks
                 {
                     ModLog.Verbose(
                         "MusketTestHooks.LivePose: skips to the next item (continue) because t.name != \"gp_model\" " +
-                            "|| t.parent == null || !t.parent.name.StartsWith(\"attach\") (line 63)");
+                        "|| t.parent == null || !t.parent.name.StartsWith(\"attach\") (line 63)");
                 }
 
                 continue;
@@ -209,7 +209,7 @@ internal static partial class MusketTestHooks
             {
                 ModLog.Verbose(
                     "MusketTestHooks.FreeCam: returns \"no player or main camera\" because p == null || main == null " +
-                        "(line 83)");
+                    "(line 83)");
             }
 
             return "no player or main camera";
@@ -322,7 +322,7 @@ internal static partial class MusketTestHooks
 
     private static List<string> BoneLines(Animator anim)
     {
-        List<string> lines = Enumerable.Range(0, anim.isHuman ? (int)HumanBodyBones.LastBone : 0)
+        var lines = Enumerable.Range(0, anim.isHuman ? (int)HumanBodyBones.LastBone : 0)
             .Select(b => (HumanBodyBones)b).Where(b => anim.GetBoneTransform(b) != null)
             .Select(b => BoneLine(anim, b)).ToList();
         ModLog.Verbose($"MusketTestHooks.BoneLines: returns {lines.Count} bone(s)");
@@ -343,8 +343,9 @@ internal static partial class MusketTestHooks
         return line;
     }
 
-    /// <summary>Plays a musket action on the local player's arms (hold / fire / reload) and returns what the rig
-    /// reports.</summary>
+    /// <summary>
+    ///     Plays a musket action on the local player's arms (hold / fire / reload) and returns what the rig reports.
+    /// </summary>
     [TestHook("GunPowdered.musketAction")]
     private static string Action(string action)
     {
@@ -372,7 +373,7 @@ internal static partial class MusketTestHooks
             {
                 ModLog.Verbose(
                     $"MusketTestHooks.Action: returns {actionResult} because !System.Enum.TryParse(action, true, out " +
-                        $"GunPowdered.Features.Musket.Domain.MusketAction a) (line 156)");
+                    $"GunPowdered.Features.Musket.Domain.MusketAction a) (line 156)");
             }
 
             return actionResult;

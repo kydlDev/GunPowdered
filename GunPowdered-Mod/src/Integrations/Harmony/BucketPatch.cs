@@ -27,7 +27,7 @@ internal static class BucketPatch
                 {
                     ModLog.Every("BucketPatch.Prefix:19", RuleLog.StatusSeconds,
                         "BucketPatch.Prefix: returns true because player == null || player != Player.m_localPlayer " +
-                            "(line 19)");
+                        "(line 19)");
                 }
 
                 return true;
@@ -39,7 +39,7 @@ internal static class BucketPatch
                 {
                     ModLog.Every("BucketPatch.Prefix:20", RuleLog.StatusSeconds,
                         $"BucketPatch.Prefix: returns true because !BucketUse.Use(player, player.GetCurrentWeapon()) " +
-                            $"(line 20) - __instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
+                        $"(line 20) - __instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
                 }
 
                 return true;
@@ -50,7 +50,7 @@ internal static class BucketPatch
             {
                 ModLog.Every("BucketPatch.Prefix:22", RuleLog.StatusSeconds,
                     $"BucketPatch.Prefix: returns false (line 22) - __instance={RuleLog.Shown(__instance)}, " +
-                        $"__result={RuleLog.Shown(__result)}");
+                    $"__result={RuleLog.Shown(__result)}");
             }
 
             return false;

@@ -61,8 +61,8 @@ internal static class StationSnapPoints
         piece.m_noClipping = true;
         ModLog.Verbose(
             $"StationSnapPoints.Configure({prefab.name}): {removed} placeholder snap point(s) removed, 4 side points " +
-                $"on footprint x {foot.min.x:0.00}..{foot.max.x:0.00}, z {foot.min.z:0.00}..{foot.max.z:0.00}, no " +
-                $"clipping");
+            $"on footprint x {foot.min.x:0.00}..{foot.max.x:0.00}, z {foot.min.z:0.00}..{foot.max.z:0.00}, no " +
+            $"clipping");
     }
 
     /// <summary>

@@ -15,8 +15,8 @@ internal readonly record struct AimStep
         {
             RuleLog.Every("AimStep.AimStep", RuleLog.StatusSeconds,
                 $"AimStep.AimStep(next={RuleLog.Shown(next)}, intercept={RuleLog.Shown(intercept)}, " +
-                    $"attack={RuleLog.Shown(attack)}, suppressBlock={RuleLog.Shown(suppressBlock)}, " +
-                    $"happened={RuleLog.Shown(happened)})");
+                $"attack={RuleLog.Shown(attack)}, suppressBlock={RuleLog.Shown(suppressBlock)}, " +
+                $"happened={RuleLog.Shown(happened)})");
         }
 
         Next = next;

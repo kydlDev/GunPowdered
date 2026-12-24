@@ -57,8 +57,8 @@ internal static class BucketUse
             {
                 ModLog.Every("BucketUse.Use:37", RuleLog.StatusSeconds,
                     $"BucketUse.Use: returns false because !isEmpty && !isFull (line 37) - " +
-                        $"player={RuleLog.Shown(player)}, held={RuleLog.Shown(held)}, " +
-                        $"isEmpty={RuleLog.Shown(isEmpty)}, isFull={RuleLog.Shown(isFull)}");
+                    $"player={RuleLog.Shown(player)}, held={RuleLog.Shown(held)}, isEmpty={RuleLog.Shown(isEmpty)}, " +
+                    $"isFull={RuleLog.Shown(isFull)}");
             }
 
             return false;
@@ -71,7 +71,7 @@ internal static class BucketUse
             {
                 ModLog.Every("BucketUse.Use:38", RuleLog.StatusSeconds,
                     $"BucketUse.Use: returns true because !ModSettings.FeatureOn(ModSettings.EnableWater) (line 38) " +
-                        $"- player={RuleLog.Shown(player)}, held={RuleLog.Shown(held)}");
+                    $"- player={RuleLog.Shown(player)}, held={RuleLog.Shown(held)}");
             }
 
             return true;
@@ -83,7 +83,7 @@ internal static class BucketUse
             {
                 ModLog.Every("BucketUse.Use:39", RuleLog.StatusSeconds,
                     $"BucketUse.Use: returns true because _busy (line 39) - player={RuleLog.Shown(player)}, " +
-                        $"held={RuleLog.Shown(held)}, _busy={RuleLog.Shown(_busy)}");
+                    $"held={RuleLog.Shown(held)}, _busy={RuleLog.Shown(_busy)}");
             }
 
             return true;
@@ -114,6 +114,7 @@ internal static class BucketUse
         {
             player.Message(MessageHud.MessageType.Center, Loc.T("gunpowdered_msg_face_water"));
         }
+
         ModLog.Verbose($"BucketUse.PourOrFill: {player.GetPlayerName()}, full bucket {isFull}");
     }
 
@@ -174,7 +175,7 @@ internal static class BucketUse
         {
             ModLog.Every("BucketUse.PourRoutine:88", RuleLog.StatusSeconds,
                 $"BucketUse.PourRoutine: stops (yield break) (line 88) - p={RuleLog.Shown(p)}, " +
-                    $"item={RuleLog.Shown(item)}");
+                $"item={RuleLog.Shown(item)}");
         }
 
         yield break;
@@ -227,7 +228,7 @@ internal static class BucketUse
         {
             ModLog.Every("BucketUse.Turn", RuleLog.StatusSeconds,
                 $"BucketUse.Turn(p={RuleLog.Shown(p)}, item={RuleLog.Shown(item)}, " +
-                    $"toPrefab={RuleLog.Shown(toPrefab)})");
+                $"toPrefab={RuleLog.Shown(toPrefab)})");
         }
 
         GameObject to = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(toPrefab) : null;
@@ -238,7 +239,7 @@ internal static class BucketUse
             {
                 ModLog.Every("BucketUse.Turn:128", RuleLog.StatusSeconds,
                     $"BucketUse.Turn: returns false because drop == null (line 128) - p={RuleLog.Shown(p)}, " +
-                        $"item={RuleLog.Shown(item)}, toPrefab={RuleLog.Shown(toPrefab)}, drop={RuleLog.Shown(drop)}");
+                    $"item={RuleLog.Shown(item)}, toPrefab={RuleLog.Shown(toPrefab)}, drop={RuleLog.Shown(drop)}");
             }
 
             return false;

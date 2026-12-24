@@ -30,7 +30,7 @@ internal static class MobileCannonDodge
     internal static float Apply(Rigidbody body, Transform cart)
     {
         Vector3 fwd = Vector3.ProjectOnPlane(cart.forward, Vector3.up).normalized;
-        Vector3 right = Vector3.Cross(Vector3.up, fwd);
+        var right = Vector3.Cross(Vector3.up, fwd);
         Vector3 middle = body.worldCenterOfMass;
         int n = Look(middle + fwd * 1.5f);
         float push = 0f;

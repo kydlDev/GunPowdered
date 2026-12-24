@@ -11,8 +11,8 @@ namespace GunPowdered.Features.Dynamite.Infrastructure;
 /// </summary>
 internal static class DynamiteSparkle
 {
-    private static readonly string[] SparkEffects = { "vfx_torch_hit", DynamiteSetup.QuietFuseSound };
     private const int FuseSoundEvery = 3;
+    private static readonly string[] SparkEffects = { "vfx_torch_hit", DynamiteSetup.QuietFuseSound };
 
     /// <summary>D-158 test hooks: whether the light red sparkle shows now, and its colour.</summary>
     internal static string Report(Transform charge)

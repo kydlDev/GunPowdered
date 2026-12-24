@@ -1,11 +1,9 @@
 // CannonBallInHand.cs - the ball a gunner holds while loading
 
-using System.Reflection;
-using HarmonyLib;
 using System;
-using System.Collections;
-using System.Globalization;
+using System.Reflection;
 using GunPowdered.Features.Cannon.Domain;
+using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -16,6 +14,8 @@ namespace GunPowdered.Features.Cannon.Infrastructure;
 /// </summary>
 internal static class CannonBallInHand
 {
+    private static readonly MethodInfo UseHandVisual = AccessTools.Method(typeof(Humanoid), "SetUseHandVisual");
+
     // the cast ball shows in the right hand for the loading time, for everybody (the game's own "use item" hand visual,
     // as for a feast)
     internal static bool ShowBallInHand(Player p, float seconds, string ballPrefab)
@@ -29,7 +29,7 @@ internal static class CannonBallInHand
             {
                 ModLog.Every("CannonBallInHand.ShowBallInHand:284", RuleLog.StatusSeconds,
                     "CannonBallInHand.ShowBallInHand: returns false because UseHandVisual == null || ball == null " +
-                        "(line 284)");
+                    "(line 284)");
             }
 
             return false;
@@ -42,7 +42,7 @@ internal static class CannonBallInHand
             {
                 ModLog.Every("CannonBallInHand.ShowBallInHand:288", RuleLog.StatusSeconds,
                     $"CannonBallInHand.ShowBallInHand: returns true (line 288) - p={RuleLog.Shown(p)}, " +
-                        $"seconds={RuleLog.Shown(seconds)}, ballPrefab={RuleLog.Shown(ballPrefab)}");
+                    $"seconds={RuleLog.Shown(seconds)}, ballPrefab={RuleLog.Shown(ballPrefab)}");
             }
 
             return true;
@@ -51,7 +51,7 @@ internal static class CannonBallInHand
         {
             ModLog.Warn(
                 "CannonMount: the ball could not be shown in the hand: MissingReferenceException - a destroyed Unity " +
-                    "object was used - " +
+                "object was used - " +
                 (e.InnerException ?? e).Message + "\n" + e.StackTrace);
             return false;
         }
@@ -62,6 +62,4 @@ internal static class CannonBallInHand
             return false;
         }
     }
-
-    private static readonly MethodInfo UseHandVisual = AccessTools.Method(typeof(Humanoid), "SetUseHandVisual");
 }

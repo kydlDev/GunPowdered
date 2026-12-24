@@ -1,5 +1,6 @@
 // GunSkills.cs - D-157 (user 2026-11-23): the three GunPowdered skills in the game's Skills window - ...
 
+using System;
 using GunPowdered.Core;
 using GunPowdered.Integrations.Items;
 using KydlCore.Common;
@@ -34,22 +35,21 @@ internal static class GunSkills
     {
         if (_registered)
         {
-            ModLog.Verbose($"GunSkills.Register: already registered - returns true - tick " +
-                $"{System.Environment.TickCount}");
+            ModLog.Verbose($"GunSkills.Register: already registered - returns true - tick {Environment.TickCount}");
             return true;
         }
 
         Explosives = Add(ExplosivesId, "Explosives",
             "Dynamite and grenades: a higher level burns the fuse faster (dynamite 5 s at level 0 to 3 s at level " +
-                "100, a landed grenade 3 s to 1 s). Lighting or throwing one trains it.",
+            "100, a landed grenade 3 s to 1 s). Lighting or throwing one trains it.",
             GunPowderedPrefabs.Dynamite);
         Muskets = Add(MusketsId, "Muskets",
             "The Iron Musket: a higher level reloads faster (1.8 s per cartridge at level 0 to 1.2 s at level 100). " +
-                "Each hit on a creature and each cartridge loaded trains it.",
+            "Each hit on a creature and each cartridge loaded trains it.",
             GunPowderedPrefabs.Musket);
         Cannons = Add(CannonsId, "Cannons",
             "The Cannon and the Mobile Cannon: a higher level loads faster (4 s at level 0 to 2.5 s at level 100) " +
-                "and hits harder (blunt damage up to x1.5). Each shot trains it.",
+            "and hits harder (blunt damage up to x1.5). Each shot trains it.",
             GunPowderedPrefabs.CannonBall);
         _registered = true;
         ModLog.Info("GunSkills: Explosives " + (int)Explosives + ", Muskets " + (int)Muskets + ", Cannons " +
@@ -96,7 +96,8 @@ internal static class GunSkills
         if (who == null || !_registered || amount <= 0f)
         {
             ModLog.Verbose($"GunSkills.Raise: nothing raised (no player, not registered or no amount) - returns " +
-                $"false - who={RuleLog.Shown(who)}, skill={RuleLog.Shown(skill)}, amount={RuleLog.Shown(amount)}");
+                           $"false - who={RuleLog.Shown(who)}, skill={RuleLog.Shown(skill)}, " +
+                           $"amount={RuleLog.Shown(amount)}");
             return false;
         }
 

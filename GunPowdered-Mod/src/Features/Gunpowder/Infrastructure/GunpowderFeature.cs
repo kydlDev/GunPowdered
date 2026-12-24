@@ -1,5 +1,6 @@
 // GunpowderFeature.cs - Gunpowder: the Powder Mill station and the Gunpowder item (GunpowderRules). The items, ...
 
+using System;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -24,7 +25,7 @@ internal sealed class GunpowderFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"GunpowderFeature.GunpowderFeature - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"GunpowderFeature.GunpowderFeature - tick {Environment.TickCount}");
         }
 
         ItemRegistry.Register(FeatureId, ItemCatalog.Gunpowder, ItemCatalog.PowderMill, ItemCatalog.MillGrindstone,

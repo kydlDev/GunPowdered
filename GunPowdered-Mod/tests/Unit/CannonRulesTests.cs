@@ -44,7 +44,7 @@ public class CannonRulesTests
     [TestCase(30f, 10f, 90f, "the pitch must be between 0 and 90 degrees")]
     public void SpeedForRange_RefusesImpossibleInputs(float range, float gravity, float pitch, string why)
     {
-        var refused =
+        ArgumentOutOfRangeException refused =
             Assert.Throws<ArgumentOutOfRangeException>(() => CannonRules.SpeedForRange(range, gravity, pitch));
         Assert.That(refused.Message, Does.StartWith(why));
     }
@@ -133,8 +133,8 @@ public class CannonRulesTests
     [TestCase(10f, 10f, 90f, "the pitch must be between 0 and 90 degrees")]
     public void SpeedForRange_SaysWhatIsWrong(float range, float gravity, float pitch, string expected)
     {
-        var wrong = Assert.Throws<ArgumentOutOfRangeException>(
-            () => CannonRules.SpeedForRange(range, gravity, pitch));
+        ArgumentOutOfRangeException wrong =
+            Assert.Throws<ArgumentOutOfRangeException>(() => CannonRules.SpeedForRange(range, gravity, pitch));
         Assert.That(wrong.Message, Does.Contain(expected));
     }
 

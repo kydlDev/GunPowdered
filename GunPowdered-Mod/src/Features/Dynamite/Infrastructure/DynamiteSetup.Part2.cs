@@ -1,11 +1,9 @@
 // DynamiteSetup.Part2.cs - more members of DynamiteSetup (class split: no class over 500 lines)
 
-using GunPowdered.Integrations.Valheim;
-using System;
 using System.Collections;
 using System.Text;
 using GunPowdered.Features.Dynamite.Domain;
-using HarmonyLib;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -38,7 +36,7 @@ internal static partial class DynamiteSetup
             {
                 ModLog.Every("ChargeKind.HeldKind:216", RuleLog.StatusSeconds,
                     $"ChargeKind.HeldKind: returns null because item == null || item.m_dropPrefab == null (line 216) " +
-                        $"- player={RuleLog.Shown(player)}, item={RuleLog.Shown(item)}");
+                    $"- player={RuleLog.Shown(player)}, item={RuleLog.Shown(item)}");
             }
 
             return null;
@@ -54,7 +52,7 @@ internal static partial class DynamiteSetup
                 {
                     ModLog.Every("ChargeKind.HeldKind:217", RuleLog.StatusSeconds,
                         $"ChargeKind.HeldKind: returns {heldKind} because item.m_dropPrefab.name == k.ItemId (line " +
-                            $"217)");
+                        $"217)");
                 }
 
                 return heldKind;
@@ -94,7 +92,7 @@ internal static partial class DynamiteSetup
             {
                 ModLog.Every("ChargeKind.PlaceStick:241", RuleLog.StatusSeconds,
                     $"ChargeKind.PlaceStick: returns \"no dynamite in hand\" because held == null (line 241) - " +
-                        $"player={RuleLog.Shown(player)}, held={RuleLog.Shown(held)}");
+                    $"player={RuleLog.Shown(player)}, held={RuleLog.Shown(held)}");
             }
 
             return "no dynamite in hand";
@@ -118,7 +116,7 @@ internal static partial class DynamiteSetup
             {
                 ModLog.Every("ChargeKind.PlaceStick:243", RuleLog.StatusSeconds,
                     $"ChargeKind.PlaceStick: returns \"too soon\" because Time.time - _lastPlaced < 0.5f (line 243) " +
-                        $"- player={RuleLog.Shown(player)}");
+                    $"- player={RuleLog.Shown(player)}");
             }
 
             return "too soon";
@@ -169,7 +167,7 @@ internal static partial class DynamiteSetup
         if (nview == null || !nview.IsValid() || nview.GetZDO().GetString(ZDOVars.s_emote) != "kneel")
         {
             ModLog.Verbose($"DynamiteSetup.StandUp: no longer kneeling - nothing to do - " +
-                $"player={RuleLog.Shown(player)}");
+                           $"player={RuleLog.Shown(player)}");
             yield break;
         }
 

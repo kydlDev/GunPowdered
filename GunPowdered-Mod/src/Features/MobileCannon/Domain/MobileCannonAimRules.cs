@@ -13,12 +13,14 @@ internal static class MobileCannonAimRules
 {
     private const float SmallestScroll = 0.001f;
 
-    /// <summary>How far the crank turns per degree of barrel elevation (a screw: many crank turns for little
-    /// elevation).</summary>
+    /// <summary>
+    ///     How far the crank turns per degree of barrel elevation (a screw: many crank turns for little elevation).
+    /// </summary>
     internal const float CrankDegreesPerPitch = 30f;
 
-    /// <summary>How far the breech end over the screw is from the trunnions (m): the screw sinks by this x
-    /// sin(pitch).</summary>
+    /// <summary>
+    ///     How far the breech end over the screw is from the trunnions (m): the screw sinks by this x sin(pitch).
+    /// </summary>
     internal const float BreechArm = 0.43f;
 
     /// <summary>
@@ -31,7 +33,7 @@ internal static class MobileCannonAimRules
         {
             RuleLog.Every("MobileCannonAimRules.Turn", RuleLog.StatusSeconds,
                 $"MobileCannonAimRules.Turn(pitch={RuleLog.Shown(pitch)}, notches={RuleLog.Shown(notches)}, " +
-                    $"step={RuleLog.Shown(step)}, min={RuleLog.Shown(min)}, max={RuleLog.Shown(max)})");
+                $"step={RuleLog.Shown(step)}, min={RuleLog.Shown(min)}, max={RuleLog.Shown(max)})");
         }
 
         float lo = Math.Min(min, max), hi = Math.Max(min, max);

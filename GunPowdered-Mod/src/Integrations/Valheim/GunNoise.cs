@@ -106,7 +106,7 @@ internal static class GunNoise
             ModLog.Every("GunNoise.AlertPatches", MissingLogSeconds,
                 "GunNoise: Alert() left it unalerted - Harmony patches on BaseAI.SetAlerted: " +
                 PatchOwners(typeof(BaseAI), "SetAlerted") + "; on BaseAI.Alert: "
-                    + PatchOwners(typeof(BaseAI), "Alert"));
+                + PatchOwners(typeof(BaseAI), "Alert"));
         }
 
         ModLog.Verbose($"GunNoise.Rouse: {monster.name}, {Vector3.Distance(at, monster.transform.position):0.0} m " +

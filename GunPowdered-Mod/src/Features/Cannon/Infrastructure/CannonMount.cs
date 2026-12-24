@@ -3,13 +3,11 @@
 // kydl:read-only-observer - Humanoid / Player here is only the player who uses the stock; no creature is moved,
 // commanded or spawned
 
-using GunPowdered.Integrations.Valheim;
 using System;
-using System.Reflection;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
-using HarmonyLib;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -38,8 +36,8 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
     internal const string PivotName = "gp_pivot", BarrelName = "gp_barrel";
     private const float UseRange = 3.5f, AnimEvery = 1.2f, AnimTail = 0.9f, FuseSparkEvery = 0.12f, SyncEvery = 0.1f;
-    private float _lastSync, _localYaw, _localPitch;
     private bool _fireQueued;
+    private float _lastSync, _localYaw, _localPitch;
 
     private ZNetView _nview;
     private Transform _pivot;
@@ -83,8 +81,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
                 if (RuleLog.Take("CannonMount.Update:72", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("CannonMount.Update:72", RuleLog.StatusSeconds,
-                        $"CannonMount.Update: returns because !IsValid (line 72) - tick " +
-                            $"{System.Environment.TickCount}");
+                        $"CannonMount.Update: returns because !IsValid (line 72) - tick {Environment.TickCount}");
                 }
 
                 return;
@@ -110,11 +107,11 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
             {
                 ModLog.Every("cannon-mount-" + GetInstanceID(), StatusLogSeconds, "CannonMount: mounted " + mounted
                     + ", loaded " +
-                                                                     z.GetBool(KeyLoaded)
-                                                                     + ", aiming " + (CannonAim.Current == this) +
-                                                                     ", yaw " + CannonMountText.Fmt(z.GetFloat(KeyYaw))
-                                                                         + ", pitch " +
-                                                                     CannonMountText.Fmt(z.GetFloat(KeyPitch)));
+                    z.GetBool(KeyLoaded)
+                    + ", aiming " + (CannonAim.Current == this) +
+                    ", yaw " + CannonMountText.Fmt(z.GetFloat(KeyYaw))
+                    + ", pitch " +
+                    CannonMountText.Fmt(z.GetFloat(KeyPitch)));
             }
         }
         catch (MissingReferenceException e)
@@ -132,7 +129,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"CannonMount.OnDisable - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"CannonMount.OnDisable - tick {Environment.TickCount}");
         }
 
         if (CannonAim.Current == this)
@@ -158,7 +155,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         if (RuleLog.Take("CannonMount.GetHoverOffset:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.GetHoverOffset:3", RuleLog.StatusSeconds,
-                $"CannonMount.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
+                $"CannonMount.GetHoverOffset: returns 0f - tick {Environment.TickCount}");
         }
 
         return 0f;
@@ -188,6 +185,16 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         }
 
         return done;
+    }
+
+    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
+    {
+        var p = user as Player;
+        bool cannon = item != null && item.m_dropPrefab != null &&
+                      item.m_dropPrefab.name == GunPowderedPrefabs.Cannon;
+        bool mounted = cannon && p != null && IsValid && Mount(p, Status());
+        ModLog.Verbose($"CannonMount.UseItem: a Hand Cannon {cannon}, returns {mounted}");
+        return mounted;
     }
 
     /// <summary>One press: take off, mount, load or aim. The aim itself ends on the next Use press.</summary>
@@ -220,27 +227,17 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         return done;
     }
 
-    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
-    {
-        var p = user as Player;
-        bool cannon = item != null && item.m_dropPrefab != null &&
-                      item.m_dropPrefab.name == GunPowderedPrefabs.Cannon;
-        bool mounted = cannon && p != null && IsValid && Mount(p, Status());
-        ModLog.Verbose($"CannonMount.UseItem: a Hand Cannon {cannon}, returns {mounted}");
-        return mounted;
-    }
-
     internal CannonStatus Status()
     {
         if (RuleLog.Take("CannonMount.Status", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Status", RuleLog.StatusSeconds,
-                $"CannonMount.Status - tick {System.Environment.TickCount}");
+                $"CannonMount.Status - tick {Environment.TickCount}");
         }
 
         if (!IsValid)
         {
-            CannonStatus statusResult = new CannonStatus(false, false, false);
+            var statusResult = new CannonStatus(false, false, false);
             if (RuleLog.Take("CannonMount.Status:5", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonMount.Status:5", RuleLog.StatusSeconds,
@@ -253,7 +250,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         ZDO z = _nview.GetZDO();
         bool loaded = z.GetBool(KeyLoaded);
         var status = new CannonStatus(z.GetBool(KeyMounted), loaded, loaded
-            && CannonLoading.FuseBurning(z.GetLong(KeyFuse)));
+                                                                     && CannonLoading.FuseBurning(z.GetLong(KeyFuse)));
         if (RuleLog.Take("CannonMount.Status:65", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Status:65", RuleLog.StatusSeconds,
@@ -281,7 +278,7 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
             {
                 ModLog.Every("CannonMount.ShowAim:8", RuleLog.StatusSeconds,
                     $"CannonMount.ShowAim: returns because _pivot == null || Barrel == null - " +
-                        $"yaw={RuleLog.Shown(yaw)}, pitch={RuleLog.Shown(pitch)}, _pivot={RuleLog.Shown(_pivot)}");
+                    $"yaw={RuleLog.Shown(yaw)}, pitch={RuleLog.Shown(pitch)}, _pivot={RuleLog.Shown(_pivot)}");
             }
 
             return;
@@ -326,7 +323,9 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
         float speed = CannonLaunch.Speed();
         Vector3 direction = Vector3.zero;
         for (int i =
-            0; i < AimPasses; i++) // the muzzle moves with the pitch: solve, turn, solve again from where it is now
+                 0;
+             i < AimPasses;
+             i++) // the muzzle moves with the pitch: solve, turn, solve again from where it is now
         {
             ShowAim(_localYaw, _localPitch);
             direction = CannonLaunch.Aim(Muzzle.position, spot, speed, out _localPitch, out reachable);
@@ -349,5 +348,4 @@ internal sealed partial class CannonMount : MonoBehaviour, Hoverable, Interactab
 
         return aimAtResult;
     }
-
 }

@@ -1,5 +1,6 @@
 // MusketRig.Diagnostics.cs - MusketRig, part 2 (G04 class size): the diagnostics (trace, shake measure) and the ...
 
+using System;
 using System.Linq;
 using GunPowdered.Core;
 using HarmonyLib;
@@ -16,13 +17,6 @@ internal sealed partial class MusketRig : MonoBehaviour
 {
     private const float MillimetresPerMetre = 1000f;
 
-    /// <summary>
-    ///     Diagnostic switch (hook GunPowdered.musketTrace): the next N frames of every OTHER player's rig are logged
-    ///     one line each (skip / write, how far the right upper arm and the musket model moved since the last frame,
-    ///     model id and parent) - for the Bjornita vibration (user 2026-11-22). 0 = off.
-    /// </summary>
-    internal static int TraceFrames { get; set; }
-
     // the game's timer while a player gets up after spawning or joining (Player.SetupAwake / UpdateAwake: 0 .. 1 s, -1
     // otherwise, every client)
     private static readonly AccessTools.FieldRef<Player, float> WakeupTimer =
@@ -36,6 +30,13 @@ internal sealed partial class MusketRig : MonoBehaviour
 
     private static readonly int MusketHash = GunPowderedPrefabs.Musket.GetStableHashCode();
     private readonly MovementTrace _trace = new();
+
+    /// <summary>
+    ///     Diagnostic switch (hook GunPowdered.musketTrace): the next N frames of every OTHER player's rig are logged
+    ///     one line each (skip / write, how far the right upper arm and the musket model moved since the last frame,
+    ///     model id and parent) - for the Bjornita vibration (user 2026-11-22). 0 = off.
+    /// </summary>
+    internal static int TraceFrames { get; set; }
 
     private void Trace(string what)
     {
@@ -86,7 +87,7 @@ internal sealed partial class MusketRig : MonoBehaviour
         if (RuleLog.Take("MusketRig.AnimatorDidNotRun", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.AnimatorDidNotRun", RuleLog.StatusSeconds,
-                $"MusketRig.AnimatorDidNotRun - tick {System.Environment.TickCount}");
+                $"MusketRig.AnimatorDidNotRun - tick {Environment.TickCount}");
         }
 
         if (!_wrote || _upperL == null || _upperR == null)
@@ -95,8 +96,8 @@ internal sealed partial class MusketRig : MonoBehaviour
             {
                 ModLog.Every("MusketRig.AnimatorDidNotRun:1", RuleLog.StatusSeconds,
                     $"MusketRig.AnimatorDidNotRun: returns false because !_wrote || _upperL == null || _upperR == " +
-                        $"null - _wrote={RuleLog.Shown(_wrote)}, _upperL={RuleLog.Shown(_upperL)}, " +
-                        $"_upperR={RuleLog.Shown(_upperR)}");
+                    $"null - _wrote={RuleLog.Shown(_wrote)}, _upperL={RuleLog.Shown(_upperL)}, " +
+                    $"_upperR={RuleLog.Shown(_upperR)}");
             }
 
             return false;
@@ -117,7 +118,7 @@ internal sealed partial class MusketRig : MonoBehaviour
         if (RuleLog.Take("MusketRig.RememberWrite", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.RememberWrite", RuleLog.StatusSeconds,
-                $"MusketRig.RememberWrite - tick {System.Environment.TickCount}");
+                $"MusketRig.RememberWrite - tick {Environment.TickCount}");
         }
 
         if (_upperL == null)
@@ -136,7 +137,7 @@ internal sealed partial class MusketRig : MonoBehaviour
             {
                 ModLog.Every("MusketRig.RememberWrite:61", RuleLog.StatusSeconds,
                     $"MusketRig.RememberWrite: returns because _upperL == null || _upperR == null (line 61) - " +
-                        $"_upperL={RuleLog.Shown(_upperL)}, _upperR={RuleLog.Shown(_upperR)}");
+                    $"_upperL={RuleLog.Shown(_upperL)}, _upperR={RuleLog.Shown(_upperR)}");
             }
 
             return;
@@ -152,7 +153,7 @@ internal sealed partial class MusketRig : MonoBehaviour
         if (RuleLog.Take("MusketRig.Measure", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.Measure", RuleLog.StatusSeconds,
-                $"MusketRig.Measure - tick {System.Environment.TickCount}");
+                $"MusketRig.Measure - tick {Environment.TickCount}");
         }
 
         float h = _character.transform.InverseTransformPoint(_model.position).y;
@@ -196,7 +197,7 @@ internal sealed partial class MusketRig : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"MusketRig.ResetMeasure - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MusketRig.ResetMeasure - tick {Environment.TickCount}");
         }
 
         _lastHeight = float.NaN;
@@ -209,20 +210,21 @@ internal sealed partial class MusketRig : MonoBehaviour
         SkippedFrames = 0;
     }
 
-    /// <summary>How much the musket moved up and down since ResetMeasure: "frames N, skipped S, range R mm, max step M
-    /// mm".</summary>
+    /// <summary>
+    ///     How much the musket moved up and down since ResetMeasure: "frames N, skipped S, range R mm, max step M mm".
+    /// </summary>
     internal string ShakeReport()
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"MusketRig.ShakeReport - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MusketRig.ShakeReport - tick {Environment.TickCount}");
         }
 
         float range = _measured > 0 ? (_maxHeight - _minHeight) * 1000f : 0f;
         string report =
             $"frames {_measured}, skipped {SkippedFrames}, range {range:0.0} mm, max step {_maxStep * 1000f:0.0} mm; " +
-                $"hips {Range(_hipMin, _hipMax)}, chest {Range(_chestMin, _chestMax)}, shoulder " +
-                $"{Range(_shoulderMin, _shoulderMax)}";
+            $"hips {Range(_hipMin, _hipMax)}, chest {Range(_chestMin, _chestMax)}, shoulder " +
+            $"{Range(_shoulderMin, _shoulderMax)}";
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"MusketRig.ShakeReport: returns {report}");
@@ -250,7 +252,7 @@ internal sealed partial class MusketRig : MonoBehaviour
             {
                 ModLog.Every("MusketRig.EnsureHandler:115", RuleLog.StatusSeconds,
                     $"MusketRig.EnsureHandler: returns true because _handler != null (line 115) - " +
-                        $"_handler={RuleLog.Shown(_handler)}");
+                    $"_handler={RuleLog.Shown(_handler)}");
             }
 
             return true;
@@ -351,7 +353,7 @@ internal sealed partial class MusketRig : MonoBehaviour
                 {
                     ModLog.Every("MusketRig.HasChild:3", RuleLog.StatusSeconds,
                         $"MusketRig.HasChild: returns true because t.name.StartsWith(name) - " +
-                            $"root={RuleLog.Shown(root)}, name={RuleLog.Shown(name)}");
+                        $"root={RuleLog.Shown(root)}, name={RuleLog.Shown(name)}");
                 }
 
                 return true;
@@ -362,7 +364,7 @@ internal sealed partial class MusketRig : MonoBehaviour
         {
             ModLog.Every("MusketRig.HasChild:176", RuleLog.StatusSeconds,
                 $"MusketRig.HasChild: returns false (line 176) - root={RuleLog.Shown(root)}, " +
-                    $"name={RuleLog.Shown(name)}");
+                $"name={RuleLog.Shown(name)}");
         }
 
         return false;

@@ -1,6 +1,5 @@
 // DynamiteTestHooks.Part2.cs - more members of DynamiteTestHooks (class split: no class over 500 lines)
 
-using System.Collections.Generic;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -13,8 +12,9 @@ internal static partial class DynamiteTestHooks
     private const float UnhurtShare = 0.999f;
     private const float FarMetres = 30f;
 
-    /// <summary>Places a piece <paramref name="metres" /> to the right of the stick. Returns "placed
-    /// &lt;prefab&gt;".</summary>
+    /// <summary>
+    ///     Places a piece <paramref name="metres" /> to the right of the stick. Returns "placed &lt;prefab&gt;".
+    /// </summary>
     [TestHook("GunPowdered.placePieceNearDynamite")]
     private static string PlacePieceNear(string prefab, double metres)
     {
@@ -32,7 +32,7 @@ internal static partial class DynamiteTestHooks
             {
                 ModLog.Verbose(
                     $"DynamiteTestHooks.PlacePieceNear: returns {placePieceNear} because !_placed.HasValue || p == " +
-                        $"null || source == null (line 205)");
+                    $"null || source == null (line 205)");
             }
 
             return placePieceNear;
@@ -88,7 +88,7 @@ internal static partial class DynamiteTestHooks
                 {
                     ModLog.Verbose(
                         "DynamiteTestHooks.PieceHurt: returns true because w != null && w.GetHealthPercentage() < " +
-                            "0.999f (line 223)");
+                        "0.999f (line 223)");
                 }
 
                 return true;
@@ -121,7 +121,7 @@ internal static partial class DynamiteTestHooks
                 {
                     ModLog.Verbose(
                         "DynamiteTestHooks.RemovePieces: skips to the next item (continue) because go == null (line " +
-                            "236)");
+                        "236)");
                 }
 
                 continue;
@@ -170,7 +170,7 @@ internal static partial class DynamiteTestHooks
                 {
                     ModLog.Verbose(
                         "DynamiteTestHooks.CreatureLostBetween: skips to the next item (continue) because c == null " +
-                            "|| c.IsDead() || Utils.GetPrefabName(c.gameObject) != prefab (line 258)");
+                        "|| c.IsDead() || Utils.GetPrefabName(c.gameObject) != prefab (line 258)");
                 }
 
                 continue;
@@ -218,7 +218,7 @@ internal static partial class DynamiteTestHooks
                 {
                     ModLog.Verbose(
                         "DynamiteTestHooks.RemoveSticks: skips to the next item (continue) because p != null && " +
-                            "Vector3.Distance(c.transform.position, p.transform.position) > 30f (line 277)");
+                        "Vector3.Distance(c.transform.position, p.transform.position) > 30f (line 277)");
                 }
 
                 continue;

@@ -24,7 +24,7 @@ internal static class MusketFacePatch
             {
                 ModLog.Every("MusketFacePatch.Postfix:skip", RuleLog.StatusSeconds,
                     $"MusketFacePatch.Postfix: returns because __result || __instance == null (line 18) - " +
-                        $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
+                    $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
             }
 
             return;

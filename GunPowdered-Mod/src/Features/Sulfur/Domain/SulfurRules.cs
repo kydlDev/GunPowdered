@@ -21,8 +21,9 @@ public enum SulfurSource
     Writhan
 }
 
-/// <summary>How much sulfur one deposit or kill gives. Pure: the caller hands in a source of numbers in [0,
-/// 1).</summary>
+/// <summary>
+///     How much sulfur one deposit or kill gives. Pure: the caller hands in a source of numbers in [0, 1).
+/// </summary>
 internal static class SulfurRules
 {
     private const int WrithanLeast = 3;
@@ -38,8 +39,9 @@ internal static class SulfurRules
     /// Chance that a killed Writhan drops sulfur at all: 20 % (D-146).
     internal const double WrithanDropChance = 0.20;
 
-    /// <summary>Expected outcome: true when the roll is a hit. Mud deposits always give sulfur; only kills use
-    /// this.</summary>
+    /// <summary>
+    ///     Expected outcome: true when the roll is a hit. Mud deposits always give sulfur; only kills use this.
+    /// </summary>
     internal static bool KillDrops(double roll01)
     {
         if (RuleLog.IsOn())
@@ -61,7 +63,7 @@ internal static class SulfurRules
         {
             RuleLog.Every("SulfurRules.KillChance", RuleLog.StatusSeconds,
                 $"SulfurRules.KillChance(source={RuleLog.Shown(source)}, " +
-                    $"blobOozerChance={RuleLog.Shown(blobOozerChance)}, writhanChance={RuleLog.Shown(writhanChance)})");
+                $"blobOozerChance={RuleLog.Shown(blobOozerChance)}, writhanChance={RuleLog.Shown(writhanChance)})");
         }
 
         double chance;

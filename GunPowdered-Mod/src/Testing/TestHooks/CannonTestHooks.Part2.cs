@@ -7,7 +7,6 @@ using System.Reflection;
 using GunPowdered.Features.Cannon.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Features.Diagnostics.Contracts;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -105,7 +104,7 @@ internal static partial class CannonTestHooks
             {
                 ModLog.Verbose(
                     "CannonTestHooks.RightHandInfo: returns \"no hand\" because vis == null || vis.m_rightHand == " +
-                        "null (line 283)");
+                    "null (line 283)");
             }
 
             return "no hand";
@@ -122,7 +121,7 @@ internal static partial class CannonTestHooks
                 {
                     ModLog.Verbose(
                         "CannonTestHooks.RightHandInfo: skips to the next item (continue) because !r.enabled || " +
-                            "!r.gameObject.activeInHierarchy (line 289)");
+                        "!r.gameObject.activeInHierarchy (line 289)");
                 }
 
                 continue;
@@ -233,7 +232,7 @@ internal static partial class CannonTestHooks
             {
                 ModLog.Verbose(
                     "CannonTestHooks.SetPvp: throws new System.InvalidOperationException(\"no local player\") " +
-                        "because p == null (line 345)");
+                    "because p == null (line 345)");
             }
 
             throw new InvalidOperationException("no local player");
@@ -300,7 +299,7 @@ internal static partial class CannonTestHooks
                 {
                     ModLog.Verbose(
                         "CannonTestHooks.RemoveRockFragments: skips to the next item (continue) because nv == null " +
-                            "|| !nv.IsValid() || Vector3.Distance(nv.transform.position, around) > radius (line 380)");
+                        "|| !nv.IsValid() || Vector3.Distance(nv.transform.position, around) > radius (line 380)");
                 }
 
                 continue;
@@ -313,7 +312,7 @@ internal static partial class CannonTestHooks
                 {
                     ModLog.Verbose(
                         "CannonTestHooks.RemoveRockFragments: skips to the next item (continue) because !debris " +
-                            "(line 382)");
+                        "(line 382)");
                 }
 
                 continue;
@@ -391,8 +390,8 @@ internal static partial class CannonTestHooks
             {
                 ModLog.Verbose(
                     $"CannonTestHooks.Ground: returns {groundResult} because Physics.Raycast(at + (Vector3.up * " +
-                        $"50f), Vector3.down, out h, 120f, LayerMask.GetMask(\"Default\", \"static_solid\", " +
-                        $"\"terrain\"), QueryTriggerInteraction.Ignore) (line 413)");
+                    $"50f), Vector3.down, out h, 120f, LayerMask.GetMask(\"Default\", \"static_solid\", " +
+                    $"\"terrain\"), QueryTriggerInteraction.Ignore) (line 413)");
             }
 
             return groundResult;

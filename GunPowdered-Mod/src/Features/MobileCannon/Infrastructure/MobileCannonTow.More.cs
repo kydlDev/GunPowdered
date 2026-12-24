@@ -1,7 +1,7 @@
 // MobileCannonTow.More.cs - Mobile cannon tow, second half (G04 split)
 
+using System;
 using GunPowdered.Configuration;
-using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -78,6 +78,46 @@ internal partial class MobileCannonTow
             ModLog.Every("MobileCannonTow.FixedUpdate", RuleLog.StatusSeconds,
                 $"MobileCannonTow.FixedUpdate: towing here {towing}, holds {Holds}, flips {Flips}");
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (RuleLog.Take("MobileCannonTow.OnDestroy", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonTow.OnDestroy", RuleLog.StatusSeconds,
+                $"MobileCannonTow.OnDestroy: tick {Environment.TickCount}");
+        }
+
+        DropJoint();
+    }
+
+    private void OnJointBreak(float force)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"MobileCannonTow.OnJointBreak(force={RuleLog.Shown(force)})");
+        }
+
+        if (_joint == null || !IsValid || !_nview.IsOwner())
+        {
+            if (RuleLog.Take("MobileCannonTow.OnJointBreak:1", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("MobileCannonTow.OnJointBreak:1", RuleLog.StatusSeconds,
+                    $"MobileCannonTow.OnJointBreak: returns because _joint == null || !IsValid || !_nview.IsOwner() " +
+                    $"- force={RuleLog.Shown(force)}, _joint={RuleLog.Shown(_joint)}");
+            }
+
+            return;
+        }
+
+        _joint = null;
+        if (_massOn != null)
+        {
+            _massOn.SetExtraMass(0f);
+        }
+
+        _massOn = null;
+        Unhitch("the tow joint broke at " + force.ToString("0") + " N");
     }
 
     /// <summary>The animal turns by its transform, its body reports no angular velocity.</summary>
@@ -183,7 +223,7 @@ internal partial class MobileCannonTow
     private void ReportHold(Tilt tilt, float spin)
     {
         Rigidbody ab = Animal.GetComponent<Rigidbody>();
-        Vector3 cannon = Vector3.ProjectOnPlane(_body.linearVelocity, Vector3.up);
+        var cannon = Vector3.ProjectOnPlane(_body.linearVelocity, Vector3.up);
         Vector3 animal = ab != null ? Vector3.ProjectOnPlane(ab.linearVelocity, Vector3.up) : Vector3.zero;
         float yaw = Vector3.SignedAngle(Vector3.ProjectOnPlane(tilt.Forward, Vector3.up),
             Vector3.ProjectOnPlane(Animal.transform.forward, Vector3.up), Vector3.up);
@@ -194,52 +234,12 @@ internal partial class MobileCannonTow
                     $"{_joint.currentForce.magnitude:0} N, holds {Holds}");
     }
 
-    private void OnDestroy()
-    {
-        if (RuleLog.Take("MobileCannonTow.OnDestroy", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonTow.OnDestroy", RuleLog.StatusSeconds,
-                $"MobileCannonTow.OnDestroy: tick {System.Environment.TickCount}");
-        }
-
-        DropJoint();
-    }
-
-    private void OnJointBreak(float force)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"MobileCannonTow.OnJointBreak(force={RuleLog.Shown(force)})");
-        }
-
-        if (_joint == null || !IsValid || !_nview.IsOwner())
-        {
-            if (RuleLog.Take("MobileCannonTow.OnJointBreak:1", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("MobileCannonTow.OnJointBreak:1", RuleLog.StatusSeconds,
-                    $"MobileCannonTow.OnJointBreak: returns because _joint == null || !IsValid || !_nview.IsOwner() " +
-                        $"- force={RuleLog.Shown(force)}, _joint={RuleLog.Shown(_joint)}");
-            }
-
-            return;
-        }
-
-        _joint = null;
-        if (_massOn != null)
-        {
-            _massOn.SetExtraMass(0f);
-        }
-
-        _massOn = null;
-        Unhitch("the tow joint broke at " + force.ToString("0") + " N");
-    }
-
     internal void ResetTiltStats()
     {
         if (RuleLog.Take("MobileCannonTow.ResetTiltStats", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTow.ResetTiltStats", RuleLog.StatusSeconds,
-                $"MobileCannonTow.ResetTiltStats: tick {System.Environment.TickCount}");
+                $"MobileCannonTow.ResetTiltStats: tick {Environment.TickCount}");
         }
 
         MaxRollSeen = 0f;
@@ -266,7 +266,7 @@ internal partial class MobileCannonTow
             {
                 ModLog.Every("MobileCannonTow.LimitSlip:nobody", RuleLog.StatusSeconds,
                     $"MobileCannonTow.LimitSlip: returns because the Asksvin has no Rigidbody (ab == null) - " +
-                        $"ab={RuleLog.Shown(ab)}");
+                    $"ab={RuleLog.Shown(ab)}");
             }
 
             return;
@@ -282,7 +282,7 @@ internal partial class MobileCannonTow
             {
                 ModLog.Every("MobileCannonTow.LimitSlip:within", RuleLog.StatusSeconds,
                     $"MobileCannonTow.LimitSlip: returns because the relative speed {speed:0.0} m/s is within " +
-                        $"{AsksvinTowRules.MaxTowSlip} m/s (scale >= 1f)");
+                    $"{AsksvinTowRules.MaxTowSlip} m/s (scale >= 1f)");
             }
 
             return;
@@ -294,8 +294,8 @@ internal partial class MobileCannonTow
         {
             ModLog.Decision("mobile cannon slip", "cut",
                 $"relative {speed:0.0} m/s -> {AsksvinTowRules.MaxTowSlip:0.0} m/s, cannon " +
-                    $"{_body.linearVelocity.magnitude:0.0} m/s, asksvin {ab.linearVelocity.magnitude:0.0} m/s, cuts " +
-                    $"{Slips}");
+                $"{_body.linearVelocity.magnitude:0.0} m/s, asksvin {ab.linearVelocity.magnitude:0.0} m/s, cuts " +
+                $"{Slips}");
         }
     }
 
@@ -315,7 +315,7 @@ internal partial class MobileCannonTow
             {
                 ModLog.Every("MobileCannonTow.LogOwners:303", RuleLog.StatusSeconds,
                     "MobileCannonTow.LogOwners: returns because cannon == _lastCannonOwner && animal == " +
-                        "_lastAnimalOwner (line 303)");
+                    "_lastAnimalOwner (line 303)");
             }
 
             return;
@@ -424,7 +424,7 @@ internal partial class MobileCannonTow
             {
                 ModLog.Every("MobileCannonTow.MakeJoint:355", RuleLog.StatusSeconds,
                     $"MobileCannonTow.MakeJoint: returns because animalBody == null || _ring == null (line 355) - " +
-                        $"animalBody={RuleLog.Shown(animalBody)}, ring={RuleLog.Shown(Ring)}");
+                    $"animalBody={RuleLog.Shown(animalBody)}, ring={RuleLog.Shown(Ring)}");
             }
 
             return;
@@ -461,7 +461,7 @@ internal partial class MobileCannonTow
         if (RuleLog.Take("MobileCannonTow.DropJoint", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTow.DropJoint", RuleLog.StatusSeconds,
-                $"MobileCannonTow.DropJoint - tick {System.Environment.TickCount}");
+                $"MobileCannonTow.DropJoint - tick {Environment.TickCount}");
         }
 
         if (_joint != null)
@@ -489,7 +489,7 @@ internal partial class MobileCannonTow
         if (RuleLog.Take("MobileCannonTow.Speed", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTow.Speed", RuleLog.StatusSeconds,
-                $"MobileCannonTow.Speed - tick {System.Environment.TickCount}");
+                $"MobileCannonTow.Speed - tick {Environment.TickCount}");
         }
 
         Rigidbody b = GetComponent<Rigidbody>();
@@ -502,5 +502,4 @@ internal partial class MobileCannonTow
 
         return speedResult;
     }
-
 }

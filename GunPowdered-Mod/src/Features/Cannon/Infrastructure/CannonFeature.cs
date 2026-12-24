@@ -1,5 +1,6 @@
 // CannonFeature.cs - The mounted Hand Cannon (D-051, D-052, D-053): the Cannon item, the Cannon Ball and ...
 
+using System;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -25,7 +26,7 @@ internal sealed class CannonFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"CannonFeature.CannonFeature - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"CannonFeature.CannonFeature - tick {Environment.TickCount}");
         }
 
         ItemRegistry.Register(FeatureId, ItemCatalog.CannonBall, ItemCatalog.Cannon, ItemCatalog.CannonStock);

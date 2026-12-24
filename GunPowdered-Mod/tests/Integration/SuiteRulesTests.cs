@@ -82,7 +82,7 @@ public class SuiteRulesTests
             .Select(o => (string)o["section"] + "/" + (string)o["key"]).ToList();
         Assert.That(bound.Except(fixedOnes), Is.Empty,
             "MIGRATION_DECISIONS C14: the suite sets every player setting (the user's manual config must not change " +
-                "a result)");
+            "a result)");
     }
 
     [Test]
@@ -102,7 +102,7 @@ public class SuiteRulesTests
                 Is.True,
                 Path.GetFileName(f) +
                 ": the first step must be the GunPowdered.arena hook, after at most a GunPowdered.playerAlive wait " +
-                    "(MIGRATION_DECISIONS C26: every test starts on the arena spot, away from the lab start)");
+                "(MIGRATION_DECISIONS C26: every test starts on the arena spot, away from the lab start)");
         }
     }
 
@@ -134,7 +134,9 @@ public class SuiteRulesTests
         }
     }
 
-    private static bool WaitsForPlayer(Dictionary<string, object> step) =>
-        step != null && Equals(step["do"], "wait") && step["until"] is Dictionary<string, object> until &&
-        Equals(until["name"], "GunPowdered.playerAlive");
+    private static bool WaitsForPlayer(Dictionary<string, object> step)
+    {
+        return step != null && Equals(step["do"], "wait") && step["until"] is Dictionary<string, object> until &&
+               Equals(until["name"], "GunPowdered.playerAlive");
+    }
 }

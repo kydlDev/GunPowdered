@@ -36,7 +36,7 @@ internal static class AsksvinTestDrivePatch
             {
                 ModLog.Every("AsksvinTestDrivePatch.Apply:24", RuleLog.StatusSeconds,
                     $"AsksvinTestDrivePatch.Apply: returns because _applied (line 24) - " +
-                        $"target={RuleLog.Shown(target)}, _applied={RuleLog.Shown(_applied)}");
+                    $"target={RuleLog.Shown(target)}, _applied={RuleLog.Shown(_applied)}");
             }
 
             return;
@@ -47,7 +47,7 @@ internal static class AsksvinTestDrivePatch
             new HarmonyMethod(typeof(AsksvinTestDrivePatch), nameof(Prefix)));
         _applied = true;
         ModLog.Info($"AsksvinTestDrivePatch: MonsterAI.UpdateAI patched for the lab's straight drive - " +
-            $"target={RuleLog.Shown(target)}");
+                    $"target={RuleLog.Shown(target)}");
     }
 
     private static bool Prefix(MonsterAI __instance, ref bool __result)
@@ -56,7 +56,7 @@ internal static class AsksvinTestDrivePatch
         {
             ModLog.Every("AsksvinTestDrivePatch.Prefix", RuleLog.StatusSeconds,
                 $"AsksvinTestDrivePatch.Prefix(__instance={RuleLog.Shown(__instance)}, " +
-                    $"__result={RuleLog.Shown(__result)})");
+                $"__result={RuleLog.Shown(__result)})");
         }
 
         Vector3? to = _target != null ? _target(__instance) : null;
@@ -66,8 +66,8 @@ internal static class AsksvinTestDrivePatch
             {
                 ModLog.Every("AsksvinTestDrivePatch.Prefix:35", RuleLog.StatusSeconds,
                     $"AsksvinTestDrivePatch.Prefix: returns true because to == null (line 35) - " +
-                        $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}, " +
-                        $"to={RuleLog.Shown(to)}");
+                    $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}, " +
+                    $"to={RuleLog.Shown(to)}");
             }
 
             return true;
@@ -89,7 +89,7 @@ internal static class AsksvinTestDrivePatch
         {
             ModLog.Every("AsksvinTestDrivePatch.Prefix:41", RuleLog.StatusSeconds,
                 $"AsksvinTestDrivePatch.Prefix: returns false (line 41) - __instance={RuleLog.Shown(__instance)}, " +
-                    $"__result={RuleLog.Shown(__result)}");
+                $"__result={RuleLog.Shown(__result)}");
         }
 
         return false;

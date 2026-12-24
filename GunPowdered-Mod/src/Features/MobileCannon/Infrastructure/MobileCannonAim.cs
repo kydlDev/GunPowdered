@@ -1,5 +1,6 @@
 // MobileCannonAim.cs - The barrel elevation of one Mobile Cannon (D-104). The pitch lives in the piece's ZDO ...
 
+using System;
 using GunPowdered.Configuration;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
@@ -119,7 +120,7 @@ internal sealed class MobileCannonAim : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"MobileCannonAim.AddCrankHandle - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MobileCannonAim.AddCrankHandle - tick {Environment.TickCount}");
         }
 
         if (_crank == null || transform.Find(MobileCannonCrank.ObjectName) != null)
@@ -128,7 +129,7 @@ internal sealed class MobileCannonAim : MonoBehaviour
             {
                 ModLog.Every("MobileCannonAim.AddCrankHandle:1", RuleLog.StatusSeconds,
                     $"MobileCannonAim.AddCrankHandle: returns because _crank == null || " +
-                        $"transform.Find(MobileCannonCrank.ObjectName) != null - _crank={RuleLog.Shown(_crank)}");
+                    $"transform.Find(MobileCannonCrank.ObjectName) != null - _crank={RuleLog.Shown(_crank)}");
             }
 
             return;
@@ -163,7 +164,7 @@ internal sealed class MobileCannonAim : MonoBehaviour
             {
                 ModLog.Every("MobileCannonAim.Turn:2", RuleLog.StatusSeconds,
                     $"MobileCannonAim.Turn: returns false because notches == 0 || _nview == null || " +
-                        $"!_nview.IsValid() - notches={RuleLog.Shown(notches)}, _nview={RuleLog.Shown(_nview)}");
+                    $"!_nview.IsValid() - notches={RuleLog.Shown(notches)}, _nview={RuleLog.Shown(_nview)}");
             }
 
             return false;
@@ -186,7 +187,7 @@ internal sealed class MobileCannonAim : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"MobileCannonAim.RPC_Turn: returns because !_nview.IsOwner() (line 76) - " +
-                    $"sender={RuleLog.Shown(sender)}, notches={RuleLog.Shown(notches)}");
+                               $"sender={RuleLog.Shown(sender)}, notches={RuleLog.Shown(notches)}");
             }
 
             return;

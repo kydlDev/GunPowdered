@@ -58,7 +58,10 @@ internal static class ExplosiveArrowTestHooks
                $"{burst}, radius {radius}, props {props}, after life {late}, respawn item {again}";
     }
 
-    private static string NameOf(GameObject go) => go != null ? go.name : "none";
+    private static string NameOf(GameObject go)
+    {
+        return go != null ? go.name : "none";
+    }
 
     /// <summary>
     ///     Shoots one Explosive Arrow from the local player's eyes straight at the nearest object of this prefab within
@@ -75,7 +78,7 @@ internal static class ExplosiveArrowTestHooks
             {
                 ModLog.Verbose(
                     "ExplosiveArrowTestHooks.ShootAt: returns \"no player or no arrow\" because p == null || " +
-                        "flightPrefab == null || ExplosiveArrowSetup.Item == null (line 44)");
+                    "flightPrefab == null || ExplosiveArrowSetup.Item == null (line 44)");
             }
 
             return "no player or no arrow";
@@ -124,7 +127,7 @@ internal static class ExplosiveArrowTestHooks
                 {
                     ModLog.Verbose(
                         "ExplosiveArrowTestHooks.BurstSeen: returns true because " +
-                            "a.name.StartsWith(ExplosiveArrowSetup.ExplosionId) && Time.time - _shotAt < 6f (line 66)");
+                        "a.name.StartsWith(ExplosiveArrowSetup.ExplosionId) && Time.time - _shotAt < 6f (line 66)");
                 }
 
                 return true;
@@ -160,7 +163,7 @@ internal static class ExplosiveArrowTestHooks
             {
                 ModLog.Verbose(
                     $"ExplosiveArrowTestHooks.PlacePieceAhead: returns {placePieceAheadResult} because p == null || " +
-                        $"source == null (line 79)");
+                    $"source == null (line 79)");
             }
 
             return placePieceAheadResult;
@@ -202,7 +205,7 @@ internal static class ExplosiveArrowTestHooks
                 {
                     ModLog.Verbose(
                         "ExplosiveArrowTestHooks.RemovePiecesAhead: skips to the next item (continue) because go == " +
-                            "null (line 96)");
+                        "null (line 96)");
                 }
 
                 continue;
@@ -251,7 +254,7 @@ internal static class ExplosiveArrowTestHooks
                 {
                     ModLog.Every("ExplosiveArrowTestHooks.Nearest:113", RuleLog.StatusSeconds,
                         "ExplosiveArrowTestHooks.Nearest: skips to the next item (continue) because " +
-                            "Utils.GetPrefabName(v.gameObject) != prefab (line 113)");
+                        "Utils.GetPrefabName(v.gameObject) != prefab (line 113)");
                 }
 
                 continue;

@@ -1,8 +1,6 @@
 // AshlandsTestHooks.Part2.cs - more members of AshlandsTestHooks (class split: no class over 500 lines)
 
-using System.Collections.Generic;
 using System.Linq;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -30,7 +28,7 @@ internal static partial class AshlandsTestHooks
         {
             ModLog.Verbose(
                 "AshlandsTestHooks.TestWallPlace: returns \"no player or no wall prefab\" because p == null || " +
-                    "prefab == null (line 208)");
+                "prefab == null (line 208)");
             return "no player or no wall prefab";
         }
 
@@ -75,7 +73,7 @@ internal static partial class AshlandsTestHooks
         string s = "cannon " + Lost(_cannonBefore, c) + ", wall " + Lost(_wallBefore, w);
         ModLog.Info("AshlandsTestHooks: " + s +
                     $" (cannon {_cannonBefore:0} -> {c:0}, wall {_wallBefore:0} -> {w:0}; wall {WearState(_wall)}; " +
-                        $"cannon {WearState(MobileCannonTestHooks.Cannon)})");
+                    $"cannon {WearState(MobileCannonTestHooks.Cannon)})");
         return s;
     }
 
@@ -199,7 +197,7 @@ internal static partial class AshlandsTestHooks
         cannon.UpdateCover(CoverSeconds);
         string s =
             $"roof checked: wall roof {Traverse.Create(wall).Field("m_haveAshRoof").GetValue<bool>()}, cannon roof " +
-                $"{Traverse.Create(cannon).Field("m_haveAshRoof").GetValue<bool>()}";
+            $"{Traverse.Create(cannon).Field("m_haveAshRoof").GetValue<bool>()}";
         ModLog.Info("AshlandsTestHooks: " + s);
         return s;
     }
@@ -256,7 +254,7 @@ internal static partial class AshlandsTestHooks
         {
             ModLog.Verbose(
                 $"AshlandsTestHooks.FireAtBoth: returns why not because fire == null || cannon == null || _wall == " +
-                    $"null (fire {fire != null}, cannon {cannon != null}, wall {_wall != null}) (line 310)");
+                $"null (fire {fire != null}, cannon {cannon != null}, wall {_wall != null}) (line 310)");
             return $"fire {fire != null}, cannon {cannon != null}, wall {_wall != null}";
         }
 
@@ -297,7 +295,7 @@ internal static partial class AshlandsTestHooks
     private static int PutFiresOut()
     {
         Player p = Player.m_localPlayer;
-        List<Fire> near = Object.FindObjectsByType<Fire>(FindObjectsSortMode.None).Where(f =>
+        var near = Object.FindObjectsByType<Fire>(FindObjectsSortMode.None).Where(f =>
             p == null || Vector3.Distance(f.transform.position, p.transform.position) <= NearMetres).ToList();
         near.ForEach(f => RemoveObject(f.gameObject));
         ModLog.Verbose($"AshlandsTestHooks.PutFiresOut: returns {near.Count}");

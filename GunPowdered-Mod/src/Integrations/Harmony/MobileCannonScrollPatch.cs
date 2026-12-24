@@ -28,7 +28,7 @@ internal static class MobileCannonScrollPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"MobileCannonScrollPatch.TargetMethods - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MobileCannonScrollPatch.TargetMethods - tick {Environment.TickCount}");
         }
 
         foreach (MethodInfo m in AccessTools.GetDeclaredMethods(typeof(ZInput)))
@@ -51,7 +51,7 @@ internal static class MobileCannonScrollPatch
                 {
                     ModLog.Every("MobileCannonScrollPatch.Postfix:33", RuleLog.StatusSeconds,
                         $"MobileCannonScrollPatch.Postfix: returns because __result == 0f (line 33) - " +
-                            $"__result={RuleLog.Shown(__result)}");
+                        $"__result={RuleLog.Shown(__result)}");
                 }
 
                 return;
@@ -64,7 +64,7 @@ internal static class MobileCannonScrollPatch
                 {
                     ModLog.Every("MobileCannonScrollPatch.Postfix:35", RuleLog.StatusSeconds,
                         "MobileCannonScrollPatch.Postfix: returns because crank == null || crank.Aim == null (line " +
-                            "35)");
+                        "35)");
                 }
 
                 return;
@@ -89,7 +89,7 @@ internal static class MobileCannonScrollPatch
         catch (Exception e)
         {
             ModLog.Warn("MobileCannonScrollPatch: " + e.GetType().Name + ": " + e.Message
-                + " - the wheel goes to the game\n" + e.StackTrace);
+                        + " - the wheel goes to the game\n" + e.StackTrace);
         }
     }
 }

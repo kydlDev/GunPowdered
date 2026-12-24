@@ -85,7 +85,7 @@ internal static class TowSlopeTestHooks
         float above = tow.Ring.position.y - ZoneSystem.instance.GetGroundHeight(tow.Ring.position);
         string s =
             $"ring above ground {above:0.00} m, hook drop {AsksvinHarness.HookLocal.y - tow.HookNow.y:0.00} m, low " +
-                $"{above <= max}";
+            $"{above <= max}";
         ModLog.Info("AsksvinTowTestHooks.RingAboveGround: returns " + s);
         return s;
     }

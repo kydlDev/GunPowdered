@@ -2,13 +2,9 @@
 
 using System;
 using System.Collections.Generic;
-using GunPowdered.Configuration;
 using GunPowdered.Core;
-using GunPowdered.Features.Musket.Infrastructure;
 using GunPowdered.Integrations.KyRegistry;
 using KydlCore.Common;
-using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace GunPowdered.Integrations.Items;
 
@@ -18,7 +14,7 @@ namespace GunPowdered.Integrations.Items;
 ///     because saves and worlds store these prefabs; a feature switched off only disables the recipes and pieces
 ///     (<see cref="SetEnabled" />), so a config change applies at once (PROJECT_RULES 17).
 /// </summary>
-internal static partial class ItemRegistry
+internal static class ItemRegistry
 {
     private static readonly Dictionary<string, FeatureSet> Sets = new();
 

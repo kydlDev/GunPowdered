@@ -1,18 +1,15 @@
 // ModTestHooks.Part2.cs - more members of ModTestHooks (class split: no class over 500 lines)
 
-using System.Linq;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using GunPowdered.Bootstrap;
-using GunPowdered.Features.Musket.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using Random = UnityEngine.Random;
 
 namespace GunPowdered.Testing.TestHooks;
 

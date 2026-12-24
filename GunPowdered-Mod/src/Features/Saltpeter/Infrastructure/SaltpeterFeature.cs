@@ -1,5 +1,6 @@
 // SaltpeterFeature.cs - Saltpeter: the Leaching Station (LeachingVatRules, D-024) and the Saltpeter item. The ...
 
+using System;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -24,7 +25,7 @@ internal sealed class SaltpeterFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"SaltpeterFeature.SaltpeterFeature - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"SaltpeterFeature.SaltpeterFeature - tick {Environment.TickCount}");
         }
 
         ItemRegistry.Register(FeatureId, ItemCatalog.Saltpeter, ItemCatalog.LeachingVat, ItemCatalog.LeachBarrel,

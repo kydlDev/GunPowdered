@@ -33,7 +33,7 @@ internal static class BatchStationRules
             {
                 RuleLog.Every("BatchStationRules.Step:null", RuleLog.StatusSeconds,
                     $"BatchStationRules.Step: returns 0 (no kinds) - spec={RuleLog.Shown(spec)}, " +
-                        $"kindsInRange={RuleLog.Shown(kindsInRange)}");
+                    $"kindsInRange={RuleLog.Shown(kindsInRange)}");
             }
 
             return 0;
@@ -123,7 +123,7 @@ internal static class BatchStationRules
         {
             RuleLog.Verbose(
                 $"BatchStationRules.Take(have={Text(have)}, full={Text(full)}, perUse={Text(perUse)}, " +
-                    $"player={Text(player)}): returns {Text(take)}");
+                $"player={Text(player)}): returns {Text(take)}");
         }
 
         return take;
@@ -170,8 +170,9 @@ internal static class BatchStationRules
         return units;
     }
 
-    /// <summary>What a run of this many base batches uses up. Expected outcome: the base batch times the count (0 for
-    /// none).</summary>
+    /// <summary>
+    ///     What a run of this many base batches uses up. Expected outcome: the base batch times the count (0 for none).
+    /// </summary>
     internal static BatchAmounts Used(BatchAmounts unit, int units)
     {
         int n = Math.Max(0, units);
@@ -246,8 +247,9 @@ internal static class BatchStationRules
         return slot;
     }
 
-    /// <summary>Does the input slot still have room below the full batch. Expected outcome: false for a slot outside
-    /// 0..2.</summary>
+    /// <summary>
+    ///     Does the input slot still have room below the full batch. Expected outcome: false for a slot outside 0..2.
+    /// </summary>
     internal static bool HasRoom(BatchAmounts have, BatchAmounts full, int slot)
     {
         bool room;
@@ -273,8 +275,9 @@ internal static class BatchStationRules
         return room;
     }
 
-    /// <summary>The amounts with one more item in the slot. Expected outcome: unchanged for a slot outside
-    /// 0..2.</summary>
+    /// <summary>
+    ///     The amounts with one more item in the slot. Expected outcome: unchanged for a slot outside 0..2.
+    /// </summary>
     internal static BatchAmounts AddOne(BatchAmounts have, int slot)
     {
         var after = new BatchAmounts(have.First + (slot == 0 ? 1 : 0), have.Second + (slot == 1 ? 1 : 0),
@@ -352,7 +355,7 @@ internal static class BatchStationRules
         {
             RuleLog.Every("BatchStationRules.Minutes", RuleLog.StatusSeconds,
                 $"BatchStationRules.Minutes(step={step}, base={baseMinutes}, perStep={minutesPerStep}): returns " +
-                    $"{minutes}");
+                $"{minutes}");
         }
 
         return minutes;
@@ -382,7 +385,7 @@ internal static class BatchStationRules
         {
             RuleLog.Every("BatchStationRules.SecondsLeft", RuleLog.StatusSeconds,
                 $"BatchStationRules.SecondsLeft(start={startSeconds}, now={nowSeconds}, minutes={minutes}): returns " +
-                    $"{left}");
+                $"{left}");
         }
 
         return left;

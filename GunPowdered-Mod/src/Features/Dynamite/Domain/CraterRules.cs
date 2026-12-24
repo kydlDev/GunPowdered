@@ -36,8 +36,8 @@ internal static class CraterRules
         {
             RuleLog.Every("CraterRules.Top", RuleLog.StatusSeconds,
                 $"CraterRules.Top(chargeY={RuleLog.Shown(chargeY)}, groundY={RuleLog.Shown(groundY)}, " +
-                    $"depth={RuleLog.Shown(depth)}): returns {RuleLog.Shown(top)} " +
-                    $"({(float.IsNaN(top) ? "ground out of reach" : "hole from there")})");
+                $"depth={RuleLog.Shown(depth)}): returns {RuleLog.Shown(top)} " +
+                $"({(float.IsNaN(top) ? "ground out of reach" : "hole from there")})");
         }
 
         return top;

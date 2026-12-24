@@ -4,7 +4,6 @@
 // lands
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using GunPowdered.Bootstrap;
@@ -314,7 +313,7 @@ internal static partial class GrenadeTestHooks
             {
                 ModLog.Verbose(
                     $"GrenadeTestHooks.SpawnAtLanding: returns {spawnAtLandingResult} because source == null (line " +
-                        $"185)");
+                    $"185)");
             }
 
             return spawnAtLandingResult;
@@ -344,7 +343,7 @@ internal static partial class GrenadeTestHooks
                 {
                     ModLog.Verbose(
                         "GrenadeTestHooks.RemoveLandingPieces: skips to the next item (continue) because go == null " +
-                            "(line 199)");
+                        "(line 199)");
                 }
 
                 continue;

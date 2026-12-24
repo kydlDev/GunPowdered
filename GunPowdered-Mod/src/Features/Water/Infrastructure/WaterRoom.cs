@@ -1,13 +1,9 @@
 // WaterRoom.cs - how much water still fits into an inventory
 
-using System;
-using System.Globalization;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using KydlCore.Common;
-using KydlCore.Core;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace GunPowdered.Features.Water.Infrastructure;
 
@@ -35,7 +31,7 @@ internal static class WaterRoom
             {
                 ModLog.Every("WaterRoom.FreeRoom:130", RuleLog.StatusSeconds,
                     $"WaterRoom.FreeRoom: returns 0 because inv == null || water == null (line 130) - " +
-                        $"inv={RuleLog.Shown(inv)}, water={RuleLog.Shown(water)}");
+                    $"inv={RuleLog.Shown(inv)}, water={RuleLog.Shown(water)}");
             }
 
             return 0;
@@ -65,8 +61,9 @@ internal static class WaterRoom
         return 0;
     }
 
-    /// <summary>Puts water into the inventory, stack by stack. Expected outcome: false when there is nothing to
-    /// add.</summary>
+    /// <summary>
+    ///     Puts water into the inventory, stack by stack. Expected outcome: false when there is nothing to add.
+    /// </summary>
     internal static bool Add(Inventory inv, int amount)
     {
         GameObject water = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(GunPowderedPrefabs.Water) : null;

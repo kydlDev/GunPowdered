@@ -20,7 +20,7 @@ public class UiTextRulesTests
     private static readonly Regex Forbidden =
         new(
             @"style\.fontSize|style\.color\b|unityFont|UiKit\.Label\(|UiKit\.(Title|Section|Font|Button|Small|Name)Si" +
-                @"ze\b");
+            @"ze\b");
 
     // not the menus KydlCore shows: nothing is excused in this mod
     private static readonly string[] Excused = { };
@@ -86,7 +86,7 @@ public class UiTextRulesTests
 
         Assert.That(offenders, Is.Empty,
             "text sizes, text colours and fonts are set by KydlCore: use UiKit.TextLabel / Style / Tint / Size / " +
-                "TabText / ColourChip with a TextRole (" +
+            "TabText / ColourChip with a TextRole (" +
             read + " view file(s) read)");
     }
 }

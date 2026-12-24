@@ -10,7 +10,6 @@ using GunPowdered.Features.Dynamite.Domain;
 using GunPowdered.Features.MobileCannon.Domain;
 using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Ui;
-using NUnit.Framework;
 
 namespace GunPowdered.Tests.Unit;
 
@@ -56,7 +55,7 @@ public class PlayerTextTests
     [Test]
     public void EveryEntry_IsFoundByItsOwnEnglishText()
     {
-        List<string> lost = UiText.En.Where(row => !row.Value.Contains("{") && Table.Find(row.Value) == null)
+        var lost = UiText.En.Where(row => !row.Value.Contains("{") && Table.Find(row.Value) == null)
             .Select(row => row.Key).ToList();
 
         Assert.That(lost, Is.Empty);

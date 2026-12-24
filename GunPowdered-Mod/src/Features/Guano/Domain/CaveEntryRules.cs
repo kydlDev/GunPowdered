@@ -1,8 +1,8 @@
 // CaveEntryRules.cs - When guano goes into a cave (D-033, user 2026-11-18): the first time a player walks in ...
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
 
 namespace GunPowdered.Features.Guano.Domain;
 

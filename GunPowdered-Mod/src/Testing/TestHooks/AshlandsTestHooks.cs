@@ -1,12 +1,10 @@
 // AshlandsTestHooks.cs - D-184 (user 2026-11-24 09:10: "lava and fire damage ... Can you do tests for this?", ...
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
-using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace GunPowdered.Testing.TestHooks;
 
@@ -68,7 +66,7 @@ internal static partial class AshlandsTestHooks
         {
             ModLog.Verbose(
                 "AshlandsTestHooks.AshDamageReset: returns \"unchanged\" because Game.instance == null || " +
-                    "float.IsNaN(_ashBefore)");
+                "float.IsNaN(_ashBefore)");
             return "unchanged";
         }
 
@@ -139,7 +137,7 @@ internal static partial class AshlandsTestHooks
     /// </summary>
     private static bool Fits(WorldGenerator g, bool lava, float x, float z)
     {
-        var both = new[] { x, x - 2.5f };
+        float[] both = new[] { x, x - 2.5f };
         bool fits = lava
             ? Array.TrueForAll(both, at => MaskLava(g, at, z) >= 0.7f)
             : Array.TrueForAll(both, at => g.GetHeight(at, z) > AboveSea) && DryAround(g, x, z, 8f);
@@ -154,7 +152,7 @@ internal static partial class AshlandsTestHooks
 
     private static bool DeepInAshlands(WorldGenerator g, float x, float z)
     {
-        var spots = new[]
+        Vector2[] spots = new[]
         {
             new Vector2(x, z), new Vector2(x + 48f, z), new Vector2(x - 48f, z), new Vector2(x, z + 48f),
             new Vector2(x, z - 48f)
@@ -276,7 +274,7 @@ internal static partial class AshlandsTestHooks
     /// </summary>
     private static bool SpotFits(bool lava, Vector3 at)
     {
-        var points = new[] { at, at + Vector3.left * 2.5f };
+        Vector3[] points = new[] { at, at + Vector3.left * 2.5f };
         bool fits = Array.TrueForAll(points, point => lava ? Lava(point) >= 0.6f : IsDryAndOpen(point));
         if (RuleLog.Take("AshlandsTestHooks.SpotFits", RuleLog.StatusSeconds))
         {
@@ -388,7 +386,7 @@ internal static partial class AshlandsTestHooks
                 {
                     ModLog.Every("AshlandsTestHooks.Ground:tree", RuleLog.StatusSeconds,
                         $"AshlandsTestHooks.Ground: skips to the next item (continue) because {hit.collider.name} at " +
-                            $"{hit.point.y:0.0} m is part of a tree (line 185)");
+                        $"{hit.point.y:0.0} m is part of a tree (line 185)");
                 }
 
                 continue;

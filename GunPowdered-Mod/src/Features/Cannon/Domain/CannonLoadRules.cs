@@ -12,8 +12,9 @@ internal enum CannonLoadStep
     /// <summary>Keep loading and play the fill (interact) animation once more.</summary>
     Animate,
 
-    /// <summary>The cannon is already filled (by someone else or an earlier load): stop at once, no more fill
-    /// animation.</summary>
+    /// <summary>
+    ///     The cannon is already filled (by someone else or an earlier load): stop at once, no more fill animation.
+    /// </summary>
     StopFilled
 }
 
@@ -50,14 +51,15 @@ internal static class CannonLoadRules
         {
             RuleLog.Every("CannonLoadRules.Step", RuleLog.StatusSeconds,
                 $"CannonLoadRules.Step: {step} (filled {filledNow}, now {now:0.00}, next anim {nextAnim:0.00}, end " +
-                    $"{end:0.00}, tail {animTail:0.00} s)");
+                $"{end:0.00}, tail {animTail:0.00} s)");
         }
 
         return step;
     }
 
-    /// <summary>The hover text offers "Load" only for an empty cannon that is not being loaded and has no burning
-    /// fuse.</summary>
+    /// <summary>
+    ///     The hover text offers "Load" only for an empty cannon that is not being loaded and has no burning fuse.
+    /// </summary>
     internal static bool OffersLoad(bool filled, bool fuseBurning, bool loading)
     {
         bool offers = !filled && !fuseBurning && !loading;

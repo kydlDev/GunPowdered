@@ -2,12 +2,10 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using System.Collections;
 using GunPowdered.Features.Cannon.Infrastructure;
 using GunPowdered.Features.MobileCannon.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Features.Diagnostics.Contracts;
 using UnityEngine;
 
 namespace GunPowdered.Testing.TestHooks;
@@ -31,7 +29,7 @@ internal static partial class MobileCannonTestHooks
             {
                 ModLog.Verbose(
                     "MobileCannonTestHooks.PitchInfo: returns \"no cannon\" because aim == null || aim.BarrelPart == " +
-                        "null (line 194)");
+                    "null (line 194)");
             }
 
             return "no cannon";
@@ -73,7 +71,7 @@ internal static partial class MobileCannonTestHooks
             {
                 ModLog.Every("MobileCannonTestHooks.Load:212", RuleLog.StatusSeconds,
                     "MobileCannonTestHooks.Load: returns \"no player or no cannon\" because p == null || gun == null " +
-                        "|| gun.MuzzlePoint == null (line 212)");
+                    "|| gun.MuzzlePoint == null (line 212)");
             }
 
             return "no player or no cannon";
@@ -132,7 +130,7 @@ internal static partial class MobileCannonTestHooks
             {
                 ModLog.Every("MobileCannonTestHooks.Light:234", RuleLog.StatusSeconds,
                     "MobileCannonTestHooks.Light: returns \"no player or no cannon\" because p == null || gun == " +
-                        "null || gun.TouchHolePoint == null (line 234)");
+                    "null || gun.TouchHolePoint == null (line 234)");
             }
 
             return "no player or no cannon";
@@ -172,7 +170,7 @@ internal static partial class MobileCannonTestHooks
             {
                 ModLog.Verbose(
                     $"MobileCannonTestHooks.TargetAhead: returns {targetAhead} because gun == null || " +
-                        $"gun.MuzzlePoint == null || source == null (line 251)");
+                    $"gun.MuzzlePoint == null || source == null (line 251)");
             }
 
             return targetAhead;
@@ -194,8 +192,9 @@ internal static partial class MobileCannonTestHooks
         return targetAheadResult;
     }
 
-    /// <summary>The target's health (WearNTear / Destructible / MineRock5), e.g. "6000". "none" without a
-    /// target.</summary>
+    /// <summary>
+    ///     The target's health (WearNTear / Destructible / MineRock5), e.g. "6000". "none" without a target.
+    /// </summary>
     [TestHook("GunPowdered.mobileCannonTargetHealth")]
     private static string TargetHealth()
     {
@@ -291,7 +290,8 @@ internal static partial class MobileCannonTestHooks
     {
         Player p = Player.m_localPlayer;
         IEnumerable<Character> all = Character.GetAllCharacters().Where(c => c != null && c != p &&
-            Utils.GetPrefabName(c.gameObject) == prefab);
+                                                                             Utils.GetPrefabName(c.gameObject) ==
+                                                                             prefab);
         Character nearest = p != null ? TestFind.Nearest(all, p.transform.position, 40f) : null;
         ModLog.Verbose($"MobileCannonTestHooks.NearestOf: {prefab}, returns {RuleLog.Shown(nearest)}");
         return nearest;

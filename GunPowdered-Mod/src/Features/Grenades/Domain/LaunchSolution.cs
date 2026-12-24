@@ -15,7 +15,7 @@ internal readonly record struct LaunchSolution
         {
             RuleLog.Every("LaunchSolution.LaunchSolution", RuleLog.StatusSeconds,
                 $"LaunchSolution.LaunchSolution(direction={RuleLog.Shown(direction)}, " +
-                    $"elevationDegrees={RuleLog.Shown(elevationDegrees)}, reachable={RuleLog.Shown(reachable)})");
+                $"elevationDegrees={RuleLog.Shown(elevationDegrees)}, reachable={RuleLog.Shown(reachable)})");
         }
 
         Direction = direction;

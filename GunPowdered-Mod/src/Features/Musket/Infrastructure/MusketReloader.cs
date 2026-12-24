@@ -1,12 +1,13 @@
 // MusketReloader.cs - The musket's reload (D-087, D-095): the reload key ([Musket] Reload Key, MusketInput; ...
 
-using GunPowdered.Integrations.Valheim;
+using System;
 using System.Collections;
 using GunPowdered.Bootstrap;
 using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Features.Skilling.Domain;
 using GunPowdered.Features.Skilling.Infrastructure;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -34,6 +35,33 @@ internal sealed class MusketReloader : MonoBehaviour
 
     /// <summary>What the last press of the reload key did (for test hooks).</summary>
     internal static string LastBegin { get; private set; } = "not pressed yet";
+
+    private static string Start(Player player)
+    {
+        MusketReloader r = player.GetComponent<MusketReloader>();
+        if (r == null)
+        {
+            r = player.gameObject.AddComponent<MusketReloader>();
+        }
+
+        r._player = player;
+        r._started = Time.time;
+        r._done = 0;
+        r._active = true;
+
+        // D-157: the Muskets skill sets the time per cartridge (1.8 s at level 0 .. 1.2 s at level 100), fixed for this
+        // reload
+        r._stroke = SkillRules.MusketReloadSeconds(GunSkills.Level(player, GunSkills.Muskets));
+        MusketRig rig = player.GetComponent<MusketRig>();
+        if (rig != null)
+        {
+            rig.Play(MusketAction.Reload, r._stroke);
+        }
+
+        ModLog.Verbose($"MusketReloader.Start: {player.GetPlayerName()}, {r._stroke:0.00} s per cartridge (Muskets " +
+                       $"skill), returns reloading");
+        return "reloading";
+    }
 
     private void Update()
     {
@@ -178,7 +206,7 @@ internal sealed class MusketReloader : MonoBehaviour
         if (player == null || player.IsDead())
         {
             ModLog.Verbose($"MusketReloader.AutoReload: the player is gone or dead - stops (yield break) - " +
-                $"player={RuleLog.Shown(player)}");
+                           $"player={RuleLog.Shown(player)}");
             yield break;
         }
 
@@ -223,35 +251,9 @@ internal sealed class MusketReloader : MonoBehaviour
         return why;
     }
 
-    private static string Start(Player player)
-    {
-        MusketReloader r = player.GetComponent<MusketReloader>();
-        if (r == null)
-        {
-            r = player.gameObject.AddComponent<MusketReloader>();
-        }
-
-        r._player = player;
-        r._started = Time.time;
-        r._done = 0;
-        r._active = true;
-
-        // D-157: the Muskets skill sets the time per cartridge (1.8 s at level 0 .. 1.2 s at level 100), fixed for this
-        // reload
-        r._stroke = SkillRules.MusketReloadSeconds(GunSkills.Level(player, GunSkills.Muskets));
-        MusketRig rig = player.GetComponent<MusketRig>();
-        if (rig != null)
-        {
-            rig.Play(MusketAction.Reload, r._stroke);
-        }
-
-        ModLog.Verbose($"MusketReloader.Start: {player.GetPlayerName()}, {r._stroke:0.00} s per cartridge (Muskets " +
-                       $"skill), returns reloading");
-        return "reloading";
-    }
-
-    /// <summary>Stops a running reload (a shot, the musket put away). Expected outcome: true when one was
-    /// running.</summary>
+    /// <summary>
+    ///     Stops a running reload (a shot, the musket put away). Expected outcome: true when one was running.
+    /// </summary>
     internal static bool Stop(Player player, string why)
     {
         MusketReloader r = player != null ? player.GetComponent<MusketReloader>() : null;
@@ -266,7 +268,7 @@ internal sealed class MusketReloader : MonoBehaviour
         {
             ModLog.Every("MusketReloader.Stop:91", RuleLog.StatusSeconds,
                 $"MusketReloader.Stop: returns true (line 91) - player={RuleLog.Shown(player)}, " +
-                    $"why={RuleLog.Shown(why)}");
+                $"why={RuleLog.Shown(why)}");
         }
 
         return true;
@@ -310,7 +312,7 @@ internal sealed class MusketReloader : MonoBehaviour
         if (RuleLog.Take("MusketReloader.CartridgeName", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketReloader.CartridgeName", RuleLog.StatusSeconds,
-                $"MusketReloader.CartridgeName - tick {System.Environment.TickCount}");
+                $"MusketReloader.CartridgeName - tick {Environment.TickCount}");
         }
 
         GameObject prefab = ObjectDB.instance != null

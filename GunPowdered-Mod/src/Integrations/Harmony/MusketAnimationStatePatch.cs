@@ -47,7 +47,7 @@ internal static class MusketAnimationStatePatch
                 {
                     ModLog.Every("MusketAnimationStatePatch.Postfix:own", RuleLog.StatusSeconds,
                         $"MusketAnimationStatePatch.Postfix: no lowered musket - the game's own state - " +
-                            $"__instance={RuleLog.Shown(__instance)}");
+                        $"__instance={RuleLog.Shown(__instance)}");
                 }
 
                 return;
@@ -76,14 +76,15 @@ internal static class MusketAnimationStatePatch
         }
     }
 
-    /// <summary>Applies the animation state again (the musket was raised or lowered). Expected outcome: true when it
-    /// ran.</summary>
+    /// <summary>
+    ///     Applies the animation state again (the musket was raised or lowered). Expected outcome: true when it ran.
+    /// </summary>
     internal static bool Refresh(Humanoid human)
     {
         if (human == null)
         {
             ModLog.Verbose($"MusketAnimationStatePatch.Refresh: no character - returns false - " +
-                $"human={RuleLog.Shown(human)}");
+                           $"human={RuleLog.Shown(human)}");
             return false;
         }
 

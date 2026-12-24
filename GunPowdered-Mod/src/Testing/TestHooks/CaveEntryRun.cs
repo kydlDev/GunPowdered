@@ -109,7 +109,7 @@ internal static class CaveEntryRun
         else if (filled + _filledBefore < _count)
         {
             why = "guano placement ran in " + filled + " of " + _count + " caves (" + _filledBefore
-                + " filled earlier)";
+                  + " filled earlier)";
         }
         else if (placed < planned)
         {
@@ -196,7 +196,7 @@ internal static class CaveEntryRun
             entrance = Entrance(pos);
         }
 
-        Location loc = Location.GetLocation(pos, false);
+        var loc = Location.GetLocation(pos, false);
         bool found = loc != null;
         _spawned += found ? 1 : 0;
         ModLog.Verbose($"CaveEntryRun: {tag} at {pos:0}: location {(found ? loc.name : "none")}, entrance " +
@@ -215,7 +215,7 @@ internal static class CaveEntryRun
         bool earlier = claim != null && claim.Placed;
         _filledBefore += earlier ? 1 : 0;
         yield return TravelTo(tag + " entrance", entrance.transform.position
-            + entrance.transform.forward * EntranceDistance);
+                                                 + entrance.transform.forward * EntranceDistance);
         yield return WaitReady(WaitTeleport);
         Player p = Player.m_localPlayer;
         bool used = p != null && entrance.Interact(p, false, false);
@@ -235,7 +235,10 @@ internal static class CaveEntryRun
                        $"{PlayerPlace()}");
     }
 
-    private static ZNetView ProxyOf(Location loc) => loc != null ? loc.GetComponentInParent<ZNetView>() : null;
+    private static ZNetView ProxyOf(Location loc)
+    {
+        return loc != null ? loc.GetComponentInParent<ZNetView>() : null;
+    }
 
     private static string PlayerPlace()
     {
@@ -337,8 +340,7 @@ internal static class CaveEntryRun
                 {
                     ModLog.Every("CaveEntryRun.Entrance:160", RuleLog.StatusSeconds,
                         $"CaveEntryRun.Entrance: returns {entranceResult} because t.m_targetPoint != null && " +
-                            $"t.transform.position.y < 3000f && t.m_targetPoint.transform.position.y > 3000f (line " +
-                            $"160)");
+                        $"t.transform.position.y < 3000f && t.m_targetPoint.transform.position.y > 3000f (line 160)");
                 }
 
                 return entranceResult;

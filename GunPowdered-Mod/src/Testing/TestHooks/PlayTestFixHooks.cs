@@ -1,7 +1,6 @@
 // PlayTestFixHooks.cs - D-183 / D-192 test hooks: the punch after the last stick was set down, and the ...
 
 using System.Linq;
-using System;
 using System.Text;
 using KydlCore.Common;
 using UnityEngine;
@@ -64,7 +63,7 @@ internal static class PlayTestFixHooks
                 {
                     ModLog.Every("PlayTestFixHooks.FlametalLook:39", RuleLog.StatusSeconds,
                         $"PlayTestFixHooks.FlametalLook: skips to the next item (continue) because {r.name} is " +
-                            $"switched off (line 39)");
+                        $"switched off (line 39)");
                 }
 
                 continue;
@@ -85,6 +84,8 @@ internal static class PlayTestFixHooks
         return s;
     }
 
-    private static string NameOf(Material material) =>
-        material != null ? material.name.Replace(" (Instance)", "") : "<none>";
+    private static string NameOf(Material material)
+    {
+        return material != null ? material.name.Replace(" (Instance)", "") : "<none>";
+    }
 }

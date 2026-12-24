@@ -12,7 +12,7 @@ internal readonly record struct CannonStatus
         {
             RuleLog.Every("CannonStatus.CannonStatus", RuleLog.StatusSeconds,
                 $"CannonStatus.CannonStatus(mounted={RuleLog.Shown(mounted)}, loaded={RuleLog.Shown(loaded)}, " +
-                    $"lit={RuleLog.Shown(lit)})");
+                $"lit={RuleLog.Shown(lit)})");
         }
 
         Mounted = mounted;
@@ -114,7 +114,7 @@ internal static class CannonStateRules
         {
             RuleLog.Every("CannonStateRules.WhyNotLoad", RuleLog.StatusSeconds,
                 $"CannonStateRules.WhyNotLoad(s={RuleLog.Shown(s)}, powderHave={RuleLog.Shown(powderHave)}, " +
-                    $"powderNeed={RuleLog.Shown(powderNeed)}, ballsHave={RuleLog.Shown(ballsHave)})");
+                $"powderNeed={RuleLog.Shown(powderNeed)}, ballsHave={RuleLog.Shown(ballsHave)})");
         }
 
         if (!s.Mounted)
@@ -147,7 +147,7 @@ internal static class CannonStateRules
             {
                 RuleLog.Every("CannonStateRules.WhyNotLoad:54", RuleLog.StatusSeconds,
                     $"CannonStateRules.WhyNotLoad: returns {whyNotLoadResult} because powderHave < powderNeed (line " +
-                        $"54)");
+                    $"54)");
             }
 
             return whyNotLoadResult;

@@ -1,7 +1,8 @@
 // MobileCannonCrank.cs - The look-at handle of the Mobile Cannon's crank (D-104): its hover text shows the ...
 
-using GunPowdered.Integrations.Valheim;
+using System;
 using GunPowdered.Features.MobileCannon.Domain;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -34,7 +35,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
         if (RuleLog.Take("MobileCannonCrank.Awake", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.Awake", RuleLog.StatusSeconds,
-                $"MobileCannonCrank.Awake - tick {System.Environment.TickCount}");
+                $"MobileCannonCrank.Awake - tick {Environment.TickCount}");
         }
 
         if (_padClaimed)
@@ -42,23 +43,13 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
             if (RuleLog.Take("MobileCannonCrank.Awake:claimed", IdleLogSeconds))
             {
                 ModLog.Every("MobileCannonCrank.Awake:claimed", IdleLogSeconds,
-                    $"MobileCannonCrank.Awake: the D-pad claim is already there - tick {System.Environment.TickCount}");
+                    $"MobileCannonCrank.Awake: the D-pad claim is already there - tick {Environment.TickCount}");
             }
 
             return;
         }
 
         ClaimPad();
-    }
-
-    private static void ClaimPad()
-    {
-        // D-200 (user 2026-11-28 21:55): while the player looks at a crank, D-pad up / down turn it and the game gets
-        // no D-pad press (hotbar use, forsaken power, sit)
-        bool up = KyPadMask.Add(PadUp, () => Hovered() != null, "the player looks at a Mobile Cannon crank");
-        bool down = KyPadMask.Add(PadDown, () => Hovered() != null, "the player looks at a Mobile Cannon crank");
-        _padClaimed = up && down;
-        ModLog.Verbose($"MobileCannonCrank: D-pad claimed for the crank (up {up}, down {down})");
     }
 
     /// <summary>
@@ -72,7 +63,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
             if (RuleLog.Take("MobileCannonCrank.Update:idle", IdleLogSeconds))
             {
                 ModLog.Every("MobileCannonCrank.Update:idle", IdleLogSeconds,
-                    $"MobileCannonCrank.Update: not looked at - nothing - tick {System.Environment.TickCount}");
+                    $"MobileCannonCrank.Update: not looked at - nothing - tick {Environment.TickCount}");
             }
 
             return;
@@ -84,7 +75,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
             if (RuleLog.Take("MobileCannonCrank.Update:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonCrank.Update:none", RuleLog.StatusSeconds,
-                    $"MobileCannonCrank.Update: no D-pad press - tick {System.Environment.TickCount}");
+                    $"MobileCannonCrank.Update: no D-pad press - tick {Environment.TickCount}");
             }
 
             return;
@@ -93,7 +84,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
         bool sent = Aim.Turn(notches);
         ModLog.Info(
             $"MobileCannonCrank: D-pad {(notches > 0 ? "up" : "down")} -> {notches} notch, sent {sent}, pitch " +
-                $"{Aim.Pitch:0.0}");
+            $"{Aim.Pitch:0.0}");
     }
 
     public string GetHoverName()
@@ -101,7 +92,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
         if (RuleLog.Take("MobileCannonCrank.GetHoverName:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.GetHoverName:1", RuleLog.StatusSeconds,
-                $"MobileCannonCrank.GetHoverName: returns 'Elevation crank' - tick {System.Environment.TickCount}");
+                $"MobileCannonCrank.GetHoverName: returns 'Elevation crank' - tick {Environment.TickCount}");
         }
 
         return PlayerText.Shown("Elevation crank");
@@ -112,7 +103,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
         if (RuleLog.Take("MobileCannonCrank.GetHoverOffset:2", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.GetHoverOffset:2", RuleLog.StatusSeconds,
-                $"MobileCannonCrank.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
+                $"MobileCannonCrank.GetHoverOffset: returns 0f - tick {Environment.TickCount}");
         }
 
         return 0f;
@@ -121,8 +112,9 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
     public string GetHoverText()
     {
         string getHoverTextResult = PlayerText.Shown("Elevation crank: " + (Aim != null ? Aim.Pitch.ToString("0") : "?")
-            + " deg\n[<color=yellow><b>" +
-               TurnKeys() + "</b></color>] Raise / lower the barrel");
+                                                                         + " deg\n[<color=yellow><b>" +
+                                                                         TurnKeys() +
+                                                                         "</b></color>] Raise / lower the barrel");
         if (RuleLog.Take("MobileCannonCrank.GetHoverText:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.GetHoverText:3", RuleLog.StatusSeconds,
@@ -130,6 +122,16 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
         }
 
         return getHoverTextResult;
+    }
+
+    private static void ClaimPad()
+    {
+        // D-200 (user 2026-11-28 21:55): while the player looks at a crank, D-pad up / down turn it and the game gets
+        // no D-pad press (hotbar use, forsaken power, sit)
+        bool up = KyPadMask.Add(PadUp, () => Hovered() != null, "the player looks at a Mobile Cannon crank");
+        bool down = KyPadMask.Add(PadDown, () => Hovered() != null, "the player looks at a Mobile Cannon crank");
+        _padClaimed = up && down;
+        ModLog.Verbose($"MobileCannonCrank: D-pad claimed for the crank (up {up}, down {down})");
     }
 
     /// <summary>
@@ -158,7 +160,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
         if (RuleLog.Take("MobileCannonCrank.Hovered", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonCrank.Hovered", RuleLog.StatusSeconds,
-                $"MobileCannonCrank.Hovered - tick {System.Environment.TickCount}");
+                $"MobileCannonCrank.Hovered - tick {Environment.TickCount}");
         }
 
         Player p = Player.m_localPlayer;
@@ -167,7 +169,7 @@ internal sealed class MobileCannonCrank : MonoBehaviour, Hoverable
             if (RuleLog.Take("MobileCannonCrank.Hovered:test", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonCrank.Hovered:test", RuleLog.StatusSeconds,
-                    $"MobileCannonCrank.Hovered: returns the test crank - tick {System.Environment.TickCount}");
+                    $"MobileCannonCrank.Hovered: returns the test crank - tick {Environment.TickCount}");
             }
 
             return TestHover;

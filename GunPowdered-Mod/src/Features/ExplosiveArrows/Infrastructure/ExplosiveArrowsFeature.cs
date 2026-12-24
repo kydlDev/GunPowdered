@@ -1,6 +1,7 @@
 // ExplosiveArrowsFeature.cs - The Explosive Arrow (D-045 item 5, D-076): the item, cloned from a vanilla placeholder
 // ...
 
+using System;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -24,7 +25,7 @@ internal sealed class ExplosiveArrowsFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ExplosiveArrowsFeature.ExplosiveArrowsFeature - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"ExplosiveArrowsFeature.ExplosiveArrowsFeature - tick {Environment.TickCount}");
         }
 
         ItemRegistry.Register(FeatureId, ItemCatalog.ExplosiveArrow);

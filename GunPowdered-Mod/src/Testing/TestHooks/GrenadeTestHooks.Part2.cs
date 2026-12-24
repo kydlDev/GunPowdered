@@ -1,10 +1,8 @@
 // GrenadeTestHooks.Part2.cs - more members of GrenadeTestHooks (class split: no class over 500 lines)
 
-using System.Linq;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using GunPowdered.Features.Grenades.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
@@ -28,7 +26,7 @@ internal static partial class GrenadeTestHooks
             {
                 ModLog.Verbose(
                     "GrenadeTestHooks.RemoveStationsNearby: returns \"removed 0 (no player)\" because p == null || " +
-                        "ZNetScene.instance == null (line 216)");
+                    "ZNetScene.instance == null (line 216)");
             }
 
             return "removed 0 (no player)";
@@ -44,8 +42,8 @@ internal static partial class GrenadeTestHooks
                 {
                     ModLog.Verbose(
                         "GrenadeTestHooks.RemoveStationsNearby: skips to the next item (continue) because " +
-                            "!Utils.GetPrefabName(piece.gameObject).StartsWith(\"GP_\") || " +
-                            "Vector3.Distance(p.transform.position, piece.transform.position) > 20f (line 220)");
+                        "!Utils.GetPrefabName(piece.gameObject).StartsWith(\"GP_\") || " +
+                        "Vector3.Distance(p.transform.position, piece.transform.position) > 20f (line 220)");
                 }
 
                 continue;

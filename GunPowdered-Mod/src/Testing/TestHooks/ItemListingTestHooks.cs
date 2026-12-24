@@ -28,7 +28,7 @@ internal static class ItemListingTestHooks
             {
                 ModLog.Every("ItemListingTestHooks.RecipeOf:19", RuleLog.StatusSeconds,
                     "ItemListingTestHooks.RecipeOf: returns \"no ObjectDB\" because ObjectDB.instance == null (line " +
-                        "19)");
+                    "19)");
             }
 
             return "no ObjectDB";
@@ -42,7 +42,7 @@ internal static class ItemListingTestHooks
                 {
                     ModLog.Every("ItemListingTestHooks.RecipeOf:22", RuleLog.StatusSeconds,
                         "ItemListingTestHooks.RecipeOf: skips to the next item (continue) because r == null || " +
-                            "r.m_item == null || r.m_item.name != prefab (line 22)");
+                        "r.m_item == null || r.m_item.name != prefab (line 22)");
                 }
 
                 continue;

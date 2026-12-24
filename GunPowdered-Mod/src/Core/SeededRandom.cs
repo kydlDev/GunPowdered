@@ -41,7 +41,7 @@ internal sealed class SeededRandom
         if (RuleLog.Take("SeededRandom.NextRaw", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SeededRandom.NextRaw", RuleLog.StatusSeconds,
-                $"SeededRandom.NextRaw - tick {System.Environment.TickCount}");
+                $"SeededRandom.NextRaw - tick {Environment.TickCount}");
         }
 
         unchecked

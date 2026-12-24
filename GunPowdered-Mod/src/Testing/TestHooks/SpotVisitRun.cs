@@ -3,9 +3,9 @@
 // kydl:read-only-observer - test-only: walks the player to real world spots and counts the mud the mod placed there;
 // places nothing itself
 
-using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using GunPowdered.Bootstrap;
 using HarmonyLib;
 using KydlCore.Common;
@@ -131,13 +131,13 @@ internal static class SpotVisitRun
         {
             fault = "no location found";
         }
-        else if ((rule == "noMud") != (s.mud == 0))
+        else if (rule == "noMud" != (s.mud == 0))
         {
             fault = s.mud + " mud";
         }
         else if (rule == "mudEachWet" && s.wet < s.mud)
         {
-            fault = (s.mud - s.wet) + " of " + s.mud + " mud not under water";
+            fault = s.mud - s.wet + " of " + s.mud + " mud not under water";
         }
         else
         {
@@ -156,7 +156,7 @@ internal static class SpotVisitRun
             string tag = _kind + " #" + i;
             ModLog.Info($"SpotVisitRun: {tag} zone generated before the visit: {WasGenerated(pos)}");
             yield return CaveEntryRun.TravelTo(tag, pos + Vector3.up * ArriveHeight);
-            Location loc = Location.GetLocation(pos, false);
+            var loc = Location.GetLocation(pos, false);
             for (float waited = 0f; loc == null && waited < WaitLocation; waited += PollSeconds)
             {
                 yield return new WaitForSeconds(0.5f);
@@ -185,7 +185,7 @@ internal static class SpotVisitRun
     private static void Count(string tag, Vector3 pos, Location loc)
     {
         float sea = ZoneSystem.instance != null ? ZoneSystem.instance.m_waterLevel : 30f;
-        List<float> mud = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None).Where(nv =>
+        var mud = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None).Where(nv =>
                 nv.name.StartsWith("GP_SulfurousMud") && Vector3.Distance(nv.transform.position, pos) <= CountMetres)
             .Select(nv => nv.transform.position.y).ToList();
         int wet = mud.Count(y => y < sea);

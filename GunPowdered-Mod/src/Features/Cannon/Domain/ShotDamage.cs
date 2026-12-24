@@ -1,7 +1,6 @@
 // ShotDamage.cs - One part of a shot's damage, before the target's resistances (D-145): the weapon's ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.Cannon.Domain;
 
@@ -18,8 +17,8 @@ internal readonly record struct ShotDamage
         {
             RuleLog.Every("ShotDamage.ShotDamage", RuleLog.StatusSeconds,
                 $"ShotDamage.ShotDamage(pierce={RuleLog.Shown(pierce)}, blunt={RuleLog.Shown(blunt)}, " +
-                    $"pickaxe={RuleLog.Shown(pickaxe)}, firePerSecond={RuleLog.Shown(firePerSecond)}, " +
-                    $"toolTier={RuleLog.Shown(toolTier)})");
+                $"pickaxe={RuleLog.Shown(pickaxe)}, firePerSecond={RuleLog.Shown(firePerSecond)}, " +
+                $"toolTier={RuleLog.Shown(toolTier)})");
         }
 
         Pierce = pierce;
@@ -69,8 +68,8 @@ internal readonly record struct ShotDamage
     public override string ToString()
     {
         string toStringResult = "pierce " + Pierce + ", blunt " + Blunt + ", pickaxe " + Pickaxe + ", fire "
-            + FirePerSecond +
-               "/s, tool tier " + ToolTier;
+                                + FirePerSecond +
+                                "/s, tool tier " + ToolTier;
         if (RuleLog.Take("ShotDamage.ToString:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ShotDamage.ToString:1", RuleLog.StatusSeconds,

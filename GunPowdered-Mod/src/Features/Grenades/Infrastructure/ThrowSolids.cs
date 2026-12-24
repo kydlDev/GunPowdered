@@ -1,11 +1,10 @@
 // ThrowSolids.cs - what a thrown grenade bounces on or bursts against
 
-using HarmonyLib;
-using System.Collections.Generic;
+using System;
 using System.Reflection;
+using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace GunPowdered.Features.Grenades.Infrastructure;
 
@@ -20,7 +19,7 @@ internal static class ThrowSolids
     internal static bool IsLocalPlayer(Collider c)
     {
         bool isLocalPlayerResult = Player.m_localPlayer != null
-            && c.GetComponentInParent<Player>() == Player.m_localPlayer;
+                                   && c.GetComponentInParent<Player>() == Player.m_localPlayer;
         if (RuleLog.Take("ThrowSolids.IsLocalPlayer:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowSolids.IsLocalPlayer:1", RuleLog.StatusSeconds,
@@ -39,7 +38,7 @@ internal static class ThrowSolids
         if (RuleLog.Take("ThrowSolids.SolidsMask", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowSolids.SolidsMask", RuleLog.StatusSeconds,
-                $"ThrowSolids.SolidsMask - tick {System.Environment.TickCount}");
+                $"ThrowSolids.SolidsMask - tick {Environment.TickCount}");
         }
 
         if (_solidsMask == 0)

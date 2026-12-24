@@ -38,8 +38,9 @@ internal static class SkillRules
         CannonBluntAtZero = 1f,
         CannonBluntAtHundred = 1.5f;
 
-    /// <summary>Skill gain: a lit explosive, a cannon shot, a loaded cartridge (the game's RaiseSkill
-    /// amounts).</summary>
+    /// <summary>
+    ///     Skill gain: a lit explosive, a cannon shot, a loaded cartridge (the game's RaiseSkill amounts).
+    /// </summary>
     internal const float GainLight = 1f, GainCannonShot = 1f, GainCartridge = 0.2f;
 
     /// <summary>A skill level as 0 .. 1 (levels outside 0 .. 100 are clamped).</summary>
@@ -83,8 +84,9 @@ internal static class SkillRules
         return musketReloadSecondsResult;
     }
 
-    /// <summary>Explosives: the dynamite fuse (stick and Deep North Dynamite Pack) lit by a player of this
-    /// level.</summary>
+    /// <summary>
+    ///     Explosives: the dynamite fuse (stick and Deep North Dynamite Pack) lit by a player of this level.
+    /// </summary>
     internal static float DynamiteFuseSeconds(float level)
     {
         float dynamiteFuseSecondsResult = Lerp(DynamiteFuseAtZero, DynamiteFuseAtHundred, level);
@@ -97,8 +99,9 @@ internal static class SkillRules
         return dynamiteFuseSecondsResult;
     }
 
-    /// <summary>Explosives: how long a landed Spiked Grenade thrown by a player of this level burns before it
-    /// bursts.</summary>
+    /// <summary>
+    ///     Explosives: how long a landed Spiked Grenade thrown by a player of this level burns before it bursts.
+    /// </summary>
     internal static float GrenadeFuseSeconds(float level)
     {
         float grenadeFuseSecondsResult = Lerp(GrenadeFuseAtZero, GrenadeFuseAtHundred, level);
@@ -111,8 +114,9 @@ internal static class SkillRules
         return grenadeFuseSecondsResult;
     }
 
-    /// <summary>Cannons: the load time for a player of this level, from the configured load time (the level-0
-    /// value).</summary>
+    /// <summary>
+    ///     Cannons: the load time for a player of this level, from the configured load time (the level-0 value).
+    /// </summary>
     internal static float CannonLoadSeconds(float configured, float level)
     {
         float cannonLoadSecondsResult = configured * Lerp(CannonLoadShareAtZero, CannonLoadShareAtHundred, level);

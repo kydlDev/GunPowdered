@@ -30,8 +30,8 @@ internal static class GrenadeAimDirPatch
                 {
                     ModLog.Every("GrenadeAimDirPatch.Postfix:22", RuleLog.StatusSeconds,
                         $"GrenadeAimDirPatch.Postfix: returns because __instance != Player.m_localPlayer (line 22) - " +
-                            $"__instance={RuleLog.Shown(__instance)}, fromPoint={RuleLog.Shown(fromPoint)}, " +
-                            $"__result={RuleLog.Shown(__result)}");
+                        $"__instance={RuleLog.Shown(__instance)}, fromPoint={RuleLog.Shown(fromPoint)}, " +
+                        $"__result={RuleLog.Shown(__result)}");
                 }
 
                 return;
@@ -44,8 +44,8 @@ internal static class GrenadeAimDirPatch
                 {
                     ModLog.Every("GrenadeAimDirPatch.Postfix:24", RuleLog.StatusSeconds,
                         $"GrenadeAimDirPatch.Postfix: returns because !GrenadeSetup.IsGrenade(weapon) (line 24) - " +
-                            $"__instance={RuleLog.Shown(__instance)}, fromPoint={RuleLog.Shown(fromPoint)}, " +
-                            $"__result={RuleLog.Shown(__result)}, weapon={RuleLog.Shown(weapon)}");
+                        $"__instance={RuleLog.Shown(__instance)}, fromPoint={RuleLog.Shown(fromPoint)}, " +
+                        $"__result={RuleLog.Shown(__result)}, weapon={RuleLog.Shown(weapon)}");
                 }
 
                 return;

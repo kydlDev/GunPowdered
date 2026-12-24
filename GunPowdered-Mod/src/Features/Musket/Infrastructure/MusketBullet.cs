@@ -1,16 +1,11 @@
 // MusketBullet.cs - the musket's bullet and the shove of the recoil
 
-using GunPowdered;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
 using GunPowdered.Core;
 using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Features.Skilling.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using Random = UnityEngine.Random;
 
 namespace GunPowdered.Features.Musket.Infrastructure;
 

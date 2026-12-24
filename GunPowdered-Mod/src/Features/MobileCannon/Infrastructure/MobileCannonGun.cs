@@ -229,6 +229,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         {
             // nothing to show this frame
         }
+
         if (RuleLog.Take("MobileCannonGun.ShowLoadStep", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.ShowLoadStep", RuleLog.StatusSeconds,
@@ -282,7 +283,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
             {
                 ModLog.Every("MobileCannonGun.Light:137", RuleLog.StatusSeconds,
                     $"MobileCannonGun.Light: returns \"no cannon\" because p == null || !IsValid (line 137) - " +
-                        $"p={RuleLog.Shown(p)}");
+                    $"p={RuleLog.Shown(p)}");
             }
 
             return "no cannon";
@@ -337,7 +338,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
             {
                 ModLog.Every("MobileCannonGun.FireAfterFuse:158", RuleLog.StatusSeconds,
                     $"MobileCannonGun.FireAfterFuse: stops (yield break) because !IsValid || !Loaded (line 158) - " +
-                        $"p={RuleLog.Shown(p)}");
+                    $"p={RuleLog.Shown(p)}");
             }
 
             yield break;
@@ -386,7 +387,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose($"MobileCannonGun.OnDestroyed: returns because !IsValid || !Loaded (line 190) - " +
-                        $"tick {System.Environment.TickCount}");
+                                   $"tick {Environment.TickCount}");
                 }
 
                 return;
@@ -395,12 +396,12 @@ internal sealed class MobileCannonGun : MonoBehaviour
             Vector3 at = transform.position + Vector3.up * 0.6f;
             MobileCannonSupplies.Drop(LoadedBall, at);
             ModLog.Verbose($"MobileCannonGun: destroyed while loaded - the load dropped - tick " +
-                $"{System.Environment.TickCount}");
+                           $"{Environment.TickCount}");
         }
         catch (MissingReferenceException e)
         {
             ModLog.Warn("MobileCannonGun.OnDestroyed: a destroyed Unity object was used - " + e.Message + "\n"
-                + e.StackTrace);
+                        + e.StackTrace);
         }
         catch (Exception e)
         {
@@ -413,7 +414,7 @@ internal sealed class MobileCannonGun : MonoBehaviour
         if (RuleLog.Take("MobileCannonGun.Claim", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonGun.Claim", RuleLog.StatusSeconds,
-                $"MobileCannonGun.Claim - tick {System.Environment.TickCount}");
+                $"MobileCannonGun.Claim - tick {Environment.TickCount}");
         }
 
         if (!_nview.IsOwner())
@@ -421,5 +422,4 @@ internal sealed class MobileCannonGun : MonoBehaviour
             _nview.ClaimOwnership();
         }
     }
-
 }

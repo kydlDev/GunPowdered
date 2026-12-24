@@ -1,8 +1,8 @@
 // MobileCannonTow.cs - Towing one Mobile Cannon behind a harnessed Asksvin (D-063, D-116). The towing animal ...
 
-using GunPowdered.Integrations.Valheim;
-using System.Text;
+using System;
 using GunPowdered.Features.MobileCannon.Domain;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -45,8 +45,10 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
     /// <summary>Fastest the cannon moved while hitched here (m/s, horizontal), for the lab.</summary>
     internal float MaxSpeedSeen { get; private set; }
 
-    /// <summary>Fastest the towing Asksvin moved meanwhile (m/s, horizontal), for the lab: the cannon should keep up
-    /// with it.</summary>
+    /// <summary>
+    ///     Fastest the towing Asksvin moved meanwhile (m/s, horizontal), for the lab: the cannon should keep up with
+    ///     it.
+    /// </summary>
     internal float AnimalMaxSpeed { get; private set; }
 
     private void Awake()
@@ -54,7 +56,8 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
         _nview = GetComponent<ZNetView>();
         _vagon = GetComponent<Vagon>();
         Transform point = _vagon != null && _vagon.m_attachPoint != null
-            ? MobileCannonTowSearch.FindPoint(this, _vagon.m_attachPoint) : null;
+            ? MobileCannonTowSearch.FindPoint(this, _vagon.m_attachPoint)
+            : null;
         if (point != null)
         {
             var go = new GameObject(RingName);
@@ -291,7 +294,7 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
     {
         MobileCannonTow[] all = key != 0L
             ? FindObjectsByType<MobileCannonTow>(FindObjectsSortMode.None)
-            : System.Array.Empty<MobileCannonTow>();
+            : Array.Empty<MobileCannonTow>();
         foreach (MobileCannonTow t in all)
         {
             if (t != null && t.IsValid && t._nview.GetZDO().GetLong(KeyTow) == key)
@@ -331,8 +334,9 @@ internal sealed partial class MobileCannonTow : MonoBehaviour
         ModLog.Info("MobileCannonTow: " + name + " unhitched (" + why + ")");
     }
 
-    /// <summary>Snaps the cannon so its tow ring sits on the hook behind the tail, the trail towards the
-    /// animal.</summary>
+    /// <summary>
+    ///     Snaps the cannon so its tow ring sits on the hook behind the tail, the trail towards the animal.
+    /// </summary>
     private void PlaceBehind(AsksvinHarness h)
     {
         Transform a = h.transform;

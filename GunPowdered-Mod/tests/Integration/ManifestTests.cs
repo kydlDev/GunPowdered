@@ -109,7 +109,7 @@ public class ManifestTests
     {
         Match m = Regex.Match(File.ReadAllText(Path.Combine(TestPaths.Src, "Bootstrap", "Plugin.cs")),
             @"\[BepInDependency\(\s*(KydlCore\.Bootstrap\.Plugin\.ModGuid|""com\.kydldev\.KydlCore"")\s*,\s*""(\d+\.\" +
-                @"d+\.\d+)""");
+            @"d+\.\d+)""");
         return m.Success ? m.Groups[2].Value : null;
     }
 
@@ -119,7 +119,7 @@ public class ManifestTests
         string attribute = PluginCoreDependencyVersion();
         Assert.That(attribute, Is.Not.Null,
             "Plugin.cs needs [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, \"x.y.z\")] (hard dependency with a " +
-                "minimum version, every KydlDev mod requires KydlCore)");
+            "minimum version, every KydlDev mod requires KydlCore)");
         string dep = Dependencies().FirstOrDefault(d => d.StartsWith("KydlDev-KydlCore-", StringComparison.Ordinal));
         Assert.That(dep, Is.Not.Null, "manifest.json dependencies need KydlDev-KydlCore-x.y.z");
         Assert.That(dep.Substring("KydlDev-KydlCore-".Length), Is.EqualTo(attribute),
@@ -149,7 +149,7 @@ public class ManifestTests
         string plugin = File.ReadAllText(Path.Combine(TestPaths.Src, "Bootstrap", "Plugin.cs"));
         Assert.That(plugin, Does.Not.Contain("[NetworkCompatibility"),
             "the network check is ModSync.cs (KydlCore KyNetwork); the DLL guard is " +
-                "BuiltDll_ReferencesOnlyGameUnityBepInExHarmonyKydlDev");
+            "BuiltDll_ReferencesOnlyGameUnityBepInExHarmonyKydlDev");
     }
 
     [Test]

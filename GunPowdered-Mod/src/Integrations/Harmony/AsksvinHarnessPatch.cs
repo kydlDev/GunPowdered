@@ -3,14 +3,14 @@
 // kydl:read-only-observer - adds the harness state to Asksvins and handles the harness item; vanilla saddle, taming and
 // cart behaviour are unchanged
 
-using GunPowdered.Integrations.Valheim;
-using UnityEngine;
 using System;
 using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Domain;
 using GunPowdered.Features.MobileCannon.Infrastructure;
+using GunPowdered.Integrations.Valheim;
 using HarmonyLib;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace GunPowdered.Integrations.HarmonyPatches;
 
@@ -33,8 +33,8 @@ internal static class AsksvinHarnessAwakePatch
             {
                 ModLog.Every("AsksvinHarnessAwakePatch.Postfix:1", RuleLog.StatusSeconds,
                     $"AsksvinHarnessAwakePatch.Postfix: returns because __instance == null || " +
-                        $"Utils.GetPrefabName(__instance.gameObject) != AsksvinHarness.AnimalPrefab - " +
-                        $"__instance={RuleLog.Shown(__instance)}");
+                    $"Utils.GetPrefabName(__instance.gameObject) != AsksvinHarness.AnimalPrefab - " +
+                    $"__instance={RuleLog.Shown(__instance)}");
             }
 
             return;
@@ -68,7 +68,7 @@ internal static class AsksvinHarnessUsePatch
             {
                 ModLog.Every("AsksvinHarnessUsePatch.Prefix:31", RuleLog.StatusSeconds,
                     "AsksvinHarnessUsePatch.Prefix: returns true because item == null || item.m_dropPrefab == null " +
-                        "|| item.m_dropPrefab.name != GunPowderedPrefabs.AsksvinHarness (line 31)");
+                    "|| item.m_dropPrefab.name != GunPowderedPrefabs.AsksvinHarness (line 31)");
             }
 
             return true;
@@ -87,14 +87,14 @@ internal static class AsksvinHarnessUsePatch
         catch (Exception e)
         {
             ModLog.Warn("AsksvinHarnessUsePatch: " + e.GetType().Name + ": " + e.Message + " - harness not put on\n"
-                + e.StackTrace);
+                        + e.StackTrace);
         }
 
         if (RuleLog.Take("AsksvinHarnessUsePatch.Prefix:57", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarnessUsePatch.Prefix:57", RuleLog.StatusSeconds,
                 $"AsksvinHarnessUsePatch.Prefix: returns false (line 57) - __instance={RuleLog.Shown(__instance)}, " +
-                    $"user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}, __result={RuleLog.Shown(__result)}");
+                $"user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}, __result={RuleLog.Shown(__result)}");
         }
 
         return false;
@@ -111,7 +111,7 @@ internal static class AsksvinHarnessUsePatch
             {
                 ModLog.Every("AsksvinHarnessUsePatch.Prefix:40", RuleLog.StatusSeconds,
                     $"AsksvinHarnessUsePatch.Prefix: returns false (line 40) - animal={RuleLog.Shown(animal)}, " +
-                        $"user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}, handled");
+                    $"user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}, handled");
             }
 
             return;
@@ -127,7 +127,7 @@ internal static class AsksvinHarnessUsePatch
             {
                 ModLog.Every("AsksvinHarnessUsePatch.Prefix:47", RuleLog.StatusSeconds,
                     $"AsksvinHarnessUsePatch.Prefix: returns false (line 47) - animal={RuleLog.Shown(animal)}, " +
-                        $"user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}, handled");
+                    $"user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}, handled");
             }
 
             return;
@@ -136,7 +136,7 @@ internal static class AsksvinHarnessUsePatch
         h.PutOn();
         user.GetInventory().RemoveOneItem(item);
         user.Message(MessageHud.MessageType.Center, PlayerText.Shown(animal.GetHoverName()
-            + " wears the cannon harness"));
+                                                                     + " wears the cannon harness"));
     }
 }
 
@@ -151,7 +151,7 @@ internal static class AsksvinHarnessDropPatch
         {
             ModLog.Every("AsksvinHarnessDropPatch.Postfix", RuleLog.StatusSeconds,
                 $"AsksvinHarnessDropPatch.Postfix(__instance={RuleLog.Shown(__instance)}, " +
-                    $"__result={RuleLog.Shown(__result)})");
+                $"__result={RuleLog.Shown(__result)})");
         }
 
         if (!__result || __instance == null)
@@ -160,7 +160,7 @@ internal static class AsksvinHarnessDropPatch
             {
                 ModLog.Every("AsksvinHarnessDropPatch.Postfix:2", RuleLog.StatusSeconds,
                     $"AsksvinHarnessDropPatch.Postfix: returns because !__result || __instance == null - " +
-                        $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
+                    $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
             }
 
             return;
@@ -185,7 +185,7 @@ internal static class AsksvinHarnessHoverPatch
         {
             ModLog.Every("AsksvinHarnessHoverPatch.Postfix", RuleLog.StatusSeconds,
                 $"AsksvinHarnessHoverPatch.Postfix(__instance={RuleLog.Shown(__instance)}, " +
-                    $"__result={RuleLog.Shown(__result)})");
+                $"__result={RuleLog.Shown(__result)})");
         }
 
         AsksvinHarness h = __instance != null ? __instance.GetComponent<AsksvinHarness>() : null;
@@ -212,7 +212,7 @@ internal static class MobileCannonTowedGrabPatch
             {
                 ModLog.Every("MobileCannonTowedGrabPatch.Prefix:answered", RuleLog.StatusSeconds,
                     "MobileCannonTowedGrabPatch.Prefix: returns false because !__runOriginal - MobileCannonUsePatch " +
-                        "already loaded instead of grabbing (line 92)");
+                    "already loaded instead of grabbing (line 92)");
             }
 
             return false;
@@ -222,7 +222,7 @@ internal static class MobileCannonTowedGrabPatch
         {
             ModLog.Every("MobileCannonTowedGrabPatch.Prefix", RuleLog.StatusSeconds,
                 $"MobileCannonTowedGrabPatch.Prefix(__instance={RuleLog.Shown(__instance)}, " +
-                    $"character={RuleLog.Shown(character)}, __result={RuleLog.Shown(__result)})");
+                $"character={RuleLog.Shown(character)}, __result={RuleLog.Shown(__result)})");
         }
 
         MobileCannonTow tow = __instance != null ? __instance.GetComponent<MobileCannonTow>() : null;
@@ -232,9 +232,9 @@ internal static class MobileCannonTowedGrabPatch
             {
                 ModLog.Every("MobileCannonTowedGrabPatch.Prefix:94", RuleLog.StatusSeconds,
                     $"MobileCannonTowedGrabPatch.Prefix: returns true because tow == null || !tow.Towed (line 94) - " +
-                        $"__instance={RuleLog.Shown(__instance)}, character={RuleLog.Shown(character)}, " +
-                        $"__result={RuleLog.Shown(__result)}, __runOriginal={RuleLog.Shown(__runOriginal)}, " +
-                        $"tow={RuleLog.Shown(tow)}");
+                    $"__instance={RuleLog.Shown(__instance)}, character={RuleLog.Shown(character)}, " +
+                    $"__result={RuleLog.Shown(__result)}, __runOriginal={RuleLog.Shown(__runOriginal)}, " +
+                    $"tow={RuleLog.Shown(tow)}");
             }
 
             return true;
@@ -250,8 +250,8 @@ internal static class MobileCannonTowedGrabPatch
         {
             ModLog.Every("MobileCannonTowedGrabPatch.Prefix:97", RuleLog.StatusSeconds,
                 $"MobileCannonTowedGrabPatch.Prefix: returns false (line 97) - " +
-                    $"__instance={RuleLog.Shown(__instance)}, character={RuleLog.Shown(character)}, " +
-                    $"__result={RuleLog.Shown(__result)}, __runOriginal={RuleLog.Shown(__runOriginal)}");
+                $"__instance={RuleLog.Shown(__instance)}, character={RuleLog.Shown(character)}, " +
+                $"__result={RuleLog.Shown(__result)}, __runOriginal={RuleLog.Shown(__runOriginal)}");
         }
 
         return false;

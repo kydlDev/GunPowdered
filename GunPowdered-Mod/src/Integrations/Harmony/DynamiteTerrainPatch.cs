@@ -3,11 +3,11 @@
 // kydl:read-only-observer - no creature is moved, commanded or spawned here; the patch only lists the dynamite crater
 // as a terrain operation
 
-using UnityEngine;
 using System;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace GunPowdered.Integrations.HarmonyPatches;
 

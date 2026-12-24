@@ -1,11 +1,13 @@
 // DynamiteTestHooks.cs - TestLab hooks for the Dynamite (D-100). Setting it down and lighting it call the real ...
 
+using System;
 using System.Collections.Generic;
 using GunPowdered.Features.Dynamite.Domain;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace GunPowdered.Testing.TestHooks;
 
@@ -95,9 +97,9 @@ internal static partial class DynamiteTestHooks
 
     private static string ModelInHand(Transform model, Transform hand)
     {
-        Renderer[] shown = System.Array.FindAll(model.GetComponentsInChildren<Renderer>(), r => r.enabled);
+        Renderer[] shown = Array.FindAll(model.GetComponentsInChildren<Renderer>(), r => r.enabled);
         Bounds b = shown.Length > 0 ? shown[0].bounds : default;
-        System.Array.ForEach(shown, r => b.Encapsulate(r.bounds));
+        Array.ForEach(shown, r => b.Encapsulate(r.bounds));
         Vector3 forearm = hand.parent != null ? hand.position - hand.parent.position : Vector3.zero;
         string line = $"{model.name}, model local {model.localPosition:0.000}, centre in hand space " +
                       $"{(shown.Length > 0 ? hand.InverseTransformPoint(b.center).ToString("0.000") : "?")}, length " +
@@ -151,7 +153,7 @@ internal static partial class DynamiteTestHooks
 
         ModLog.Verbose(
             $"DynamiteTestHooks.PlaceAt: walked {walk:0.0} m, {(stay ? "stays there" : "walked back")}, placement: " +
-                $"{r} - returns it");
+            $"{r} - returns it");
         return r;
     }
 
@@ -175,8 +177,9 @@ internal static partial class DynamiteTestHooks
         ModLog.Verbose("DynamiteTestHooks.StepTo: player now at " + to.ToString("0.00"));
     }
 
-    /// <summary>Uses the stick that was set down, as the local player (the real Interact). Returns "lit" or why
-    /// not.</summary>
+    /// <summary>
+    ///     Uses the stick that was set down, as the local player (the real Interact). Returns "lit" or why not.
+    /// </summary>
     [TestHook("GunPowdered.dynamiteLight")]
     private static string Light()
     {
@@ -223,8 +226,9 @@ internal static partial class DynamiteTestHooks
         return s;
     }
 
-    /// <summary>D-158: the emote the local player is in (the game's synced emote): "emote NAME" or "emote
-    /// none".</summary>
+    /// <summary>
+    ///     D-158: the emote the local player is in (the game's synced emote): "emote NAME" or "emote none".
+    /// </summary>
     [TestHook("GunPowdered.playerEmote")]
     private static string Emote()
     {
@@ -308,7 +312,7 @@ internal static partial class DynamiteTestHooks
             {
                 ModLog.Verbose(
                     "DynamiteTestHooks.HoleAtLeast: returns false because !_placed.HasValue || float.IsNaN(_ground) " +
-                        "(line 167)");
+                    "(line 167)");
             }
 
             return false;
@@ -354,8 +358,9 @@ internal static partial class DynamiteTestHooks
         return terrainReset;
     }
 
-    /// <summary>"back" when the ground at the stick is again within 5 cm of the marked height, else how far it
-    /// differs.</summary>
+    /// <summary>
+    ///     "back" when the ground at the stick is again within 5 cm of the marked height, else how far it differs.
+    /// </summary>
     [TestHook("GunPowdered.dynamiteGroundBack")]
     private static string GroundBack()
     {

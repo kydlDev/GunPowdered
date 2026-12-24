@@ -1,9 +1,11 @@
 // MusketAmmoHud.cs - The musket's load next to the crosshair, "3/5" (user 2026-11-19 12:32, D-099): shown ...
 
+using System;
 using GunPowdered.Features.Musket.Domain;
 using KydlCore.Common;
 using TMPro;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace GunPowdered.Features.Musket.Infrastructure;
 
@@ -35,7 +37,7 @@ internal static class MusketAmmoHud
             {
                 ModLog.Every("MusketAmmoHud.Refresh:29", RuleLog.StatusSeconds,
                     $"MusketAmmoHud.Refresh: returns, no text yet - local={RuleLog.Shown(local)}, " +
-                        $"musket={RuleLog.Shown(musket)}");
+                    $"musket={RuleLog.Shown(musket)}");
             }
 
             return;
@@ -53,7 +55,7 @@ internal static class MusketAmmoHud
             {
                 ModLog.Every("MusketAmmoHud.Refresh:33", RuleLog.StatusSeconds,
                     $"MusketAmmoHud.Refresh: returns because !show (line 33) - local={RuleLog.Shown(local)}, " +
-                        $"show={RuleLog.Shown(show)}");
+                    $"show={RuleLog.Shown(show)}");
             }
 
             return;
@@ -66,8 +68,7 @@ internal static class MusketAmmoHud
             {
                 ModLog.Every("MusketAmmoHud.Refresh:35", RuleLog.StatusSeconds,
                     $"MusketAmmoHud.Refresh: returns because loaded == _shown (line 35) - " +
-                        $"local={RuleLog.Shown(local)}, loaded={RuleLog.Shown(loaded)}, " +
-                        $"_shown={RuleLog.Shown(_shown)}");
+                    $"local={RuleLog.Shown(local)}, loaded={RuleLog.Shown(loaded)}, _shown={RuleLog.Shown(_shown)}");
             }
 
             return;
@@ -90,7 +91,10 @@ internal static class MusketAmmoHud
         return has;
     }
 
-    private static bool AnyWindowOpen() => InventoryGui.IsVisible() || Menu.IsVisible();
+    private static bool AnyWindowOpen()
+    {
+        return InventoryGui.IsVisible() || Menu.IsVisible();
+    }
 
     private static bool Make()
     {
@@ -101,7 +105,7 @@ internal static class MusketAmmoHud
             {
                 ModLog.Every("MusketAmmoHud.Make:44", RuleLog.StatusSeconds,
                     "MusketAmmoHud.Make: returns false because hud == null || hud.m_hoverName == null || " +
-                        "hud.m_crosshair == null (line 44)");
+                    "hud.m_crosshair == null (line 44)");
             }
 
             return false;
@@ -116,7 +120,7 @@ internal static class MusketAmmoHud
             if (RuleLog.Take("MusketAmmoHud.Make:51", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketAmmoHud.Make:51", RuleLog.StatusSeconds,
-                    $"MusketAmmoHud.Make: returns false (line 51) - tick {System.Environment.TickCount}");
+                    $"MusketAmmoHud.Make: returns false (line 51) - tick {Environment.TickCount}");
             }
 
             return false;
@@ -131,7 +135,7 @@ internal static class MusketAmmoHud
         _text.alignment = TextAlignmentOptions.TopLeft;
         _text.textWrappingMode = TextWrappingModes.NoWrap;
         _shown = int.MinValue;
-        ModLog.Verbose($"MusketAmmoHud: counter made next to the crosshair - tick {System.Environment.TickCount}");
+        ModLog.Verbose($"MusketAmmoHud: counter made next to the crosshair - tick {Environment.TickCount}");
         return true;
     }
 }

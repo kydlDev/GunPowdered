@@ -1,12 +1,13 @@
 // GrenadesFeature.cs - The Spiked Grenade (D-045 item 1, D-047): the item (cloned from the Ooze Bomb for its ...
 
+using System;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Integrations.Items;
 using KydlCore.Common;
 using KydlCore.Core;
-using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace GunPowdered.Features.Grenades.Infrastructure;
 
@@ -25,7 +26,7 @@ internal sealed class GrenadesFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"GrenadesFeature.GrenadesFeature - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"GrenadesFeature.GrenadesFeature - tick {Environment.TickCount}");
         }
 
         ItemRegistry.Register(FeatureId, ItemCatalog.SpikedGrenade);

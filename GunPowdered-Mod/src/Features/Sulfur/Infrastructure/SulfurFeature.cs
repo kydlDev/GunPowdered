@@ -1,5 +1,6 @@
 // SulfurFeature.cs - Sulfur: Sulfurous Mud deposits and the Blob / Oozer drops (SulfurRules). The items, ...
 
+using System;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -24,7 +25,7 @@ internal sealed class SulfurFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"SulfurFeature.SulfurFeature - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"SulfurFeature.SulfurFeature - tick {Environment.TickCount}");
         }
 
         ItemRegistry.Register(FeatureId, ItemCatalog.SulfurousMud);

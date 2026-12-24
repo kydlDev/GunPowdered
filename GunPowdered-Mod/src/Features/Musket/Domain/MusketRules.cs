@@ -56,8 +56,9 @@ internal static class MusketRules
     /// <summary>D-182: seconds after the shot before the automatic reload starts (the fire pose ends first).</summary>
     internal const float AutoReloadDelay = MusketPoseRules.FireSeconds + 0.15f;
 
-    /// <summary>The shortest time between two shots (s): holding the attack button fires again only after it
-    /// (D-095).</summary>
+    /// <summary>
+    ///     The shortest time between two shots (s): holding the attack button fires again only after it (D-095).
+    /// </summary>
     internal const float ShotIntervalSeconds = 0.8f;
 
     /// <summary>One cartridge goes in per ramrod stroke (D-087: "one cartridge per 1.2 s").</summary>
@@ -149,7 +150,7 @@ internal static class MusketRules
         {
             RuleLog.Every("MusketRules.WhyNotReloadMoving", RuleLog.StatusSeconds,
                 $"MusketRules.WhyNotReloadMoving(onGround={onGround}, swimming={swimming}): returns " +
-                    $"{RuleLog.Shown(why)}");
+                $"{RuleLog.Shown(why)}");
         }
 
         return why;
@@ -203,7 +204,7 @@ internal static class MusketRules
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"MusketRules.CartridgesToLoad: returns 0 because free <= 0 || carried <= 0 (line " +
-                    $"65) - loaded={RuleLog.Shown(loaded)}, carried={RuleLog.Shown(carried)}");
+                                $"65) - loaded={RuleLog.Shown(loaded)}, carried={RuleLog.Shown(carried)}");
             }
 
             return 0;
@@ -218,8 +219,9 @@ internal static class MusketRules
         return cartridgesToLoad;
     }
 
-    /// <summary>Why a reload is refused (null = allowed): the musket is full, or the player carries no
-    /// cartridge.</summary>
+    /// <summary>
+    ///     Why a reload is refused (null = allowed): the musket is full, or the player carries no cartridge.
+    /// </summary>
     /// <summary>
     ///     D-182 (user 2026-11-24: "make musket auto-reload when reaching 0"): after a shot that left the musket empty,
     ///     the reload starts by itself when the player carries a cartridge. Without cartridges nothing happens (no "no
@@ -325,7 +327,7 @@ internal static class MusketRules
         {
             RuleLog.Every("MusketRules.RecoilPushForce", RuleLog.StatusSeconds,
                 $"MusketRules.RecoilPushForce(metres={RuleLog.Shown(metres)}, mass={RuleLog.Shown(mass)}, " +
-                    $"equipmentModifier={RuleLog.Shown(equipmentModifier)})");
+                $"equipmentModifier={RuleLog.Shown(equipmentModifier)})");
         }
 
         float factor = 1f + equipmentModifier;
@@ -340,7 +342,7 @@ internal static class MusketRules
             {
                 RuleLog.Every("MusketRules.RecoilPushForce:124", RuleLog.StatusSeconds,
                     $"MusketRules.RecoilPushForce: returns 0 because one of these is not above 0 - metres={metres}, " +
-                        $"mass={mass}, factor={factor}");
+                    $"mass={mass}, factor={factor}");
             }
 
             return 0f;
@@ -389,8 +391,8 @@ internal static class MusketRules
             {
                 RuleLog.Every("MusketRules.CartridgesDue:2", RuleLog.StatusSeconds,
                     $"MusketRules.CartridgesDue: returns 0 because now <= started - " +
-                        $"started={RuleLog.Shown(started)}, now={RuleLog.Shown(now)}, " +
-                        $"strokeSeconds={RuleLog.Shown(strokeSeconds)}");
+                    $"started={RuleLog.Shown(started)}, now={RuleLog.Shown(now)}, " +
+                    $"strokeSeconds={RuleLog.Shown(strokeSeconds)}");
             }
 
             return 0;
@@ -446,8 +448,9 @@ internal static class MusketRules
                Capacity.ToString(CultureInfo.InvariantCulture);
     }
 
-    /// <summary>A stored load outside 0..Capacity (a damaged save, a changed constant) counts as the nearest valid
-    /// load.</summary>
+    /// <summary>
+    ///     A stored load outside 0..Capacity (a damaged save, a changed constant) counts as the nearest valid load.
+    /// </summary>
     internal static int ClampLoaded(int loaded)
     {
         if (RuleLog.Take("MusketRules.ClampLoaded", RuleLog.StatusSeconds))

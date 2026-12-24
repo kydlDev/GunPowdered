@@ -1,7 +1,7 @@
 // MobileCannonSetup.cs - The Mobile Cannon piece is a clone of the game's Cart (D-104): the cart's physics stay ...
 
-using GunPowdered.Integrations.Valheim;
 using System.Collections.Generic;
+using GunPowdered.Integrations.Valheim;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -25,8 +25,9 @@ internal static class MobileCannonSetup
         GripA = "HandleGripA",
         GripB = "HandleGripB";
 
-    /// <summary>D-182 (user 2026-11-24): the Mobile Cannon has 2500 health (the cart it is cloned from has far
-    /// less).</summary>
+    /// <summary>
+    ///     D-182 (user 2026-11-24): the Mobile Cannon has 2500 health (the cart it is cloned from has far less).
+    /// </summary>
     internal const float Health = 2500f;
 
     /// <summary>
@@ -147,7 +148,7 @@ internal static class MobileCannonSetup
                 {
                     ModLog.Verbose(
                         "MobileCannonSetup.RestoreCartColliders: skips to the next item (continue) because " +
-                            "c.transform.IsChildOf(model) || c.isTrigger (line 68)");
+                        "c.transform.IsChildOf(model) || c.isTrigger (line 68)");
                 }
 
                 continue;
@@ -161,7 +162,7 @@ internal static class MobileCannonSetup
                     {
                         ModLog.Verbose(
                             $"MobileCannonSetup.RestoreCartColliders: skips to the next item (continue) (line 72) - " +
-                                $"piece={RuleLog.Shown(piece)}, model={RuleLog.Shown(model)}");
+                            $"piece={RuleLog.Shown(piece)}, model={RuleLog.Shown(model)}");
                     }
 
                     continue;
@@ -202,7 +203,7 @@ internal static class MobileCannonSetup
                 {
                     ModLog.Verbose(
                         "MobileCannonSetup.HideCartLooks: skips to the next item (continue) because " +
-                            "r.transform.IsChildOf(model) || r is LineRenderer (line 87)");
+                        "r.transform.IsChildOf(model) || r is LineRenderer (line 87)");
                 }
 
                 continue;
@@ -272,7 +273,7 @@ internal static class MobileCannonSetup
             {
                 ModLog.Verbose(
                     "MobileCannonSetup.AddTrailFoot: returns because piece.transform.Find(\"gp_trail_foot\") != null " +
-                        "(line 114)");
+                    "(line 114)");
             }
 
             return;

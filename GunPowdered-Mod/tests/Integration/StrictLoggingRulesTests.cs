@@ -21,7 +21,7 @@ public class StrictLoggingRulesTests
     private static readonly Regex Signature =
         new(
             @"^\s*(?:\[[^\]]*\]\s*)*(?:(?:public|internal|private|protected|static|override|virtual|sealed|unsafe|new" +
-                @"|extern)\s+)*([\w<>\[\],\.\?]+(?:\s*<[^>]*>)?)\s+(\w+)\s*(<[^>]*>)?\s*\(.*\)\s*(?:where\s+[^{]*)?$");
+            @"|extern)\s+)*([\w<>\[\],\.\?]+(?:\s*<[^>]*>)?)\s+(\w+)\s*(<[^>]*>)?\s*\(.*\)\s*(?:where\s+[^{]*)?$");
 
     private static readonly Regex Exit =
         new(@"(?<![\w.])(?:yield\s+break;|continue;|break;|throw(?:\s+[^;]*)?;|return(?:\s+[^;]*)?;)");
@@ -250,7 +250,7 @@ public class StrictLoggingRulesTests
         var quiet = Catches().Where(c => !LogsAlways(c.body)).Select(c => c.where + ": " + c.line.Trim()).ToList();
         Assert.That(quiet, Is.Empty,
             "a catch must write ModLog.Warn or ModLog.Error - errors are always written, never only with debug on " +
-                "(debug-first-coding-standards 2)");
+            "(debug-first-coding-standards 2)");
     }
 
     [Test]
@@ -278,7 +278,7 @@ public class StrictLoggingRulesTests
 
         Assert.That(bad, Is.Empty,
             "catch (Exception) is the last resort: the exception that can happen gets its own catch first, and an " +
-                "unexpected one shows where it came from (csharp-best-practices Error Handling; " +
-                "debug-first-coding-standards 4)");
+            "unexpected one shows where it came from (csharp-best-practices Error Handling; " +
+            "debug-first-coding-standards 4)");
     }
 }

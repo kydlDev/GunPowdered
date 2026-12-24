@@ -17,7 +17,7 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<float> DynamiteDamage = new("Dynamite", "DynamiteDamage", 100f, 0f, 2000f,
         "Damage of the blast to buildings, rocks, trees and ore deposits, each of blunt, chop and pickaxe (0-2000); " +
-            "creatures take 20 % of it.");
+        "creatures take 20 % of it.");
 
     internal static readonly Tunable<int> DynamiteToolTier = new("Dynamite", "DynamiteToolTier", 2, 0, 6,
         "The toughest material the blast breaks, as the game's tool tier (0-6; 2 = what an iron pickaxe breaks).");
@@ -29,11 +29,11 @@ internal static partial class ModSettings
     internal static readonly Tunable<float> DynamiteCraterDepth = new("Dynamite", "DynamiteCraterDepth",
         CraterRules.StickDepth, 0.1f, 5f,
         "Depth of the hole in m, measured from the ground under the stick; also how far below the stick the ground " +
-            "can lie and still be dug (0.1-5, D-182).");
+        "can lie and still be dug (0.1-5, D-182).");
 
     internal static readonly Tunable<float> DynamiteCreatureFire = new("Dynamite", "DynamiteCreatureFire", 5f, 0f, 100f,
         "Fire damage per second of the burning the blast sets on creatures, for 5 s, on top of their 20 % share " +
-            "(0-100, D-107).");
+        "(0-100, D-107).");
 
     // D-108: the Deep North Dynamite Pack (user 2026-11-20)
     internal static readonly Tunable<float> PackRadius = new("Dynamite", "PackRadius", 20f, 1f, 40f,
@@ -50,7 +50,7 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<float> PackCreatureFire = new("Dynamite", "PackCreatureFire", 30f, 0f, 200f,
         "Fire damage per second of the burning the pack sets on creatures, for 5 s, on top of their 20 % share " +
-            "(0-200).");
+        "(0-200).");
 
     internal static readonly Tunable<float> PackCraterRadius = new("Dynamite", "PackCraterRadius", 5f, 0.25f, 10f,
         "Radius of the pack's hole in the ground in m (0.25-10).");
@@ -58,5 +58,5 @@ internal static partial class ModSettings
     internal static readonly Tunable<float> PackCraterDepth = new("Dynamite", "PackCraterDepth", CraterRules.PackDepth,
         0.1f, 10f,
         "Depth of the pack's hole in m, measured from the ground under the pack; also how far below the pack the " +
-            "ground can lie and still be dug (0.1-10, D-182).");
+        "ground can lie and still be dug (0.1-10, D-182).");
 }

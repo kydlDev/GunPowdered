@@ -1,8 +1,7 @@
 // ThrowArcView.cs - While the local player holds a Spiked Grenade: a dashed line along the flight and a ...
 
-using HarmonyLib;
+using System;
 using System.Collections.Generic;
-using System.Reflection;
 using GunPowdered.Configuration;
 using GunPowdered.Features.Grenades.Domain;
 using KydlCore.Common;
@@ -52,10 +51,10 @@ internal sealed class ThrowArcView : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ThrowArcView.Awake - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"ThrowArcView.Awake - tick {Environment.TickCount}");
         }
 
-        var mat = ThrowArcLook.LineMaterial(true);
+        Material mat = ThrowArcLook.LineMaterial(true);
         _line = MakeLine("GP_ArcLine", mat, LineWidth, false);
         _line.textureMode = LineTextureMode.Tile;
         _ring = MakeLine("GP_ArcRing", ThrowArcLook.LineMaterial(false), LineWidth * RingWidthShare, true);
@@ -87,7 +86,7 @@ internal sealed class ThrowArcView : MonoBehaviour
 
     private void OnDestroy()
     {
-        ModLog.Verbose($"ThrowArcView: destroyed - tick {System.Environment.TickCount}");
+        ModLog.Verbose($"ThrowArcView: destroyed - tick {Environment.TickCount}");
     }
 
     /// <summary>Makes the one arc view. Expected outcome: a live view object (kept across scenes).</summary>
@@ -96,7 +95,7 @@ internal sealed class ThrowArcView : MonoBehaviour
         var go = new GameObject("GP_ThrowArcView");
         DontDestroyOnLoad(go);
         ThrowArcView view = go.AddComponent<ThrowArcView>();
-        ModLog.Verbose($"ThrowArcView: created - tick {System.Environment.TickCount}");
+        ModLog.Verbose($"ThrowArcView: created - tick {Environment.TickCount}");
         return view;
     }
 
@@ -106,7 +105,7 @@ internal sealed class ThrowArcView : MonoBehaviour
         {
             ModLog.Every("ThrowArcView.MakeLine", RuleLog.StatusSeconds,
                 $"ThrowArcView.MakeLine(name={RuleLog.Shown(name)}, mat={RuleLog.Shown(mat)}, " +
-                    $"width={RuleLog.Shown(width)}, loop={RuleLog.Shown(loop)})");
+                $"width={RuleLog.Shown(width)}, loop={RuleLog.Shown(loop)})");
         }
 
         var child = new GameObject(name);
@@ -134,7 +133,7 @@ internal sealed class ThrowArcView : MonoBehaviour
         ThrowStart.SpawnAndAim(player, attack, out Vector3 spawn, out Vector3 aim);
         ArcResult r = ThrowArcRules.Simulate(ToArc(spawn),
             ThrowArcRules.LaunchVelocity(ToArc(aim), ModSettings.GrenadeSpeed.Value),
-                new FlightStep(ModSettings.GrenadeGravity.Value, 0f, Time.fixedDeltaTime,
+            new FlightStep(ModSettings.GrenadeGravity.Value, 0f, Time.fixedDeltaTime,
                 ModSettings.GrenadeFuseSeconds.Value),
             HitFraction, _points);
         DrawLine();
@@ -219,7 +218,7 @@ internal sealed class ThrowArcView : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"ThrowArcView.HitFraction: returns null because len <= 0f (line 157) - " +
-                    $"from={RuleLog.Shown(from)}, to={RuleLog.Shown(to)}");
+                               $"from={RuleLog.Shown(from)}, to={RuleLog.Shown(to)}");
             }
 
             return null;
@@ -243,7 +242,7 @@ internal sealed class ThrowArcView : MonoBehaviour
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ThrowArcView.HitFraction: returns null (line 164) - from={RuleLog.Shown(from)}, " +
-                $"to={RuleLog.Shown(to)}");
+                           $"to={RuleLog.Shown(to)}");
         }
 
         return null;
@@ -264,7 +263,7 @@ internal sealed class ThrowArcView : MonoBehaviour
             Vector3 p = centre + new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
             RaycastHit hit;
             if (Physics.Raycast(p + Vector3.up * RayStartHeight, Vector3.down, out hit, RayLength, _mask,
-                QueryTriggerInteraction.Ignore))
+                    QueryTriggerInteraction.Ignore))
             {
                 p.y = hit.point.y;
             }
@@ -284,7 +283,7 @@ internal sealed class ThrowArcView : MonoBehaviour
             {
                 ModLog.Every("ThrowArcView.Show:207", RuleLog.StatusSeconds,
                     $"ThrowArcView.Show: returns because _shown == on (line 207) - on={RuleLog.Shown(on)}, " +
-                        $"_shown={RuleLog.Shown(_shown)}");
+                    $"_shown={RuleLog.Shown(_shown)}");
             }
 
             return;
@@ -312,7 +311,7 @@ internal sealed class ThrowArcView : MonoBehaviour
 
     private static ArcVector ToArc(Vector3 v)
     {
-        ArcVector toArcResult = new ArcVector(v.x, v.y, v.z);
+        var toArcResult = new ArcVector(v.x, v.y, v.z);
         if (RuleLog.Take("ThrowArcView.ToArc:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowArcView.ToArc:3", RuleLog.StatusSeconds,
@@ -324,7 +323,7 @@ internal sealed class ThrowArcView : MonoBehaviour
 
     private static Vector3 ToUnity(ArcVector v)
     {
-        Vector3 toUnityResult = new Vector3(v.X, v.Y, v.Z);
+        var toUnityResult = new Vector3(v.X, v.Y, v.Z);
         if (RuleLog.Take("ThrowArcView.ToUnity:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("ThrowArcView.ToUnity:5", RuleLog.StatusSeconds,

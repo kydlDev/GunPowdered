@@ -1,11 +1,8 @@
 // CannonLaunch.cs - Speed and direction of the Hand Cannon's shot
 
-using System;
-using System.Reflection;
 using GunPowdered.Configuration;
 using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Grenades.Domain;
-using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -49,7 +46,7 @@ internal static class CannonLaunch
 
     private static ArcVector ToArc(Vector3 v)
     {
-        ArcVector toArcResult = new ArcVector(v.x, v.y, v.z);
+        var toArcResult = new ArcVector(v.x, v.y, v.z);
         if (RuleLog.Take("CannonLaunch.ToArc:4", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonLaunch.ToArc:4", RuleLog.StatusSeconds,

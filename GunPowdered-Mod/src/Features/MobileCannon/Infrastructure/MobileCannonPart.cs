@@ -1,5 +1,6 @@
 // MobileCannonPart.cs - A part of the Mobile Cannon the player looks at and uses (muzzle: load, touch hole: ...
 
+using System;
 using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
@@ -23,7 +24,7 @@ internal abstract class MobileCannonPart : MonoBehaviour, Hoverable, Interactabl
         if (RuleLog.Take("MobileCannonPart.GetHoverOffset:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonPart.GetHoverOffset:1", RuleLog.StatusSeconds,
-                $"MobileCannonPart.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
+                $"MobileCannonPart.GetHoverOffset: returns 0f - tick {Environment.TickCount}");
         }
 
         return 0f;
@@ -35,7 +36,7 @@ internal abstract class MobileCannonPart : MonoBehaviour, Hoverable, Interactabl
         {
             ModLog.Every("MobileCannonPart.Interact", RuleLog.StatusSeconds,
                 $"MobileCannonPart.Interact(user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, " +
-                    $"alt={RuleLog.Shown(alt)})");
+                $"alt={RuleLog.Shown(alt)})");
         }
 
         var p = user as Player;
@@ -45,8 +46,8 @@ internal abstract class MobileCannonPart : MonoBehaviour, Hoverable, Interactabl
             {
                 ModLog.Every("MobileCannonPart.Interact:22", RuleLog.StatusSeconds,
                     $"MobileCannonPart.Interact: returns false because hold || p == null || Gun == null (line 22) - " +
-                        $"user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}, " +
-                        $"p={RuleLog.Shown(p)}");
+                    $"user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}, " +
+                    $"p={RuleLog.Shown(p)}");
             }
 
             return false;
@@ -96,8 +97,7 @@ internal sealed class MobileCannonMuzzle : MobileCannonPart
         if (RuleLog.Take("MobileCannonMuzzle.GetHoverName:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonMuzzle.GetHoverName:5", RuleLog.StatusSeconds,
-                $"MobileCannonMuzzle.GetHoverName: returns 'Mobile Cannon muzzle' - tick " +
-                    $"{System.Environment.TickCount}");
+                $"MobileCannonMuzzle.GetHoverName: returns 'Mobile Cannon muzzle' - tick {Environment.TickCount}");
         }
 
         return PlayerText.Shown("Mobile Cannon muzzle");
@@ -137,7 +137,7 @@ internal sealed class MobileCannonTouchHole : MobileCannonPart
         {
             ModLog.Every("MobileCannonTouchHole.GetHoverName:10", RuleLog.StatusSeconds,
                 $"MobileCannonTouchHole.GetHoverName: returns 'Mobile Cannon touch hole' - tick " +
-                    $"{System.Environment.TickCount}");
+                $"{Environment.TickCount}");
         }
 
         return PlayerText.Shown("Mobile Cannon touch hole");
@@ -146,8 +146,7 @@ internal sealed class MobileCannonTouchHole : MobileCannonPart
     public override string GetHoverText()
     {
         string getHoverTextResult2 = Localization.instance.Localize(PlayerText.Shown("Mobile Cannon (" + LoadState() +
-                                              ")\n[<color=yellow><b>$KEY_Use</b></color>] Light the fuse (torch in " +
-                                                  "hand)"));
+            ")\n[<color=yellow><b>$KEY_Use</b></color>] Light the fuse (torch in hand)"));
         if (RuleLog.Take("MobileCannonTouchHole.GetHoverText:11", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTouchHole.GetHoverText:11", RuleLog.StatusSeconds,

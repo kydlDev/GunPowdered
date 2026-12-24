@@ -1,13 +1,10 @@
 // CannonMount.Part2.cs - more members of CannonMount (class split: no class over 500 lines)
 
-using GunPowdered.Integrations.Valheim;
 using System;
-using System.Reflection;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
-using HarmonyLib;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
-using UnityEngine;
 
 namespace GunPowdered.Features.Cannon.Infrastructure;
 
@@ -36,7 +33,7 @@ internal sealed partial class CannonMount
             {
                 ModLog.Every("CannonMount.Mount:192", RuleLog.StatusSeconds,
                     $"CannonMount.Mount: returns {mountResult} because !CannonInventory.Take(p.GetInventory(), " +
-                        $"GunPowderedPrefabs.Cannon, 1) (line 192)");
+                    $"GunPowderedPrefabs.Cannon, 1) (line 192)");
             }
 
             return mountResult;
@@ -102,7 +99,7 @@ internal sealed partial class CannonMount
         if (RuleLog.Take("CannonMount.LoadedBall", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.LoadedBall", RuleLog.StatusSeconds,
-                $"CannonMount.LoadedBall - tick {System.Environment.TickCount}");
+                $"CannonMount.LoadedBall - tick {Environment.TickCount}");
         }
 
         return CannonAmmoRules.LoadedOrOld(IsValid ? _nview.GetZDO().GetString(KeyBall) : "");

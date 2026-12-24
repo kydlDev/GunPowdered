@@ -43,7 +43,7 @@ internal static class BallModelTestHooks
                 {
                     ModLog.Verbose(
                         "BallModelTestHooks.DroppedBallModels: skips to the next item (continue) because d == null " +
-                            "|| Utils.GetPrefabName(d.gameObject) != prefab (line 25)");
+                        "|| Utils.GetPrefabName(d.gameObject) != prefab (line 25)");
                 }
 
                 continue;

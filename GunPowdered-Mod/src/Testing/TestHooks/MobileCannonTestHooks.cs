@@ -2,9 +2,7 @@
 
 using System.Collections;
 using GunPowdered.Core;
-using GunPowdered.Features.Cannon.Infrastructure;
 using GunPowdered.Features.MobileCannon.Infrastructure;
-using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
 using UnityEngine;
@@ -87,7 +85,7 @@ internal static partial class MobileCannonTestHooks
             {
                 ModLog.Every("MobileCannonTestHooks.Place:43", RuleLog.StatusSeconds,
                     "MobileCannonTestHooks.Place: returns \"no player or no prefab\" because p == null || prefab == " +
-                        "null (line 43)");
+                    "null (line 43)");
             }
 
             return "no player or no prefab";
@@ -128,14 +126,14 @@ internal static partial class MobileCannonTestHooks
         {
             ModLog.Warn(
                 "MobileCannonTestHooks.TrackCannon: the placed cannon has no WearNTear - not tracked (health cannot " +
-                    "be read)");
+                "be read)");
             return;
         }
 
         bool tracked = FlightRecorder.Track(wear, "test Mobile Cannon",
             () =>
                 $"health {wear.GetHealthPercentage() * 100f:0.0} %, y {wear.transform.position.y:0.00} m, speed " +
-                    $"{(body != null ? body.linearVelocity.magnitude : 0f):0.00} m/s");
+                $"{(body != null ? body.linearVelocity.magnitude : 0f):0.00} m/s");
         ModLog.Verbose("MobileCannonTestHooks.TrackCannon: tracked " + tracked);
     }
 
@@ -159,7 +157,7 @@ internal static partial class MobileCannonTestHooks
             {
                 ModLog.Verbose(
                     "MobileCannonTestHooks.Grab: returns \"no player or no cannon\" because p == null || vagon == " +
-                        "null (line 73)");
+                    "null (line 73)");
             }
 
             return "no player or no cannon";
@@ -366,7 +364,7 @@ internal static partial class MobileCannonTestHooks
             {
                 ModLog.Verbose(
                     "MobileCannonTestHooks.PullStats: returns \"no player or no cannon\" because p == null || pull " +
-                        "== null (line 173)");
+                    "== null (line 173)");
             }
 
             return "no player or no cannon";

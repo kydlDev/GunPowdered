@@ -1,8 +1,5 @@
 // ModSettings.cs - All settings in one place (user rule, every mod):
 
-using HarmonyLib;
-using System.Collections;
-using System.Reflection;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -20,6 +17,13 @@ namespace GunPowdered.Configuration;
 /// </summary>
 internal static partial class ModSettings
 {
+    /// <summary>
+    ///     D-198: the game buttons a gamepad musket action can use (the game's own functions, so the player's
+    ///     controller layout applies).
+    /// </summary>
+    internal static readonly string[] PadButtons =
+        { "SecondaryAttack", "Use", "Hide", "Sit", "Crouch", "Jump", "Run", "Inventory", "None" };
+
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; set; }
 
@@ -54,13 +58,6 @@ internal static partial class ModSettings
     /// <summary>The same for the reload.</summary>
     internal static ConfigEntry<string> MusketReloadPad { get; set; }
 
-    /// <summary>
-    ///     D-198: the game buttons a gamepad musket action can use (the game's own functions, so the player's
-    ///     controller layout applies).
-    /// </summary>
-    internal static readonly string[] PadButtons =
-        { "SecondaryAttack", "Use", "Hide", "Sit", "Crouch", "Jump", "Run", "Inventory", "None" };
-
     // no MenuKey: the mod's menu is a set of tabs in the KY hub (F6, KydlCore), see
     // src/Presentation/Hub/Registration/HubTabs.cs One functionality = one [General] switch "Enable <Category>"
     // (PROJECT_RULES 11), only when the mod has several of them, e.g.:
@@ -94,31 +91,31 @@ internal static partial class ModSettings
                 ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed
 
         EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
-            "EnableAll"),
+                "EnableAll"),
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
-                    "stay in the world."));
+                "stay in the world."));
         EnableGuano = c.Bind("General", "Enable Guano", true,
             "Bat Guano deposits in caves and swamps. Off: no new deposits; guano already collected stays in your " +
-                "inventory.");
+            "inventory.");
         EnableWater = c.Bind("General", "Enable Water", true,
             "The Bucket, Water and the Rain Barrel. Off: buckets cannot be filled and barrels stop collecting rain; " +
-                "what you already carry stays.");
+            "what you already carry stays.");
         EnableSaltpeter = c.Bind("General", "Enable Saltpeter", true,
             "The Leaching Vat that turns Bat Guano and Water into Saltpeter. Off: vats do not work; Saltpeter you " +
-                "already have stays.");
+            "already have stays.");
         EnableSulfur = c.Bind("General", "Enable Sulfur", true,
             "Sulfurous Mud deposits in the swamp and the extra Sulfur from Blobs and Oozers. Off: no new deposits " +
-                "and no extra drops.");
+            "and no extra drops.");
         EnableGunpowder = c.Bind("General", "Enable Gunpowder", true,
             "The Powder Mill and Gunpowder. Off: the mill does nothing; Gunpowder you already have stays.");
         EnableGrenades = c.Bind("General", "Enable Grenades", true,
             "The Spiked Grenade and its throwing arc. Off: grenades cannot be crafted and no arc is drawn; grenades " +
-                "you already have stay.");
+            "you already have stay.");
         EnableCannon = c.Bind("General", "Enable Cannons", KyMovedSettings.Old(c, true, "General", "Enable Cannon"),
             "Both cannon types: the Hand Cannon with its wooden Cannon Stock and the Cannon Ball, and the Mobile " +
-                "Cannon with the Asksvin Harness. Off: none of them can be crafted or built and mounted cannons do " +
-                "not fire; what you already own or built stays.");
+            "Cannon with the Asksvin Harness. Off: none of them can be crafted or built and mounted cannons do not " +
+            "fire; what you already own or built stays.");
         EnableMusket = c.Bind("General", "Enable Musket", true,
             "The Iron Musket. Off: muskets cannot be crafted; muskets you already own stay.");
         EnableExplosiveArrows = c.Bind("General", "Enable Explosive Arrows", true,
@@ -127,27 +124,27 @@ internal static partial class ModSettings
             "Dynamite. Off: dynamite cannot be crafted; dynamite you already own stays.");
         MusketReloadKey = c.Bind("Musket", "Reload Key", KeyCode.R,
             "The key that reloads the Iron Musket in your hands: one Cartridge from your backpack goes in every 1.2 " +
-                "s until it holds 5. Pick any key from the list.");
+            "s until it holds 5. Pick any key from the list.");
         MusketAimKey = c.Bind("Musket", "Aim Key", KeyCode.Mouse2,
             "The key that raises the Iron Musket to the shoulder after running (running lowers it to your side); it " +
-                "stays raised until you run again, and it only fires when raised. Default: the mouse wheel button. " +
-                "Pick any key from the list.");
+            "stays raised until you run again, and it only fires when raised. Default: the mouse wheel button. Pick " +
+            "any key from the list.");
         // both keys only act with a musket in the hands, where they replace the game's own action on purpose
         KyKey.DeclareContext(MusketReloadKey, "holding a musket");
         KyKey.DeclareContext(MusketAimKey, "holding a musket");
         MusketAimPad = c.Bind("Musket", "Aim Gamepad Button", "SecondaryAttack", new ConfigDescription(
             "On a gamepad: the game button that raises the Iron Musket to the shoulder (the button your controller " +
-                "layout gives that game action). Default: Secondary Attack, which does nothing else with the musket. " +
-                "None = no gamepad button. Controller support has not been tested with a real controller.",
+            "layout gives that game action). Default: Secondary Attack, which does nothing else with the musket. " +
+            "None = no gamepad button. Controller support has not been tested with a real controller.",
             new AcceptableValueList<string>(PadButtons)));
         MusketReloadPad = c.Bind("Musket", "Reload Gamepad Button", "Use", new ConfigDescription(
             "On a gamepad: the game button that reloads the Iron Musket. Default: Use - it reloads only while you " +
-                "are not looking at something you can use (a door or chest still opens). None = no gamepad button. " +
-                "Controller support has not been tested with a real controller.",
+            "are not looking at something you can use (a door or chest still opens). None = no gamepad button. " +
+            "Controller support has not been tested with a real controller.",
             new AcceptableValueList<string>(PadButtons)));
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
-                "while playing normally.");
+            "while playing normally.");
 
         ConfigTools.ApplyCommaFix(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35
         ConfigTools.DropRemoved(c);

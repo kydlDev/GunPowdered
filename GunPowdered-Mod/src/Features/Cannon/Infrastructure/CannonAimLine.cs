@@ -1,9 +1,9 @@
 // CannonAimLine.cs - the line renderer of the cannon's flight arc
 
-using System.Collections.Generic;
-using System.Globalization;
+using System;
 using KydlCore.Common;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace GunPowdered.Features.Cannon.Infrastructure;
 
@@ -21,7 +21,7 @@ internal static class CannonAimLine
         if (RuleLog.Take("CannonAimLine.MakeLine", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAimLine.MakeLine", RuleLog.StatusSeconds,
-                $"CannonAimLine.MakeLine - tick {System.Environment.TickCount}");
+                $"CannonAimLine.MakeLine - tick {Environment.TickCount}");
         }
 
         var go = new GameObject("GP_CannonAimLine");

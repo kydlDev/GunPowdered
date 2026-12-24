@@ -5,8 +5,9 @@ using System.Collections.Generic;
 
 namespace GunPowdered.Features.Grenades.Domain;
 
-/// <summary>What a simulated throw found: where it lands, after how long, and whether the thrower stands inside the
-/// blast.</summary>
+/// <summary>
+///     What a simulated throw found: where it lands, after how long, and whether the thrower stands inside the blast.
+/// </summary>
 internal readonly record struct ArcResult
 {
     internal ArcResult(bool landed, ArcVector landing, float seconds, int steps)
@@ -15,7 +16,7 @@ internal readonly record struct ArcResult
         {
             RuleLog.Verbose(
                 $"ArcResult.ArcResult(landed={RuleLog.Shown(landed)}, landing={RuleLog.Shown(landing)}, " +
-                    $"seconds={RuleLog.Shown(seconds)}, steps={RuleLog.Shown(steps)})");
+                $"seconds={RuleLog.Shown(seconds)}, steps={RuleLog.Shown(steps)})");
         }
 
         Landed = landed;
@@ -53,7 +54,7 @@ internal static class ThrowArcRules
         {
             RuleLog.Every("ThrowArcRules.Step", RuleLog.StatusSeconds,
                 $"ThrowArcRules.Step(position={RuleLog.Shown(position)}, velocity={RuleLog.Shown(velocity)}, " +
-                    $"gravity={RuleLog.Shown(gravity)}, drag={RuleLog.Shown(drag)}, dt={RuleLog.Shown(dt)})");
+                $"gravity={RuleLog.Shown(gravity)}, drag={RuleLog.Shown(drag)}, dt={RuleLog.Shown(dt)})");
         }
 
         velocity += new ArcVector(0f, -gravity * dt, 0f);
@@ -96,7 +97,7 @@ internal static class ThrowArcRules
             {
                 ArcVector landing = from + (pos - from) * Clamp01(f.Value);
                 points.Add(landing);
-                ArcResult simulateResult = new ArcResult(true, landing, (i - 1) * dt + Clamp01(f.Value) * dt, i);
+                var simulateResult = new ArcResult(true, landing, (i - 1) * dt + Clamp01(f.Value) * dt, i);
                 if (RuleLog.Take("ThrowArcRules.Simulate:1", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("ThrowArcRules.Simulate:1", RuleLog.StatusSeconds,
@@ -109,7 +110,7 @@ internal static class ThrowArcRules
             points.Add(pos);
         }
 
-        ArcResult simulateResult2 = new ArcResult(false, pos, steps * dt, steps);
+        var simulateResult2 = new ArcResult(false, pos, steps * dt, steps);
         if (RuleLog.Take("ThrowArcRules.Simulate:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ThrowArcRules.Simulate:3", RuleLog.StatusSeconds,
@@ -129,7 +130,7 @@ internal static class ThrowArcRules
         {
             RuleLog.Every("ThrowArcRules.LaunchVelocity", RuleLog.StatusSeconds,
                 $"ThrowArcRules.LaunchVelocity(aimDirection={RuleLog.Shown(aimDirection)}, " +
-                    $"speed={RuleLog.Shown(speed)})");
+                $"speed={RuleLog.Shown(speed)})");
         }
 
         float len = aimDirection.Length;

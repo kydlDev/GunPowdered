@@ -1,11 +1,11 @@
 // BlastDepthTestHooks.cs - D-182 (user play test 2026-11-24) test hooks: blasts above the ground (the pack on a ...
 
-using HarmonyLib;
 using System.Reflection;
 using GunPowdered.Configuration;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using GunPowdered.Features.Grenades.Infrastructure;
 using GunPowdered.Features.Musket.Infrastructure;
+using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -36,7 +36,7 @@ internal static class BlastDepthTestHooks
         {
             ModLog.Verbose(
                 "BlastDepthTestHooks.BlastAbove: returns \"no player or no blast\" because p == null || k.Explosion " +
-                    "== null (line 27)");
+                "== null (line 27)");
             return "no player or no blast";
         }
 
@@ -69,7 +69,7 @@ internal static class BlastDepthTestHooks
         {
             ModLog.Verbose(
                 "BlastDepthTestHooks.GrenadeLand: returns \"no player or no landed grenade\" because p == null || " +
-                    "GrenadeSetup.Landed == null (line 46)");
+                "GrenadeSetup.Landed == null (line 46)");
             return "no player or no landed grenade";
         }
 
@@ -99,13 +99,13 @@ internal static class BlastDepthTestHooks
         {
             ModLog.Verbose(
                 "BlastDepthTestHooks.GrenadeBlastStats: returns \"no blast or no crater\" because blast == null || " +
-                    "dig == null (line 67)");
+                "dig == null (line 67)");
             return "no blast or no crater";
         }
 
         string s =
             $"pickaxe {blast.m_damage.m_pickaxe:0} tier {blast.m_toolTier}, crater " +
-                $"{dig.m_settings.m_raiseRadius * 2f:0.0} x {-dig.m_settings.m_raiseDelta:0.0}";
+            $"{dig.m_settings.m_raiseRadius * 2f:0.0} x {-dig.m_settings.m_raiseDelta:0.0}";
         ModLog.Info("BlastDepthTestHooks: grenade " + s);
         return s;
     }
@@ -122,7 +122,7 @@ internal static class BlastDepthTestHooks
         {
             ModLog.Verbose(
                 "BlastDepthTestHooks.FacesAim: returns \"no player\" because p == null || AlwaysRotate == null (line " +
-                    "80)");
+                "80)");
             return "no player";
         }
 
@@ -147,6 +147,6 @@ internal static class BlastDepthTestHooks
     {
         return
             $"stick {ModSettings.DynamiteCraterDepth.Value:0.0}, pack {ModSettings.PackCraterDepth.Value:0.0}, " +
-                $"grenade {ModSettings.GrenadeCraterDepth.Value:0.0}";
+            $"grenade {ModSettings.GrenadeCraterDepth.Value:0.0}";
     }
 }

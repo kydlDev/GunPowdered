@@ -1,8 +1,8 @@
 // StationPlacement.cs - The game side of the station placement rules (D-140, StationPlacementRules): turns an ...
 
-using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GunPowdered.Core;
 using HarmonyLib;
 using KydlCore.Common;
@@ -85,7 +85,7 @@ internal static class StationPlacement
         {
             ModLog.Every("station-placement-on-top", PlaceLogSeconds,
                 $"StationPlacement: {ghost.name} would stand on {under.StationKey} at {under.transform.position:0.0} " +
-                    $"- red (D-140)");
+                $"- red (D-140)");
         }
     }
 

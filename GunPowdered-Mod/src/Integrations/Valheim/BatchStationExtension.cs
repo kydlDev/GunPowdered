@@ -16,8 +16,9 @@ namespace GunPowdered.Integrations.Valheim;
 /// </summary>
 internal sealed class BatchStationExtension : MonoBehaviour
 {
-    /// <summary>How far from the station an extension counts (m), like the game's 5 m for workbench
-    /// extensions.</summary>
+    /// <summary>
+    ///     How far from the station an extension counts (m), like the game's 5 m for workbench extensions.
+    /// </summary>
     internal const float Range = 5f;
 
     private static readonly List<BatchStationExtension> Live = new();
@@ -77,7 +78,7 @@ internal sealed class BatchStationExtension : MonoBehaviour
         {
             ModLog.Verbose(
                 $"BatchStationExtension.OnEnable: {Kind} for {Station} at {transform.position} counted, {Live.Count} " +
-                    $"live extension(s)");
+                $"live extension(s)");
         }
     }
 
@@ -108,7 +109,7 @@ internal sealed class BatchStationExtension : MonoBehaviour
                 {
                     ModLog.Verbose(
                         "BatchStationExtension.KindsNear: skips to the next item (continue) because e == null (line " +
-                            "55)");
+                        "55)");
                 }
 
                 continue;
@@ -120,7 +121,7 @@ internal sealed class BatchStationExtension : MonoBehaviour
                 {
                     ModLog.Verbose(
                         "BatchStationExtension.KindsNear: skips to the next item (continue) because !e.Placed (line " +
-                            "56)");
+                        "56)");
                 }
 
                 continue;
@@ -137,7 +138,7 @@ internal sealed class BatchStationExtension : MonoBehaviour
         {
             ModLog.Every("BatchStationExtension.KindsNear:" + station, RuleLog.StatusSeconds,
                 $"BatchStationExtension.KindsNear({station}, {point}): returns {kinds.Count} of {Live.Count} live " +
-                    $"extension(s)");
+                $"extension(s)");
         }
 
         return kinds;

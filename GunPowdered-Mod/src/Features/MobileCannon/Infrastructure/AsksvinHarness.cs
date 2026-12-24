@@ -1,13 +1,12 @@
 // AsksvinHarness.cs - The harness state of one Asksvin (D-063, D-116): whether it wears the harness (ZDO, ...
 
-using GunPowdered.Integrations.Valheim;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Text;
 using GunPowdered.Bootstrap;
 using GunPowdered.Core;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -112,7 +111,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"AsksvinHarness.Awake - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"AsksvinHarness.Awake - tick {Environment.TickCount}");
         }
 
         View = GetComponent<ZNetView>();
@@ -151,7 +150,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
         {
             ModLog.Every("asksvin-harness-" + GetInstanceID(), StatusLogSeconds,
                 "AsksvinHarness: " + name + " towing, harness model " + (_visual != null) + ", harnessed "
-                    + Harnessed);
+                + Harnessed);
         }
     }
 
@@ -164,7 +163,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
         if (RuleLog.Take("AsksvinHarness.PutOn", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.PutOn", RuleLog.StatusSeconds,
-                $"AsksvinHarness.PutOn: tick {System.Environment.TickCount}");
+                $"AsksvinHarness.PutOn: tick {Environment.TickCount}");
         }
 
         View.InvokeRPC(RpcOn);
@@ -177,7 +176,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"AsksvinHarness.RPC_On: returns because !_nview.IsOwner() || Harnessed (line 68) - " +
-                    $"sender={RuleLog.Shown(sender)}");
+                               $"sender={RuleLog.Shown(sender)}");
             }
 
             return;
@@ -203,8 +202,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             if (RuleLog.Take("AsksvinHarness.Drop:77", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarness.Drop:77", RuleLog.StatusSeconds,
-                    $"AsksvinHarness.Drop: returns false because !Harnessed (line 77) - tick " +
-                        $"{System.Environment.TickCount}");
+                    $"AsksvinHarness.Drop: returns false because !Harnessed (line 77) - tick {Environment.TickCount}");
             }
 
             return false;
@@ -230,7 +228,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"AsksvinHarness.NewKey - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"AsksvinHarness.NewKey - tick {Environment.TickCount}");
         }
 
         long key = 0L;
@@ -249,8 +247,9 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
         return newKey;
     }
 
-    /// <summary>The loaded, harnessed Asksvin with this tow key. Expected outcome: it, or null when none is loaded
-    /// here.</summary>
+    /// <summary>
+    ///     The loaded, harnessed Asksvin with this tow key. Expected outcome: it, or null when none is loaded here.
+    /// </summary>
     internal static AsksvinHarness WithKey(long key)
     {
         if (RuleLog.Take("AsksvinHarness.WithKey", RuleLog.StatusSeconds))
@@ -299,7 +298,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"AsksvinHarness.OnDeath - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"AsksvinHarness.OnDeath - tick {Environment.TickCount}");
         }
 
         if (View != null && View.IsValid() && View.IsOwner())
@@ -329,7 +328,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             {
                 ModLog.Every("AsksvinHarness.FollowRing:155", RuleLog.StatusSeconds,
                     $"AsksvinHarness.FollowRing: returns because _hookBone == null (line 155) - " +
-                        $"_hookBone={RuleLog.Shown(_hookBone)}");
+                    $"_hookBone={RuleLog.Shown(_hookBone)}");
             }
 
             return;
@@ -362,7 +361,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             {
                 ModLog.Every("AsksvinHarness.FollowRing:168", RuleLog.StatusSeconds,
                     $"AsksvinHarness.FollowRing: returns because Time.time - _ringLogAt < 10f (line 168) - tick " +
-                        $"{System.Environment.TickCount}");
+                    $"{Environment.TickCount}");
             }
 
             return;
@@ -383,7 +382,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
         if (RuleLog.Take("AsksvinHarness.SkinReport", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.SkinReport", RuleLog.StatusSeconds,
-                $"AsksvinHarness.SkinReport - tick {System.Environment.TickCount}");
+                $"AsksvinHarness.SkinReport - tick {Environment.TickCount}");
         }
 
         if (_saddle == null || _saddleBone < 0)
@@ -392,7 +391,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             {
                 ModLog.Every("AsksvinHarness.SkinReport:2", RuleLog.StatusSeconds,
                     $"AsksvinHarness.SkinReport: returns 'harness skin: no saddle bone' because _saddle == null || " +
-                        $"_saddleBone < 0 - _saddle={RuleLog.Shown(_saddle)}");
+                    $"_saddleBone < 0 - _saddle={RuleLog.Shown(_saddle)}");
             }
 
             return "harness skin: no saddle bone";
@@ -403,11 +402,11 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
         Vector3 hook = transform.TransformPoint(HookLocal);
         Vector3 front = transform.TransformPoint(new Vector3(0f, 1.0f, _front));
         string skinReportResult = "harness skin: saddle bone moves the trace anchors by " +
-               (pose.MultiplyPoint3x4(front) - front).magnitude.ToString("0.000") +
-               " m, would have moved the hook ring by "
-               + (pose.MultiplyPoint3x4(hook) - hook).magnitude.ToString("0.000") +
-               " m (the rear now stays on the root), blend z " + _front.ToString("0.00") + " .. " +
-               _rear.ToString("0.00");
+                                  (pose.MultiplyPoint3x4(front) - front).magnitude.ToString("0.000") +
+                                  " m, would have moved the hook ring by "
+                                  + (pose.MultiplyPoint3x4(hook) - hook).magnitude.ToString("0.000") +
+                                  " m (the rear now stays on the root), blend z " + _front.ToString("0.00") + " .. " +
+                                  _rear.ToString("0.00");
         if (RuleLog.Take("AsksvinHarness.SkinReport:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.SkinReport:3", RuleLog.StatusSeconds,
@@ -437,7 +436,7 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
         {
             string early =
                 $"align: ring {ring:0.00}, hook {hook:0.00} (ring - hook dy {ring.y - hook.y:0.00} m), no saddle " +
-                    $"bone / spreader yet";
+                $"bone / spreader yet";
             if (RuleLog.Take("AsksvinHarness.AlignReport:early", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinHarness.AlignReport:early", RuleLog.StatusSeconds,
@@ -457,9 +456,9 @@ internal sealed partial class AsksvinHarness : MonoBehaviour
             transform.forward, transform.right);
         string report =
             $"align: ring {ring:0.00}, hook {hook:0.00}, spreader drawn {drawn:0.00} (rest " +
-                $"{spreader.position:0.00}); ring - spreader dy {ring.y - drawn.y:0.00} m, ring - hook dy " +
-                $"{ring.y - hook.y:0.00} m, hook - spreader {(hook - drawn).magnitude:0.00} m; root pitch " +
-                $"{rootPitch:0} deg, saddle-bone pitch against the root {bonePitch:0} deg";
+            $"{spreader.position:0.00}); ring - spreader dy {ring.y - drawn.y:0.00} m, ring - hook dy " +
+            $"{ring.y - hook.y:0.00} m, hook - spreader {(hook - drawn).magnitude:0.00} m; root pitch {rootPitch:0} " +
+            $"deg, saddle-bone pitch against the root {bonePitch:0} deg";
         report += TailReport(ring);
         if (RuleLog.Take("AsksvinHarness.AlignReport:end", RuleLog.StatusSeconds))
         {
@@ -489,10 +488,10 @@ internal static class DonorFile
     private const int FieldWeight3 = 10;
 
     internal const string AssetName = "AsksvinSkinDonor";
+    private static bool _tried;
     internal static string[] Bones { get; set; }
     internal static Vector3[] Points { get; set; }
     internal static BoneWeight[] Weights { get; set; }
-    private static bool _tried;
 
     internal static bool Load()
     {
@@ -594,7 +593,7 @@ internal sealed class SkinDonor
 
     private static Vector3Int Key(Vector3 p)
     {
-        Vector3Int keyResult = new Vector3Int(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell),
+        var keyResult = new Vector3Int(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell),
             Mathf.FloorToInt(p.z / Cell));
         if (RuleLog.Take("SkinDonor.Key:5", RuleLog.StatusSeconds))
         {
@@ -611,7 +610,7 @@ internal sealed class SkinDonor
         {
             ModLog.Every("SkinDonor.Add", RuleLog.StatusSeconds,
                 $"SkinDonor.Add(vertices={RuleLog.Shown(vertices)}, weights={RuleLog.Shown(weights)}, " +
-                    $"map={RuleLog.Shown(map)}, toWorld={RuleLog.Shown(toWorld)})");
+                $"map={RuleLog.Shown(map)}, toWorld={RuleLog.Shown(toWorld)})");
         }
 
         if (vertices == null || weights == null || weights.Length != vertices.Length)
@@ -620,8 +619,8 @@ internal sealed class SkinDonor
             {
                 ModLog.Every("SkinDonor.Add:7", RuleLog.StatusSeconds,
                     $"SkinDonor.Add: returns because vertices == null || weights == null || weights.Length != " +
-                        $"vertices.Length - vertices={RuleLog.Shown(vertices)}, weights={RuleLog.Shown(weights)}, " +
-                        $"map={RuleLog.Shown(map)}, toWorld={RuleLog.Shown(toWorld)}");
+                    $"vertices.Length - vertices={RuleLog.Shown(vertices)}, weights={RuleLog.Shown(weights)}, " +
+                    $"map={RuleLog.Shown(map)}, toWorld={RuleLog.Shown(toWorld)}");
             }
 
             return;
@@ -711,7 +710,7 @@ internal sealed class SkinDonor
         {
             ModLog.Every("SkinDonor.Blend", RuleLog.StatusSeconds,
                 $"SkinDonor.Blend(body={RuleLog.Shown(body)}, share={RuleLog.Shown(share)}, " +
-                    $"root={RuleLog.Shown(root)})");
+                $"root={RuleLog.Shown(root)})");
         }
 
         int[] idx = new[] { body.boneIndex0, body.boneIndex1, body.boneIndex2, body.boneIndex3, root };
@@ -745,7 +744,7 @@ internal sealed class SkinDonor
             return blendResult;
         }
 
-        BoneWeight blendResult2 = new BoneWeight
+        var blendResult2 = new BoneWeight
         {
             boneIndex0 = idx[0], weight0 = wt[0] / sum, boneIndex1 = idx[1], weight1 = wt[1] / sum,
             boneIndex2 = idx[2], weight2 = wt[2] / sum, boneIndex3 = idx[3], weight3 = wt[3] / sum

@@ -63,7 +63,7 @@ internal static class StationPlacementRules
         {
             RuleLog.Every("StationPlacementRules.IsOnStation", RuleLog.StatusSeconds,
                 $"StationPlacementRules.IsOnStation(({x:0.00}, {y:0.00}, {z:0.00}) in x {minX:0.00}..{maxX:0.00}, z " +
-                    $"{minZ:0.00}..{maxZ:0.00}, top {topY:0.00}): inside {inside}, returns {on}");
+                $"{minZ:0.00}..{maxZ:0.00}, top {topY:0.00}): inside {inside}, returns {on}");
         }
 
         return on;
@@ -96,7 +96,7 @@ internal static class StationPlacementRules
         {
             RuleLog.Every("StationPlacementRules.SnapAllowed", RuleLog.StatusSeconds,
                 $"StationPlacementRules.SnapAllowed(ghost of {ghostExtensionOf ?? "-"}, station " +
-                    $"{targetStation ?? "-"}, extension of {targetExtensionOf ?? "-"}): returns {allowed}");
+                $"{targetStation ?? "-"}, extension of {targetExtensionOf ?? "-"}): returns {allowed}");
         }
 
         return allowed;
@@ -115,7 +115,7 @@ internal static class StationPlacementRules
         {
             RuleLog.Every("StationPlacementRules.SideSnapPoints", RuleLog.StatusSeconds,
                 $"StationPlacementRules.SideSnapPoints(x {minX:0.00}..{maxX:0.00}, z {minZ:0.00}..{maxZ:0.00}): " +
-                    $"returns 4 side middles");
+                $"returns 4 side middles");
         }
 
         return points;

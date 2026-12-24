@@ -37,7 +37,7 @@ internal static class SulfurDropPatch
                 {
                     ModLog.Every("SulfurDropPatch.Postfix:28", RuleLog.StatusSeconds,
                         "SulfurDropPatch.Postfix: returns because !ModSettings.FeatureOn(ModSettings.EnableSulfur) " +
-                            "|| __result == null || __instance == null (line 28)");
+                        "|| __result == null || __instance == null (line 28)");
                 }
 
                 return;
@@ -50,8 +50,8 @@ internal static class SulfurDropPatch
                 {
                     ModLog.Every("SulfurDropPatch.Postfix:30", RuleLog.StatusSeconds,
                         $"SulfurDropPatch.Postfix: returns because source == null (line 30) - " +
-                            $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}, " +
-                            $"source={RuleLog.Shown(source)}");
+                        $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}, " +
+                        $"source={RuleLog.Shown(source)}");
                 }
 
                 return;
@@ -70,7 +70,7 @@ internal static class SulfurDropPatch
             if (sulfur == null)
             {
                 ModLog.Warn($"SulfurDropPatch: the Sulfur prefab was not found - " +
-                    $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
+                            $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
                 return;
             }
 
@@ -105,7 +105,7 @@ internal static class SulfurDropPatch
             {
                 ModLog.Every("SulfurDropPatch.SourceOf:1", RuleLog.StatusSeconds,
                     $"SulfurDropPatch.SourceOf: returns {RuleLog.Shown(sourceOfResult2)} because prefabName == " +
-                        $"BlobPrefab");
+                    $"BlobPrefab");
             }
 
             return sourceOfResult2;
@@ -130,7 +130,7 @@ internal static class SulfurDropPatch
             {
                 ModLog.Every("SulfurDropPatch.SourceOf:65", RuleLog.StatusSeconds,
                     $"SulfurDropPatch.SourceOf: returns {sourceOfResult} because prefabName == WrithanPrefab (line " +
-                        $"65)");
+                    $"65)");
             }
 
             return sourceOfResult;

@@ -75,8 +75,9 @@ internal static class MineRockBlastPatch
         return ready;
     }
 
-    /// <summary>Fills the big buffer with the game's own MineRock5 mask; returns how many colliders are in
-    /// it.</summary>
+    /// <summary>
+    ///     Fills the big buffer with the game's own MineRock5 mask; returns how many colliders are in it.
+    /// </summary>
     private static int Look(MineRock5 rock, HitData hit)
     {
         if (_mask == 0)

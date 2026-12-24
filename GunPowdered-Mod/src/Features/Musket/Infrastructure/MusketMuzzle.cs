@@ -1,8 +1,5 @@
 // MusketMuzzle.cs - smoke, flash and spread at the musket's muzzle
 
-using System;
-using System.Collections.Generic;
-using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -58,7 +55,7 @@ internal static class MusketMuzzle
             {
                 ModLog.Every("MusketMuzzle.PlayMuzzle:5", RuleLog.StatusSeconds,
                     $"MusketMuzzle.PlayMuzzle: returns 0 because ZNetScene.instance == null - " +
-                        $"at={RuleLog.Shown(at)}, forward={RuleLog.Shown(forward)}");
+                    $"at={RuleLog.Shown(at)}, forward={RuleLog.Shown(forward)}");
             }
 
             return 0;
@@ -74,7 +71,7 @@ internal static class MusketMuzzle
                 {
                     ModLog.Every("MusketBulletTrace.PlayMuzzle:200", RuleLog.StatusSeconds,
                         "MusketBulletTrace.PlayMuzzle: skips to the next item (continue) because fx == null (line " +
-                            "200)");
+                        "200)");
                 }
 
                 continue;

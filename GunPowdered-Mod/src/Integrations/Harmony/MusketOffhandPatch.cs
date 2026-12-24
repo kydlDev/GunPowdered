@@ -108,7 +108,7 @@ internal static class MusketOffhandBlockerPatch
                 {
                     ModLog.Every("MusketOffhandBlockerPatch:none", RuleLog.StatusSeconds,
                         $"MusketOffhandBlockerPatch: no shield beside the musket - the game's blocker - " +
-                            $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
+                        $"__instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
                 }
 
                 return;
@@ -134,14 +134,15 @@ internal static class MusketOffhandBlockerPatch
         }
     }
 
-    /// <summary>Test hook use: the item the character would block with now. Expected outcome: the item or
-    /// null.</summary>
+    /// <summary>
+    ///     Test hook use: the item the character would block with now. Expected outcome: the item or null.
+    /// </summary>
     internal static ItemDrop.ItemData Blocker(Humanoid human)
     {
         if (human == null)
         {
             ModLog.Verbose($"MusketOffhandBlockerPatch.Blocker: no character - returns null - " +
-                $"human={RuleLog.Shown(human)}");
+                           $"human={RuleLog.Shown(human)}");
             return null;
         }
 

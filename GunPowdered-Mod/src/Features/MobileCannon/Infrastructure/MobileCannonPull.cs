@@ -1,5 +1,6 @@
 // MobileCannonPull.cs - The player who moves a Mobile Cannon by hand (D-105, D-106): the cart joint does the ...
 
+using System;
 using System.Collections.Generic;
 using GunPowdered.Configuration;
 using GunPowdered.Features.MobileCannon.Domain;
@@ -51,7 +52,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"MobileCannonPull.Awake - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MobileCannonPull.Awake - tick {Environment.TickCount}");
         }
 
         _vagon = GetComponent<Vagon>();
@@ -70,7 +71,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
             {
                 ModLog.Every("MobileCannonPull.Update:103", RuleLog.StatusSeconds,
                     $"MobileCannonPull.Update: returns because p == null || p != Player.m_localPlayer (line 103) - " +
-                        $"p={RuleLog.Shown(p)}");
+                    $"p={RuleLog.Shown(p)}");
             }
 
             return;
@@ -106,29 +107,12 @@ internal sealed class MobileCannonPull : MonoBehaviour
         }
     }
 
-    private void NoticeHitch(Character c)
-    {
-        GameObject now = c != null ? c.gameObject : null;
-        if (now != _lastHitched)
-        {
-            ModLog.Verbose("MobileCannonPull: " + name + " " + (c != null ? "hitched to " + c.name : "let go"));
-            _lastHitched = now;
-            MaxSpeedSeen = 0f;
-            StaminaUsed = 0f;
-        }
-        if (RuleLog.Take("MobileCannonPull.NoticeHitch", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("MobileCannonPull.NoticeHitch", RuleLog.StatusSeconds,
-                $"MobileCannonPull.NoticeHitch: hitched to {RuleLog.Shown(c)}");
-        }
-    }
-
     private void LateUpdate()
     {
         if (RuleLog.Take("MobileCannonPull.LateUpdate", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonPull.LateUpdate", RuleLog.StatusSeconds,
-                $"MobileCannonPull.LateUpdate - tick {System.Environment.TickCount}");
+                $"MobileCannonPull.LateUpdate - tick {Environment.TickCount}");
         }
 
         Character c = Hitched;
@@ -138,7 +122,7 @@ internal sealed class MobileCannonPull : MonoBehaviour
             if (RuleLog.Take("MobileCannonPull.LateUpdate:49", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MobileCannonPull.LateUpdate:49", RuleLog.StatusSeconds,
-                    $"MobileCannonPull.LateUpdate: returns (line 49) - tick {System.Environment.TickCount}");
+                    $"MobileCannonPull.LateUpdate: returns (line 49) - tick {Environment.TickCount}");
             }
 
             return;
@@ -162,10 +146,28 @@ internal sealed class MobileCannonPull : MonoBehaviour
         if (RuleLog.Take("MobileCannonPull.OnDestroy", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonPull.OnDestroy", RuleLog.StatusSeconds,
-                $"MobileCannonPull.OnDestroy: tick {System.Environment.TickCount}");
+                $"MobileCannonPull.OnDestroy: tick {Environment.TickCount}");
         }
 
         Instances.Remove(this);
+    }
+
+    private void NoticeHitch(Character c)
+    {
+        GameObject now = c != null ? c.gameObject : null;
+        if (now != _lastHitched)
+        {
+            ModLog.Verbose("MobileCannonPull: " + name + " " + (c != null ? "hitched to " + c.name : "let go"));
+            _lastHitched = now;
+            MaxSpeedSeen = 0f;
+            StaminaUsed = 0f;
+        }
+
+        if (RuleLog.Take("MobileCannonPull.NoticeHitch", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonPull.NoticeHitch", RuleLog.StatusSeconds,
+                $"MobileCannonPull.NoticeHitch: hitched to {RuleLog.Shown(c)}");
+        }
     }
 
     /// <summary>The cannon a character is hitched to (null when none): used by the speed and turning patches.</summary>

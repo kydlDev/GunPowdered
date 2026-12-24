@@ -1,6 +1,5 @@
 // Tilt.cs - how far a body leans from the ground and from the world's up, and how fast
 
-using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
 

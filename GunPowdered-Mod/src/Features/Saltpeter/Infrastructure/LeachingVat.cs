@@ -61,7 +61,7 @@ internal sealed class LeachingVat : BatchStation
         {
             ModLog.Verbose(
                 $"LeachingVat.FindParts: fire {_fire != null}, liquid {_liquid != null}, flow {_flow != null}, salt " +
-                    $"{_salt != null}");
+                $"{_salt != null}");
         }
     }
 
@@ -78,7 +78,7 @@ internal sealed class LeachingVat : BatchStation
         {
             ModLog.Every("LeachingVat.ShowState", RuleLog.StatusSeconds,
                 $"LeachingVat.ShowState(running={running}, held={BatchStationRules.Text(held)}, ready={ready}): wet " +
-                    $"{wet}");
+                $"{wet}");
         }
     }
 }

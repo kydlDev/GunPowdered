@@ -202,7 +202,7 @@ public class ItemCatalogTests
         var catalog = ItemCatalog.All.Select(i => i.Id).ToList();
         var consts = typeof(GunPowderedPrefabs)
             .GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Where(f => f.IsLiteral)
-                .Select(f => (string)f.GetRawConstantValue()).ToList();
+            .Select(f => (string)f.GetRawConstantValue()).ToList();
         Assert.That(catalog, Is.EquivalentTo(consts));
     }
 }

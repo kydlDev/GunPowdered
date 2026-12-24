@@ -1,5 +1,6 @@
 // DynamiteFeature.cs - Dynamite (D-045 item 6, D-076): the item, cloned from a vanilla placeholder by the ...
 
+using System;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -23,7 +24,7 @@ internal sealed class DynamiteFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"DynamiteFeature.DynamiteFeature - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"DynamiteFeature.DynamiteFeature - tick {Environment.TickCount}");
         }
 
         ItemRegistry.Register(FeatureId, ItemCatalog.Dynamite,

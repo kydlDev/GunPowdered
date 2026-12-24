@@ -1,14 +1,9 @@
 // MusketTestHooks.Part2.cs - more members of MusketTestHooks (class split: no class over 500 lines)
 
-using System;
-using System.IO;
-using System.Text;
-using BepInEx;
 using GunPowdered.Configuration;
 using GunPowdered.Features.Musket.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace GunPowdered.Testing.TestHooks;
 

@@ -1,5 +1,6 @@
 // DynamiteCharge.cs - A stick of dynamite set down in the world (D-100). Hover: "Dynamite - [E] Light the ...
 
+using System;
 using GunPowdered.Core;
 using GunPowdered.Features.Dynamite.Domain;
 using GunPowdered.Features.Skilling.Domain;
@@ -28,12 +29,6 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     private const float SparkEvery = 0.35f;
     private const float SparkHeight = 0.35f;
 
-    /// <summary>
-    ///     The charge prefab this one was made from (ChargeKind): the stick or the Deep North Dynamite Pack.
-    ///     Serialized, so clones keep it.
-    /// </summary>
-    internal string m_kindId = DynamiteSetup.StickId;
-
     private bool _blown;
     private float _nextSpark, _nextTimer;
 
@@ -48,6 +43,12 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     // quieter) on every third spark
     private int _sparks;
 
+    /// <summary>
+    ///     The charge prefab this one was made from (ChargeKind): the stick or the Deep North Dynamite Pack.
+    ///     Serialized, so clones keep it.
+    /// </summary>
+    internal string m_kindId = DynamiteSetup.StickId;
+
     private ChargeKind Kind => DynamiteSetup.KindOfCharge(m_kindId);
 
     /// <summary>How many blasts this client set off, and where the last one was (test hooks).</summary>
@@ -57,7 +58,8 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
 
     /// <summary>When the stick was lit (game seconds), or -1 when it is not burning.</summary>
     internal double LitAt => _nview != null && _nview.IsValid()
-        ? _nview.GetZDO().GetLong(LitKey, -1L) / MillisecondsPerSecond : -1d;
+        ? _nview.GetZDO().GetLong(LitKey, -1L) / MillisecondsPerSecond
+        : -1d;
 
     internal bool IsLit => LitAt >= 0d;
 
@@ -69,8 +71,9 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         ? _nview.GetZDO().GetFloat(FuseKey, DynamiteRules.FuseSeconds)
         : DynamiteRules.FuseSeconds;
 
-    /// <summary>The text the local player last saw on screen for a burning pack (test hooks), and how often it was
-    /// shown.</summary>
+    /// <summary>
+    ///     The text the local player last saw on screen for a burning pack (test hooks), and how often it was shown.
+    /// </summary>
     internal static string LastTimerText { get; private set; }
 
     internal static int TimerShows { get; private set; }
@@ -79,7 +82,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"DynamiteCharge.Awake - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"DynamiteCharge.Awake - tick {Environment.TickCount}");
         }
 
         _nview = GetComponent<ZNetView>();
@@ -108,6 +111,86 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         }
     }
 
+    public string GetHoverName()
+    {
+        string getHoverNameResult = Kind.Name;
+        if (RuleLog.Take("DynamiteCharge.GetHoverName:1", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("DynamiteCharge.GetHoverName:1", RuleLog.StatusSeconds,
+                $"DynamiteCharge.GetHoverName: returns {RuleLog.Shown(getHoverNameResult)}");
+        }
+
+        return getHoverNameResult;
+    }
+
+    public float GetHoverOffset()
+    {
+        if (RuleLog.Take("DynamiteCharge.GetHoverOffset:3", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("DynamiteCharge.GetHoverOffset:3", RuleLog.StatusSeconds,
+                $"DynamiteCharge.GetHoverOffset: returns 0.2f - tick {Environment.TickCount}");
+        }
+
+        return HoverHeight;
+    }
+
+    public string GetHoverText()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"DynamiteCharge.GetHoverText - tick {Environment.TickCount}");
+        }
+
+        if (IsLit)
+        {
+            string getHoverTextResult = PlayerText.Shown(Kind.Name + "\n" + DynamiteRules.Burning + " (" +
+                                                         DynamiteRules.FuseLeft(LitAt, Now(), Fuse).ToString("0.0") +
+                                                         " s)");
+            if (RuleLog.Take("DynamiteCharge.GetHoverText:4", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("DynamiteCharge.GetHoverText:4", RuleLog.StatusSeconds,
+                    $"DynamiteCharge.GetHoverText: returns {RuleLog.Shown(getHoverTextResult)} because IsLit");
+            }
+
+            return getHoverTextResult;
+        }
+
+        string localize =
+            Localization.instance.Localize(PlayerText.Shown(Kind.Name +
+                                                            "\n[<color=yellow><b>$KEY_Use</b></color>] Light the " +
+                                                                "fuse (hold a Torch)"));
+        if (RuleLog.Take("DynamiteCharge.GetHoverText:82", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("DynamiteCharge.GetHoverText:82", RuleLog.StatusSeconds,
+                $"DynamiteCharge.GetHoverText: returns {localize} (line 82)");
+        }
+
+        return localize;
+    }
+
+    public bool Interact(Humanoid user, bool hold, bool alt)
+    {
+        if (RuleLog.Take("DynamiteCharge.Interact", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("DynamiteCharge.Interact", RuleLog.StatusSeconds,
+                $"DynamiteCharge.Interact(user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, " +
+                $"alt={RuleLog.Shown(alt)})");
+        }
+
+        return !hold && Light(user) == null;
+    }
+
+    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
+    {
+        if (RuleLog.Take("DynamiteCharge.UseItem:6", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("DynamiteCharge.UseItem:6", RuleLog.StatusSeconds,
+                $"DynamiteCharge.UseItem: returns false - user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}");
+        }
+
+        return false;
+    }
+
     private void Burn(double lit, double now)
     {
         if (Time.time >= _nextSpark)
@@ -130,84 +213,6 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         }
     }
 
-    public string GetHoverName()
-    {
-        string getHoverNameResult = Kind.Name;
-        if (RuleLog.Take("DynamiteCharge.GetHoverName:1", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("DynamiteCharge.GetHoverName:1", RuleLog.StatusSeconds,
-                $"DynamiteCharge.GetHoverName: returns {RuleLog.Shown(getHoverNameResult)}");
-        }
-
-        return getHoverNameResult;
-    }
-
-    public float GetHoverOffset()
-    {
-        if (RuleLog.Take("DynamiteCharge.GetHoverOffset:3", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("DynamiteCharge.GetHoverOffset:3", RuleLog.StatusSeconds,
-                $"DynamiteCharge.GetHoverOffset: returns 0.2f - tick {System.Environment.TickCount}");
-        }
-
-        return HoverHeight;
-    }
-
-    public string GetHoverText()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"DynamiteCharge.GetHoverText - tick {System.Environment.TickCount}");
-        }
-
-        if (IsLit)
-        {
-            string getHoverTextResult = PlayerText.Shown(Kind.Name + "\n" + DynamiteRules.Burning + " (" +
-                   DynamiteRules.FuseLeft(LitAt, Now(), Fuse).ToString("0.0") + " s)");
-            if (RuleLog.Take("DynamiteCharge.GetHoverText:4", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("DynamiteCharge.GetHoverText:4", RuleLog.StatusSeconds,
-                    $"DynamiteCharge.GetHoverText: returns {RuleLog.Shown(getHoverTextResult)} because IsLit");
-            }
-
-            return getHoverTextResult;
-        }
-
-        string localize =
-            Localization.instance.Localize(PlayerText.Shown(Kind.Name +
-                                           "\n[<color=yellow><b>$KEY_Use</b></color>] Light the fuse (hold a Torch)"));
-        if (RuleLog.Take("DynamiteCharge.GetHoverText:82", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("DynamiteCharge.GetHoverText:82", RuleLog.StatusSeconds,
-                $"DynamiteCharge.GetHoverText: returns {localize} (line 82)");
-        }
-
-        return localize;
-    }
-
-    public bool Interact(Humanoid user, bool hold, bool alt)
-    {
-        if (RuleLog.Take("DynamiteCharge.Interact", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("DynamiteCharge.Interact", RuleLog.StatusSeconds,
-                $"DynamiteCharge.Interact(user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, " +
-                    $"alt={RuleLog.Shown(alt)})");
-        }
-
-        return !hold && Light(user) == null;
-    }
-
-    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
-    {
-        if (RuleLog.Take("DynamiteCharge.UseItem:6", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("DynamiteCharge.UseItem:6", RuleLog.StatusSeconds,
-                $"DynamiteCharge.UseItem: returns false - user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}");
-        }
-
-        return false;
-    }
-
     private void UpdateSparkle()
     {
         if (!_sparkleChecked)
@@ -221,7 +226,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
             if (RuleLog.Take("DynamiteCharge.UpdateSparkle:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteCharge.UpdateSparkle:none", RuleLog.StatusSeconds,
-                    $"DynamiteCharge.UpdateSparkle: no sparkle - returns - tick {System.Environment.TickCount}");
+                    $"DynamiteCharge.UpdateSparkle: no sparkle - returns - tick {Environment.TickCount}");
             }
 
             return;
@@ -233,7 +238,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
             if (RuleLog.Take("DynamiteCharge.UpdateSparkle:same", RuleLog.StatusSeconds))
             {
                 ModLog.Every("DynamiteCharge.UpdateSparkle:same", RuleLog.StatusSeconds,
-                    $"DynamiteCharge.UpdateSparkle: unchanged - returns - tick {System.Environment.TickCount}");
+                    $"DynamiteCharge.UpdateSparkle: unchanged - returns - tick {Environment.TickCount}");
             }
 
             return;
@@ -256,7 +261,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
             {
                 ModLog.Every("DynamiteCharge.Light:96", RuleLog.StatusSeconds,
                     "DynamiteCharge.Light: returns \"no stick\" because _nview == null || !_nview.IsValid() || user " +
-                        "== null (line 96)");
+                    "== null (line 96)");
             }
 
             return "no stick";
@@ -294,7 +299,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
         {
             ModLog.Verbose(
                 $"DynamiteCharge.RPC_Light(sender={RuleLog.Shown(sender)}, playerId={RuleLog.Shown(playerId)}, " +
-                    $"fuse={fuse})");
+                $"fuse={fuse})");
         }
 
         if (!_nview.IsOwner() || IsLit)
@@ -303,8 +308,7 @@ internal sealed class DynamiteCharge : MonoBehaviour, Hoverable, Interactable
             {
                 ModLog.Every("DynamiteCharge.RPC_Light:7", RuleLog.StatusSeconds,
                     $"DynamiteCharge.RPC_Light: returns because !_nview.IsOwner() || IsLit - " +
-                        $"sender={RuleLog.Shown(sender)}, playerId={RuleLog.Shown(playerId)}, " +
-                        $"fuse={RuleLog.Shown(fuse)}");
+                    $"sender={RuleLog.Shown(sender)}, playerId={RuleLog.Shown(playerId)}, fuse={RuleLog.Shown(fuse)}");
             }
 
             return;

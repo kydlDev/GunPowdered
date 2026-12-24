@@ -1,15 +1,11 @@
 // CannonTestHooks.cs - TestLab hooks for the mounted Hand Cannon (D-051 .. D-054). The player acts through ...
 
-using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Reflection;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Cannon.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Features.Diagnostics.Contracts;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -43,7 +39,7 @@ internal static partial class CannonTestHooks
             {
                 ModLog.Verbose(
                     "CannonTestHooks.SpawnStock: returns \"no player or no stock prefab\" because p == null || " +
-                        "prefab == null (line 30)");
+                    "prefab == null (line 30)");
             }
 
             return "no player or no stock prefab";
@@ -393,7 +389,8 @@ internal static partial class CannonTestHooks
     [TestHook("GunPowdered.cannonBallsAtStop")]
     private static int BallsAtStop()
     {
-        return CannonBallFlight.LastStop.HasValue ? Drops(StoppedBall(), CannonBallFlight.LastStop.Value, DropMetres)
+        return CannonBallFlight.LastStop.HasValue
+            ? Drops(StoppedBall(), CannonBallFlight.LastStop.Value, DropMetres)
             : 0;
     }
 
@@ -414,7 +411,7 @@ internal static partial class CannonTestHooks
             {
                 ModLog.Verbose(
                     "CannonTestHooks.PickBall: returns false because p == null || " +
-                        "!CannonBallFlight.LastStop.HasValue (line 201)");
+                    "!CannonBallFlight.LastStop.HasValue (line 201)");
             }
 
             return false;

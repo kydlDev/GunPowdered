@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using GunPowdered.Core;
 using GunPowdered.Features.MobileCannon.Infrastructure;
 using KydlCore.Common;
@@ -20,12 +19,14 @@ internal static partial class AsksvinTowTestHooks
     private const float SameZ = 0.06f;
     private const float StandHeight = 0.1f;
 
-    /// <summary>The lab's Asksvin (asksvinSpawn / asksvinFind), for the ground and obstacle hooks in
-    /// TowGroundTestHooks.</summary>
+    /// <summary>
+    ///     The lab's Asksvin (asksvinSpawn / asksvinFind), for the ground and obstacle hooks in TowGroundTestHooks.
+    /// </summary>
     internal static GameObject Animal { get; private set; }
 
-    /// <summary>Where the lab's cannon stood when a follow / drive started (the towing checks measure from
-    /// it).</summary>
+    /// <summary>
+    ///     Where the lab's cannon stood when a follow / drive started (the towing checks measure from it).
+    /// </summary>
     internal static Vector3 CannonStart { get; set; }
 
     /// <summary>
@@ -48,7 +49,7 @@ internal static partial class AsksvinTowTestHooks
             {
                 ModLog.Verbose(
                     "AsksvinTowTestHooks.FreeCamOnAsksvin: returns \"no Asksvin or main camera\" because _animal == " +
-                        "null || main == null (line 29)");
+                    "null || main == null (line 29)");
             }
 
             return "no Asksvin or main camera";
@@ -120,25 +121,26 @@ internal static partial class AsksvinTowTestHooks
         string parent = r.transform.parent != null ? r.transform.parent.name : "";
         string line =
             $"{r.transform.name}/{parent}: bounds centre {a.InverseTransformPoint(r.bounds.center):0.00} world size " +
-                      $"{r.bounds.size:0.00}, origin {a.InverseTransformPoint(r.transform.position):0.00}, up " +
-                      $"{a.InverseTransformDirection(r.transform.up):0.00}";
+            $"{r.bounds.size:0.00}, origin {a.InverseTransformPoint(r.transform.position):0.00}, up " +
+            $"{a.InverseTransformDirection(r.transform.up):0.00}";
         ModLog.Verbose($"AsksvinTowTestHooks.PartLine: returns {line}");
         return line;
     }
 
-    /// <summary>The saddle's real shape now: its box, and its half width and top at some places along the
-    /// animal.</summary>
+    /// <summary>
+    ///     The saddle's real shape now: its box, and its half width and top at some places along the animal.
+    /// </summary>
     private static string BakedSaddle(SkinnedMeshRenderer saddle)
     {
         var baked = new Mesh();
         saddle.BakeMesh(baked, true);
         Matrix4x4 toAnimal = Animal.transform.worldToLocalMatrix *
                              Matrix4x4.TRS(saddle.transform.position, saddle.transform.rotation, Vector3.one);
-        List<Vector3> points = baked.vertices.Select(v => toAnimal.MultiplyPoint3x4(v)).ToList();
+        var points = baked.vertices.Select(v => toAnimal.MultiplyPoint3x4(v)).ToList();
         Object.Destroy(baked);
         Vector3 low = points.Aggregate(Vector3.positiveInfinity, Vector3.Min);
         Vector3 high = points.Aggregate(Vector3.negativeInfinity, Vector3.Max);
-        var places = new[] { -1.25f, -1.1f, -0.9f, -0.6f, -0.3f, -0.1f };
+        float[] places = new[] { -1.25f, -1.1f, -0.9f, -0.6f, -0.3f, -0.1f };
         string along = string.Join(";", places.Select(z =>
         {
             List<Vector3> there = points.FindAll(p => Mathf.Abs(p.z - z) < SameZ);
@@ -172,7 +174,7 @@ internal static partial class AsksvinTowTestHooks
             {
                 ModLog.Every("AsksvinTowTestHooks.Spawn:104", RuleLog.StatusSeconds,
                     "AsksvinTowTestHooks.Spawn: returns \"no cannon or no Asksvin prefab\" because tow == null || " +
-                        "tow.Ring == null || prefab == null (line 104)");
+                    "tow.Ring == null || prefab == null (line 104)");
             }
 
             return "no cannon or no Asksvin prefab";
@@ -226,7 +228,7 @@ internal static partial class AsksvinTowTestHooks
             {
                 ModLog.Verbose(
                     "AsksvinTowTestHooks.Saddle: returns \"no asksvin\" because nview == null || !nview.IsValid() " +
-                        "(line 123)");
+                    "(line 123)");
             }
 
             return "no asksvin";
@@ -263,7 +265,7 @@ internal static partial class AsksvinTowTestHooks
             {
                 ModLog.Verbose(
                     "AsksvinTowTestHooks.HarnessOn: returns \"no player or no asksvin\" because p == null || t == " +
-                        "null (line 136)");
+                    "null (line 136)");
             }
 
             return "no player or no asksvin";
@@ -277,7 +279,7 @@ internal static partial class AsksvinTowTestHooks
             {
                 ModLog.Verbose(
                     "AsksvinTowTestHooks.HarnessOn: returns \"no harness in the inventory\" because item == null " +
-                        "(line 140)");
+                    "(line 140)");
             }
 
             return "no harness in the inventory";
@@ -343,7 +345,7 @@ internal static partial class AsksvinTowTestHooks
             {
                 ModLog.Verbose(
                     "AsksvinTowTestHooks.Hitch: returns \"no player or no cannon\" because p == null || tow == null " +
-                        "(line 166)");
+                    "(line 166)");
             }
 
             return "no player or no cannon";
@@ -421,6 +423,6 @@ internal sealed class AsksvinSpeedProbe : MonoBehaviour
         }
 
         ModLog.Every("asksvin-probe-" + GetInstanceID(), ProbeLogSeconds, "AsksvinSpeedProbe: top "
-            + Top.ToString("0.0") + " m/s");
+                                                                          + Top.ToString("0.0") + " m/s");
     }
 }

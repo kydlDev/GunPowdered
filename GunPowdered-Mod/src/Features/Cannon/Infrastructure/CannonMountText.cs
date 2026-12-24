@@ -1,14 +1,10 @@
 // CannonMountText.cs - Short texts of the Cannon Stock
 
-using GunPowdered.Integrations.Valheim;
-using System;
 using System.Globalization;
-using System.Reflection;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
-using HarmonyLib;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
-using UnityEngine;
 
 namespace GunPowdered.Features.Cannon.Infrastructure;
 
@@ -17,6 +13,8 @@ namespace GunPowdered.Features.Cannon.Infrastructure;
 /// </summary>
 internal static class CannonMountText
 {
+    internal static string StockName => ItemCatalog.CannonStock.Name;
+
     internal static bool Tell(Player p, string why)
     {
         if (RuleLog.Take("CannonMountText.Tell", RuleLog.StatusSeconds))
@@ -46,8 +44,6 @@ internal static class CannonMountText
 
         return fmtResult;
     }
-
-    internal static string StockName => ItemCatalog.CannonStock.Name;
 
     /// <summary>What the player sees looking at the stock, in his language.</summary>
     internal static string Hover(CannonStatus s, bool loading, bool aiming)
@@ -89,7 +85,7 @@ internal static class CannonMountText
         else if (!s.Loaded)
         {
             text = ItemCatalog.Cannon.Name + " (empty)\n" + Use + "Load (" + CannonLoading.PowderPerShot()
-                + " Gunpowder + 1 " +
+                   + " Gunpowder + 1 " +
                    ItemCatalog.CannonBall.Name + " or better)" + TakeOff;
         }
         else

@@ -1,7 +1,5 @@
 // MobileCannonSupplies.cs - what loading the Mobile Cannon takes from the player
 
-using System;
-using System.Collections;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
@@ -34,7 +32,7 @@ internal static class MobileCannonSupplies
         {
             ModLog.Every("MobileCannonSupplies.Tell:212", RuleLog.StatusSeconds,
                 $"MobileCannonSupplies.Tell: returns false (line 212) - p={RuleLog.Shown(p)}, " +
-                    $"why={RuleLog.Shown(why)}");
+                $"why={RuleLog.Shown(why)}");
         }
 
         return false;

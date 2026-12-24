@@ -1,14 +1,13 @@
 // GrenadeSetup.cs - Builds the Spiked Grenade's own flight and blast prefabs (D-046: own prefabs, cloned ...
 
-using GunPowdered.Integrations.Valheim;
 using System;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using GunPowdered.Integrations.Items;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace GunPowdered.Features.Grenades.Infrastructure;
 
@@ -67,8 +66,9 @@ internal static class GrenadeSetup
     /// </summary>
     internal static float TestFlightDrag { get; set; }
 
-    /// <summary>The grenade item prefab, its flight and its blast, once built (null before / when building
-    /// failed).</summary>
+    /// <summary>
+    ///     The grenade item prefab, its flight and its blast, once built (null before / when building failed).
+    /// </summary>
     internal static GameObject Item { get; private set; }
 
     internal static GameObject Projectile { get; private set; }
@@ -151,7 +151,7 @@ internal static class GrenadeSetup
         if (RuleLog.Take("GrenadeSetup.ApplyIfChanged", RuleLog.StatusSeconds))
         {
             ModLog.Every("GrenadeSetup.ApplyIfChanged", RuleLog.StatusSeconds,
-                $"GrenadeSetup.ApplyIfChanged - tick {System.Environment.TickCount}");
+                $"GrenadeSetup.ApplyIfChanged - tick {Environment.TickCount}");
         }
 
         Read(Wanted);
@@ -205,7 +205,7 @@ internal static class GrenadeSetup
             {
                 ModLog.Every("GrenadeSetup.Apply:134", RuleLog.StatusSeconds,
                     "GrenadeSetup.Apply: returns false because _item == null || _projectile == null || _explosion == " +
-                        "null (line 134)");
+                    "null (line 134)");
             }
 
             return false;
@@ -267,7 +267,7 @@ internal static class GrenadeSetup
         if (!hole)
         {
             ModLog.Warn($"GrenadeSetup: the grenade crater could not be shaped - a burst digs no hole - tick " +
-                $"{System.Environment.TickCount}");
+                        $"{Environment.TickCount}");
         }
 
         Read(Applied);
@@ -288,9 +288,11 @@ internal static class GrenadeSetup
         return approximately;
     }
 
-    private static bool IsApplied(Attack attack, float speed, Aoe blast) =>
-        Mathf.Approximately(attack.m_projectileVel, speed) &&
-        Mathf.Approximately(blast.m_radius, ModSettings.GrenadeRadius.Value) && blast.m_hitProps;
+    private static bool IsApplied(Attack attack, float speed, Aoe blast)
+    {
+        return Mathf.Approximately(attack.m_projectileVel, speed) &&
+               Mathf.Approximately(blast.m_radius, ModSettings.GrenadeRadius.Value) && blast.m_hitProps;
+    }
 
     private static GameObject CloneFirst(string id, string[] bases)
     {

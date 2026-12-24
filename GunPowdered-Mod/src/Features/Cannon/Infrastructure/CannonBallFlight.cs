@@ -9,7 +9,6 @@ using GunPowdered.Features.Grenades.Domain;
 using GunPowdered.Features.Skilling.Domain;
 using GunPowdered.Features.Skilling.Infrastructure;
 using KydlCore.Common;
-using KydlCore.Features.Diagnostics.Contracts;
 using UnityEngine;
 
 namespace GunPowdered.Features.Cannon.Infrastructure;
@@ -53,8 +52,9 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
     private Vector3 _pos, _vel, _origin, _flatDir;
     private Character _shooter;
 
-    /// <summary>What the last shot did (test hooks): "landed at 24.8 m (aimed 30.0 m), passed 1, stopped by Lox, hits:
-    /// ...".</summary>
+    /// <summary>
+    ///     What the last shot did (test hooks): "landed at 24.8 m (aimed 30.0 m), passed 1, stopped by Lox, hits: ...".
+    /// </summary>
     internal static string LastReport { get; private set; } = "no shot yet";
 
     /// <summary>Where the last ball stopped (null while none has).</summary>
@@ -89,7 +89,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"CannonBallFlight.Awake - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"CannonBallFlight.Awake - tick {Environment.TickCount}");
         }
 
         _nview = GetComponent<ZNetView>();
@@ -105,7 +105,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
                 {
                     ModLog.Every("CannonBallFlight.FixedUpdate:110", RuleLog.StatusSeconds,
                         "CannonBallFlight.FixedUpdate: returns because !_flying || _nview == null || " +
-                            "!_nview.IsValid() || !_nview.IsOwner() (line 110)");
+                        "!_nview.IsValid() || !_nview.IsOwner() (line 110)");
                 }
 
                 return;
@@ -121,10 +121,11 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
             if (RuleLog.Take("cannon-ball-flight", RuleLog.StatusSeconds))
             {
                 ModLog.Every("cannon-ball-flight", RuleLog.StatusSeconds, "CannonBallFlight: ball at "
-                    + _pos.ToString("0.0") + ", " +
-                                                       Fmt(_vel.magnitude) + " m/s, "
-                                                       + Fmt(Flat(_origin, _pos)) + " m out, passed " + _passed +
-                                                       ", age " + Fmt(_age) + " s");
+                                                                          + _pos.ToString("0.0") + ", " +
+                                                                          Fmt(_vel.magnitude) + " m/s, "
+                                                                          + Fmt(Flat(_origin, _pos)) +
+                                                                          " m out, passed " + _passed +
+                                                                          ", age " + Fmt(_age) + " s");
             }
 
             if (Segment(from, _pos))
@@ -133,7 +134,7 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
                 {
                     ModLog.Every("CannonBallFlight.FixedUpdate:120", RuleLog.StatusSeconds,
                         $"CannonBallFlight.FixedUpdate: returns because Segment(from, _pos) (line 120) - " +
-                            $"from={RuleLog.Shown(from)}, _pos={RuleLog.Shown(_pos)}");
+                        $"from={RuleLog.Shown(from)}, _pos={RuleLog.Shown(_pos)}");
                 }
 
                 return;
@@ -160,13 +161,14 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
         }
     }
 
-    /// <summary>Test only: forgets the last shot (a test that is about to fire must not read the shot of the test
-    /// before).</summary>
+    /// <summary>
+    ///     Test only: forgets the last shot (a test that is about to fire must not read the shot of the test before).
+    /// </summary>
     internal static void ClearLast()
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"CannonBallFlight.ClearLast - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"CannonBallFlight.ClearLast - tick {Environment.TickCount}");
         }
 
         LastStop = null;
@@ -189,9 +191,9 @@ internal sealed partial class CannonBallFlight : MonoBehaviour
             {
                 ModLog.Every("CannonBallFlight.Launch:82", RuleLog.StatusSeconds,
                     $"CannonBallFlight.Launch: returns false because _nview == null || !_nview.IsValid() (line 82) - " +
-                        $"shooter={RuleLog.Shown(shooter)}, ignoreRoot={RuleLog.Shown(ignoreRoot)}, " +
-                        $"velocity={RuleLog.Shown(velocity)}, targetFlat={RuleLog.Shown(targetFlat)}, " +
-                        $"_nview={RuleLog.Shown(_nview)}");
+                    $"shooter={RuleLog.Shown(shooter)}, ignoreRoot={RuleLog.Shown(ignoreRoot)}, " +
+                    $"velocity={RuleLog.Shown(velocity)}, targetFlat={RuleLog.Shown(targetFlat)}, " +
+                    $"_nview={RuleLog.Shown(_nview)}");
             }
 
             return false;

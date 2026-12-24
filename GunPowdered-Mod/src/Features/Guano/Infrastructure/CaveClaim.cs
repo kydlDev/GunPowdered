@@ -27,7 +27,7 @@ internal sealed class CaveClaim : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"CaveClaim.Awake - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"CaveClaim.Awake - tick {Environment.TickCount}");
         }
 
         _nview = GetComponent<ZNetView>();
@@ -36,7 +36,7 @@ internal sealed class CaveClaim : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"CaveClaim.Awake: returns because _nview == null || !_nview.IsValid() (line 25) - " +
-                    $"_nview={RuleLog.Shown(_nview)}");
+                               $"_nview={RuleLog.Shown(_nview)}");
             }
 
             return;
@@ -59,7 +59,7 @@ internal sealed class CaveClaim : MonoBehaviour
             {
                 ModLog.Every("CaveClaim.Request:36", RuleLog.StatusSeconds,
                     $"CaveClaim.Request: returns {requestResult} because _nview == null || !_nview.IsValid() (line " +
-                        $"36)");
+                    $"36)");
             }
 
             return requestResult;
@@ -79,7 +79,7 @@ internal sealed class CaveClaim : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"CaveClaim.OnClaim: returns because !_nview.IsOwner() (line 46) - " +
-                    $"sender={RuleLog.Shown(sender)}");
+                               $"sender={RuleLog.Shown(sender)}");
             }
 
             return;

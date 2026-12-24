@@ -1,7 +1,6 @@
 // PackTestHooks.Part2.cs - more members of PackTestHooks (class split: no class over 500 lines)
 
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using HarmonyLib;

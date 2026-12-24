@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections;
-using System.Globalization;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
@@ -122,7 +121,7 @@ internal partial class CannonMount
             {
                 ModLog.Every("CannonMount.LoadAtMuzzle:268", RuleLog.StatusSeconds,
                     $"CannonMount.LoadAtMuzzle: stops (yield break) because why != null (line 268) - " +
-                        $"p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)}");
+                    $"p={RuleLog.Shown(p)}, why={RuleLog.Shown(why)}");
             }
 
             return;
@@ -163,7 +162,7 @@ internal partial class CannonMount
         _fireQueued = true;
         StartCoroutine(FireAfterFuse(p, velocity, targetFlat));
         ModLog.Verbose("CannonMount: fuse lit, " + CannonMountText.Fmt(ModSettings.CannonFuseSeconds.Value)
-            + " s to the shot");
+                                                 + " s to the shot");
         return null;
     }
 
@@ -175,7 +174,7 @@ internal partial class CannonMount
         {
             ModLog.Every("CannonMount.FireAfterFuse", RuleLog.StatusSeconds,
                 $"CannonMount.FireAfterFuse(p={RuleLog.Shown(p)}, velocity={RuleLog.Shown(velocity)}, " +
-                    $"targetFlat={RuleLog.Shown(targetFlat)})");
+                $"targetFlat={RuleLog.Shown(targetFlat)})");
         }
 
         float end = Time.time + ModSettings.CannonFuseSeconds.Value;
@@ -196,8 +195,8 @@ internal partial class CannonMount
             {
                 ModLog.Every("CannonMount.FireAfterFuse:335", RuleLog.StatusSeconds,
                     $"CannonMount.FireAfterFuse: stops (yield break) because !IsValid || !Status().Loaded (line 335) " +
-                        $"- p={RuleLog.Shown(p)}, velocity={RuleLog.Shown(velocity)}, " +
-                        $"targetFlat={RuleLog.Shown(targetFlat)}");
+                    $"- p={RuleLog.Shown(p)}, velocity={RuleLog.Shown(velocity)}, " +
+                    $"targetFlat={RuleLog.Shown(targetFlat)}");
             }
 
             yield break;
@@ -219,7 +218,7 @@ internal partial class CannonMount
         if (!CannonShot.CanFly(ball) || Muzzle == null)
         {
             ModLog.Warn($"CannonMount: no ball flight prefab, the shot is lost - p={RuleLog.Shown(p)}, " +
-                $"velocity={RuleLog.Shown(velocity)}, targetFlat={RuleLog.Shown(targetFlat)}");
+                        $"velocity={RuleLog.Shown(velocity)}, targetFlat={RuleLog.Shown(targetFlat)}");
             return;
         }
 
@@ -248,7 +247,7 @@ internal partial class CannonMount
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose($"CannonMount.OnDestroyed: returns because !IsValid (line 362) - tick " +
-                        $"{System.Environment.TickCount}");
+                                   $"{Environment.TickCount}");
                 }
 
                 return;
@@ -286,7 +285,7 @@ internal partial class CannonMount
         if (RuleLog.Take("CannonMount.Claim", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonMount.Claim", RuleLog.StatusSeconds,
-                $"CannonMount.Claim - tick {System.Environment.TickCount}");
+                $"CannonMount.Claim - tick {Environment.TickCount}");
         }
 
         if (!_nview.IsOwner())
@@ -294,5 +293,4 @@ internal partial class CannonMount
             _nview.ClaimOwnership();
         }
     }
-
 }

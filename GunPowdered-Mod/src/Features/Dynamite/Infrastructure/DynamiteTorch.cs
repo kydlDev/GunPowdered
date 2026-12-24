@@ -1,7 +1,6 @@
 // DynamiteTorch.cs - is there a lit torch in the hand
 
 using KydlCore.Common;
-using UnityEngine;
 
 namespace GunPowdered.Features.Dynamite.Infrastructure;
 

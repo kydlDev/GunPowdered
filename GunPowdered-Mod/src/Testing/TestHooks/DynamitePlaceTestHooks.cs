@@ -9,8 +9,9 @@ using UnityEngine;
 
 namespace GunPowdered.Testing.TestHooks;
 
-/// <summary>D-148 lab hooks: something in the way of the stick, and where the stick ended up relative to the
-/// player.</summary>
+/// <summary>
+///     D-148 lab hooks: something in the way of the stick, and where the stick ended up relative to the player.
+/// </summary>
 internal static class DynamitePlaceTestHooks
 {
     private static GameObject _wall;

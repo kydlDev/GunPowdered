@@ -26,7 +26,7 @@ internal static class GroundNoteTestHooks
             {
                 ModLog.Verbose(
                     "GroundNoteTestHooks.GroundNote: returns \"no ground\" because Player.m_localPlayer == null " +
-                        "(line 17)");
+                    "(line 17)");
             }
 
             return "no ground";
@@ -39,7 +39,7 @@ internal static class GroundNoteTestHooks
             {
                 ModLog.Verbose(
                     "GroundNoteTestHooks.GroundNote: returns \"no ground\" because " +
-                        "!ZoneSystem.instance.GetGroundHeight(at, out float h) (line 19)");
+                    "!ZoneSystem.instance.GetGroundHeight(at, out float h) (line 19)");
             }
 
             return "no ground";
@@ -61,7 +61,7 @@ internal static class GroundNoteTestHooks
             {
                 ModLog.Verbose(
                     "GroundNoteTestHooks.GroundDelta: returns \"no ground\" because Player.m_localPlayer == null " +
-                        "(line 29)");
+                    "(line 29)");
             }
 
             return "no ground";
@@ -74,7 +74,7 @@ internal static class GroundNoteTestHooks
             {
                 ModLog.Verbose(
                     "GroundNoteTestHooks.GroundDelta: returns \"no ground\" because " +
-                        "!ZoneSystem.instance.GetGroundHeight(at, out float h) (line 31)");
+                    "!ZoneSystem.instance.GetGroundHeight(at, out float h) (line 31)");
             }
 
             return "no ground";
@@ -98,7 +98,7 @@ internal static class GroundNoteTestHooks
             {
                 ModLog.Verbose(
                     "GroundNoteTestHooks.DigTerrain: returns \"no player\" because Player.m_localPlayer == null " +
-                        "(line 40)");
+                    "(line 40)");
             }
 
             return "no player";
@@ -115,7 +115,7 @@ internal static class GroundNoteTestHooks
                 {
                     ModLog.Verbose(
                         "GroundNoteTestHooks.DigTerrain: leaves the loop / case (break) because " +
-                            "ObjectDB.instance.TryGetTerrainOp(name.GetStableHashCode(), out _) (line 43)");
+                        "ObjectDB.instance.TryGetTerrainOp(name.GetStableHashCode(), out _) (line 43)");
                 }
 
                 break;
@@ -128,7 +128,7 @@ internal static class GroundNoteTestHooks
             {
                 ModLog.Verbose(
                     "GroundNoteTestHooks.DigTerrain: returns \"no terrain operation prefab\" because chosen == null " +
-                        "(line 44)");
+                    "(line 44)");
             }
 
             return "no terrain operation prefab";

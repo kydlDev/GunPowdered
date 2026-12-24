@@ -1,8 +1,8 @@
 // MusketRig.Part2.cs - more members of MusketRig (class split: no class over 500 lines)
 
+using System;
 using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Integrations.HarmonyPatches;
-using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -83,7 +83,7 @@ internal sealed partial class MusketRig
             if (RuleLog.Take("MusketRig.ShareRaised:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.ShareRaised:none", RuleLog.StatusSeconds,
-                    $"MusketRig.ShareRaised: not the owner - nothing written - tick {System.Environment.TickCount}");
+                    $"MusketRig.ShareRaised: not the owner - nothing written - tick {Environment.TickCount}");
             }
 
             return;
@@ -104,19 +104,19 @@ internal sealed partial class MusketRig
     {
         if (!IsOwnRig)
         {
-            ModLog.Verbose($"MusketRig.Aim: not the owner - returns why - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MusketRig.Aim: not the owner - returns why - tick {Environment.TickCount}");
             return "not the owner";
         }
 
         if (Raised)
         {
-            ModLog.Verbose($"MusketRig.Aim: already aimed - returns why - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MusketRig.Aim: already aimed - returns why - tick {Environment.TickCount}");
             return "already aimed";
         }
 
         if (Running())
         {
-            ModLog.Verbose($"MusketRig.Aim: running - returns why - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MusketRig.Aim: running - returns why - tick {Environment.TickCount}");
             return "running";
         }
 
@@ -134,8 +134,7 @@ internal sealed partial class MusketRig
         ItemDrop.ItemData right = player != null ? RightItem(player) : null;
         if (right == null || right == MusketGun.Held(player as Player))
         {
-            ModLog.Verbose($"MusketRig.UnequipOffhand: nothing in the other hand - tick " +
-                $"{System.Environment.TickCount}");
+            ModLog.Verbose($"MusketRig.UnequipOffhand: nothing in the other hand - tick {Environment.TickCount}");
             return "";
         }
 
@@ -157,7 +156,7 @@ internal sealed partial class MusketRig
             if (RuleLog.Take("MusketRig.MoveOffhandItem", RuleLog.StatusSeconds))
             {
                 ModLog.Every("MusketRig.MoveOffhandItem", RuleLog.StatusSeconds,
-                    $"MusketRig.MoveOffhandItem: nothing to move - tick {System.Environment.TickCount}");
+                    $"MusketRig.MoveOffhandItem: nothing to move - tick {Environment.TickCount}");
             }
 
             return;
@@ -181,7 +180,7 @@ internal sealed partial class MusketRig
         if (RuleLog.Take("MusketRig.AimChest", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketRig.AimChest", RuleLog.StatusSeconds,
-                $"MusketRig.AimChest - tick {System.Environment.TickCount}");
+                $"MusketRig.AimChest - tick {Environment.TickCount}");
         }
 
         if (CurrentAction == MusketAction.Reload || _carry > Half)
@@ -190,7 +189,7 @@ internal sealed partial class MusketRig
             {
                 ModLog.Every("MusketRig.AimChest:1", RuleLog.StatusSeconds,
                     $"MusketRig.AimChest: returns 0f because CurrentAction == MusketAction.Reload || _carry > 0.5f - " +
-                        $"_carry={RuleLog.Shown(_carry)}");
+                    $"_carry={RuleLog.Shown(_carry)}");
             }
 
             return 0f;
@@ -217,7 +216,7 @@ internal sealed partial class MusketRig
             {
                 ModLog.Every("MusketRig.AimChest:346", RuleLog.StatusSeconds,
                     $"MusketRig.AimChest: returns 0f because flat.sqrMagnitude < 1e-4f (line 346) - tick " +
-                        $"{System.Environment.TickCount}");
+                    $"{Environment.TickCount}");
             }
 
             return 0f;
@@ -236,6 +235,9 @@ internal sealed partial class MusketRig
         return aimChest;
     }
 
-    private Transform ChestBone() =>
-        _animator.GetBoneTransform(HumanBodyBones.UpperChest) ?? _animator.GetBoneTransform(HumanBodyBones.Chest);
+    private Transform ChestBone()
+    {
+        return _animator.GetBoneTransform(HumanBodyBones.UpperChest) ??
+               _animator.GetBoneTransform(HumanBodyBones.Chest);
+    }
 }

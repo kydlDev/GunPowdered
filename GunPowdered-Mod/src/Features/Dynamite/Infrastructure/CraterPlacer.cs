@@ -39,7 +39,7 @@ internal static class CraterPlacer
         {
             ModLog.Decision("blast hole", "none",
                 $"{what} at {at:F1}, ground {(float.IsNaN(ground) ? "<none>" : ground.ToString("F1"))} m, " +
-                    $"{at.y - ground:F1} m below the blast, depth {depth:F1} m - out of reach");
+                $"{at.y - ground:F1} m below the blast, depth {depth:F1} m - out of reach");
             return false;
         }
 

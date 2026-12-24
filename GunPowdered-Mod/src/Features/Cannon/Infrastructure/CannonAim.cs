@@ -2,12 +2,11 @@
 
 // kydl:read-only-observer - Player here is only the local player who aims; no creature is moved, commanded or spawned
 
-using GunPowdered.Integrations.Valheim;
 using System.Collections.Generic;
-using System.Globalization;
 using GunPowdered.Configuration;
 using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Grenades.Domain;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -60,7 +59,7 @@ internal static class CannonAim
             {
                 ModLog.Every("CannonAim.Begin:44", RuleLog.StatusSeconds,
                     $"CannonAim.Begin: returns false because mount == null || p == null (line 44) - " +
-                        $"mount={RuleLog.Shown(mount)}, p={RuleLog.Shown(p)}");
+                    $"mount={RuleLog.Shown(mount)}, p={RuleLog.Shown(p)}");
             }
 
             return false;
@@ -188,7 +187,7 @@ internal static class CannonAim
             {
                 ModLog.Every("CannonAim.AttackPressed:92", RuleLog.StatusSeconds,
                     "CannonAim.AttackPressed: returns false because Current == null || p == null || p != " +
-                        "Player.m_localPlayer (line 92)");
+                    "Player.m_localPlayer (line 92)");
             }
 
             return false;
@@ -200,7 +199,7 @@ internal static class CannonAim
             {
                 ModLog.Every("CannonAim.AttackPressed:93", RuleLog.StatusSeconds,
                     $"CannonAim.AttackPressed: returns true because _locked (line 93) - p={RuleLog.Shown(p)}, " +
-                        $"_locked={RuleLog.Shown(_locked)}");
+                    $"_locked={RuleLog.Shown(_locked)}");
             }
 
             return true;
@@ -293,7 +292,7 @@ internal static class CannonAim
             {
                 ModLog.Every("CannonAim.DrawLine:150", RuleLog.StatusSeconds,
                     "CannonAim.DrawLine: returns because meters <= 0f || mount.Muzzle == null || " +
-                        "_velocity.sqrMagnitude <= 0f (line 150)");
+                    "_velocity.sqrMagnitude <= 0f (line 150)");
             }
 
             return;
@@ -302,8 +301,8 @@ internal static class CannonAim
         ArcVector start = ToArc(mount.Muzzle.position);
         float len = 0f;
         ThrowArcRules.Simulate(start, ToArc(_velocity), new FlightStep(ModSettings.CannonGravity.Value, 0f,
-            Time.fixedDeltaTime,
-            LongestFlightSeconds),
+                Time.fixedDeltaTime,
+                LongestFlightSeconds),
             (a, b) =>
             {
                 len += a.DistanceTo(b);
@@ -327,7 +326,7 @@ internal static class CannonAim
 
     private static ArcVector ToArc(Vector3 v)
     {
-        ArcVector toArcResult = new ArcVector(v.x, v.y, v.z);
+        var toArcResult = new ArcVector(v.x, v.y, v.z);
         if (RuleLog.Take("CannonAim.ToArc:7", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonAim.ToArc:7", RuleLog.StatusSeconds,

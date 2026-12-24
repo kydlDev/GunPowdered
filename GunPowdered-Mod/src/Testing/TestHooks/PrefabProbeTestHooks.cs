@@ -27,7 +27,7 @@ internal static class PrefabProbeTestHooks
             {
                 ModLog.Verbose(
                     "PrefabProbeTestHooks.PrefabsLike: returns \"no scene\" because ZNetScene.instance == null (line " +
-                        "16)");
+                    "16)");
             }
 
             return "no scene";

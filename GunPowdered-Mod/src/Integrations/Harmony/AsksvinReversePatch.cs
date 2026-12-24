@@ -33,8 +33,8 @@ internal static class AsksvinReverseAiPatch
             {
                 ModLog.Every("AsksvinReverseAiPatch.Prefix:18", RuleLog.StatusSeconds,
                     $"AsksvinReverseAiPatch.Prefix: returns true because r == null || !r.Drive(dt) (line 18) - " +
-                        $"__instance={RuleLog.Shown(__instance)}, dt={RuleLog.Shown(dt)}, " +
-                        $"__result={RuleLog.Shown(__result)}, r={RuleLog.Shown(r)}");
+                    $"__instance={RuleLog.Shown(__instance)}, dt={RuleLog.Shown(dt)}, " +
+                    $"__result={RuleLog.Shown(__result)}, r={RuleLog.Shown(r)}");
             }
 
             return true;
@@ -105,7 +105,7 @@ internal static class AsksvinReverseTurnPatch
             {
                 ModLog.Every("AsksvinReverseTurnPatch.Prefix:46", RuleLog.StatusSeconds,
                     "AsksvinReverseTurnPatch.Prefix: returns because AsksvinReverse.Backing.Count == 0 || " +
-                        "!AsksvinReverse.Backing.Contains(__instance) (line 46)");
+                    "!AsksvinReverse.Backing.Contains(__instance) (line 46)");
             }
 
             return;

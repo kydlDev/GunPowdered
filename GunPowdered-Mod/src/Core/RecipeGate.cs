@@ -21,7 +21,7 @@ public static class RecipeGate
         {
             RuleLog.Every("RecipeGate.IsOn", RuleLog.StatusSeconds,
                 $"RecipeGate.IsOn(featureOn={RuleLog.Shown(featureOn)}, requiredKey={RuleLog.Shown(requiredKey)}, " +
-                    $"hasKey={RuleLog.Shown(hasKey)})");
+                $"hasKey={RuleLog.Shown(hasKey)})");
         }
 
         if (!featureOn)
@@ -30,7 +30,7 @@ public static class RecipeGate
             {
                 RuleLog.Every("RecipeGate.IsOn:1", RuleLog.StatusSeconds,
                     $"RecipeGate.IsOn: returns false because !featureOn - featureOn={RuleLog.Shown(featureOn)}, " +
-                        $"requiredKey={RuleLog.Shown(requiredKey)}, hasKey={RuleLog.Shown(hasKey)}");
+                    $"requiredKey={RuleLog.Shown(requiredKey)}, hasKey={RuleLog.Shown(hasKey)}");
             }
 
             return false;
@@ -42,8 +42,8 @@ public static class RecipeGate
             {
                 RuleLog.Every("RecipeGate.IsOn:16", RuleLog.StatusSeconds,
                     $"RecipeGate.IsOn: returns true because string.IsNullOrEmpty(requiredKey) (line 16) - " +
-                        $"featureOn={RuleLog.Shown(featureOn)}, requiredKey={RuleLog.Shown(requiredKey)}, " +
-                        $"hasKey={RuleLog.Shown(hasKey)}");
+                    $"featureOn={RuleLog.Shown(featureOn)}, requiredKey={RuleLog.Shown(requiredKey)}, " +
+                    $"hasKey={RuleLog.Shown(hasKey)}");
             }
 
             return true;

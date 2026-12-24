@@ -26,8 +26,10 @@ internal static class MobileCannonFireTestHooks
         return TestFind.On<WearNTear>(cannon);
     }
 
-    /// <summary>Expected outcome: "fire Immune, burnable False, lava / ash immune True". "no cannon" before
-    /// mobileCannonPlace.</summary>
+    /// <summary>
+    ///     Expected outcome: "fire Immune, burnable False, lava / ash immune True". "no cannon" before
+    ///     mobileCannonPlace.
+    /// </summary>
     [TestHook("GunPowdered.mobileCannonFireProof")]
     private static string FireProof()
     {
@@ -95,7 +97,7 @@ internal static class MobileCannonFireTestHooks
             {
                 ModLog.Verbose(
                     "MobileCannonFireTestHooks.HealthSame: returns \"nothing to compare\" because w == null || " +
-                        "float.IsNaN(_healthBefore) (line 53)");
+                    "float.IsNaN(_healthBefore) (line 53)");
             }
 
             return "nothing to compare";

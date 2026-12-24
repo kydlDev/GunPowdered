@@ -102,7 +102,7 @@ internal static class ExtensionFireTestHooks
             {
                 ModLog.Verbose(
                     "ExtensionFireTestHooks.FireBrightnessGain: returns -1d because target == null || " +
-                        "!Idle.TryGetValue(target.GetInstanceID(), out Color idle) (line 51)");
+                    "!Idle.TryGetValue(target.GetInstanceID(), out Color idle) (line 51)");
             }
 
             return -1d;
@@ -124,7 +124,7 @@ internal static class ExtensionFireTestHooks
             {
                 ModLog.Verbose(
                     "ExtensionFireTestHooks.FireOrangeGain: returns -2d because target == null || " +
-                        "!Idle.TryGetValue(target.GetInstanceID(), out Color idle) (line 61)");
+                    "!Idle.TryGetValue(target.GetInstanceID(), out Color idle) (line 61)");
             }
 
             return NoPicture;
@@ -134,7 +134,7 @@ internal static class ExtensionFireTestHooks
         double gain = now.r - now.b - (idle.r - idle.b);
         ModLog.Verbose(
             $"ExtensionFireTestHooks: {target.name} orange {now.r - now.b:0.000} now, {idle.r - idle.b:0.000} idle, " +
-                $"gain {gain:0.000}");
+            $"gain {gain:0.000}");
         return gain;
     }
 
@@ -165,8 +165,8 @@ internal static class ExtensionFireTestHooks
             {
                 ModLog.Verbose(
                     "ExtensionFireTestHooks.ViewPanes: returns \"no game camera\" because !TestCamera.Place(centre + " +
-                        "front * CameraDistance + Vector3.up * CameraHeight, centre, \"panes of \" + target.name) " +
-                        "(line 82)");
+                    "front * CameraDistance + Vector3.up * CameraHeight, centre, \"panes of \" + target.name) (line " +
+                    "82)");
             }
 
             return "no game camera";
@@ -252,7 +252,7 @@ internal static class ExtensionFireTestHooks
             {
                 ModLog.Verbose(
                     "ExtensionFireTestHooks.CameraOnPanes: returns \"no panes or no camera\" because glass == null " +
-                        "|| cam == null (line 126)");
+                    "|| cam == null (line 126)");
             }
 
             return "no panes or no camera";
@@ -265,7 +265,7 @@ internal static class ExtensionFireTestHooks
                         angle.ToString("0", CultureInfo.InvariantCulture) + " deg)";
         ModLog.Verbose(
             $"ExtensionFireTestHooks: camera at {cam.transform.position:0.00}, panes of {target.name} at " +
-                $"{centre:0.00} facing {front:0.00}: {answer}");
+            $"{centre:0.00} facing {front:0.00}: {answer}");
         return answer;
     }
 
@@ -331,7 +331,7 @@ internal static class ExtensionFireTestHooks
         var mean = new Color(r0 / n, g0 / n, b0 / n);
         ModLog.Verbose(
             $"ExtensionFireTestHooks: panes of {oven.name} rendered from {front:0.0}: mean {mean.r:0.000} / " +
-                $"{mean.g:0.000} / {mean.b:0.000}, luma {Luma(mean):0.000}");
+            $"{mean.g:0.000} / {mean.b:0.000}, luma {Luma(mean):0.000}");
         return mean;
     }
 }

@@ -4,7 +4,6 @@
 // of one alt biome
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -73,7 +72,7 @@ internal static class BatSwampPatch
             GameObject deposit = KyPrefabs.Get(GunPowderedPrefabs.GuanoDeposit);
             if (deposit != null)
             {
-                List<AltBiome> open = __instance.m_altBiomeLists.SelectMany(list => list.m_alts).Where(NeedsGuano)
+                var open = __instance.m_altBiomeLists.SelectMany(list => list.m_alts).Where(NeedsGuano)
                     .ToList();
                 open.ForEach(alt => alt.m_addVegetation.Add(Vegetation(deposit, alt.m_biome)));
                 ModLog.Decision("bat swamp guano", open.Count + " vegetation entries added",

@@ -1,10 +1,10 @@
 // CannonSetup.cs - Wires the Hand Cannon's prefabs (D-052): the Cannon Stock gets the mounted barrel from ...
 
-using System.Linq;
-using GunPowdered.Integrations.Valheim;
 using System.Collections.Generic;
+using System.Linq;
 using GunPowdered.Core;
 using GunPowdered.Integrations.Items;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -27,8 +27,9 @@ internal static class CannonSetup
     private static readonly Dictionary<string, GameObject> Projectiles = new();
     private static readonly Vector3 FallbackCentre = new(0f, 0.08f, 0.04f);
 
-    /// <summary>The Iron Cannon Ball's flying prefab (null before the ball item was configured or when that
-    /// failed).</summary>
+    /// <summary>
+    ///     The Iron Cannon Ball's flying prefab (null before the ball item was configured or when that failed).
+    /// </summary>
     internal static GameObject Projectile => ProjectileFor(GunPowderedPrefabs.CannonBall);
 
     /// <summary>
@@ -139,7 +140,7 @@ internal static class CannonSetup
             {
                 ModLog.Verbose(
                     $"CannonSetup.AttachHandModel: returns true because attach.Find(\"gp_model\") != null (line 89) " +
-                        $"- item={RuleLog.Shown(item)}");
+                    $"- item={RuleLog.Shown(item)}");
             }
 
             return true;
@@ -186,7 +187,7 @@ internal static class CannonSetup
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"CannonSetup.CopyGrip: returns because grip == null (line 108) - " +
-                    $"attach={RuleLog.Shown(attach)}, grip={RuleLog.Shown(grip)}");
+                               $"attach={RuleLog.Shown(attach)}, grip={RuleLog.Shown(grip)}");
             }
 
             return;

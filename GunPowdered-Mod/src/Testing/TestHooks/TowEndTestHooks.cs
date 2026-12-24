@@ -35,7 +35,7 @@ internal static class TowEndTestHooks
             {
                 ModLog.Verbose(
                     "TowEndTestHooks.DropSaddle: returns \"no asksvin\" because t == null || Player.m_localPlayer == " +
-                        "null (line 21)");
+                    "null (line 21)");
             }
 
             return "no asksvin";
@@ -50,8 +50,9 @@ internal static class TowEndTestHooks
         return "saddle dropped " + r;
     }
 
-    /// <summary>Kills the lab's Asksvin (a hit with no attacker, so no tame protection is in the way). Returns "dead
-    /// True".</summary>
+    /// <summary>
+    ///     Kills the lab's Asksvin (a hit with no attacker, so no tame protection is in the way). Returns "dead True".
+    /// </summary>
     [TestHook("GunPowdered.asksvinKill")]
     private static string Kill()
     {
@@ -105,7 +106,7 @@ internal static class TowEndTestHooks
                 {
                     ModLog.Verbose(
                         "TowEndTestHooks.HarnessItemsNear: skips to the next item (continue) because d == null || " +
-                            "Utils.GetPrefabName(d.gameObject) != GunPowderedPrefabs.AsksvinHarness (line 54)");
+                        "Utils.GetPrefabName(d.gameObject) != GunPowderedPrefabs.AsksvinHarness (line 54)");
                 }
 
                 continue;
@@ -132,8 +133,9 @@ internal static class TowEndTestHooks
         _lastAnimalPos = Vector3.zero;
     }
 
-    /// <summary>Sets the live tow joint's break force (N), so the next pull breaks it. Returns "break force N" or why
-    /// not.</summary>
+    /// <summary>
+    ///     Sets the live tow joint's break force (N), so the next pull breaks it. Returns "break force N" or why not.
+    /// </summary>
     [TestHook("GunPowdered.mobileCannonBreakForce")]
     private static string BreakForce(double newtons)
     {

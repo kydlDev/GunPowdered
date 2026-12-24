@@ -79,7 +79,7 @@ internal static class MobileCannonHandles
             {
                 ModLog.Every("MobileCannonHandles.Handle:4", RuleLog.StatusSeconds,
                     $"MobileCannonHandles.Handle: returns because at == null - at={RuleLog.Shown(at)}, " +
-                        $"size={RuleLog.Shown(size)}");
+                    $"size={RuleLog.Shown(size)}");
             }
 
             return;

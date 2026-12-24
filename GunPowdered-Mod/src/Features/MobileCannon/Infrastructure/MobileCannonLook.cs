@@ -27,7 +27,7 @@ internal static class MobileCannonLook
             {
                 ModLog.Every("MobileCannonLook.MetresFromHandle:none", RuleLog.StatusSeconds,
                     "MobileCannonLook.MetresFromHandle: returns NaN because cart == null || cart.m_attachPoint == " +
-                        "null || GameCamera.instance == null (line 19)");
+                    "null || GameCamera.instance == null (line 19)");
             }
 
             return float.NaN;
@@ -44,7 +44,7 @@ internal static class MobileCannonLook
                 {
                     ModLog.Every("MobileCannonLook.MetresFromHandle:skip", RuleLog.StatusSeconds,
                         "MobileCannonLook.MetresFromHandle: skips to the next item (continue) because the hit is not " +
-                            "on this cart or is farther (line 26)");
+                        "on this cart or is farther (line 26)");
                 }
 
                 continue;
@@ -58,14 +58,16 @@ internal static class MobileCannonLook
         {
             ModLog.Every("MobileCannonLook.MetresFromHandle", RuleLog.StatusSeconds,
                 $"MobileCannonLook.MetresFromHandle: {n} hit(s), looked-at point {RuleLog.Shown(from)} m from the " +
-                    $"handle (line 30)");
+                $"handle (line 30)");
         }
 
         return from;
     }
 
-    private static bool IsNearerHit(RaycastHit hit, Vagon cart, float best) =>
-        hit.collider != null && hit.collider.GetComponentInParent<Vagon>() == cart && hit.distance < best;
+    private static bool IsNearerHit(RaycastHit hit, Vagon cart, float best)
+    {
+        return hit.collider != null && hit.collider.GetComponentInParent<Vagon>() == cart && hit.distance < best;
+    }
 
     /// <summary>Whether the local player looks at the handle of <paramref name="cart" />.</summary>
     internal static bool AtHandle(Vagon cart)

@@ -8,8 +8,9 @@ using UnityEngine;
 
 namespace GunPowdered.Integrations.HarmonyPatches;
 
-/// <summary>D-140: after the game chose the closest snap pair, only the allowed pairs stay
-/// (StationPlacement.FilterSnap).</summary>
+/// <summary>
+///     D-140: after the game chose the closest snap pair, only the allowed pairs stay (StationPlacement.FilterSnap).
+/// </summary>
 [HarmonyPatch(typeof(Player), "FindClosestSnapPoints")]
 internal static class StationSnapPatch
 {

@@ -35,8 +35,9 @@ internal static class MusketInput
     private static KyKeyHint _reload, _aim;
     private static bool _registered;
 
-    /// <summary>D-155: the aim button ([Musket] Aim Key, default the mouse wheel button), also used by the key
-    /// hint.</summary>
+    /// <summary>
+    ///     D-155: the aim button ([Musket] Aim Key, default the mouse wheel button), also used by the key hint.
+    /// </summary>
     internal static KyKeyHint AimHint
     {
         get
@@ -133,8 +134,9 @@ internal static class MusketInput
         return result;
     }
 
-    /// <summary>D-155: the aim key pressed (test hooks call this too). Expected outcome: what MusketRig.Aim
-    /// answered.</summary>
+    /// <summary>
+    ///     D-155: the aim key pressed (test hooks call this too). Expected outcome: what MusketRig.Aim answered.
+    /// </summary>
     internal static string AimPressed(Player local)
     {
         MusketRig rig = local != null ? local.GetComponent<MusketRig>() : null;
@@ -155,7 +157,7 @@ internal static class MusketInput
         {
             ModLog.Verbose(
                 $"MusketInput.PadHintButton({(setting != null ? setting.Definition.Key : "<no setting>")}): returns " +
-                    $"'{button}'");
+                $"'{button}'");
         }
 
         return button;
@@ -177,7 +179,7 @@ internal static class MusketInput
         int panels = KyKeyHints.Redraw();
         ModLog.Info(
             $"MusketInput: gamepad buttons - aim '{ModSettings.MusketAimPad?.Value}', reload " +
-                $"'{ModSettings.MusketReloadPad?.Value}' ({panels} key-hint panel(s) redrawn)");
+            $"'{ModSettings.MusketReloadPad?.Value}' ({panels} key-hint panel(s) redrawn)");
     }
 
     /// <summary>
@@ -197,7 +199,7 @@ internal static class MusketInput
         {
             ModLog.Every("MusketInput.PadDown", RuleLog.StatusSeconds,
                 $"MusketInput.PadDown: {(setting != null ? setting.Definition.Key : "<no setting>")} " +
-                    $"({binding ?? "no gamepad button"}) -> {down}");
+                $"({binding ?? "no gamepad button"}) -> {down}");
         }
 
         return down;
@@ -230,6 +232,7 @@ internal static class MusketInput
         {
             blocked = "the thing under the crosshair (the game uses the button)";
         }
+
         ModLog.Verbose($"MusketInput.PadBlocker: reload {reload}, returns {blocked ?? "null"}");
         return blocked;
     }
@@ -245,7 +248,7 @@ internal static class MusketInput
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"MusketInput.Register: returns true because _registered (line 84) - " +
-                    $"_registered={RuleLog.Shown(_registered)}");
+                               $"_registered={RuleLog.Shown(_registered)}");
             }
 
             return true;
@@ -257,7 +260,7 @@ internal static class MusketInput
         if (ReloadHint == null)
         {
             ModLog.Warn($"MusketInput: no [Musket] Reload Key setting - the musket has no reload key - tick " +
-                $"{System.Environment.TickCount}");
+                        $"{Environment.TickCount}");
             return false;
         }
 
@@ -327,8 +330,9 @@ internal static class MusketInput
         return result;
     }
 
-    /// <summary>The reload key pressed (test hooks call this too). Expected outcome: what MusketReloader.Begin
-    /// answered.</summary>
+    /// <summary>
+    ///     The reload key pressed (test hooks call this too). Expected outcome: what MusketReloader.Begin answered.
+    /// </summary>
     internal static string ReloadPressed(Player local)
     {
         string result = MusketReloader.Begin(local);

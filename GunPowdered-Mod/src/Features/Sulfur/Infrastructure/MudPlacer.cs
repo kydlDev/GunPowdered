@@ -47,8 +47,9 @@ internal static class MudPlacer
         return Place(centre, seed, ModSettings.MudPerGeyser.Value, GeyserMin, GeyserMax, false);
     }
 
-    /// <summary>Next to a Draugr pile: only where the water covers the ground. Expected outcome: deposits
-    /// placed.</summary>
+    /// <summary>
+    ///     Next to a Draugr pile: only where the water covers the ground. Expected outcome: deposits placed.
+    /// </summary>
     internal static int NearPile(Vector3 centre, int seed)
     {
         if (RuleLog.Take("MudPlacer.NearPile", RuleLog.StatusSeconds))

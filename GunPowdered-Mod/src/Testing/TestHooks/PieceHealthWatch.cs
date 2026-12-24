@@ -1,9 +1,5 @@
 // PieceHealthWatch.cs - the health of a building piece near the player
 
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;

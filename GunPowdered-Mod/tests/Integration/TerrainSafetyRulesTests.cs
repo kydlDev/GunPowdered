@@ -79,8 +79,8 @@ public class TerrainSafetyRulesTests
 
         Assert.That(offenders, Is.Empty,
             "no mod file may change stored terrain data: the lab terrain is put back by KydlCore's " +
-                "TestTerrainRestore (D-175); a hand-made clear removes the arena's own levelling and the player " +
-                "falls through the ground");
+            "TestTerrainRestore (D-175); a hand-made clear removes the arena's own levelling and the player falls " +
+            "through the ground");
     }
 
     [Test]

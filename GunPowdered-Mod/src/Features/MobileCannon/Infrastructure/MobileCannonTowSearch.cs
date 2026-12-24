@@ -1,6 +1,6 @@
 // MobileCannonTowSearch.cs - Finds the Asksvin a Mobile Cannon can be hitched to
 
-using System.Text;
+using System;
 using GunPowdered.Configuration;
 using GunPowdered.Features.MobileCannon.Domain;
 using KydlCore.Common;
@@ -30,7 +30,7 @@ internal static class MobileCannonTowSearch
         }
 
         ModLog.Verbose($"MobileCannonTowSearch.Nearest: returns {(best != null ? best.name : "none")} at " +
-            $"{bestDist:0.0} m");
+                       $"{bestDist:0.0} m");
         return best;
     }
 
@@ -51,7 +51,7 @@ internal static class MobileCannonTowSearch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"MobileCannonTowSearch.FindPoint - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MobileCannonTowSearch.FindPoint - tick {Environment.TickCount}");
         }
 
         foreach (Transform t in cannon.GetComponentsInChildren<Transform>(true))
@@ -62,7 +62,7 @@ internal static class MobileCannonTowSearch
                 {
                     ModLog.Every("MobileCannonTowSearch.FindPoint:1", RuleLog.StatusSeconds,
                         $"MobileCannonTowSearch.FindPoint: returns {RuleLog.Shown(t)} because t.name == " +
-                            $"MobileCannonSetup.TrailName");
+                        $"MobileCannonSetup.TrailName");
                 }
 
                 return t;

@@ -34,8 +34,8 @@ internal static class RainBarrelRules
         {
             RuleLog.Every("RainBarrelRules.Fill", RuleLog.StatusSeconds,
                 $"RainBarrelRules.Fill(current={RuleLog.Shown(current)}, capacity={RuleLog.Shown(capacity)}, " +
-                    $"ratePerMinute={RuleLog.Shown(ratePerMinute)}, elapsedSeconds={RuleLog.Shown(elapsedSeconds)}, " +
-                    $"isRaining={RuleLog.Shown(isRaining)}, isCovered={RuleLog.Shown(isCovered)})");
+                $"ratePerMinute={RuleLog.Shown(ratePerMinute)}, elapsedSeconds={RuleLog.Shown(elapsedSeconds)}, " +
+                $"isRaining={RuleLog.Shown(isRaining)}, isCovered={RuleLog.Shown(isCovered)})");
         }
 
         if (!AreUsable(current, capacity, ratePerMinute, elapsedSeconds))
@@ -86,8 +86,10 @@ internal static class RainBarrelRules
         return success;
     }
 
-    private static bool AreUsable(float current, float capacity, float ratePerMinute, float elapsedSeconds) =>
-        IsUsable(current) && IsUsable(capacity) && IsUsable(ratePerMinute) && IsUsable(elapsedSeconds);
+    private static bool AreUsable(float current, float capacity, float ratePerMinute, float elapsedSeconds)
+    {
+        return IsUsable(current) && IsUsable(capacity) && IsUsable(ratePerMinute) && IsUsable(elapsedSeconds);
+    }
 
     private static string WhyDry(bool isRaining, bool isCovered)
     {
@@ -116,12 +118,12 @@ internal static class RainBarrelRules
 
         if (!IsUsable(current) || requested < 1)
         {
-            OperationResponse<int> takeResult = OperationResponse<int>.Rejected(BadInput);
+            var takeResult = OperationResponse<int>.Rejected(BadInput);
             if (RuleLog.Take("RainBarrelRules.Take:1", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RainBarrelRules.Take:1", RuleLog.StatusSeconds,
                     $"RainBarrelRules.Take: returns {RuleLog.Shown(takeResult)} because !IsUsable(current) || " +
-                        $"requested < 1");
+                    $"requested < 1");
             }
 
             return takeResult;

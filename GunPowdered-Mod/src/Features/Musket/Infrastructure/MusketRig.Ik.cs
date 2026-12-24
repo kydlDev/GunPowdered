@@ -6,8 +6,9 @@ using UnityEngine;
 
 namespace GunPowdered.Features.Musket.Infrastructure;
 
-/// <summary>MusketRig, part 3 (G04 class size): the arm IK, hand orientation, model placement and spine
-/// steadying.</summary>
+/// <summary>
+///     MusketRig, part 3 (G04 class size): the arm IK, hand orientation, model placement and spine steadying.
+/// </summary>
 internal sealed partial class MusketRig
 {
     private const float SmallestWeight = 0.001f;
@@ -108,7 +109,7 @@ internal sealed partial class MusketRig
             {
                 ModLog.Every("MusketRig.OrientHand:none", RuleLog.StatusSeconds,
                     $"MusketRig.OrientHand: degenerate hand - left as it is - fingers={RuleLog.Shown(fingers)}, " +
-                        $"palmNormal={RuleLog.Shown(palmNormal)}");
+                    $"palmNormal={RuleLog.Shown(palmNormal)}");
             }
 
             return;
@@ -120,7 +121,7 @@ internal sealed partial class MusketRig
         {
             ModLog.Every("MusketRig.OrientHand", RuleLog.StatusSeconds,
                 $"MusketRig.OrientHand: turned - fingers={RuleLog.Shown(fingers)}, " +
-                    $"palmNormal={RuleLog.Shown(palmNormal)}");
+                $"palmNormal={RuleLog.Shown(palmNormal)}");
         }
     }
 
@@ -139,7 +140,7 @@ internal sealed partial class MusketRig
             {
                 ModLog.Every("MusketRig.TwoBoneIk:none", RuleLog.StatusSeconds,
                     $"MusketRig.TwoBoneIk: hint on the line - no bend - target={RuleLog.Shown(target)}, " +
-                        $"hint={RuleLog.Shown(hint)}");
+                    $"hint={RuleLog.Shown(hint)}");
             }
 
             return;
@@ -182,7 +183,7 @@ internal sealed partial class MusketRig
             {
                 ModLog.Every("MusketRig.PlaceModel:75", RuleLog.StatusSeconds,
                     $"MusketRig.PlaceModel: returns because _rod == null (line 75) - w={RuleLog.Shown(w)}, " +
-                        $"seconds={RuleLog.Shown(seconds)}, _rod={RuleLog.Shown(_rod)}");
+                    $"seconds={RuleLog.Shown(seconds)}, _rod={RuleLog.Shown(_rod)}");
             }
 
             return;

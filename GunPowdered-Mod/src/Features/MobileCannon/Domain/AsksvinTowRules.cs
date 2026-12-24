@@ -1,7 +1,6 @@
 // AsksvinTowRules.cs - The Asksvin harness and towing the Mobile Cannon (D-063, D-116): the harness goes on a ...
 
 using System;
-using GunPowdered.Core;
 
 namespace GunPowdered.Features.MobileCannon.Domain;
 
@@ -87,7 +86,7 @@ public static class AsksvinTowRules
         {
             RuleLog.Every("AsksvinTowRules.WhyNotHarness", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.WhyNotHarness(tamed={RuleLog.Shown(tamed)}, saddled={RuleLog.Shown(saddled)}, " +
-                    $"harnessed={RuleLog.Shown(harnessed)})");
+                $"harnessed={RuleLog.Shown(harnessed)})");
         }
 
         if (!tamed)
@@ -123,16 +122,17 @@ public static class AsksvinTowRules
         return whyNotHarnessResult;
     }
 
-    /// <summary>Why the cannon cannot be hitched. Expected outcome: null when it can, else the message shown to the
-    /// player.</summary>
+    /// <summary>
+    ///     Why the cannon cannot be hitched. Expected outcome: null when it can, else the message shown to the player.
+    /// </summary>
     public static string WhyNotHitch(bool towed, bool heldByPlayer, bool animalNear, float range)
     {
         if (RuleLog.Take("AsksvinTowRules.WhyNotHitch", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AsksvinTowRules.WhyNotHitch", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.WhyNotHitch(towed={RuleLog.Shown(towed)}, " +
-                    $"heldByPlayer={RuleLog.Shown(heldByPlayer)}, animalNear={RuleLog.Shown(animalNear)}, " +
-                    $"range={RuleLog.Shown(range)})");
+                $"heldByPlayer={RuleLog.Shown(heldByPlayer)}, animalNear={RuleLog.Shown(animalNear)}, " +
+                $"range={RuleLog.Shown(range)})");
         }
 
         if (towed)
@@ -153,7 +153,7 @@ public static class AsksvinTowRules
             {
                 RuleLog.Every("AsksvinTowRules.WhyNotHitch:30", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.WhyNotHitch: returns {whyNotHitch} because heldByPlayer={heldByPlayer} (line " +
-                        $"30)");
+                    $"30)");
             }
 
             return whyNotHitch;
@@ -226,7 +226,7 @@ public static class AsksvinTowRules
         {
             RuleLog.Every("AsksvinTowRules.SaddleWeight", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.SaddleWeight(z={RuleLog.Shown(z)}, front={RuleLog.Shown(front)}, " +
-                    $"rear={RuleLog.Shown(rear)})");
+                $"rear={RuleLog.Shown(rear)})");
         }
 
         if (front <= rear)
@@ -292,7 +292,7 @@ public static class AsksvinTowRules
         {
             RuleLog.Every("AsksvinTowRules.SlipScale", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.SlipScale(relativeSpeed={RuleLog.Shown(relativeSpeed)}, " +
-                    $"limit={RuleLog.Shown(limit)})");
+                $"limit={RuleLog.Shown(limit)})");
         }
 
         if (relativeSpeed <= limit || relativeSpeed <= 0f)
@@ -301,7 +301,7 @@ public static class AsksvinTowRules
             {
                 RuleLog.Every("AsksvinTowRules.SlipScale:within", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.SlipScale: returns 1f because relativeSpeed <= limit || relativeSpeed <= 0f - " +
-                        $"relativeSpeed={RuleLog.Shown(relativeSpeed)}, limit={RuleLog.Shown(limit)}");
+                    $"relativeSpeed={RuleLog.Shown(relativeSpeed)}, limit={RuleLog.Shown(limit)}");
             }
 
             return 1f;
@@ -340,7 +340,7 @@ public static class AsksvinTowRules
             {
                 RuleLog.Every("AsksvinTowRules.SidePush:outside", RuleLog.StatusSeconds,
                     $"AsksvinTowRules.SidePush: returns 0 because the obstacle is outside the field - " +
-                        $"across={across}, ahead={ahead}");
+                    $"across={across}, ahead={ahead}");
             }
 
             return 0f;
@@ -415,7 +415,7 @@ public static class AsksvinTowRules
         {
             RuleLog.Every("AsksvinTowRules.Excess:82", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.Excess: returns 0f (line 82) - angleDeg={RuleLog.Shown(angleDeg)}, " +
-                    $"limit={RuleLog.Shown(limit)}");
+                $"limit={RuleLog.Shown(limit)}");
         }
 
         return 0f;
@@ -435,8 +435,8 @@ public static class AsksvinTowRules
         {
             RuleLog.Every("AsksvinTowRules.HookDrop", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.HookDrop(groundUnderAnimal={RuleLog.Shown(groundUnderAnimal)}, " +
-                    $"groundUnderHook={RuleLog.Shown(groundUnderHook)}, current={RuleLog.Shown(current)}, " +
-                    $"maxStep={RuleLog.Shown(maxStep)})");
+                $"groundUnderHook={RuleLog.Shown(groundUnderHook)}, current={RuleLog.Shown(current)}, " +
+                $"maxStep={RuleLog.Shown(maxStep)})");
         }
 
         float target = Math.Max(-MaxHookDrop, Math.Min(MaxHookDrop, groundUnderAnimal - groundUnderHook));
@@ -482,7 +482,7 @@ public static class AsksvinTowRules
         {
             RuleLog.Every("AsksvinTowRules.OwnerMove", RuleLog.StatusSeconds,
                 $"AsksvinTowRules.OwnerMove: me {me}, cannon {cannonOwner}, animal {animalOwner}, returns " +
-                    $"{move ?? "null"}");
+                $"{move ?? "null"}");
         }
 
         return move;

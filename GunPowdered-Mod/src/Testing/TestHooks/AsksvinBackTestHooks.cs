@@ -22,8 +22,9 @@ internal static class AsksvinBackTestHooks
 
     private static GameObject Animal => AsksvinTowTestHooks.Animal;
 
-    /// <summary>Marks where the Asksvin stands and faces now and starts the back-speed probe. Returns "marked at
-    /// ...".</summary>
+    /// <summary>
+    ///     Marks where the Asksvin stands and faces now and starts the back-speed probe. Returns "marked at ...".
+    /// </summary>
     [TestHook("GunPowdered.asksvinBackMark")]
     private static string Mark()
     {
@@ -78,13 +79,13 @@ internal static class AsksvinBackTestHooks
                 Flat(Animal.transform.forward));
             cannonPart =
                 $"cannon off straight {off:0} deg (worst {(probe != null ? probe.WorstOff : 0f):0}), upright " +
-                    $"{cannon.transform.up.y > UprightLimit}";
+                $"{cannon.transform.up.y > UprightLimit}";
         }
 
         string s =
             $"back {back:0.00} m, max back speed {top:0.00} m/s (walk {walk:0.00} m/s, ratio " +
-                $"{(walk > 0f ? top / walk : 0f):0.00}), turned {turned:0} deg, backing seen " +
-                $"{probe != null && probe.Seen}, {cannonPart}";
+            $"{(walk > 0f ? top / walk : 0f):0.00}), turned {turned:0} deg, backing seen " +
+            $"{probe != null && probe.Seen}, {cannonPart}";
         ModLog.Info("AsksvinBackTestHooks.State: returns " + s);
         return s;
     }
@@ -149,8 +150,8 @@ internal static class AsksvinBackTestHooks
                 {
                     ModLog.Verbose(
                         "AsksvinBackTestHooks.RopeFirstHit: leaves the loop / case (break) because p == null || " +
-                            "h.collider.attachedRigidbody == null || h.collider.attachedRigidbody.gameObject != " +
-                            "p.gameObject (line 93)");
+                        "h.collider.attachedRigidbody == null || h.collider.attachedRigidbody.gameObject != " +
+                        "p.gameObject (line 93)");
                 }
 
                 break;
@@ -263,7 +264,7 @@ internal sealed class AsksvinBackProbe : MonoBehaviour
 
         ModLog.Every("asksvin-back-probe-" + GetInstanceID(), RuleLog.StatusSeconds,
             $"AsksvinBackProbe: backing {backing}, top back speed {TopBack:0.00} m/s, worst cannon angle " +
-                $"{WorstOff:0} deg");
+            $"{WorstOff:0} deg");
     }
 
     internal void Clear()

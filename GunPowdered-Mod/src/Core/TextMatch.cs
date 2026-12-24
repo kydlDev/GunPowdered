@@ -13,9 +13,9 @@ namespace GunPowdered.Core;
 internal sealed class TextMatch
 {
     private const string Place = @"\\{\d}";
+    private readonly List<KeyValuePair<Regex, string>> _patterns;
 
     private readonly Dictionary<string, string> _whole = new();
-    private readonly List<KeyValuePair<Regex, string>> _patterns;
 
     internal TextMatch(IDictionary<string, string> table)
     {
@@ -62,8 +62,9 @@ internal sealed class TextMatch
     }
 }
 
-/// <summary>The entry of a sentence and the values in its places, in the order they stand in the English
-/// text.</summary>
+/// <summary>
+///     The entry of a sentence and the values in its places, in the order they stand in the English text.
+/// </summary>
 internal sealed class TextHit
 {
     internal TextHit(string key, string[] values)

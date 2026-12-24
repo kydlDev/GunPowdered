@@ -57,7 +57,7 @@ internal sealed class PowderMill : BatchStation
         };
         ModLog.Verbose(
             $"PowderMill.Build: inputs {string.Join(", ", config.InputSharedNames)} from " +
-                $"{string.Join(", ", config.InputPrefabs)}");
+            $"{string.Join(", ", config.InputPrefabs)}");
         return config;
     }
 

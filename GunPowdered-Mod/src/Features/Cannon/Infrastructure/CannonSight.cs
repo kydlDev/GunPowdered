@@ -1,7 +1,5 @@
 // CannonSight.cs - where the player looks and how far away that is on the ground
 
-using System.Collections.Generic;
-using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -67,14 +65,14 @@ internal static class CannonSight
         RaycastHit h;
         int ground = LayerMask.GetMask("Default", "static_solid", "terrain", "piece");
         if (Physics.Raycast(spot + Vector3.up * RayStartHeight, Vector3.down, out h, GroundRayLength, ground,
-            QueryTriggerInteraction.Ignore))
+                QueryTriggerInteraction.Ignore))
         {
             float groundY = h.point.y;
             if (RuleLog.Take("CannonSight.GroundY:182", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonSight.GroundY:182", RuleLog.StatusSeconds,
                     $"CannonSight.GroundY: returns {groundY} because Physics.Raycast(spot + (Vector3.up * 60f), " +
-                        $"Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore) (line 182)");
+                    $"Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore) (line 182)");
             }
 
             return groundY;

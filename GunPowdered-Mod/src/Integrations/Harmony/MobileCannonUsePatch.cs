@@ -24,7 +24,7 @@ internal static class MobileCannonHoverPatch
             {
                 ModLog.Every("MobileCannonHoverPatch.Prefix:game", RuleLog.StatusSeconds,
                     "MobileCannonHoverPatch.Prefix: returns true (the cart's own Use) because gun == null || " +
-                        "MobileCannonLook.AtHandle(__instance) (line 18)");
+                    "MobileCannonLook.AtHandle(__instance) (line 18)");
             }
 
             return true;
@@ -35,7 +35,7 @@ internal static class MobileCannonHoverPatch
         {
             ModLog.Every("MobileCannonHoverPatch.Prefix:load", RuleLog.StatusSeconds,
                 $"MobileCannonHoverPatch.Prefix: returns false - not at the handle, shows the loading text (line 20) " +
-                    $"- __instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
+                $"- __instance={RuleLog.Shown(__instance)}, __result={RuleLog.Shown(__result)}");
         }
 
         return false;
@@ -59,7 +59,7 @@ internal static class MobileCannonUsePatch
             {
                 ModLog.Every("MobileCannonUsePatch.Prefix:game", RuleLog.StatusSeconds,
                     "MobileCannonUsePatch.Prefix: returns true (the cart's own grab) because gun == null || hold || " +
-                        "MobileCannonLook.AtHandle(__instance) (line 32)");
+                    "MobileCannonLook.AtHandle(__instance) (line 32)");
             }
 
             return true;

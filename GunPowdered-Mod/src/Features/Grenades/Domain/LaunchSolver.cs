@@ -43,7 +43,7 @@ internal static class LaunchSolver
         {
             RuleLog.Every("LaunchSolver.Solve", RuleLog.StatusSeconds,
                 $"LaunchSolver.Solve(spawn={RuleLog.Shown(spawn)}, target={RuleLog.Shown(target)}, " +
-                    $"speed={RuleLog.Shown(speed)}, gravity={RuleLog.Shown(gravity)}, step={RuleLog.Shown(step)})");
+                $"speed={RuleLog.Shown(speed)}, gravity={RuleLog.Shown(gravity)}, step={RuleLog.Shown(step)})");
         }
 
         RefuseBadInput(speed, gravity, step);
@@ -112,7 +112,7 @@ internal static class LaunchSolver
         {
             RuleLog.Every("LaunchSolver.Elevation", RuleLog.StatusSeconds,
                 $"LaunchSolver.Elevation(v={RuleLog.Shown(v)}, g={RuleLog.Shown(g)}, d={RuleLog.Shown(d)}, " +
-                    $"dy={RuleLog.Shown(dy)})");
+                $"dy={RuleLog.Shown(dy)})");
         }
 
         double v2 = v * v;

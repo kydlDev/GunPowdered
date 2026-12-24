@@ -29,7 +29,7 @@ internal static class CannonAttackPatch
                 {
                     ModLog.Every("CannonAttackPatch.Prefix:21", RuleLog.StatusSeconds,
                         "CannonAttackPatch.Prefix: returns true because __instance != Player.m_localPlayer || " +
-                            "CannonAim.Current == null (line 21)");
+                        "CannonAim.Current == null (line 21)");
                 }
 
                 return true;
@@ -41,7 +41,7 @@ internal static class CannonAttackPatch
             {
                 ModLog.Every("CannonAttackPatch.Prefix:24", RuleLog.StatusSeconds,
                     $"CannonAttackPatch.Prefix: returns false (line 24) - __instance={RuleLog.Shown(__instance)}, " +
-                        $"__result={RuleLog.Shown(__result)}");
+                    $"__result={RuleLog.Shown(__result)}");
             }
 
             return false;

@@ -1,7 +1,8 @@
 // AsksvinLeadRope.cs - D-144 (T-014): the saddle's chest rope as something to take hold of: a small trigger ...
 
-using GunPowdered.Integrations.Valheim;
+using System;
 using GunPowdered.Features.MobileCannon.Domain;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -27,8 +28,9 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
     /// </summary>
     internal static readonly Vector3 FallbackLocal = new(0f, 1.0f, 0.6f);
 
-    /// <summary>From the rider's seat to the chest rope, in the Asksvin's space (forward and down to the
-    /// chest).</summary>
+    /// <summary>
+    ///     From the rider's seat to the chest rope, in the Asksvin's space (forward and down to the chest).
+    /// </summary>
     internal static readonly Vector3 SeatToRope = new(0f, -0.7f, 0.8f);
 
     private BoxCollider _box;
@@ -60,6 +62,91 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
             ModLog.Every("AsksvinLeadRope.Update", RuleLog.StatusSeconds,
                 $"AsksvinLeadRope.Update: saddled {saddled}, placed {_placed}");
         }
+    }
+
+    public string GetHoverText()
+    {
+        if (RuleLog.Take("AsksvinLeadRope.GetHoverText", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AsksvinLeadRope.GetHoverText", RuleLog.StatusSeconds,
+                $"AsksvinLeadRope.GetHoverText - tick {Environment.TickCount}");
+        }
+
+        if (_reverse == null || !_reverse.Saddled)
+        {
+            if (RuleLog.Take("AsksvinLeadRope.GetHoverText:2", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("AsksvinLeadRope.GetHoverText:2", RuleLog.StatusSeconds,
+                    $"AsksvinLeadRope.GetHoverText: returns '' because _reverse == null || !_reverse.Saddled - " +
+                    $"_reverse={RuleLog.Shown(_reverse)}");
+            }
+
+            return "";
+        }
+
+        Player p = Player.m_localPlayer;
+        bool mine = p != null && _reverse.Leader == p.GetZDOID();
+        string getHoverText = Localization.instance.Localize(
+            PlayerText.Shown("Chest rope\n[<color=yellow><b>$KEY_Use</b></color>] " +
+                             (mine ? AsksvinReverseRules.LetGoHover : AsksvinReverseRules.LeadHover)));
+        if (RuleLog.Take("AsksvinLeadRope.GetHoverText:84", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AsksvinLeadRope.GetHoverText:84", RuleLog.StatusSeconds,
+                $"AsksvinLeadRope.GetHoverText: returns {getHoverText} (line 84)");
+        }
+
+        return getHoverText;
+    }
+
+    public string GetHoverName()
+    {
+        if (RuleLog.Take("AsksvinLeadRope.GetHoverName:3", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AsksvinLeadRope.GetHoverName:3", RuleLog.StatusSeconds,
+                $"AsksvinLeadRope.GetHoverName: returns 'Chest rope' - tick {Environment.TickCount}");
+        }
+
+        return PlayerText.Shown("Chest rope");
+    }
+
+    public float GetHoverOffset()
+    {
+        if (RuleLog.Take("AsksvinLeadRope.GetHoverOffset:4", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AsksvinLeadRope.GetHoverOffset:4", RuleLog.StatusSeconds,
+                $"AsksvinLeadRope.GetHoverOffset: returns 0f - tick {Environment.TickCount}");
+        }
+
+        return 0f;
+    }
+
+    public bool Interact(Humanoid user, bool hold, bool alt)
+    {
+        if (hold || _reverse == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"AsksvinLeadRope.Interact: held or no animal - returns false - " +
+                               $"user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}");
+            }
+
+            return false;
+        }
+
+        bool done = _reverse.ToggleLead(user as Player);
+        ModLog.Verbose("AsksvinLeadRope.Interact: returns " + done);
+        return done;
+    }
+
+    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
+    {
+        if (RuleLog.Take("AsksvinLeadRope.UseItem:5", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("AsksvinLeadRope.UseItem:5", RuleLog.StatusSeconds,
+                $"AsksvinLeadRope.UseItem: returns false - user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}");
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -100,91 +187,6 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
         return front;
     }
 
-    public string GetHoverText()
-    {
-        if (RuleLog.Take("AsksvinLeadRope.GetHoverText", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("AsksvinLeadRope.GetHoverText", RuleLog.StatusSeconds,
-                $"AsksvinLeadRope.GetHoverText - tick {System.Environment.TickCount}");
-        }
-
-        if (_reverse == null || !_reverse.Saddled)
-        {
-            if (RuleLog.Take("AsksvinLeadRope.GetHoverText:2", RuleLog.StatusSeconds))
-            {
-                ModLog.Every("AsksvinLeadRope.GetHoverText:2", RuleLog.StatusSeconds,
-                    $"AsksvinLeadRope.GetHoverText: returns '' because _reverse == null || !_reverse.Saddled - " +
-                        $"_reverse={RuleLog.Shown(_reverse)}");
-            }
-
-            return "";
-        }
-
-        Player p = Player.m_localPlayer;
-        bool mine = p != null && _reverse.Leader == p.GetZDOID();
-        string getHoverText = Localization.instance.Localize(
-            PlayerText.Shown("Chest rope\n[<color=yellow><b>$KEY_Use</b></color>] " +
-            (mine ? AsksvinReverseRules.LetGoHover : AsksvinReverseRules.LeadHover)));
-        if (RuleLog.Take("AsksvinLeadRope.GetHoverText:84", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("AsksvinLeadRope.GetHoverText:84", RuleLog.StatusSeconds,
-                $"AsksvinLeadRope.GetHoverText: returns {getHoverText} (line 84)");
-        }
-
-        return getHoverText;
-    }
-
-    public string GetHoverName()
-    {
-        if (RuleLog.Take("AsksvinLeadRope.GetHoverName:3", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("AsksvinLeadRope.GetHoverName:3", RuleLog.StatusSeconds,
-                $"AsksvinLeadRope.GetHoverName: returns 'Chest rope' - tick {System.Environment.TickCount}");
-        }
-
-        return PlayerText.Shown("Chest rope");
-    }
-
-    public float GetHoverOffset()
-    {
-        if (RuleLog.Take("AsksvinLeadRope.GetHoverOffset:4", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("AsksvinLeadRope.GetHoverOffset:4", RuleLog.StatusSeconds,
-                $"AsksvinLeadRope.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
-        }
-
-        return 0f;
-    }
-
-    public bool Interact(Humanoid user, bool hold, bool alt)
-    {
-        if (hold || _reverse == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"AsksvinLeadRope.Interact: held or no animal - returns false - " +
-                    $"user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}");
-            }
-
-            return false;
-        }
-
-        bool done = _reverse.ToggleLead(user as Player);
-        ModLog.Verbose("AsksvinLeadRope.Interact: returns " + done);
-        return done;
-    }
-
-    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
-    {
-        if (RuleLog.Take("AsksvinLeadRope.UseItem:5", RuleLog.StatusSeconds))
-        {
-            ModLog.Every("AsksvinLeadRope.UseItem:5", RuleLog.StatusSeconds,
-                $"AsksvinLeadRope.UseItem: returns false - user={RuleLog.Shown(user)}, item={RuleLog.Shown(item)}");
-        }
-
-        return false;
-    }
-
     /// <summary>
     ///     Puts the rope box on the Asksvin (once). Expected outcome: the child exists, a trigger, on a layer the
     ///     player's look can hit.
@@ -196,7 +198,7 @@ internal sealed class AsksvinLeadRope : MonoBehaviour, Hoverable, Interactable
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"AsksvinLeadRope.AddTo: none or already there - returns - " +
-                    $"reverse={RuleLog.Shown(reverse)}");
+                               $"reverse={RuleLog.Shown(reverse)}");
             }
 
             return;

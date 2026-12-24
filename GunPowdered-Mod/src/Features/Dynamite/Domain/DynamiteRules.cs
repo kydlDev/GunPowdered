@@ -76,7 +76,7 @@ internal static class DynamiteRules
         {
             RuleLog.Every("DynamiteRules.SwallowsPunch", RuleLog.StatusSeconds,
                 $"DynamiteRules.SwallowsPunch(secondsSincePlaced={secondsSincePlaced}, handsEmpty={handsEmpty}): " +
-                    $"returns {swallow}");
+                $"returns {swallow}");
         }
 
         return swallow;
@@ -116,7 +116,7 @@ internal static class DynamiteRules
         {
             RuleLog.Verbose(
                 $"DynamiteRules.SurfaceOk(feetY={RuleLog.Shown(feetY)}, surfaceY={RuleLog.Shown(surfaceY)}): returns " +
-                    $"{ok}");
+                $"{ok}");
         }
 
         return ok;
@@ -132,7 +132,7 @@ internal static class DynamiteRules
         {
             RuleLog.Every("DynamiteRules.ShowsTimer", RuleLog.StatusSeconds,
                 $"DynamiteRules.ShowsTimer(distance={RuleLog.Shown(distance)}, " +
-                    $"blastRadius={RuleLog.Shown(blastRadius)})");
+                $"blastRadius={RuleLog.Shown(blastRadius)})");
         }
 
         return distance >= 0f && distance <= blastRadius + TimerMargin;
@@ -209,8 +209,9 @@ internal static class DynamiteRules
         return fuseLeft;
     }
 
-    /// <summary>Whether a stick lit at <paramref name="litAt" /> blows at <paramref name="now" /> (never for an unlit
-    /// one).</summary>
+    /// <summary>
+    ///     Whether a stick lit at <paramref name="litAt" /> blows at <paramref name="now" /> (never for an unlit one).
+    /// </summary>
     internal static bool Blows(double litAt, double now, float fuseSeconds = FuseSeconds)
     {
         if (RuleLog.Take("DynamiteRules.Blows", RuleLog.StatusSeconds))

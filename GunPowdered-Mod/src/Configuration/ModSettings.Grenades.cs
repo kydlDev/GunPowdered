@@ -14,14 +14,14 @@ internal static partial class ModSettings
 {
     internal static readonly Tunable<float> GrenadeSpeed = new("Grenades", "GrenadeSpeed", 12f, 4f, 30f,
         "Throw speed in m/s (4-30). 12 m/s with gravity 10 lands about 15 m away on flat ground at the best angle " +
-            "(D-047).");
+        "(D-047).");
 
     internal static readonly Tunable<float> GrenadeGravity = new("Grenades", "GrenadeGravity", 10f, 1f, 30f,
         "Gravity of the grenade in flight, m/s per second (1-30), like the vanilla bombs.");
 
     internal static readonly Tunable<float> GrenadeFuseSeconds = new("Grenades", "GrenadeFuseSeconds", 8f, 1f, 20f,
         "Seconds after which a grenade that hit nothing bursts in the air (1-20); the drawn arc is followed for the " +
-            "same time.");
+        "same time.");
 
     internal static readonly Tunable<float> GrenadeRadius = new("Grenades", "GrenadeRadius", 4f, 1f, 10f,
         "Blast radius in metres (1-10); also the size of the landing ring.");
@@ -49,7 +49,7 @@ internal static partial class ModSettings
     internal static readonly Tunable<float> GrenadeCraterDepth = new("Grenades", "GrenadeCraterDepth",
         CraterRules.GrenadeDepth, 0.1f, 4f,
         "Depth of the grenade's hole in m, measured from the ground under the burst; also how far below the burst " +
-            "the ground can lie and still be dug (0.1-4).");
+        "the ground can lie and still be dug (0.1-4).");
 
     internal static readonly Tunable<float> GrenadeRecoil = new("Grenades", "GrenadeRecoil", 1f, 0f, 10f,
         "Push back on the thrower when the grenade leaves the hand (0-10, the game's own recoil pushback).");
@@ -59,12 +59,12 @@ internal static partial class ModSettings
     internal static readonly Tunable<float> GrenadeAimMetersPerUnit = new("Grenades", "GrenadeAimMetersPerUnit", 0.5f,
         0.05f, 5f,
         "Metres the landing spot moves farther (mouse up) or nearer (mouse down) per unit of mouse movement while " +
-            "aiming (0.05-5). One unit is one degree of camera turn at the game's mouse sensitivity.");
+        "aiming (0.05-5). One unit is one degree of camera turn at the game's mouse sensitivity.");
 
     internal static readonly Tunable<float> GrenadeAimDegreesPerUnit = new("Grenades", "GrenadeAimDegreesPerUnit", 1f,
         0.1f, 5f,
         "Degrees the landing spot swings right (mouse right) or left (mouse left) per unit of mouse movement while " +
-            "aiming (0.1-5).");
+        "aiming (0.1-5).");
 
     internal static readonly Tunable<float> GrenadeAimMinDistance = new("Grenades", "GrenadeAimMinDistance", 2f, 0.5f,
         15f,
@@ -72,8 +72,8 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<float> GrenadeAimMaxDistance =
         new("Grenades", "GrenadeAimMaxDistance", 15f, 5f, 30f,
-        "Farthest landing spot while aiming, in metres from the thrower (5-30); the throw speed decides how far a " +
-            "grenade can really go (about 14 m at 12 m/s).");
+            "Farthest landing spot while aiming, in metres from the thrower (5-30); the throw speed decides how far " +
+            "a grenade can really go (about 14 m at 12 m/s).");
 
     internal static readonly Tunable<float> GrenadeAimMaxSide = new("Grenades", "GrenadeAimMaxSide", 60f, 10f, 180f,
         "How far the landing spot may swing to either side of the way the thrower faces, in degrees (10-180).");

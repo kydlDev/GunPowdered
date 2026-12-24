@@ -1,8 +1,6 @@
 // CoreTestHooks.Part2.cs - more members of CoreTestHooks (class split: no class over 500 lines)
 
 using System;
-using System.Collections.Generic;
-using System.Globalization;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
@@ -40,8 +38,8 @@ internal static partial class CoreTestHooks
                 {
                     ModLog.Verbose(
                         "CoreTestHooks.ClearLoose: skips to the next item (continue) because view == null || " +
-                            "!view.IsValid() || Utils.GetPrefabName(d.gameObject) != prefab || " +
-                            "Vector3.Distance(d.transform.position, p.transform.position) > 30f (line 195)");
+                        "!view.IsValid() || Utils.GetPrefabName(d.gameObject) != prefab || " +
+                        "Vector3.Distance(d.transform.position, p.transform.position) > 30f (line 195)");
                 }
 
                 continue;
@@ -57,9 +55,11 @@ internal static partial class CoreTestHooks
         return removed;
     }
 
-    private static bool IsNear(ZNetView view, string prefab, Player p) =>
-        view != null && view.IsValid() && Utils.GetPrefabName(view.gameObject) == prefab &&
-        Vector3.Distance(view.transform.position, p.transform.position) <= NearMetres;
+    private static bool IsNear(ZNetView view, string prefab, Player p)
+    {
+        return view != null && view.IsValid() && Utils.GetPrefabName(view.gameObject) == prefab &&
+               Vector3.Distance(view.transform.position, p.transform.position) <= NearMetres;
+    }
 
     /// Refill test: runs the deposit's own respawn check now (the game runs it about once a minute) after the test
     /// moved world time on with the `skiptime` command. Returns "empty" or "refilled" (or why it could not check); logs
@@ -76,7 +76,7 @@ internal static partial class CoreTestHooks
             {
                 ModLog.Verbose(
                     "CoreTestHooks.DepositRespawnCheck: returns \"no deposit\" because pick == null || view == null " +
-                        "|| !view.IsValid() || ZNet.instance == null (line 212)");
+                    "|| !view.IsValid() || ZNet.instance == null (line 212)");
             }
 
             return "no deposit";

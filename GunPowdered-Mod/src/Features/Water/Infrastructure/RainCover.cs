@@ -1,5 +1,6 @@
 // RainCover.cs - is there a roof over a rain barrel
 
+using System;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -17,7 +18,7 @@ internal static class RainCover
         if (RuleLog.Take("RainCover.IsCovered", RuleLog.StatusSeconds))
         {
             ModLog.Every("RainCover.IsCovered", RuleLog.StatusSeconds,
-                $"RainCover.IsCovered - tick {System.Environment.TickCount}");
+                $"RainCover.IsCovered - tick {Environment.TickCount}");
         }
 
         Vector3 from = barrel.position + Vector3.up * 1.2f;
@@ -31,7 +32,7 @@ internal static class RainCover
                 {
                     ModLog.Every("RainCover.IsCovered:77", RuleLog.StatusSeconds,
                         "RainCover.IsCovered: returns true because h.collider != null && " +
-                            "!h.collider.transform.IsChildOf(transform) (line 77)");
+                        "!h.collider.transform.IsChildOf(transform) (line 77)");
                 }
 
                 return true;
@@ -41,7 +42,7 @@ internal static class RainCover
         if (RuleLog.Take("RainCover.IsCovered:78", RuleLog.StatusSeconds))
         {
             ModLog.Every("RainCover.IsCovered:78", RuleLog.StatusSeconds,
-                $"RainCover.IsCovered: returns false (line 78) - tick {System.Environment.TickCount}");
+                $"RainCover.IsCovered: returns false (line 78) - tick {Environment.TickCount}");
         }
 
         return false;

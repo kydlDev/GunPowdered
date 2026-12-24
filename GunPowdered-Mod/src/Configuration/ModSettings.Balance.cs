@@ -13,7 +13,7 @@ internal static partial class ModSettings
 {
     internal static readonly Tunable<int> WaterPerBucket = new("Water", "WaterPerBucket", 10, 1, 50,
         "Water units that one filled bucket puts into the inventory (1-50). Assumption of Claude, not yet confirmed " +
-            "by the user.");
+        "by the user.");
 
     internal static readonly Tunable<float> BucketFillSeconds = new("Water", "BucketFillSeconds", 1.5f, 0.2f, 10f,
         "Seconds the bucket stays full before its water lands in the inventory (0.2-10).");
@@ -66,15 +66,15 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<int> MudPerGeyser = new("Sulfur", "MudPerGeyser", 2, 0, 6,
         "Sulfurous Mud deposits placed around each swamp geyser (FireHole) when it is created (0-6). Assumption of " +
-            "Claude, not yet confirmed by the user.");
+        "Claude, not yet confirmed by the user.");
 
     internal static readonly Tunable<int> MudPerDraugrPile = new("Sulfur", "MudPerDraugrPile", 1, 0, 4,
         "Sulfurous Mud deposits placed in the water next to each Draugr pile outside sunken crypts (0-4). Assumption " +
-            "of Claude, not yet confirmed by the user.");
+        "of Claude, not yet confirmed by the user.");
 
     internal static readonly Tunable<float> SwampGuanoPerZone = new("Guano", "SwampGuanoPerZone", 0.05f, 0f, 2f,
         "Bat Guano deposits per world zone inside a Bat Swamp area (0-2, a fraction is a chance). Approximation of " +
-            "the user's per-area chance (D-016), to be tuned in game.");
+        "the user's per-area chance (D-016), to be tuned in game.");
 
     internal static readonly Tunable<float> KillSulfurChance = new("Sulfur", "KillSulfurChance", 0.1f, 0f, 1f,
         "Chance that a killed Blob or Oozer drops sulfur (0-1), D-016.");

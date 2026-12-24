@@ -1,12 +1,7 @@
 // ThrowStart.cs - Where a thrown grenade starts and which way it flies, as the game's Attack computes it
 
-using HarmonyLib;
-using System.Collections.Generic;
-using System.Reflection;
-using GunPowdered.Configuration;
 using KydlCore.Common;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace GunPowdered.Features.Grenades.Infrastructure;
 

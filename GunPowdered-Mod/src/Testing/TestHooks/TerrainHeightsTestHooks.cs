@@ -2,8 +2,8 @@
 
 // kydl:read-only-observer - test-only: reads ground heights around the player; changes nothing in the world
 
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -21,8 +21,9 @@ internal static class TerrainHeightsTestHooks
     private const float Radius = 100f, Step = 4f, Tolerance = 0.05f;
     private static readonly Dictionary<Vector2Int, float> Marked = new();
 
-    /// <summary>Expected outcome: "marked N ground heights within 100 m". Fails with "no player" before the world is
-    /// loaded.</summary>
+    /// <summary>
+    ///     Expected outcome: "marked N ground heights within 100 m". Fails with "no player" before the world is loaded.
+    /// </summary>
     [TestHook("GunPowdered.terrainHeightsMark")]
     private static string Mark()
     {
@@ -109,7 +110,7 @@ internal static class TerrainHeightsTestHooks
             return "nothing marked";
         }
 
-        List<HeightChange> points = Marked.Select(kv => ChangeAt(kv.Key, kv.Value)).ToList();
+        var points = Marked.Select(kv => ChangeAt(kv.Key, kv.Value)).ToList();
         int notLoaded = points.Count(c => !c.Loaded), moved = points.Count(c => c.Metres > Tolerance);
         HeightChange most = points.OrderByDescending(c => c.Metres).First();
         float largest = most.Metres, was = most.Was, now = most.Now;

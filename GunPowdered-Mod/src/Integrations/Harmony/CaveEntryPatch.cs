@@ -11,8 +11,9 @@ using UnityEngine;
 
 namespace GunPowdered.Integrations.HarmonyPatches;
 
-/// <summary>A player who uses a cave entrance (Teleport) to go IN triggers the cave's one-time guano placement
-/// (D-033).</summary>
+/// <summary>
+///     A player who uses a cave entrance (Teleport) to go IN triggers the cave's one-time guano placement (D-033).
+/// </summary>
 [HarmonyPatch(typeof(Teleport), nameof(Teleport.Interact))]
 internal static class CaveEntryPatch
 {
@@ -39,7 +40,7 @@ internal static class CaveEntryPatch
                 {
                     ModLog.Every("CaveEntryPatch.Postfix:24", RuleLog.StatusSeconds,
                         "CaveEntryPatch.Postfix: returns because !__result || __instance.m_targetPoint == null (line " +
-                            "24)");
+                        "24)");
                 }
 
                 return;

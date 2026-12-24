@@ -2,9 +2,7 @@
 
 using System;
 using System.IO;
-using System.Reflection;
 using BepInEx;
-using BepInEx.Configuration;
 using GunPowdered.Configuration;
 using GunPowdered.Features.Skilling.Infrastructure;
 using GunPowdered.Ui;
@@ -34,12 +32,12 @@ public sealed class Plugin : BaseUnityPlugin
     internal const string ModVersion = "1.0.3";
     internal const string BundleName = "gunpowdered";
 
+    private ModInstaller _installer;
+
     internal static Plugin Instance { get; set; }
 
     /// This mod's AssetBundle (null while the mod has none yet: Unity has not built one).
     internal static AssetBundle Bundle { get; set; }
-
-    private ModInstaller _installer;
 
     private void Awake()
     {
@@ -77,6 +75,6 @@ public sealed class Plugin : BaseUnityPlugin
             _installer = null;
         }
 
-        ModLog.Verbose($"Plugin: destroyed - tick {System.Environment.TickCount}");
+        ModLog.Verbose($"Plugin: destroyed - tick {Environment.TickCount}");
     }
 }

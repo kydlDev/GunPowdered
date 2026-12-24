@@ -1,5 +1,6 @@
 // WaterFeature.cs - Water: the Water item, the Bucket (empty / full) and the Rain Barrel ...
 
+using System;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -24,7 +25,7 @@ internal sealed class WaterFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"WaterFeature.WaterFeature - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"WaterFeature.WaterFeature - tick {Environment.TickCount}");
         }
 
         ItemRegistry.Register(FeatureId, ItemCatalog.Water, ItemCatalog.Bucket, ItemCatalog.BucketFull,

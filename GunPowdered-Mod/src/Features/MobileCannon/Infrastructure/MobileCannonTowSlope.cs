@@ -57,7 +57,7 @@ internal static class MobileCannonTowSlope
         {
             ModLog.Every("MobileCannonTowSlope.FollowGround:end", RuleLog.StatusSeconds,
                 $"MobileCannonTowSlope.FollowGround: ground under animal {underAnimal:0.00}, under hook " +
-                    $"{underHook:0.00}, hook drop {drop:0.00} m - returns");
+                $"{underHook:0.00}, hook drop {drop:0.00} m - returns");
         }
 
         return drop;
@@ -77,8 +77,8 @@ internal static class MobileCannonTowSlope
             {
                 ModLog.Every("MobileCannonTowSlope.KeepStraightBacking:none", RuleLog.StatusSeconds,
                     $"MobileCannonTowSlope.KeepStraightBacking: not backing - returns - b={RuleLog.Shown(b)}, " +
-                        $"cannon={RuleLog.Shown(cannon)}, ring={RuleLog.Shown(ring)}, " +
-                        $"animal={RuleLog.Shown(animal)}, reverse={RuleLog.Shown(reverse)}");
+                    $"cannon={RuleLog.Shown(cannon)}, ring={RuleLog.Shown(ring)}, animal={RuleLog.Shown(animal)}, " +
+                    $"reverse={RuleLog.Shown(reverse)}");
             }
 
             return;
@@ -118,8 +118,8 @@ internal static class MobileCannonTowSlope
             {
                 ModLog.Every("MobileCannonTowSlope.ClevisReport:none", RuleLog.StatusSeconds,
                     $"MobileCannonTowSlope.ClevisReport: returns \"clevis: no ring or no animal\" - " +
-                        $"cannon={RuleLog.Shown(cannon)}, towRing={RuleLog.Shown(towRing)}, " +
-                        $"animal={RuleLog.Shown(animal)}, hookLocal={RuleLog.Shown(hookLocal)}");
+                    $"cannon={RuleLog.Shown(cannon)}, towRing={RuleLog.Shown(towRing)}, " +
+                    $"animal={RuleLog.Shown(animal)}, hookLocal={RuleLog.Shown(hookLocal)}");
             }
 
             return "clevis: no ring or no animal";

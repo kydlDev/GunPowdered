@@ -91,7 +91,7 @@ internal static class MusketSetup
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"MusketSetup.AddKeyHints: returns because _hints (line 66) - " +
-                    $"_hints={RuleLog.Shown(_hints)}");
+                               $"_hints={RuleLog.Shown(_hints)}");
             }
 
             return;
@@ -120,7 +120,7 @@ internal static class MusketSetup
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"MusketSetup.MakeGun: returns false because drop == null (line 86) - " +
-                    $"item={RuleLog.Shown(item)}, drop={RuleLog.Shown(drop)}");
+                               $"item={RuleLog.Shown(item)}, drop={RuleLog.Shown(drop)}");
             }
 
             return false;
@@ -168,7 +168,7 @@ internal static class MusketSetup
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"MusketSetup.MakeBullet: returns null because clone == null (line 113) - " +
-                    $"clone={RuleLog.Shown(clone)}");
+                               $"clone={RuleLog.Shown(clone)}");
             }
 
             return null;
@@ -205,7 +205,8 @@ internal static class MusketSetup
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"MusketSetup.BulletLook: returns false because model == null (line 134) - " +
-                    $"clone={RuleLog.Shown(clone)}, flight={RuleLog.Shown(flight)}, model={RuleLog.Shown(model)}");
+                               $"clone={RuleLog.Shown(clone)}, flight={RuleLog.Shown(flight)}, " +
+                               $"model={RuleLog.Shown(model)}");
             }
 
             return false;
@@ -228,7 +229,7 @@ internal static class MusketSetup
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"MusketSetup.BulletLook: returns true (line 144) - clone={RuleLog.Shown(clone)}, " +
-                $"flight={RuleLog.Shown(flight)}");
+                           $"flight={RuleLog.Shown(flight)}");
         }
 
         return true;
@@ -243,6 +244,7 @@ internal static class MusketSetup
                 r.enabled = false;
             }
         }
+
         ModLog.Verbose($"MusketSetup.HideOwnLook: renderers under {parent.name} are off");
     }
 
@@ -257,6 +259,7 @@ internal static class MusketSetup
         {
             Object.DestroyImmediate(rb);
         }
+
         ModLog.Verbose($"MusketSetup.StripPhysics: {copy.name} has no collider or body any more");
     }
 
@@ -272,7 +275,7 @@ internal static class MusketSetup
         if (copy == null)
         {
             ModLog.Warn($"MusketSetup: no hand model to pose - position={RuleLog.Shown(position)}, " +
-                $"euler={RuleLog.Shown(euler)}");
+                        $"euler={RuleLog.Shown(euler)}");
             return false;
         }
 
@@ -299,7 +302,7 @@ internal static class MusketSetup
             {
                 ModLog.Verbose(
                     $"MusketSetup.AttachHandModel: returns true because attach.Find(\"gp_model\") != null (line 176) " +
-                        $"- item={RuleLog.Shown(item)}");
+                    $"- item={RuleLog.Shown(item)}");
             }
 
             return true;

@@ -1,12 +1,7 @@
 // CannonBallTargets.cs - Which creatures a cannon ball hits
 
-using System;
-using System.Collections.Generic;
-using GunPowdered.Configuration;
 using GunPowdered.Features.Cannon.Domain;
 using KydlCore.Common;
-using KydlCore.Features.Diagnostics.Contracts;
-using UnityEngine;
 
 namespace GunPowdered.Features.Cannon.Infrastructure;
 

@@ -1,5 +1,6 @@
 // MobileCannonFeature.cs - The Ashlands Mobile Cannon and the Asksvin Harness that tows it (D-045 item 4, D-063, ...
 
+using System;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -28,7 +29,7 @@ internal sealed class MobileCannonFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"MobileCannonFeature.MobileCannonFeature - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MobileCannonFeature.MobileCannonFeature - tick {Environment.TickCount}");
         }
 
         ItemRegistry.Register(FeatureId, ItemCatalog.MobileCannon, ItemCatalog.AsksvinHarness,

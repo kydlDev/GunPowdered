@@ -1,7 +1,5 @@
 // CannonBallFlight.Part2.cs - more members of CannonBallFlight (class split: no class over 500 lines)
 
-using System;
-using System.Collections.Generic;
 using GunPowdered.Configuration;
 using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Grenades.Domain;
@@ -117,7 +115,7 @@ internal sealed partial class CannonBallFlight
         {
             ModLog.Every("CannonBallFlight.Damage", RuleLog.StatusSeconds,
                 $"CannonBallFlight.Damage(creature={RuleLog.Shown(creature)}, tree={RuleLog.Shown(tree)}, " +
-                    $"solid={RuleLog.Shown(solid)}, c={RuleLog.Shown(c)}, at={RuleLog.Shown(at)})");
+                $"solid={RuleLog.Shown(solid)}, c={RuleLog.Shown(c)}, at={RuleLog.Shown(at)})");
         }
 
         if (creature != null)

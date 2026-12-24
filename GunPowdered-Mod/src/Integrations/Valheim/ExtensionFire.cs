@@ -64,7 +64,7 @@ internal sealed class ExtensionFire : MonoBehaviour
         {
             ModLog.Verbose(
                 $"ExtensionFire.Start({Utils.GetPrefabName(gameObject)}): station {_station}, fire part " +
-                    $"{_fire != null}");
+                $"{_fire != null}");
         }
     }
 
@@ -78,7 +78,7 @@ internal sealed class ExtensionFire : MonoBehaviour
                 {
                     ModLog.Every("ExtensionFire.Update:none", RuleLog.StatusSeconds,
                         $"ExtensionFire.Update: no fire part or a build ghost - returns - tick " +
-                            $"{System.Environment.TickCount}");
+                        $"{Environment.TickCount}");
                 }
 
                 return;
@@ -99,13 +99,13 @@ internal sealed class ExtensionFire : MonoBehaviour
         {
             ModLog.Warn(
                 $"ExtensionFire.Update: {e.GetType().FullName}: {e.Message} - the fire keeps its last state this " +
-                    $"frame\n" + e.StackTrace);
+                $"frame\n" + e.StackTrace);
         }
         catch (Exception e)
         {
             ModLog.Warn(
                 $"ExtensionFire.Update: {e.GetType().FullName}: {e.Message} - the fire keeps its last state this " +
-                    $"frame\n" + e.StackTrace);
+                $"frame\n" + e.StackTrace);
         }
     }
 
@@ -197,7 +197,7 @@ internal sealed class ExtensionFire : MonoBehaviour
         {
             ModLog.Every("extension-fire-" + gameObject.GetInstanceID(), StatusLogSeconds,
                 $"extension fire {Utils.GetPrefabName(gameObject)} burning, flicker {n:0.00}, light " +
-                    $"{(_light != null ? _light.intensity : 0f):0.00}");
+                $"{(_light != null ? _light.intensity : 0f):0.00}");
         }
     }
 }

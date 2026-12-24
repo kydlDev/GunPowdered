@@ -1,6 +1,7 @@
 // CannonBallFlight.Helpers.cs - CannonBallFlight, part 2 (G04 class size): arming, damage, hit data, sparks, stopping
 // ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using GunPowdered.Configuration;
@@ -12,8 +13,9 @@ using UnityEngine;
 
 namespace GunPowdered.Features.Cannon.Infrastructure;
 
-/// <summary>CannonBallFlight, part 2 (G04 class size): arming, damage, hit data, sparks, stopping and the small
-/// helpers.</summary>
+/// <summary>
+///     CannonBallFlight, part 2 (G04 class size): arming, damage, hit data, sparks, stopping and the small helpers.
+/// </summary>
 internal sealed partial class CannonBallFlight
 {
     private const float PushForce = 30f;
@@ -48,7 +50,7 @@ internal sealed partial class CannonBallFlight
         if (RuleLog.Take("CannonBallFlight.Damage", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.Damage", RuleLog.StatusSeconds,
-                $"CannonBallFlight.Damage - tick {System.Environment.TickCount}");
+                $"CannonBallFlight.Damage - tick {Environment.TickCount}");
         }
 
         ShotDamage cannon = _mobile
@@ -77,13 +79,13 @@ internal sealed partial class CannonBallFlight
 
         if (ball == GunPowderedPrefabs.FlametalCannonBall)
         {
-            ShotDamage ballDamageResult = new ShotDamage(ModSettings.FlametalBallPierce.Value, 0f, 0f, 0f,
+            var ballDamageResult = new ShotDamage(ModSettings.FlametalBallPierce.Value, 0f, 0f, 0f,
                 Mathf.RoundToInt(ModSettings.FlametalBallToolTier.Value));
             if (RuleLog.Take("CannonBallFlight.BallDamage:1", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonBallFlight.BallDamage:1", RuleLog.StatusSeconds,
                     $"CannonBallFlight.BallDamage: returns {RuleLog.Shown(ballDamageResult)} because ball == " +
-                        $"GunPowderedPrefabs.FlametalCannonBall");
+                    $"GunPowderedPrefabs.FlametalCannonBall");
             }
 
             return ballDamageResult;
@@ -154,7 +156,7 @@ internal sealed partial class CannonBallFlight
             {
                 ModLog.Every("CannonBallFlight.Stop:77", RuleLog.StatusSeconds,
                     $"CannonBallFlight.Stop: returns because !_flying (line 77) - at={RuleLog.Shown(at)}, " +
-                        $"why={RuleLog.Shown(why)}, _flying={RuleLog.Shown(_flying)}");
+                    $"why={RuleLog.Shown(why)}, _flying={RuleLog.Shown(_flying)}");
             }
 
             return;
@@ -184,7 +186,7 @@ internal sealed partial class CannonBallFlight
         if (RuleLog.Take("CannonBallFlight.Remove", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.Remove", RuleLog.StatusSeconds,
-                $"CannonBallFlight.Remove - tick {System.Environment.TickCount}");
+                $"CannonBallFlight.Remove - tick {Environment.TickCount}");
         }
 
         if (_nview != null && _nview.IsValid() && _nview.IsOwner())
@@ -204,14 +206,14 @@ internal sealed partial class CannonBallFlight
         RaycastHit h;
         int ground = LayerMask.GetMask("Default", "static_solid", "terrain", "piece");
         if (Physics.Raycast(spot + Vector3.up * RayStartHeight, Vector3.down, out h, RayLength, ground,
-            QueryTriggerInteraction.Ignore))
+                QueryTriggerInteraction.Ignore))
         {
             float groundY = h.point.y;
             if (RuleLog.Take("CannonBallFlight.GroundY:103", RuleLog.StatusSeconds))
             {
                 ModLog.Every("CannonBallFlight.GroundY:103", RuleLog.StatusSeconds,
                     $"CannonBallFlight.GroundY: returns {groundY} because Physics.Raycast(spot + (Vector3.up * 60f), " +
-                        $"Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore) (line 103)");
+                    $"Vector3.down, out h, 200f, ground, QueryTriggerInteraction.Ignore) (line 103)");
             }
 
             return groundY;
@@ -232,7 +234,7 @@ internal sealed partial class CannonBallFlight
         if (RuleLog.Take("CannonBallFlight.Mask", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.Mask", RuleLog.StatusSeconds,
-                $"CannonBallFlight.Mask - tick {System.Environment.TickCount}");
+                $"CannonBallFlight.Mask - tick {Environment.TickCount}");
         }
 
         if (_mask == 0)
@@ -320,7 +322,7 @@ internal sealed partial class CannonBallFlight
 
     private static ArcVector ToArc(Vector3 v)
     {
-        ArcVector toArcResult = new ArcVector(v.x, v.y, v.z);
+        var toArcResult = new ArcVector(v.x, v.y, v.z);
         if (RuleLog.Take("CannonBallFlight.ToArc:5", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.ToArc:5", RuleLog.StatusSeconds,
@@ -332,7 +334,7 @@ internal sealed partial class CannonBallFlight
 
     private static Vector3 ToVec(ArcVector v)
     {
-        Vector3 toVecResult = new Vector3(v.X, v.Y, v.Z);
+        var toVecResult = new Vector3(v.X, v.Y, v.Z);
         if (RuleLog.Take("CannonBallFlight.ToVec:7", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonBallFlight.ToVec:7", RuleLog.StatusSeconds,

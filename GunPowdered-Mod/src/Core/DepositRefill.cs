@@ -14,15 +14,16 @@ internal static class DepositRefill
     internal const double DefaultDays = 2d;
     internal const double DefaultDayLengthSeconds = 1800d;
 
-    /// <summary>Expected outcome: world time (seconds) at which the deposit is full again; NaN when the input is
-    /// bad.</summary>
+    /// <summary>
+    ///     Expected outcome: world time (seconds) at which the deposit is full again; NaN when the input is bad.
+    /// </summary>
     internal static double RefillAt(double emptiedAt, double days, double dayLengthSeconds)
     {
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
                 $"DepositRefill.RefillAt(emptiedAt={RuleLog.Shown(emptiedAt)}, days={RuleLog.Shown(days)}, " +
-                    $"dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)})");
+                $"dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)})");
         }
 
         bool noTime = double.IsNaN(emptiedAt) || double.IsInfinity(emptiedAt);
@@ -45,7 +46,7 @@ internal static class DepositRefill
         {
             RuleLog.Verbose(
                 $"DepositRefill.IsFull(emptiedAt={RuleLog.Shown(emptiedAt)}, now={RuleLog.Shown(now)}, " +
-                    $"days={RuleLog.Shown(days)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)})");
+                $"days={RuleLog.Shown(days)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)})");
         }
 
         double at = RefillAt(emptiedAt, days, dayLengthSeconds);
@@ -93,7 +94,7 @@ internal static class DepositRefill
         {
             RuleLog.Verbose(
                 $"DepositRefill.SecondsLeft(emptiedAt={RuleLog.Shown(emptiedAt)}, now={RuleLog.Shown(now)}, " +
-                    $"days={RuleLog.Shown(days)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)})");
+                $"days={RuleLog.Shown(days)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)})");
         }
 
         double at = RefillAt(emptiedAt, days, dayLengthSeconds);

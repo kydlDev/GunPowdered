@@ -1,22 +1,23 @@
 // DynamiteSetup.Prefabs.cs - DynamiteSetup, part 2 (G04 class size): the charge, sparkle, explosion and crater ...
 
-using GunPowdered.Integrations.Valheim;
 using System.Collections.Generic;
-using System.Linq;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
 namespace GunPowdered.Features.Dynamite.Infrastructure;
 
-/// <summary>DynamiteSetup, part 2 (G04 class size): the charge, sparkle, explosion and crater prefabs and the hand
-/// model.</summary>
+/// <summary>
+///     DynamiteSetup, part 2 (G04 class size): the charge, sparkle, explosion and crater prefabs and the hand model.
+/// </summary>
 internal static partial class DynamiteSetup
 {
     private const float SmoothShare = 1.4f;
     private const float PaintShare = 1.5f;
 
-    /// <summary>D-158: the child that holds the placed stick's sparkle (DynamiteCharge hides it once the fuse
-    /// burns).</summary>
+    /// <summary>
+    ///     D-158: the child that holds the placed stick's sparkle (DynamiteCharge hides it once the fuse burns).
+    /// </summary>
     internal const string SparkleName = "gp_sparkle";
 
     /// <summary>
@@ -25,8 +26,9 @@ internal static partial class DynamiteSetup
     /// </summary>
     internal static readonly Color SparkleColor = new(1f, 0.4f, 0.4f, 1f);
 
-    /// <summary>Craters of other blasts (D-182: the grenade's) that are listed as terrain operations with the charges'
-    /// own.</summary>
+    /// <summary>
+    ///     Craters of other blasts (D-182: the grenade's) that are listed as terrain operations with the charges' own.
+    /// </summary>
     private static readonly List<GameObject> ExtraCraters = new();
 
     private static GameObject MakeCharge(ChargeKind kind, GameObject item)
@@ -71,7 +73,7 @@ internal static partial class DynamiteSetup
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"DynamiteSetup.MakeExplosion: returns null because clone == null (line 93) - " +
-                    $"kind={RuleLog.Shown(kind)}, clone={RuleLog.Shown(clone)}");
+                               $"kind={RuleLog.Shown(kind)}, clone={RuleLog.Shown(clone)}");
             }
 
             return null;
@@ -134,7 +136,7 @@ internal static partial class DynamiteSetup
         bool listed = ObjectDB.instance != null && ListOne(ObjectDB.instance, crater);
         ModLog.Verbose(
             $"DynamiteSetup.OtherCrater: {id} made, listed as a terrain operation now {listed} (later ObjectDB " +
-                $"rebuilds: DynamiteTerrainPatch)");
+            $"rebuilds: DynamiteTerrainPatch)");
         return crater;
     }
 
@@ -150,7 +152,7 @@ internal static partial class DynamiteSetup
         {
             ModLog.Verbose(
                 $"DynamiteSetup.ShapeCrater: returns false because there is no TerrainOp on " +
-                    $"{(crater != null ? crater.name : "<none>")}");
+                $"{(crater != null ? crater.name : "<none>")}");
             return false;
         }
 
@@ -171,7 +173,7 @@ internal static partial class DynamiteSetup
         {
             ModLog.Every("DynamiteSetup.ShapeCrater:" + crater.name, RuleLog.StatusSeconds,
                 $"DynamiteSetup.ShapeCrater: {crater.name} radius {radius:0.##} m, depth {depth:0.##} m - returns " +
-                    $"{shaped} (line 145)");
+                $"{shaped} (line 145)");
         }
 
         return shaped;
@@ -199,5 +201,4 @@ internal static partial class DynamiteSetup
 
         return makeCrater;
     }
-
 }

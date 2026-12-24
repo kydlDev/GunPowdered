@@ -36,7 +36,7 @@ public static class NoiseRules
         {
             RuleLog.Every("NoiseRules.Reacts", RuleLog.StatusSeconds,
                 $"NoiseRules.Reacts(distance={distance}, radius={radius}, hostile={hostile}, tamed={tamed}, " +
-                    $"dead={dead}, hasTarget={hasTarget}): returns {reacts}");
+                $"dead={dead}, hasTarget={hasTarget}): returns {reacts}");
         }
 
         return reacts;

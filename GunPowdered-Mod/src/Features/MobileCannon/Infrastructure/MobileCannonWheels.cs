@@ -38,7 +38,7 @@ internal sealed class MobileCannonWheels : MonoBehaviour
             {
                 ModLog.Every("MobileCannonWheels.Start:28", RuleLog.StatusSeconds,
                     "MobileCannonWheels.Start: returns because vagon == null || model == null || vagon.m_wheels == " +
-                        "null (line 28)");
+                    "null (line 28)");
             }
 
             return;
@@ -73,20 +73,6 @@ internal sealed class MobileCannonWheels : MonoBehaviour
         ModLog.Verbose("MobileCannonWheels: " + n + " wheel(s) linked on " + name);
     }
 
-    private static Transform Nearest(List<Transform> shown, Vector3 to)
-    {
-        Transform nearest = shown[0];
-        foreach (Transform s in shown)
-        {
-            if ((s.position - to).sqrMagnitude < (nearest.position - to).sqrMagnitude)
-            {
-                nearest = s;
-            }
-        }
-        ModLog.Verbose($"MobileCannonWheels.Nearest: returns {nearest.name}");
-        return nearest;
-    }
-
     private void LateUpdate()
     {
         for (int i = 0; i < _shown.Length; i++)
@@ -97,7 +83,7 @@ internal sealed class MobileCannonWheels : MonoBehaviour
                 {
                     ModLog.Every("MobileCannonWheels.LateUpdate:56", RuleLog.StatusSeconds,
                         "MobileCannonWheels.LateUpdate: skips to the next item (continue) because _shown[i] == null " +
-                            "|| _physics[i] == null (line 56)");
+                        "|| _physics[i] == null (line 56)");
                 }
 
                 continue;
@@ -118,7 +104,22 @@ internal sealed class MobileCannonWheels : MonoBehaviour
         {
             ModLog.Every("mobilecannon-wheels-" + GetInstanceID(), WheelLogSeconds,
                 "MobileCannonWheels: " + name + " wheels turned up to " + turned.ToString("0")
-                    + " deg since linked");
+                + " deg since linked");
         }
+    }
+
+    private static Transform Nearest(List<Transform> shown, Vector3 to)
+    {
+        Transform nearest = shown[0];
+        foreach (Transform s in shown)
+        {
+            if ((s.position - to).sqrMagnitude < (nearest.position - to).sqrMagnitude)
+            {
+                nearest = s;
+            }
+        }
+
+        ModLog.Verbose($"MobileCannonWheels.Nearest: returns {nearest.name}");
+        return nearest;
     }
 }

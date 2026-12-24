@@ -33,8 +33,10 @@ public static class AsksvinReverseRules
     /// <summary>Hover text of the chest rope.</summary>
     internal const string LeadHover = "Lead (walk back or forward with it)", LetGoHover = "Let go of the chest rope";
 
-    /// <summary>Whether the rider asks to back up. Expected outcome: true while S is held (move z below -0.5) and not
-    /// running.</summary>
+    /// <summary>
+    ///     Whether the rider asks to back up. Expected outcome: true while S is held (move z below -0.5) and not
+    ///     running.
+    /// </summary>
     public static bool WantsBack(float moveZ, bool run)
     {
         bool wantsBackResult = !run && moveZ < -0.5f;
@@ -47,8 +49,9 @@ public static class AsksvinReverseRules
         return wantsBackResult;
     }
 
-    /// <summary>The rider's turn input while backing (A / D). Expected outcome: -1, 0 or 1 (a dead zone of
-    /// 0.5).</summary>
+    /// <summary>
+    ///     The rider's turn input while backing (A / D). Expected outcome: -1, 0 or 1 (a dead zone of 0.5).
+    /// </summary>
     public static int TurnInput(float moveX)
     {
         int turnInputResult;
@@ -125,7 +128,7 @@ public static class AsksvinReverseRules
         {
             RuleLog.Every("AsksvinReverseRules.Lead", RuleLog.StatusSeconds,
                 $"AsksvinReverseRules.Lead(ahead={RuleLog.Shown(ahead)}, grabAhead={RuleLog.Shown(grabAhead)}, " +
-                    $"distance={RuleLog.Shown(distance)})");
+                $"distance={RuleLog.Shown(distance)})");
         }
 
         float moved = ahead - grabAhead;
@@ -167,7 +170,7 @@ public static class AsksvinReverseRules
         {
             RuleLog.Every("AsksvinReverseRules.StraightSpin", RuleLog.StatusSeconds,
                 $"AsksvinReverseRules.StraightSpin(angleDeg={RuleLog.Shown(angleDeg)}, " +
-                    $"maxSpin={RuleLog.Shown(maxSpin)})");
+                $"maxSpin={RuleLog.Shown(maxSpin)})");
         }
 
         float m = Math.Abs(maxSpin);

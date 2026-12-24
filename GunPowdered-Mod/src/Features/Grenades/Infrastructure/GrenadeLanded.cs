@@ -1,8 +1,6 @@
 // GrenadeLanded.cs - the grenade that lies on the ground while its fuse burns
 
 using GunPowdered.Integrations.Valheim;
-using System;
-using GunPowdered.Configuration;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;

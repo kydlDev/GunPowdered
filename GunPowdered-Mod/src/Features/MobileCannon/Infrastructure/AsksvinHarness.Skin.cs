@@ -1,14 +1,10 @@
 // AsksvinHarness.Skin.cs - skins the harness model to the animal, so the straps bend with the saddle and the hide
 
-using GunPowdered.Integrations.Valheim;
-using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 using GunPowdered.Features.MobileCannon.Domain;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace GunPowdered.Features.MobileCannon.Infrastructure;
 
@@ -249,8 +245,9 @@ internal sealed partial class AsksvinHarness
         ModLog.Verbose($"AsksvinHarness.SkinMesh: usable {usable}, {work.Skinned} skinned, {work.Kept} kept rigid");
     }
 
-    /// <summary>The bone weights of every vertex; tail = the rearmost one, the chain end at the cannon's ring
-    /// (D-143).</summary>
+    /// <summary>
+    ///     The bone weights of every vertex; tail = the rearmost one, the chain end at the cannon's ring (D-143).
+    /// </summary>
     private BoneWeight[] StrapWeights(SkinWork work, Vector3[] vertices, Matrix4x4 restWorld, out int tail)
     {
         Matrix4x4 toAnimal = transform.worldToLocalMatrix * restWorld;
@@ -293,8 +290,9 @@ internal sealed partial class AsksvinHarness
         return weight;
     }
 
-    /// <summary>Straps on the hide's own weights, the traces fading to the drop follower towards the spreader
-    /// (D-143).</summary>
+    /// <summary>
+    ///     Straps on the hide's own weights, the traces fading to the drop follower towards the spreader (D-143).
+    /// </summary>
     private static BoneWeight OnAnimal(SkinWork work, Vector3 world, float onSaddle)
     {
         BoneWeight body = default;

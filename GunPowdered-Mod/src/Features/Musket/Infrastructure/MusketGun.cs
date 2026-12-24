@@ -1,6 +1,5 @@
 // MusketGun.cs - The Iron Musket's shot and magazine (D-087, D-095). The load (0..5 paper cartridges) ...
 
-using GunPowdered;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +8,6 @@ using GunPowdered.Features.Musket.Domain;
 using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
-using Object = UnityEngine.Object;
-using Random = UnityEngine.Random;
 
 namespace GunPowdered.Features.Musket.Infrastructure;
 
@@ -71,7 +68,7 @@ internal static class MusketGun
     internal static bool IsMusket(ItemDrop.ItemData item)
     {
         bool isMusketResult = item != null && item.m_dropPrefab != null
-            && item.m_dropPrefab.name == GunPowderedPrefabs.Musket;
+                                           && item.m_dropPrefab.name == GunPowderedPrefabs.Musket;
         if (RuleLog.Take("MusketGun.IsMusket:1", RuleLog.StatusSeconds))
         {
             ModLog.Every("MusketGun.IsMusket:1", RuleLog.StatusSeconds,
@@ -121,7 +118,7 @@ internal static class MusketGun
             {
                 ModLog.Every("MusketGun.Loaded:3", RuleLog.StatusSeconds,
                     $"MusketGun.Loaded: returns 0 because musket == null || musket.m_customData == null - " +
-                        $"musket={RuleLog.Shown(musket)}");
+                    $"musket={RuleLog.Shown(musket)}");
             }
 
             return 0;
@@ -155,7 +152,7 @@ internal static class MusketGun
             {
                 ModLog.Every("MusketGun.SetLoaded:4", RuleLog.StatusSeconds,
                     $"MusketGun.SetLoaded: returns 0 because musket == null - musket={RuleLog.Shown(musket)}, " +
-                        $"loaded={RuleLog.Shown(loaded)}");
+                    $"loaded={RuleLog.Shown(loaded)}");
             }
 
             return 0;

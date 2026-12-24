@@ -2,9 +2,9 @@
 
 // kydl:read-only-observer - test-only: reads the world's placed locations near the user's spot list; changes nothing
 
-using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;

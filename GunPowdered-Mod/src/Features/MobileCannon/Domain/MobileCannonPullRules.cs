@@ -49,7 +49,7 @@ internal static class MobileCannonPullRules
         {
             RuleLog.Every("MobileCannonPullRules.StaminaCost", RuleLog.StatusSeconds,
                 $"MobileCannonPullRules.StaminaCost(speed={RuleLog.Shown(speed)}, " +
-                    $"deltaSeconds={RuleLog.Shown(deltaSeconds)}, perSecond={RuleLog.Shown(perSecond)})");
+                $"deltaSeconds={RuleLog.Shown(deltaSeconds)}, perSecond={RuleLog.Shown(perSecond)})");
         }
 
         if (speed <= StandingSpeed || deltaSeconds <= 0f || perSecond <= 0f)
@@ -58,8 +58,8 @@ internal static class MobileCannonPullRules
             {
                 RuleLog.Every("MobileCannonPullRules.StaminaCost:1", RuleLog.StatusSeconds,
                     $"MobileCannonPullRules.StaminaCost: returns 0f because speed <= StandingSpeed || deltaSeconds " +
-                        $"<= 0f || perSecond <= 0f - speed={RuleLog.Shown(speed)}, " +
-                        $"deltaSeconds={RuleLog.Shown(deltaSeconds)}, perSecond={RuleLog.Shown(perSecond)}");
+                    $"<= 0f || perSecond <= 0f - speed={RuleLog.Shown(speed)}, " +
+                    $"deltaSeconds={RuleLog.Shown(deltaSeconds)}, perSecond={RuleLog.Shown(perSecond)}");
             }
 
             return 0f;

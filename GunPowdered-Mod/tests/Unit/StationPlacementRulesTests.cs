@@ -64,7 +64,7 @@ public class StationPlacementRulesTests
         Assert.That(
             StationPlacementRules.IsOnStation(0f, Top + StationPlacementRules.AboveTopTolerance, 0f,
                 new StationBox(MinX, MaxX, MinZ,
-                MaxZ, Top)), Is.True, "resting on the top still counts");
+                    MaxZ, Top)), Is.True, "resting on the top still counts");
     }
 
     [Test]

@@ -15,6 +15,8 @@ public static partial class GunPowderedApi
     {
         private static bool _hooked;
 
+        private static EventHandler<MusketShotEventArgs> _shotFired;
+
         /// <summary>True when the item is an Iron Musket.</summary>
         public static bool IsMusket(ItemDrop.ItemData item)
         {
@@ -28,8 +30,10 @@ public static partial class GunPowderedApi
             return isMusketResult;
         }
 
-        /// <summary>How many cartridges this musket holds (0 .. <see cref="Capacity" />), or -1 when the item is not a
-        /// musket.</summary>
+        /// <summary>
+        ///     How many cartridges this musket holds (0 .. <see cref="Capacity" />), or -1 when the item is not a
+        ///     musket.
+        /// </summary>
         public static int GetLoaded(ItemDrop.ItemData musket)
         {
             int getLoadedResult = MusketGun.IsMusket(musket) ? MusketGun.Loaded(musket) : -1;
@@ -72,8 +76,6 @@ public static partial class GunPowderedApi
             return heldByResult;
         }
 
-        private static EventHandler<MusketShotEventArgs> _shotFired;
-
         /// <summary>
         ///     Raised after every musket shot, on the client of the player who fired (other clients see the bullet, not
         ///     the event). A listener that throws is logged and does not stop the shot or other listeners.
@@ -92,7 +94,7 @@ public static partial class GunPowderedApi
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"Musket.Hook - tick {System.Environment.TickCount}");
+                ModLog.Verbose($"Musket.Hook - tick {Environment.TickCount}");
             }
 
             if (_hooked)
@@ -141,9 +143,9 @@ public static partial class GunPowderedApi
             {
                 ModLog.Verbose(
                     $"MusketShotEventArgs.MusketShotEventArgs(shooter={RuleLog.Shown(shooter)}, " +
-                        $"musket={RuleLog.Shown(musket)}, muzzle={RuleLog.Shown(muzzle)}, " +
-                        $"direction={RuleLog.Shown(direction)}, cartridgesLeft={RuleLog.Shown(cartridgesLeft)}, " +
-                        $"bullet={RuleLog.Shown(bullet)})");
+                    $"musket={RuleLog.Shown(musket)}, muzzle={RuleLog.Shown(muzzle)}, " +
+                    $"direction={RuleLog.Shown(direction)}, cartridgesLeft={RuleLog.Shown(cartridgesLeft)}, " +
+                    $"bullet={RuleLog.Shown(bullet)})");
             }
 
             Shooter = shooter;
@@ -169,8 +171,9 @@ public static partial class GunPowderedApi
         /// <summary>Cartridges still loaded after this shot.</summary>
         public int CartridgesLeft { get; }
 
-        /// <summary>The flying bullet (a projectile; it is gone after a hit or
-        /// <see cref="Musket.BulletSeconds" />).</summary>
+        /// <summary>
+        ///     The flying bullet (a projectile; it is gone after a hit or <see cref="Musket.BulletSeconds" />).
+        /// </summary>
         public GameObject Bullet { get; }
     }
 }

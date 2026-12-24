@@ -34,7 +34,7 @@ internal static class LeachingVatRules
         {
             RuleLog.Every("LeachingVatRules.CanStart", RuleLog.StatusSeconds,
                 $"LeachingVatRules.CanStart(barrelLoaded={RuleLog.Shown(barrelLoaded)}, fuel={RuleLog.Shown(fuel)}, " +
-                    $"fuelPerBatch={RuleLog.Shown(fuelPerBatch)})");
+                $"fuelPerBatch={RuleLog.Shown(fuelPerBatch)})");
         }
 
         return barrelLoaded && fuelPerBatch >= 1 && fuel >= fuelPerBatch;
@@ -101,7 +101,7 @@ internal static class LeachingVatRules
         {
             RuleLog.Verbose(
                 $"VatAmounts.Batches(guano={RuleLog.Shown(guano)}, water={RuleLog.Shown(water)}, " +
-                    $"guanoPerBatch={RuleLog.Shown(guanoPerBatch)}, waterPerBatch={RuleLog.Shown(waterPerBatch)})");
+                $"guanoPerBatch={RuleLog.Shown(guanoPerBatch)}, waterPerBatch={RuleLog.Shown(waterPerBatch)})");
         }
 
         if (guanoPerBatch < 1 || waterPerBatch < 1)
@@ -110,8 +110,8 @@ internal static class LeachingVatRules
             {
                 RuleLog.Every("LeachingVatRules.Batches:5", RuleLog.StatusSeconds,
                     $"LeachingVatRules.Batches: returns 0 because guanoPerBatch < 1 || waterPerBatch < 1 - " +
-                        $"guano={RuleLog.Shown(guano)}, water={RuleLog.Shown(water)}, " +
-                        $"guanoPerBatch={RuleLog.Shown(guanoPerBatch)}, waterPerBatch={RuleLog.Shown(waterPerBatch)}");
+                    $"guano={RuleLog.Shown(guano)}, water={RuleLog.Shown(water)}, " +
+                    $"guanoPerBatch={RuleLog.Shown(guanoPerBatch)}, waterPerBatch={RuleLog.Shown(waterPerBatch)}");
             }
 
             return 0;
@@ -137,7 +137,7 @@ internal static class LeachingVatRules
         {
             RuleLog.Every("VatAmounts.Saltpeter", RuleLog.StatusSeconds,
                 $"VatAmounts.Saltpeter(batches={RuleLog.Shown(batches)}, " +
-                    $"saltpeterPerBatch={RuleLog.Shown(saltpeterPerBatch)})");
+                $"saltpeterPerBatch={RuleLog.Shown(saltpeterPerBatch)})");
         }
 
         return batches < 1 || saltpeterPerBatch < 1 ? 0 : batches * saltpeterPerBatch;
@@ -153,37 +153,40 @@ internal static class LeachingVatRules
         {
             RuleLog.Every("VatAmounts.ReadyAt", RuleLog.StatusSeconds,
                 $"VatAmounts.ReadyAt(startSeconds={RuleLog.Shown(startSeconds)}, " +
-                    $"dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)}, days={RuleLog.Shown(days)})");
+                $"dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)}, days={RuleLog.Shown(days)})");
         }
 
         return startSeconds + days * dayLengthSeconds;
     }
 
-    /// <summary>Is the batch done at nowSeconds. A clock that went backwards (a reloaded older save) means not done
-    /// yet.</summary>
+    /// <summary>
+    ///     Is the batch done at nowSeconds. A clock that went backwards (a reloaded older save) means not done yet.
+    /// </summary>
     internal static bool IsReady(double startSeconds, double nowSeconds, double dayLengthSeconds, double days)
     {
         if (RuleLog.Take("VatAmounts.IsReady", RuleLog.StatusSeconds))
         {
             RuleLog.Every("VatAmounts.IsReady", RuleLog.StatusSeconds,
                 $"VatAmounts.IsReady(startSeconds={RuleLog.Shown(startSeconds)}, " +
-                    $"nowSeconds={RuleLog.Shown(nowSeconds)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)}, " +
-                    $"days={RuleLog.Shown(days)})");
+                $"nowSeconds={RuleLog.Shown(nowSeconds)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)}, " +
+                $"days={RuleLog.Shown(days)})");
         }
 
         return nowSeconds >= ReadyAt(startSeconds, dayLengthSeconds, days);
     }
 
-    /// <summary>Seconds left until the batch is done, never below 0. Expected outcome: 0 exactly when
-    /// <see cref="IsReady" />.</summary>
+    /// <summary>
+    ///     Seconds left until the batch is done, never below 0. Expected outcome: 0 exactly when
+    ///     <see cref="IsReady" />.
+    /// </summary>
     internal static double SecondsLeft(double startSeconds, double nowSeconds, double dayLengthSeconds, double days)
     {
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
                 $"VatAmounts.SecondsLeft(startSeconds={RuleLog.Shown(startSeconds)}, " +
-                    $"nowSeconds={RuleLog.Shown(nowSeconds)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)}, " +
-                    $"days={RuleLog.Shown(days)})");
+                $"nowSeconds={RuleLog.Shown(nowSeconds)}, dayLengthSeconds={RuleLog.Shown(dayLengthSeconds)}, " +
+                $"days={RuleLog.Shown(days)})");
         }
 
         double left = ReadyAt(startSeconds, dayLengthSeconds, days) - nowSeconds;
@@ -197,8 +200,9 @@ internal static class LeachingVatRules
         return secondsLeft;
     }
 
-    /// <summary>Guano and water in the barrel and wood in the hearth (what the station holds, or what one batch
-    /// needs).</summary>
+    /// <summary>
+    ///     Guano and water in the barrel and wood in the hearth (what the station holds, or what one batch needs).
+    /// </summary>
     internal readonly record struct VatAmounts
     {
         internal VatAmounts(int guano, int water, int fuel)
@@ -207,7 +211,7 @@ internal static class LeachingVatRules
             {
                 RuleLog.Every("VatAmounts.VatAmounts", RuleLog.StatusSeconds,
                     $"VatAmounts.VatAmounts: guano={RuleLog.Shown(guano)}, water={RuleLog.Shown(water)}, " +
-                        $"fuel={RuleLog.Shown(fuel)}");
+                    $"fuel={RuleLog.Shown(fuel)}");
             }
 
             Guano = guano;

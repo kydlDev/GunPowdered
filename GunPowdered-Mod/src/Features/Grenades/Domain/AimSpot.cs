@@ -32,7 +32,7 @@ internal readonly record struct AimSpot
     /// </summary>
     internal static AimSpot Start(float distance, AimTuning tuning)
     {
-        AimSpot startResult = new AimSpot(Clamp(distance, tuning.MinDistance, tuning.MaxDistance), 0f);
+        var startResult = new AimSpot(Clamp(distance, tuning.MinDistance, tuning.MaxDistance), 0f);
         if (RuleLog.Take("AimSpot.Start:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AimSpot.Start:1", RuleLog.StatusSeconds,
@@ -48,7 +48,7 @@ internal readonly record struct AimSpot
     /// </summary>
     internal AimSpot Move(float mouseRight, float mouseUp, AimTuning tuning)
     {
-        AimSpot moveResult = new AimSpot(
+        var moveResult = new AimSpot(
             Clamp(Distance + mouseUp * tuning.MetersPerUnit, tuning.MinDistance, tuning.MaxDistance),
             Clamp(SideDegrees + mouseRight * tuning.DegreesPerUnit, -tuning.MaxSideDegrees, tuning.MaxSideDegrees));
         if (RuleLog.Take("AimSpot.Move:3", RuleLog.StatusSeconds))

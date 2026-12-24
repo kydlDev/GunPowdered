@@ -6,8 +6,9 @@ using System.Reflection;
 
 namespace GunPowdered.Tests;
 
-/// <summary>Where things are, found by walking up from the test assembly to the folder that holds
-/// Directory.Build.props.</summary>
+/// <summary>
+///     Where things are, found by walking up from the test assembly to the folder that holds Directory.Build.props.
+/// </summary>
 internal static class TestPaths
 {
     private static string _testsRoot;
@@ -245,6 +246,7 @@ public sealed class GameAssemblyResolver
         }
 
         return name == "KydlCore" && File.Exists(TestPaths.CoreDll)
-            ? Assembly.Load(File.ReadAllBytes(TestPaths.CoreDll)) : null;
+            ? Assembly.Load(File.ReadAllBytes(TestPaths.CoreDll))
+            : null;
     }
 }

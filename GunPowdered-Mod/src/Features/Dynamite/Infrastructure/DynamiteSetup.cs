@@ -1,15 +1,12 @@
 // DynamiteSetup.cs - Dynamite as the user approved it (D-098 proposal, D-100). The item is held in one hand ...
 
 using System;
-using System.Collections;
-using System.Text;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Dynamite.Domain;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace GunPowdered.Features.Dynamite.Infrastructure;
 
@@ -89,17 +86,17 @@ internal static partial class DynamiteSetup
 
     private static float _lastPlaced = -99f;
 
-    /// <summary>
-    ///     What the last <see cref="Place" /> returned (read by the TestLab hook that presses the attack button like a
-    ///     player).
-    /// </summary>
-    internal static string LastPlace { get; set; } = "";
-
     private static readonly Action<Player> StopEmote =
         AccessTools.MethodDelegate<Action<Player>>(AccessTools.Method(typeof(Player), "StopEmote"));
 
     private static readonly int PlaceMask =
         LayerMask.GetMask("Default", "static_solid", "terrain", "piece", "Default_small", "vehicle");
+
+    /// <summary>
+    ///     What the last <see cref="Place" /> returned (read by the TestLab hook that presses the attack button like a
+    ///     player).
+    /// </summary>
+    internal static string LastPlace { get; set; } = "";
 
     internal static GameObject Item => StickKind.Item;
     internal static GameObject Stick => StickKind.Charge;
@@ -210,7 +207,7 @@ internal static partial class DynamiteSetup
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"DynamiteSetup.Apply - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"DynamiteSetup.Apply - tick {Environment.TickCount}");
         }
 
         // both kinds are set up even when the stick fails, so one broken charge does not hide the other (Sonar S2178:
@@ -222,7 +219,7 @@ internal static partial class DynamiteSetup
         {
             ModLog.Verbose(
                 $"DynamiteSetup.Apply: stick {stickReady}, pack {packReady} - returns {RuleLog.Shown(apply)} (line " +
-                    $"112)");
+                $"112)");
         }
 
         return apply;
@@ -241,7 +238,7 @@ internal static partial class DynamiteSetup
             {
                 ModLog.Every("DynamiteSetup.ApplyKind:6", RuleLog.StatusSeconds,
                     $"DynamiteSetup.ApplyKind: returns false because kind.Explosion == null || kind.Crater == null - " +
-                        $"kind={RuleLog.Shown(kind)}");
+                    $"kind={RuleLog.Shown(kind)}");
             }
 
             return false;
@@ -268,7 +265,7 @@ internal static partial class DynamiteSetup
             {
                 ModLog.Every("ChargeKind.ApplyKind:136", RuleLog.StatusSeconds,
                     $"ChargeKind.ApplyKind: returns false because creatures == null (line 136) - " +
-                        $"kind={RuleLog.Shown(kind)}, creatures={RuleLog.Shown(creatures)}");
+                    $"kind={RuleLog.Shown(kind)}, creatures={RuleLog.Shown(creatures)}");
             }
 
             return false;
@@ -339,7 +336,7 @@ internal static partial class DynamiteSetup
             {
                 ModLog.Every("DynamiteSetup.ListCrater:7", RuleLog.StatusSeconds,
                     $"DynamiteSetup.ListCrater: returns false because db == null || StickKind.Crater == null - " +
-                        $"db={RuleLog.Shown(db)}");
+                    $"db={RuleLog.Shown(db)}");
             }
 
             return false;
@@ -384,7 +381,7 @@ internal static partial class DynamiteSetup
             {
                 ModLog.Every("ChargeKind.ListOne:185", RuleLog.StatusSeconds,
                     $"ChargeKind.ListOne: returns false because op == null (line 185) - db={RuleLog.Shown(db)}, " +
-                        $"crater={RuleLog.Shown(crater)}, op={RuleLog.Shown(op)}");
+                    $"crater={RuleLog.Shown(crater)}, op={RuleLog.Shown(op)}");
             }
 
             return false;
@@ -411,8 +408,7 @@ internal static partial class DynamiteSetup
     {
         if (KyPrefabs.Get(QuietFuseSound) != null)
         {
-            ModLog.Verbose($"DynamiteSetup.MakeQuietFuseSound: already made - returns - tick " +
-                $"{System.Environment.TickCount}");
+            ModLog.Verbose($"DynamiteSetup.MakeQuietFuseSound: already made - returns - tick {Environment.TickCount}");
             return;
         }
 
@@ -420,7 +416,7 @@ internal static partial class DynamiteSetup
         if (clone == null)
         {
             ModLog.Warn($"DynamiteSetup: no vanilla sfx_FireAddFuel - the fuse burns silently - tick " +
-                $"{System.Environment.TickCount}");
+                        $"{Environment.TickCount}");
             return;
         }
 

@@ -1,6 +1,5 @@
 // PackTestHooks.cs - TestLab hooks for the Deep North Dynamite Pack (D-108). Setting it down and lighting ...
 
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using GunPowdered.Core;
@@ -25,8 +24,9 @@ internal static partial class PackTestHooks
 
     private static Character _watched;
 
-    /// <summary>"pack P, radius R, pickaxe X, blunt B chop C tier T, props P chars C, creatures B + fire F, crater W x
-    /// D".</summary>
+    /// <summary>
+    ///     "pack P, radius R, pickaxe X, blunt B chop C tier T, props P chars C, creatures B + fire F, crater W x D".
+    /// </summary>
     [TestHook("GunPowdered.packInfo")]
     private static string Info()
     {
@@ -114,8 +114,9 @@ internal static partial class PackTestHooks
         return "spawned " + prefab + " " + metres.ToString("0") + " m beyond the charge (" + t.PartsAtStart + " parts)";
     }
 
-    /// <summary>Each target the test set out: "name@D gone" or "name@D standing (left/at start parts)", joined with ";
-    /// ".</summary>
+    /// <summary>
+    ///     Each target the test set out: "name@D gone" or "name@D standing (left/at start parts)", joined with "; ".
+    /// </summary>
     [TestHook("GunPowdered.packTargets")]
     private static string TargetState()
     {
@@ -224,8 +225,10 @@ internal static partial class PackTestHooks
                        .ToArray());
     }
 
-    private static bool IsPackRecipe(Recipe recipe) =>
-        recipe != null && recipe.m_item != null && recipe.m_item.name == GunPowderedPrefabs.DeepNorthPack;
+    private static bool IsPackRecipe(Recipe recipe)
+    {
+        return recipe != null && recipe.m_item != null && recipe.m_item.name == GunPowderedPrefabs.DeepNorthPack;
+    }
 
     /// <summary>
     ///     Uses up the game's backstab on the nearest creature of this prefab: an explosion hitting a creature that is
@@ -259,7 +262,8 @@ internal static partial class PackTestHooks
     {
         Player p = Player.m_localPlayer;
         IEnumerable<Character> all = Character.GetAllCharacters().Where(c => c != null && c != p && !c.IsDead() &&
-            Utils.GetPrefabName(c.gameObject) == prefab);
+                                                                             Utils.GetPrefabName(c.gameObject) ==
+                                                                             prefab);
         Character nearest = p != null ? TestFind.Nearest(all, p.transform.position, 60f) : null;
         ModLog.Verbose($"PackTestHooks.NearestOf: {prefab}, returns {RuleLog.Shown(nearest)}");
         return nearest;

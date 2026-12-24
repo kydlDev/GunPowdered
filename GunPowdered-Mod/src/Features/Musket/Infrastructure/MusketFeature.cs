@@ -1,5 +1,6 @@
 // MusketFeature.cs - The Iron Musket (D-045 item 3, D-076): the item and its ammunition chain (Paper, Iron ...
 
+using System;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
@@ -23,7 +24,7 @@ internal sealed class MusketFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"MusketFeature.MusketFeature - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MusketFeature.MusketFeature - tick {Environment.TickCount}");
         }
 
         ItemRegistry.Register(FeatureId, ItemCatalog.Musket, ItemCatalog.Paper, ItemCatalog.IronBullet,

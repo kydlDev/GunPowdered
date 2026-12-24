@@ -10,8 +10,9 @@ internal static class Roll
 {
     private const double JustBelowOne = 0.9999999999d;
 
-    /// <summary>True when the drawn number falls inside the probability. Expected outcome: 0 never hits, 1 always
-    /// hits.</summary>
+    /// <summary>
+    ///     True when the drawn number falls inside the probability. Expected outcome: 0 never hits, 1 always hits.
+    /// </summary>
     internal static bool Chance(double probability, double roll01)
     {
         if (RuleLog.Take("Roll.Chance", RuleLog.StatusSeconds))
@@ -34,7 +35,7 @@ internal static class Roll
         {
             RuleLog.Every("Roll.IntInclusive", RuleLog.StatusSeconds,
                 $"Roll.IntInclusive(min={RuleLog.Shown(min)}, max={RuleLog.Shown(max)}, " +
-                    $"roll01={RuleLog.Shown(roll01)})");
+                $"roll01={RuleLog.Shown(roll01)})");
         }
 
         // Stryker disable once Equality : max == min gives min on both paths (the formula adds (int)(r * 1) = 0 for

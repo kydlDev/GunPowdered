@@ -38,7 +38,7 @@ internal static class DamageWatchTestPatch
             {
                 ModLog.Every("DamageWatchTestPatch.Apply:26", RuleLog.StatusSeconds,
                     $"DamageWatchTestPatch.Apply: returns because _applied (line 26) - watch={RuleLog.Shown(watch)}, " +
-                        $"_applied={RuleLog.Shown(_applied)}");
+                    $"_applied={RuleLog.Shown(_applied)}");
             }
 
             return;
@@ -60,7 +60,7 @@ internal static class DamageWatchTestPatch
             {
                 ModLog.Every("DamageWatchTestPatch.Prefix:38", RuleLog.StatusSeconds,
                     "DamageWatchTestPatch.Prefix: returns because _watch == null || hit == null || " +
-                        "!_watch(__instance) (line 38)");
+                    "!_watch(__instance) (line 38)");
             }
 
             return;
@@ -85,7 +85,7 @@ internal static class DamageWatchTestPatch
             {
                 ModLog.Every("DamageWatchTestPatch.Postfix:48", RuleLog.StatusSeconds,
                     "DamageWatchTestPatch.Postfix: returns because _watch == null || hit == null || " +
-                        "!_watch(__instance) (line 48)");
+                    "!_watch(__instance) (line 48)");
             }
 
             return;

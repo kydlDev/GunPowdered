@@ -40,8 +40,8 @@ internal readonly record struct HitCheck
         {
             RuleLog.Every("HitCheck.HitCheck", RuleLog.StatusSeconds,
                 $"HitCheck.HitCheck(enemyOfShooter={RuleLog.Shown(enemyOfShooter)}, " +
-                    $"shooterPvp={RuleLog.Shown(shooterPvp)}, targetIsPlayer={RuleLog.Shown(targetIsPlayer)}, " +
-                    $"targetPvp={RuleLog.Shown(targetPvp)})");
+                $"shooterPvp={RuleLog.Shown(shooterPvp)}, targetIsPlayer={RuleLog.Shown(targetIsPlayer)}, " +
+                $"targetPvp={RuleLog.Shown(targetPvp)})");
         }
 
         EnemyOfShooter = enemyOfShooter;
@@ -93,7 +93,7 @@ internal static class CannonRules
         {
             RuleLog.Verbose(
                 $"CannonRules.SpeedForRange(range={RuleLog.Shown(range)}, gravity={RuleLog.Shown(gravity)}, " +
-                    $"pitchDegrees={RuleLog.Shown(pitchDegrees)})");
+                $"pitchDegrees={RuleLog.Shown(pitchDegrees)})");
         }
 
         if (range <= 0f)
@@ -170,7 +170,7 @@ internal static class CannonRules
             {
                 RuleLog.Every("CannonRules.OnImpact:3", RuleLog.StatusSeconds,
                     $"CannonRules.OnImpact: returns {RuleLog.Shown(onImpactResult2)} because kind == " +
-                        $"ImpactKind.Ground");
+                    $"ImpactKind.Ground");
             }
 
             return onImpactResult2;
@@ -269,7 +269,7 @@ internal static class CannonRules
         {
             RuleLog.Every("CannonRules.ClampAim", RuleLog.StatusSeconds,
                 $"CannonRules.ClampAim(wanted={RuleLog.Shown(wanted)}, min={RuleLog.Shown(min)}, " +
-                    $"max={RuleLog.Shown(max)})");
+                $"max={RuleLog.Shown(max)})");
         }
 
         if (wanted > max)

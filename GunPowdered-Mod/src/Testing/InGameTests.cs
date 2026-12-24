@@ -1,18 +1,14 @@
 // InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds ...
 
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using BepInEx.Bootstrap;
-using GunPowdered.Testing.TestHooks;
 using GunPowdered.Bootstrap;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Grenades.Infrastructure;
 using GunPowdered.Features.Gunpowder.Infrastructure;
+using GunPowdered.Testing.TestHooks;
 using KydlCore.Common;
-using KydlCore.Core;
 using UnityEngine;
 
 namespace GunPowdered.Testing;
@@ -30,14 +26,23 @@ internal static class InGameTests
     private const int WantedPrefabs = 22;
 
     /// The player config is bound and the mod is switched on.
-    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
-        ModSettings.DebugLog);
+    internal static string Startup_ConfigBound()
+    {
+        return TestLabSupport.ConfigBound(ModSettings.EnableMod,
+            ModSettings.DebugLog);
+    }
 
     /// The installer ran and the feature registry holds the mod's features (each started per its Enable switch).
-    internal static string Startup_FeaturesInstalled() => TestLabSupport.FeaturesInstalled(ModInstaller.Current);
+    internal static string Startup_FeaturesInstalled()
+    {
+        return TestLabSupport.FeaturesInstalled(ModInstaller.Current);
+    }
 
     /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
-    internal static string Startup_CoreLoaded() => TestLabSupport.PluginLoaded("com.kydldev.KydlCore");
+    internal static string Startup_CoreLoaded()
+    {
+        return TestLabSupport.PluginLoaded("com.kydldev.KydlCore");
+    }
 
     /// The AssetBundle was loaded (embedded in the DLL) and holds the prefabs and icons (D-027 / D-028).
     internal static string Startup_BundleLoaded()
@@ -49,7 +54,7 @@ internal static class InGameTests
             {
                 ModLog.Verbose(
                     "InGameTests.Startup_BundleLoaded: returns \"FAIL: Plugin.Bundle is null, the mod runs on " +
-                        "placeholder looks\" because b == null (line 49)");
+                    "placeholder looks\" because b == null (line 49)");
             }
 
             return "FAIL: Plugin.Bundle is null, the mod runs on placeholder looks";
@@ -66,11 +71,11 @@ internal static class InGameTests
     /// shader), and items an icon.
     internal static string World_BundleModels()
     {
-        List<string> bad = ItemCatalog.All.SelectMany(s => ModelChecks.ModelFaults(KyPrefabs.Get(s.Id)).Select(why =>
-            s.Id + why))
+        var bad = ItemCatalog.All.SelectMany(s => ModelChecks.ModelFaults(KyPrefabs.Get(s.Id)).Select(why =>
+                s.Id + why))
             .ToList();
         ModLog.Verbose("InGameTests: World_BundleModels " + ItemCatalog.All.Count + " items, " + bad.Count
-            + " fault(s)");
+                       + " fault(s)");
         return bad.Count == 0
             ? "PASS: " + ItemCatalog.All.Count + " prefabs use the bundle model"
             : "FAIL: " + string.Join("; ", bad);
@@ -192,5 +197,8 @@ internal static class InGameTests
     }
 
     /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
-    internal static string World_PlayerPresent() => TestLabSupport.PlayerPresent();
+    internal static string World_PlayerPresent()
+    {
+        return TestLabSupport.PlayerPresent();
+    }
 }

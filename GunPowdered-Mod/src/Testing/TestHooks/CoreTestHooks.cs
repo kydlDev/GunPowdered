@@ -2,8 +2,6 @@
 
 // kydl:read-only-observer - test-only reads and writes on the mod's own pieces and the local player's inventory
 
-using System.Linq;
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
@@ -12,7 +10,6 @@ using GunPowdered.Features.Water.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace GunPowdered.Testing.TestHooks;
 
@@ -204,7 +201,7 @@ internal static partial class CoreTestHooks
             {
                 ModLog.Verbose(
                     $"CoreTestHooks.SetTunable: returns {setTunableResult} because !(info?.GetValue(null) is " +
-                        $"Tunable<float> t) (line 90)");
+                    $"Tunable<float> t) (line 90)");
             }
 
             return setTunableResult;
@@ -394,7 +391,7 @@ internal static partial class CoreTestHooks
         {
             Vector3 ahead = Quaternion.Euler(0f, a * 45f, 0f) * Vector3.forward;
             bool wet = ZoneSystem.instance.GetGroundHeight(at + ahead * 2f, out float under)
-                && under <= sea - WadeDepth;
+                       && under <= sea - WadeDepth;
             dir = wet ? ahead : Vector3.zero;
         }
 

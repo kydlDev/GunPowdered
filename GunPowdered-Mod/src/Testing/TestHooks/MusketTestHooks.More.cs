@@ -1,8 +1,8 @@
 // MusketTestHooks.More.cs - Musket test hooks, second half (G04 split)
 
-using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GunPowdered.Features.Musket.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
@@ -64,8 +64,9 @@ internal static partial class MusketTestHooks
                (_apiExpectedFailure == null ? 0 : _apiExpectedFailure.Count) + " expected listener warning(s)";
     }
 
-    /// <summary>Sets the held musket's load through the public API and reads it back: "set S, read R" (-1 = not a
-    /// musket).</summary>
+    /// <summary>
+    ///     Sets the held musket's load through the public API and reads it back: "set S, read R" (-1 = not a musket).
+    /// </summary>
     [TestHook("GunPowdered.apiSetLoaded")]
     private static string ApiSetLoaded(int loaded)
     {
@@ -311,8 +312,8 @@ internal static partial class MusketTestHooks
         ItemDrop.ItemData.SharedData sh = drop.m_itemData.m_shared;
         string s =
             $"block {sh.m_blockPower:0.##}, per level {sh.m_blockPowerPerLevel:0.##}, parry " +
-                $"{sh.m_timedBlockBonus:0.##}, parry adrenaline {sh.m_perfectBlockAdrenaline:0.##}, block adrenaline " +
-                $"{sh.m_blockAdrenaline:0.##}, movement {sh.m_movementModifier:0.##}";
+            $"{sh.m_timedBlockBonus:0.##}, parry adrenaline {sh.m_perfectBlockAdrenaline:0.##}, block adrenaline " +
+            $"{sh.m_blockAdrenaline:0.##}, movement {sh.m_movementModifier:0.##}";
         ModLog.Info("MusketTestHooks.Stats: returns " + s);
         return s;
     }
@@ -335,8 +336,8 @@ internal static partial class MusketTestHooks
                 {
                     ModLog.Verbose(
                         "MusketTestHooks.RigOf: skips to the next item (continue) because p == null || p == " +
-                            "Player.m_localPlayer || p.GetPlayerName().IndexOf(name ?? \"\", " +
-                            "System.StringComparison.OrdinalIgnoreCase) < 0 (line 394)");
+                        "Player.m_localPlayer || p.GetPlayerName().IndexOf(name ?? \"\", " +
+                        "System.StringComparison.OrdinalIgnoreCase) < 0 (line 394)");
                 }
 
                 continue;

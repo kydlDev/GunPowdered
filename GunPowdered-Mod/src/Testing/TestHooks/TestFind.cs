@@ -12,12 +12,20 @@ namespace GunPowdered.Testing.TestHooks;
 /// </summary>
 internal static class TestFind
 {
-    internal static T On<T>(GameObject go) where T : Component => go != null ? go.GetComponent<T>() : null;
+    internal static T On<T>(GameObject go) where T : Component
+    {
+        return go != null ? go.GetComponent<T>() : null;
+    }
 
-    internal static T On<T>(Component part) where T : Component => part != null ? part.GetComponent<T>() : null;
+    internal static T On<T>(Component part) where T : Component
+    {
+        return part != null ? part.GetComponent<T>() : null;
+    }
 
-    internal static GameObject Prefab(string prefab) =>
-        ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
+    internal static GameObject Prefab(string prefab)
+    {
+        return ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
+    }
 
     /// <summary>The closest of <paramref name="all" /> within the given metres; null when none is that close.</summary>
     internal static T Nearest<T>(IEnumerable<T> all, Vector3 to, float within = float.MaxValue) where T : Component
@@ -38,8 +46,9 @@ internal static class TestFind
         return best;
     }
 
-    /// <summary>Puts the point on the ground (plus <paramref name="above" /> m); unchanged where none is
-    /// loaded.</summary>
+    /// <summary>
+    ///     Puts the point on the ground (plus <paramref name="above" /> m); unchanged where none is loaded.
+    /// </summary>
     internal static void PutOnGround(ref Vector3 at, float above = 0f)
     {
         if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(at, out float ground))

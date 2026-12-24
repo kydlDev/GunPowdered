@@ -28,7 +28,7 @@ internal partial class BatchStation
         if (RuleLog.Take("BatchStation.GetHoverOffset:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("BatchStation.GetHoverOffset:3", RuleLog.StatusSeconds,
-                $"BatchStation.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
+                $"BatchStation.GetHoverOffset: returns 0f - tick {Environment.TickCount}");
         }
 
         return 0f;
@@ -86,7 +86,7 @@ internal partial class BatchStation
             {
                 ModLog.Every("BatchStation.Interact:no", RuleLog.StatusSeconds,
                     $"BatchStation.Interact: held, no user or no network view - returns false - " +
-                        $"user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}");
+                    $"user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}");
             }
 
             return false;
@@ -103,7 +103,7 @@ internal partial class BatchStation
         {
             ModLog.Every("BatchStation.Interact:end", RuleLog.StatusSeconds,
                 $"BatchStation.Interact({Config.Label}): collected {collected}, put in {sent} - returns " +
-                    $"{collected + sent >= 0}");
+                $"{collected + sent >= 0}");
         }
 
         return collected + sent >= 0;
@@ -222,8 +222,8 @@ internal partial class BatchStation
             {
                 ModLog.Verbose(
                     $"BatchStation.SendItems({c.Label}): {prefab} #{i} stack {stackBefore} -> " +
-                        $"{(stack != null ? stack.m_stack : -1)}, removed {removed}, inventory count now " +
-                        $"{inv.CountItems(sharedName)}, user is the local player {user == Player.m_localPlayer}");
+                    $"{(stack != null ? stack.m_stack : -1)}, removed {removed}, inventory count now " +
+                    $"{inv.CountItems(sharedName)}, user is the local player {user == Player.m_localPlayer}");
             }
 
             if (removed)
@@ -328,7 +328,7 @@ internal partial class BatchStation
 
         ModLog.Decision(c.Label + " item", took ? "took " + prefab : "refused",
             $"item {prefab} (slot {slot}) from {sender}, state {State}, step {step}, now " +
-                $"{BatchStationRules.Text(Held)} of {BatchStationRules.Text(full)}");
+            $"{BatchStationRules.Text(Held)} of {BatchStationRules.Text(full)}");
     }
 
     // owner: hand the whole pile over (collect always takes all); a running run and the inputs inside are not touched

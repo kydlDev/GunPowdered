@@ -1,8 +1,8 @@
 // CoreTestHooks.More.cs - Core test hooks, second half (G04 split)
 
-using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GunPowdered.Features.Guano.Infrastructure;
 using GunPowdered.Features.Sulfur.Infrastructure;
 using KydlCore.Common;
@@ -58,7 +58,7 @@ internal static partial class CoreTestHooks
             {
                 ModLog.Verbose(
                     "CoreTestHooks.TerrainMark: returns -1d because ZoneSystem.instance == null || " +
-                        "!ZoneSystem.instance.GetGroundHeight(new Vector3((float)x, 0f, (float)z), out h) (line 249)");
+                    "!ZoneSystem.instance.GetGroundHeight(new Vector3((float)x, 0f, (float)z), out h) (line 249)");
             }
 
             return -1d;
@@ -95,7 +95,7 @@ internal static partial class CoreTestHooks
             {
                 ModLog.Verbose(
                     "CoreTestHooks.TerrainBack: returns \"nothing marked\" because float.IsNaN(_markedGround) (line " +
-                        "276)");
+                    "276)");
             }
 
             return "nothing marked";
@@ -108,7 +108,7 @@ internal static partial class CoreTestHooks
             {
                 ModLog.Verbose(
                     "CoreTestHooks.TerrainBack: returns \"ground not loaded\" because ZoneSystem.instance == null || " +
-                        "!ZoneSystem.instance.GetGroundHeight(new Vector3((float)x, 0f, (float)z), out h) (line 277)");
+                    "!ZoneSystem.instance.GetGroundHeight(new Vector3((float)x, 0f, (float)z), out h) (line 277)");
             }
 
             return "ground not loaded";
@@ -133,7 +133,7 @@ internal static partial class CoreTestHooks
             {
                 ModLog.Verbose(
                     "CoreTestHooks.MudNearPile: returns -1 because ZoneSystem.instance == null || " +
-                        "!ZoneSystem.instance.GetGroundHeight(pos, out ground) (line 288)");
+                    "!ZoneSystem.instance.GetGroundHeight(pos, out ground) (line 288)");
             }
 
             return -1;
@@ -213,7 +213,7 @@ internal static partial class CoreTestHooks
             {
                 ModLog.Verbose(
                     "CoreTestHooks.SpawnLocationAt: returns \"no ZoneSystem\" because ZoneSystem.instance == null " +
-                        "(line 323)");
+                    "(line 323)");
             }
 
             return "no ZoneSystem";
@@ -228,7 +228,7 @@ internal static partial class CoreTestHooks
             {
                 ModLog.Verbose(
                     $"CoreTestHooks.SpawnLocationAt: returns {spawnLocationAtResult} because " +
-                        $"!ZoneSystem.instance.GetGroundHeight(pos, out ground) (line 326)");
+                    $"!ZoneSystem.instance.GetGroundHeight(pos, out ground) (line 326)");
             }
 
             return spawnLocationAtResult;
@@ -278,7 +278,7 @@ internal static partial class CoreTestHooks
         var names = new HashSet<string>(loc.m_prefab.Asset.GetComponentsInChildren<ZNetView>(true)
             .Select(v => Utils.GetPrefabName(v.gameObject)));
         int hash = loc.m_prefab.name.GetStableHashCode();
-        List<ZNetView> near = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None)
+        var near = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None)
             .Where(nv => IsLoose(nv) && Flat(nv.transform.position, centre) <= radius).ToList();
         List<ZNetView> proxies = near.FindAll(nv => nv.GetComponent<LocationProxy>() != null &&
                                                     nv.GetZDO().GetInt(ZDOVars.s_location) == hash);

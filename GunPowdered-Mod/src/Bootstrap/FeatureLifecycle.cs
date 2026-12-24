@@ -44,7 +44,7 @@ internal sealed class FeatureLifecycle
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"FeatureLifecycle.IsEnabled - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"FeatureLifecycle.IsEnabled - tick {Environment.TickCount}");
         }
 
         return ModSettings.FeatureOn(_ownEnable());

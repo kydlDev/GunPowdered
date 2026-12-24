@@ -1,13 +1,10 @@
 // CannonLoading.cs - What loading the Hand Cannon takes, and the burning fuse
 
-using System;
-using System.Reflection;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Cannon.Domain;
 using GunPowdered.Features.Skilling.Domain;
 using GunPowdered.Features.Skilling.Infrastructure;
-using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -32,7 +29,7 @@ internal static class CannonLoading
             {
                 ModLog.Every("CannonLoading.FuseBurning:7", RuleLog.StatusSeconds,
                     $"CannonLoading.FuseBurning: returns false because fuse == 0L || ZNet.instance == null - " +
-                        $"fuse={RuleLog.Shown(fuse)}");
+                    $"fuse={RuleLog.Shown(fuse)}");
             }
 
             return false;

@@ -35,7 +35,7 @@ internal static class MobileCannonSpeedPatch
                 {
                     ModLog.Every("MobileCannonSpeedPatch.Postfix:24", RuleLog.StatusSeconds,
                         "MobileCannonSpeedPatch.Postfix: returns because c == null || !c.IsPlayer() || " +
-                            "MobileCannonPull.PulledBy(c) == null (line 24)");
+                        "MobileCannonPull.PulledBy(c) == null (line 24)");
                 }
 
                 return;
@@ -51,7 +51,7 @@ internal static class MobileCannonSpeedPatch
         catch (Exception e)
         {
             ModLog.Warn("MobileCannonSpeedPatch: " + e.GetType().Name + ": " + e.Message + " - speed unchanged\n"
-                + e.StackTrace);
+                        + e.StackTrace);
         }
     }
 }
@@ -70,7 +70,7 @@ internal static class MobileCannonFacePatch
         {
             ModLog.Every("MobileCannonFacePatch.Postfix", RuleLog.StatusSeconds,
                 $"MobileCannonFacePatch.Postfix(__instance={RuleLog.Shown(__instance)}, " +
-                    $"__result={RuleLog.Shown(__result)})");
+                $"__result={RuleLog.Shown(__result)})");
         }
 
         if (!__result && MobileCannonPull.PulledBy(__instance) != null)
@@ -97,7 +97,7 @@ internal static class MobileCannonTurnPatch
         {
             ModLog.Every("MobileCannonTurnPatch.Prefix", RuleLog.StatusSeconds,
                 $"MobileCannonTurnPatch.Prefix(__instance={RuleLog.Shown(__instance)}, " +
-                    $"turnSpeed={RuleLog.Shown(turnSpeed)})");
+                $"turnSpeed={RuleLog.Shown(turnSpeed)})");
         }
 
         __state = null;
@@ -108,8 +108,8 @@ internal static class MobileCannonTurnPatch
             {
                 ModLog.Every("MobileCannonTurnPatch.Prefix:56", RuleLog.StatusSeconds,
                     $"MobileCannonTurnPatch.Prefix: returns because pull == null (line 56) - " +
-                        $"__instance={RuleLog.Shown(__instance)}, turnSpeed={RuleLog.Shown(turnSpeed)}, " +
-                        $"pull={RuleLog.Shown(pull)}");
+                    $"__instance={RuleLog.Shown(__instance)}, turnSpeed={RuleLog.Shown(turnSpeed)}, " +
+                    $"pull={RuleLog.Shown(pull)}");
             }
 
             return;
@@ -129,7 +129,7 @@ internal static class MobileCannonTurnPatch
         {
             ModLog.Every("MobileCannonTurnPatch.Postfix", RuleLog.StatusSeconds,
                 $"MobileCannonTurnPatch.Postfix(__instance={RuleLog.Shown(__instance)}, " +
-                    $"__state={RuleLog.Shown(__state)})");
+                $"__state={RuleLog.Shown(__state)})");
         }
 
         if (__state.HasValue)

@@ -3,12 +3,12 @@
 // kydl:read-only-observer - Humanoid here is only the player who uses the item; no creature is moved, commanded or
 // spawned
 
-using GunPowdered.Integrations.Valheim;
 using System;
 using System.Globalization;
 using GunPowdered.Configuration;
 using GunPowdered.Core;
 using GunPowdered.Features.Water.Domain;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using KydlCore.Core;
 using UnityEngine;
@@ -41,7 +41,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"RainBarrel.Awake - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"RainBarrel.Awake - tick {Environment.TickCount}");
         }
 
         _nview = GetComponent<ZNetView>();
@@ -50,7 +50,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"RainBarrel.Awake: returns because _nview == null || !_nview.IsValid() (line 29) - " +
-                    $"_nview={RuleLog.Shown(_nview)}");
+                               $"_nview={RuleLog.Shown(_nview)}");
             }
 
             return;
@@ -65,7 +65,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"RainBarrel.GetHoverText - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"RainBarrel.GetHoverText - tick {Environment.TickCount}");
         }
 
         string line = Localization.instance.Localize(PlayerText.Shown(UseKey + Loc.T("gunpowdered_use_take_water")));
@@ -97,7 +97,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
         if (RuleLog.Take("RainBarrel.GetHoverOffset:3", RuleLog.StatusSeconds))
         {
             ModLog.Every("RainBarrel.GetHoverOffset:3", RuleLog.StatusSeconds,
-                $"RainBarrel.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
+                $"RainBarrel.GetHoverOffset: returns 0f - tick {Environment.TickCount}");
         }
 
         return 0f;
@@ -109,7 +109,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
         {
             ModLog.Every("RainBarrel.Interact", RuleLog.StatusSeconds,
                 $"RainBarrel.Interact(user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, " +
-                    $"alt={RuleLog.Shown(alt)})");
+                $"alt={RuleLog.Shown(alt)})");
         }
 
         if (hold || user == null || !_nview.IsValid())
@@ -118,7 +118,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
             {
                 ModLog.Every("RainBarrel.Interact:4", RuleLog.StatusSeconds,
                     $"RainBarrel.Interact: returns false because hold || user == null || !_nview.IsValid() - " +
-                        $"user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}");
+                    $"user={RuleLog.Shown(user)}, hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}");
             }
 
             return false;
@@ -132,7 +132,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
             {
                 ModLog.Every("RainBarrel.Interact:97", RuleLog.StatusSeconds,
                     $"RainBarrel.Interact: returns true because fits <= 0 (line 97) - user={RuleLog.Shown(user)}, " +
-                        $"hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}");
+                    $"hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}");
             }
 
             return true;
@@ -143,7 +143,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
         {
             ModLog.Every("RainBarrel.Interact:99", RuleLog.StatusSeconds,
                 $"RainBarrel.Interact: returns true (line 99) - user={RuleLog.Shown(user)}, " +
-                    $"hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}");
+                $"hold={RuleLog.Shown(hold)}, alt={RuleLog.Shown(alt)}");
         }
 
         return true;
@@ -220,7 +220,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
             {
                 ModLog.Every("RainBarrel.OnTake:6", RuleLog.StatusSeconds,
                     $"RainBarrel.OnTake: returns because !_nview.IsOwner() - sender={RuleLog.Shown(sender)}, " +
-                        $"requested={RuleLog.Shown(requested)}");
+                    $"requested={RuleLog.Shown(requested)}");
             }
 
             return;
@@ -232,7 +232,7 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"RainBarrel.OnTake: returns because r.Status != ResponseStatus.Success (line 110) - " +
-                    $"sender={RuleLog.Shown(sender)}, requested={RuleLog.Shown(requested)}");
+                               $"sender={RuleLog.Shown(sender)}, requested={RuleLog.Shown(requested)}");
             }
 
             return;
@@ -254,12 +254,11 @@ internal sealed class RainBarrel : MonoBehaviour, Hoverable, Interactable
         if (p == null || !WaterRoom.Add(p.GetInventory(), amount))
         {
             ModLog.Verbose($"RainBarrel.OnTaken: returns, no player or no water - amount={amount}, " +
-                $"p={RuleLog.Shown(p)}");
+                           $"p={RuleLog.Shown(p)}");
             return;
         }
 
         p.Message(MessageHud.MessageType.TopLeft,
             Loc.T("gunpowdered_msg_took_water", amount.ToString(CultureInfo.InvariantCulture)));
     }
-
 }

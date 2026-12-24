@@ -1,8 +1,7 @@
 // DynamiteLook.cs - how a stick of dynamite looks: model, fuse sparkle, in the hand
 
-using GunPowdered.Integrations.Valheim;
-using System.Collections.Generic;
 using System.Linq;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -98,7 +97,7 @@ internal static class DynamiteLook
         PrefabParts.RemoveAll<MonoBehaviour>(sparkle);
         PrefabParts.RemoveAll<Collider>(sparkle);
         PrefabParts.RemoveAll<Rigidbody>(sparkle);
-        List<Component> others = sparkle.GetComponents<Component>()
+        var others = sparkle.GetComponents<Component>()
             .Where(c => c is not Transform && c is not ParticleSystem && c is not ParticleSystemRenderer).ToList();
         others.ForEach(Object.DestroyImmediate);
         ModLog.Verbose($"DynamiteLook.KeepOnlyParticles: {others.Count} other part(s) removed");
@@ -127,8 +126,9 @@ internal static class DynamiteLook
         return possible;
     }
 
-    /// <summary>The grip values are fitted on the vanilla Player + Club attach in the AssetRipper project
-    /// (T-009j).</summary>
+    /// <summary>
+    ///     The grip values are fitted on the vanilla Player + Club attach in the AssetRipper project (T-009j).
+    /// </summary>
     private static void PutInHand(Transform attach, Transform model, bool stickGrip)
     {
         foreach (Renderer old in attach.GetComponentsInChildren<Renderer>(true))
@@ -139,7 +139,8 @@ internal static class DynamiteLook
         GameObject copy = Object.Instantiate(model.gameObject, attach);
         copy.name = "gp_model";
         copy.transform.localPosition = stickGrip ? DynamiteSetup.HandGripPosition : DynamiteSetup.PackGripPosition;
-        copy.transform.localRotation = Quaternion.Euler(stickGrip ? DynamiteSetup.HandGripEuler
+        copy.transform.localRotation = Quaternion.Euler(stickGrip
+            ? DynamiteSetup.HandGripEuler
             : DynamiteSetup.PackGripEuler);
         copy.transform.localScale = Vector3.one;
         PrefabParts.RemoveAll<Collider>(copy);

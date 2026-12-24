@@ -100,8 +100,9 @@ internal static class TowGroundTestHooks
         return from + along * metres;
     }
 
-    /// <summary>The highest ground within 2x metres (the arena itself is flat): the animal runs there,
-    /// uphill.</summary>
+    /// <summary>
+    ///     The highest ground within 2x metres (the arena itself is flat): the animal runs there, uphill.
+    /// </summary>
     private static Vector3 Uphill(Vector3 from, float metres, out float rise)
     {
         float h0 = GroundY(from);
@@ -195,7 +196,7 @@ internal static class TowGroundTestHooks
                     ? hit.point.y.ToString("0.0")
                     : "-";
                 sb.Append(" [r" + r.ToString("0") + " a" + i * DirectionDegrees + " zs "
-                    + (ok ? zs.ToString("0.0") : "-") + " ray " +
+                          + (ok ? zs.ToString("0.0") : "-") + " ray " +
                           ray + " gen " + WorldGenerator.instance.GetHeight(c.x, c.z).ToString("0.0") + "]");
             }
         }
@@ -223,7 +224,7 @@ internal static class TowGroundTestHooks
             {
                 ModLog.Every("TowGroundTestHooks.GroundY:109", RuleLog.StatusSeconds,
                     $"TowGroundTestHooks.GroundY: returns {groundY} because ZoneSystem.instance != null && " +
-                        $"ZoneSystem.instance.GetGroundHeight(at, out h) && h != 0f (line 109)");
+                    $"ZoneSystem.instance.GetGroundHeight(at, out h) && h != 0f (line 109)");
             }
 
             return groundY;
@@ -312,7 +313,7 @@ internal static class TowGroundTestHooks
             {
                 ModLog.Verbose(
                     "TowGroundTestHooks.BackFromCliff: returns \"no player or no arena spot\" because p == null || " +
-                        "_arenaSpot == Vector3.zero (line 158)");
+                    "_arenaSpot == Vector3.zero (line 158)");
             }
 
             return "no player or no arena spot";
@@ -323,8 +324,9 @@ internal static class TowGroundTestHooks
         return "back to the arena spot";
     }
 
-    /// <summary>True when the player is not teleporting and loaded ground (terrain layer) lies within 3 m under
-    /// them.</summary>
+    /// <summary>
+    ///     True when the player is not teleporting and loaded ground (terrain layer) lies within 3 m under them.
+    /// </summary>
     [TestHook("GunPowdered.groundUnderPlayer")]
     private static bool GroundUnderPlayer()
     {
@@ -340,7 +342,7 @@ internal static class TowGroundTestHooks
             {
                 ModLog.Verbose(
                     "TowGroundTestHooks.GroundUnderPlayer: returns false because p == null || p.IsTeleporting() " +
-                        "(line 170)");
+                    "(line 170)");
             }
 
             return false;
@@ -371,7 +373,7 @@ internal static class TowGroundTestHooks
             {
                 ModLog.Verbose(
                     "TowGroundTestHooks.TreesOnPath: returns \"no player, asksvin or tree prefab\" because p == null " +
-                        "|| AsksvinTowTestHooks.Animal == null || prefab == null (line 183)");
+                    "|| AsksvinTowTestHooks.Animal == null || prefab == null (line 183)");
             }
 
             return "no player, asksvin or tree prefab";
@@ -415,7 +417,7 @@ internal static class TowGroundTestHooks
                 {
                     ModLog.Verbose(
                         "TowGroundTestHooks.TreesRemove: skips to the next item (continue) because t == null (line " +
-                            "206)");
+                        "206)");
                 }
 
                 continue;

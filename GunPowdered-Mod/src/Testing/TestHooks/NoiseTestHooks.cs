@@ -3,9 +3,9 @@
 // kydl:read-only-observer - test-only: reads what the gunpowder noise did to creatures (D-149); GunNoise does the
 // alerting
 
-using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using GunPowdered.Integrations.Valheim;
@@ -28,8 +28,9 @@ internal static class NoiseTestHooks
 
     private static readonly Dictionary<string, float> _startDistance = new();
 
-    /// <summary>"NOISE, alerted N" - the last gunpowder noise (GunNoise.LastNoise) and how many creatures it
-    /// alerted.</summary>
+    /// <summary>
+    ///     "NOISE, alerted N" - the last gunpowder noise (GunNoise.LastNoise) and how many creatures it alerted.
+    /// </summary>
     [TestHook("GunPowdered.noiseLast")]
     private static string Last()
     {
@@ -184,10 +185,10 @@ internal static class NoiseTestHooks
         // so a slow Brute can be explained
         return
             $"alerted {m.IsAlerted()} (can be alerted {m.m_canBeAlerted}), target {(t != null ? t.m_name : "none")}, " +
-                $"last known {Vector3.Distance(LastKnown(m), _noiseAt):0.0} m from the blast, now " +
-                $"{Vector3.Distance(m.transform.position, _noiseAt):0.0} m from the blast, at " +
-                $"{m.transform.position:0.0}, speed {new Vector3(v.x, 0f, v.z).magnitude:0.0} m/s, circle every " +
-                $"{m.m_circleTargetInterval:0} s for {m.m_circleTargetDuration:0} s at {m.m_circleTargetDistance:0} m";
+            $"last known {Vector3.Distance(LastKnown(m), _noiseAt):0.0} m from the blast, now " +
+            $"{Vector3.Distance(m.transform.position, _noiseAt):0.0} m from the blast, at " +
+            $"{m.transform.position:0.0}, speed {new Vector3(v.x, 0f, v.z).magnitude:0.0} m/s, circle every " +
+            $"{m.m_circleTargetInterval:0} s for {m.m_circleTargetDuration:0} s at {m.m_circleTargetDistance:0} m";
     }
 
     /// <summary>The nearest living <paramref name="prefab" /> to the local player, or null. Reads only.</summary>

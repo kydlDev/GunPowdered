@@ -115,7 +115,7 @@ internal sealed class FrameStatsProbe : MonoBehaviour
         _gcAtStart = _lastGc = GC.CollectionCount(0);
         _startedAt = Time.realtimeSinceStartup;
         ModLog.Verbose("FrameStatsProbe.Clear: cleared, heap " + (_lastMem >> MegabyteShift) + " MB, GC count "
-            + _gcAtStart);
+                       + _gcAtStart);
     }
 
     internal string Report()
@@ -146,11 +146,11 @@ internal sealed class FrameStatsProbe : MonoBehaviour
 
         string s =
             $"frames {_ms.Count}, average {sum / _ms.Count:0.0} ms, median {sorted[sorted.Count / 2]:0.0} ms, worst " +
-                $"{sorted[sorted.Count - 1]:0} ms, over 50 ms {over50}, over 100 ms {over100}, alloc " +
-                $"{_bytes / 1024f / Mathf.Max(0.001f, Time.realtimeSinceStartup - _startedAt):0} KB/s " +
-                $"({_bytes / 1024f / _ms.Count:0.0} KB per frame), heap max {_maxMem >> 20} MB, GC " +
-                $"{GC.CollectionCount(0) - _gcAtStart} in {Time.realtimeSinceStartup - _startedAt:0} s, GC frames " +
-                $"{GcFrames()}";
+            $"{sorted[sorted.Count - 1]:0} ms, over 50 ms {over50}, over 100 ms {over100}, alloc " +
+            $"{_bytes / 1024f / Mathf.Max(0.001f, Time.realtimeSinceStartup - _startedAt):0} KB/s " +
+            $"({_bytes / 1024f / _ms.Count:0.0} KB per frame), heap max {_maxMem >> 20} MB, GC " +
+            $"{GC.CollectionCount(0) - _gcAtStart} in {Time.realtimeSinceStartup - _startedAt:0} s, GC frames " +
+            $"{GcFrames()}";
         ModLog.Verbose("FrameStatsProbe.Report: returns " + s);
         return s;
     }

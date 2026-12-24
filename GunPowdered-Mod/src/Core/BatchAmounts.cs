@@ -2,8 +2,9 @@
 
 namespace GunPowdered.Core;
 
-/// <summary>Three input amounts of a batch station (what it holds, what one base batch needs, what a player
-/// has).</summary>
+/// <summary>
+///     Three input amounts of a batch station (what it holds, what one base batch needs, what a player has).
+/// </summary>
 internal readonly record struct BatchAmounts
 {
     internal BatchAmounts(int first, int second, int third)

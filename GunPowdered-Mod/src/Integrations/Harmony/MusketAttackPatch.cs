@@ -31,7 +31,7 @@ internal static class MusketAttackPatch
                 {
                     ModLog.Every("MusketAttackPatch.Prefix:22", RuleLog.StatusSeconds,
                         "MusketAttackPatch.Prefix: returns true because player == null || player != " +
-                            "Player.m_localPlayer || MusketGun.Held(player) == null (line 22)");
+                        "Player.m_localPlayer || MusketGun.Held(player) == null (line 22)");
                 }
 
                 return true;
@@ -48,7 +48,7 @@ internal static class MusketAttackPatch
             {
                 ModLog.Every("MusketAttackPatch.Prefix:25", RuleLog.StatusSeconds,
                     $"MusketAttackPatch.Prefix: returns false (line 25) - __instance={RuleLog.Shown(__instance)}, " +
-                        $"secondaryAttack={RuleLog.Shown(secondaryAttack)}, __result={RuleLog.Shown(__result)}");
+                    $"secondaryAttack={RuleLog.Shown(secondaryAttack)}, __result={RuleLog.Shown(__result)}");
             }
 
             return false;

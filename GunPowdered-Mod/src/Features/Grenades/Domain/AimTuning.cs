@@ -16,8 +16,8 @@ internal readonly record struct AimTuning
         {
             RuleLog.Verbose(
                 $"AimTuning.AimTuning(metersPerUnit={RuleLog.Shown(metersPerUnit)}, " +
-                    $"degreesPerUnit={RuleLog.Shown(degreesPerUnit)}, minDistance={RuleLog.Shown(minDistance)}, " +
-                    $"maxDistance={RuleLog.Shown(maxDistance)}, maxSideDegrees={RuleLog.Shown(maxSideDegrees)})");
+                $"degreesPerUnit={RuleLog.Shown(degreesPerUnit)}, minDistance={RuleLog.Shown(minDistance)}, " +
+                $"maxDistance={RuleLog.Shown(maxDistance)}, maxSideDegrees={RuleLog.Shown(maxSideDegrees)})");
         }
 
         MetersPerUnit = metersPerUnit;

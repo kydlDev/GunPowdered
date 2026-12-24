@@ -69,7 +69,7 @@ internal static partial class AsksvinTowTestHooks
             {
                 ModLog.Every("AsksvinTowTestHooks.Mount:252", RuleLog.StatusSeconds,
                     "AsksvinTowTestHooks.Mount: returns \"no player or no saddle\" because p == null || sadle == " +
-                        "null (line 252)");
+                    "null (line 252)");
             }
 
             return "no player or no saddle";
@@ -117,7 +117,7 @@ internal static partial class AsksvinTowTestHooks
             {
                 ModLog.Verbose(
                     "AsksvinTowTestHooks.Ride: returns \"no player, saddle or cannon\" because p == null || sadle == " +
-                        "null || cannon == null (line 276)");
+                    "null || cannon == null (line 276)");
             }
 
             return "no player, saddle or cannon";
@@ -141,7 +141,10 @@ internal static partial class AsksvinTowTestHooks
         return ride;
     }
 
-    private static Vector3 RideDirection(string how) => how == "run" || how == "walk" ? Vector3.forward : Vector3.back;
+    private static Vector3 RideDirection(string how)
+    {
+        return how == "run" || how == "walk" ? Vector3.forward : Vector3.back;
+    }
 
     private static void StartRun(GameObject cannon)
     {
@@ -186,8 +189,9 @@ internal static partial class AsksvinTowTestHooks
         return dismount;
     }
 
-    /// <summary>The spawned Asksvin's top speed since the last run order (m/s, horizontal): "asksvin top S
-    /// m/s".</summary>
+    /// <summary>
+    ///     The spawned Asksvin's top speed since the last run order (m/s, horizontal): "asksvin top S m/s".
+    /// </summary>
     [TestHook("GunPowdered.asksvinTopSpeed")]
     private static string TopSpeed()
     {
@@ -329,7 +333,7 @@ internal static partial class AsksvinTowTestHooks
             {
                 ModLog.Verbose(
                     "AsksvinTowTestHooks.FollowTo: returns \"no player or no asksvin\" because p == null || ai == " +
-                        "null (line 367)");
+                    "null (line 367)");
             }
 
             return "no player or no asksvin";

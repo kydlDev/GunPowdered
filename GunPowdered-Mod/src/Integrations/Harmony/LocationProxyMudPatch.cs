@@ -1,8 +1,6 @@
 // LocationProxyMudPatch.cs - asks for a location's mud when the location first appears near a player
 
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -57,7 +55,7 @@ internal static class LocationProxyMudPatch
             {
                 ModLog.Every("LocationProxyMudPatch.Postfix", RuleLog.StatusSeconds,
                     $"LocationProxyMudPatch.Postfix: shown {__result}, shown here by its owner {ours}, mud open " +
-                        $"{open}");
+                    $"{open}");
             }
         }
         catch (MissingReferenceException e)
@@ -71,8 +69,9 @@ internal static class LocationProxyMudPatch
         }
     }
 
-    /// <summary>Marks the location as done and starts the placement; without its prefab the next show tries
-    /// again.</summary>
+    /// <summary>
+    ///     Marks the location as done and starts the placement; without its prefab the next show tries again.
+    /// </summary>
     private static void AskForMud(ZDO zdo, Transform place)
     {
         ZoneSystem.ZoneLocation loc = ByHash(zdo.GetInt(ZDOVars.s_location));

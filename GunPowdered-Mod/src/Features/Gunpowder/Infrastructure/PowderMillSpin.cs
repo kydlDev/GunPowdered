@@ -1,8 +1,8 @@
 // PowderMillSpin.cs - The Powder Mill turns by itself (D-024, D-026): nobody cranks it. Since D-137 the mill ...
 
-using GunPowdered.Integrations.Valheim;
 using System;
 using GunPowdered.Features.Gunpowder.Domain;
+using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -43,7 +43,7 @@ internal sealed class PowderMillSpin : MonoBehaviour
                 if (RuleLog.Take("PowderMillSpin.Update:idle", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("PowderMillSpin.Update:idle", RuleLog.StatusSeconds,
-                        $"PowderMillSpin.Update: not grinding - returns - tick {System.Environment.TickCount}");
+                        $"PowderMillSpin.Update: not grinding - returns - tick {Environment.TickCount}");
                 }
 
                 return;

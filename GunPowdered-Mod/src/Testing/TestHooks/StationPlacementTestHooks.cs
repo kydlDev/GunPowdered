@@ -52,7 +52,7 @@ internal static class StationPlacementTestHooks
             {
                 ModLog.Verbose(
                     $"StationPlacementTestHooks.BuildSelect: returns {buildSelectResult} because table == null || " +
-                        $"source == null (line 32)");
+                    $"source == null (line 32)");
             }
 
             return buildSelectResult;
@@ -67,8 +67,8 @@ internal static class StationPlacementTestHooks
             {
                 ModLog.Verbose(
                     $"StationPlacementTestHooks.BuildSelect: returns {buildSelectValue} because " +
-                        $"!table.GetPieceIndex(source.GetComponent<Piece>(), out Vector2Int index, out " +
-                        $"Piece.PieceCategory category) (line 35)");
+                    $"!table.GetPieceIndex(source.GetComponent<Piece>(), out Vector2Int index, out " +
+                    $"Piece.PieceCategory category) (line 35)");
             }
 
             return buildSelectValue;
@@ -100,7 +100,7 @@ internal static class StationPlacementTestHooks
             {
                 ModLog.Verbose(
                     "StationPlacementTestHooks.GhostAt: returns \"no ghost or no station\" because ghost == null || " +
-                        "target == null (line 54)");
+                    "target == null (line 54)");
             }
 
             return "no ghost or no station";
@@ -161,7 +161,7 @@ internal static class StationPlacementTestHooks
             {
                 ModLog.Verbose(
                     "StationPlacementTestHooks.MovePiece: returns \"no piece\" because nview == null || " +
-                        "!nview.IsValid() (line 91)");
+                    "!nview.IsValid() (line 91)");
             }
 
             return "no piece";

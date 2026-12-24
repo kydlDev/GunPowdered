@@ -75,7 +75,7 @@ public class ThrowArcRulesTests
             new FlightStep(Gravity, 0f, Dt, 6f), Floor, points).Landing);
         float other = start.FlatDistanceTo(ThrowArcRules.Simulate(start,
             ThrowArcRules.LaunchVelocity(Aim(degrees), Speed), new FlightStep(Gravity, 0f, Dt, 6f), Floor,
-                points).Landing);
+            points).Landing);
         Assert.That(other, Is.LessThan(best));
     }
 
@@ -111,7 +111,7 @@ public class ThrowArcRulesTests
         var points = new List<ArcVector>();
         ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 1f, 0f), new ArcVector(5f, 0f, 0f),
             new FlightStep(Gravity, 0f, 0.1f,
-            1f), (a, b) => null, points);
+                1f), (a, b) => null, points);
         Assert.That(r.Landed, Is.False);
         Assert.That(r.Steps, Is.EqualTo(10));
         Assert.That(r.Seconds, Is.EqualTo(1f).Within(1e-5));
@@ -125,7 +125,7 @@ public class ThrowArcRulesTests
     {
         var points = new List<ArcVector>();
         ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 0f, 0f), new ArcVector(10f, 0f, 0f), new FlightStep(0f,
-            0f, 0.1f, 1f),
+                0f, 0.1f, 1f),
             (a, b) => fraction, points);
         Assert.That(r.Landed, Is.True);
         Assert.That(r.Landing.X, Is.EqualTo(expectedAlong).Within(1e-5));
@@ -139,7 +139,7 @@ public class ThrowArcRulesTests
         var points = new List<ArcVector>();
         int calls = 0;
         ArcResult r = ThrowArcRules.Simulate(new ArcVector(0f, 0f, 0f), new ArcVector(10f, 0f, 0f), new FlightStep(0f,
-            0f, 0.1f, 1f),
+                0f, 0.1f, 1f),
             (a, b) => ++calls == 2 ? 0.5f : null, points);
         Assert.That(r.Seconds, Is.EqualTo(0.15f).Within(1e-5));
         Assert.That(r.Landing.X, Is.EqualTo(1.5f).Within(1e-5));

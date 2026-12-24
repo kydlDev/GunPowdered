@@ -3,8 +3,8 @@
 // kydl:read-only-observer - test-only: remembers where an object stands and counts its saved records (ZDOs) there
 // later; changes nothing
 
-using System.Linq;
 using System.Collections;
+using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -125,8 +125,10 @@ internal static class PersistTestHooks
         return s;
     }
 
-    /// <summary>"same health H" when the saved health equals the remembered one (within 0.1); otherwise "bad: ..." with
-    /// both.</summary>
+    /// <summary>
+    ///     "same health H" when the saved health equals the remembered one (within 0.1); otherwise "bad: ..." with
+    ///     both.
+    /// </summary>
     [TestHook("GunPowdered.savedHealthSame")]
     private static string SavedHealthSame(string prefab)
     {
@@ -154,8 +156,9 @@ internal static class PersistTestHooks
         return s;
     }
 
-    /// <summary>Forgets the remembered spot (the arena step calls it, so no test reads an earlier test's
-    /// spot).</summary>
+    /// <summary>
+    ///     Forgets the remembered spot (the arena step calls it, so no test reads an earlier test's spot).
+    /// </summary>
     internal static void Forget()
     {
         _spot = null;

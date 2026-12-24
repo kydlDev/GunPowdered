@@ -1,5 +1,6 @@
 // AsksvinReverse.cs - D-144 (T-014): backing an Asksvin up, so it can be put in front of the Mobile Cannon ...
 
+using System;
 using System.Collections.Generic;
 using GunPowdered.Features.MobileCannon.Domain;
 using HarmonyLib;
@@ -49,8 +50,9 @@ internal sealed class AsksvinReverse : MonoBehaviour
     private int _rideTurn, _sentTurn;
     private Tameable _tame;
 
-    /// <summary>Whether this Asksvin walks backwards now (owner side): a hitched cannon is kept straight behind
-    /// it.</summary>
+    /// <summary>
+    ///     Whether this Asksvin walks backwards now (owner side): a hitched cannon is kept straight behind it.
+    /// </summary>
     internal bool IsBacking => _character != null && Backing.Contains(_character);
 
     /// <summary>
@@ -62,11 +64,13 @@ internal sealed class AsksvinReverse : MonoBehaviour
     /// <summary>Whether it wears a saddle (only then has it the chest rope).</summary>
     internal bool Saddled => _nview != null && _nview.IsValid() && _nview.GetZDO().GetBool(ZDOVars.s_haveSaddleHash);
 
+    private bool HasLeader => Saddled && Leader != ZDOID.None;
+
     private void Awake()
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"AsksvinReverse.Awake - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"AsksvinReverse.Awake - tick {Environment.TickCount}");
         }
 
         _nview = GetComponent<ZNetView>();
@@ -91,7 +95,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"AsksvinReverse.OnDestroy - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"AsksvinReverse.OnDestroy - tick {Environment.TickCount}");
         }
 
         if (_ai != null)
@@ -105,8 +109,9 @@ internal sealed class AsksvinReverse : MonoBehaviour
         }
     }
 
-    /// <summary>The Asksvin a MonsterAI belongs to, if it has backing. Expected outcome: null for every other
-    /// creature.</summary>
+    /// <summary>
+    ///     The Asksvin a MonsterAI belongs to, if it has backing. Expected outcome: null for every other creature.
+    /// </summary>
     internal static AsksvinReverse Of(MonsterAI ai)
     {
         if (RuleLog.Take("AsksvinReverse.Of", RuleLog.StatusSeconds))
@@ -139,7 +144,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             {
                 ModLog.Every("AsksvinReverse.RiderInput:same", RuleLog.StatusSeconds,
                     $"AsksvinReverse.RiderInput: unchanged - returns - moveDir={RuleLog.Shown(moveDir)}, " +
-                        $"run={RuleLog.Shown(run)}");
+                    $"run={RuleLog.Shown(run)}");
             }
 
             return;
@@ -158,7 +163,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"AsksvinReverse.RPC_Ride: not the owner - returns - sender={RuleLog.Shown(sender)}, " +
-                    $"back={RuleLog.Shown(back)}, turn={RuleLog.Shown(turn)}");
+                               $"back={RuleLog.Shown(back)}, turn={RuleLog.Shown(turn)}");
             }
 
             return;
@@ -178,7 +183,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
         if (player == null || !Saddled)
         {
             ModLog.Verbose($"AsksvinReverse.ToggleLead: no player or no saddle - returns false - " +
-                $"player={RuleLog.Shown(player)}");
+                           $"player={RuleLog.Shown(player)}");
             return false;
         }
 
@@ -187,7 +192,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
         _nview.InvokeRPC(RpcLead, next);
         ModLog.Info(
             $"AsksvinReverse: {name} {(next == ZDOID.None ? "let go of" : "led by the chest rope by")} " +
-                $"{player.GetPlayerName()}");
+            $"{player.GetPlayerName()}");
         return true;
     }
 
@@ -198,7 +203,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"AsksvinReverse.RPC_Lead: not the owner - returns - sender={RuleLog.Shown(sender)}, " +
-                    $"leader={RuleLog.Shown(leader)}");
+                               $"leader={RuleLog.Shown(leader)}");
             }
 
             return;
@@ -242,8 +247,6 @@ internal sealed class AsksvinReverse : MonoBehaviour
 
         return driven;
     }
-
-    private bool HasLeader => Saddled && Leader != ZDOID.None;
 
     /// <summary>True for a living animal that this client moves.</summary>
     private bool IsMoved()
@@ -305,7 +308,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
         {
             ModLog.Every("asksvin-lead-" + GetInstanceID(), RuleLog.StatusSeconds,
                 $"AsksvinReverse: {name} led, player moved {ahead - _grabAhead:0.00} m along it since taking the " +
-                    $"rope - {what}");
+                $"rope - {what}");
         }
 
         if (what == "let go")
@@ -315,7 +318,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             {
                 ModLog.Every("AsksvinReverse.Lead:letgo", RuleLog.StatusSeconds,
                     $"AsksvinReverse.Lead: returns false (let go) - leader={RuleLog.Shown(leader)}, " +
-                        $"player={RuleLog.Shown(player)}, dt={RuleLog.Shown(dt)}");
+                    $"player={RuleLog.Shown(player)}, dt={RuleLog.Shown(dt)}");
             }
 
             return false;
@@ -329,7 +332,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             {
                 ModLog.Every("AsksvinReverse.Lead:back", RuleLog.StatusSeconds,
                     $"AsksvinReverse.Lead: returns true (back) - leader={RuleLog.Shown(leader)}, " +
-                        $"player={RuleLog.Shown(player)}, dt={RuleLog.Shown(dt)}");
+                    $"player={RuleLog.Shown(player)}, dt={RuleLog.Shown(dt)}");
             }
 
             return true;
@@ -345,7 +348,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             {
                 ModLog.Every("AsksvinReverse.Lead:forward", RuleLog.StatusSeconds,
                     $"AsksvinReverse.Lead: returns true (forward) - leader={RuleLog.Shown(leader)}, " +
-                        $"player={RuleLog.Shown(player)}, dt={RuleLog.Shown(dt)}");
+                    $"player={RuleLog.Shown(player)}, dt={RuleLog.Shown(dt)}");
             }
 
             return true;
@@ -357,7 +360,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
         {
             ModLog.Every("AsksvinReverse.Lead:stay", RuleLog.StatusSeconds,
                 $"AsksvinReverse.Lead: returns true (stay) - leader={RuleLog.Shown(leader)}, " +
-                    $"player={RuleLog.Shown(player)}, dt={RuleLog.Shown(dt)}");
+                $"player={RuleLog.Shown(player)}, dt={RuleLog.Shown(dt)}");
         }
 
         return true;
@@ -371,6 +374,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             _grabAhead = ahead;
             ModLog.Info($"AsksvinReverse: {name} rope taken, player {ahead:0.00} m ahead of the rope");
         }
+
         if (RuleLog.Take("AsksvinReverse.TakeRope", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.TakeRope", RuleLog.StatusSeconds,
@@ -386,7 +390,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             if (RuleLog.Take("AsksvinReverse.EndLeadWalk:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinReverse.EndLeadWalk:none", RuleLog.StatusSeconds,
-                    $"AsksvinReverse.EndLeadWalk: not walking - returns - tick {System.Environment.TickCount}");
+                    $"AsksvinReverse.EndLeadWalk: not walking - returns - tick {Environment.TickCount}");
             }
 
             return;
@@ -394,7 +398,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
 
         _leadWalk = false;
         _character.SetWalk(false);
-        ModLog.Verbose($"AsksvinReverse.EndLeadWalk: walk off - returns - tick {System.Environment.TickCount}");
+        ModLog.Verbose($"AsksvinReverse.EndLeadWalk: walk off - returns - tick {Environment.TickCount}");
     }
 
     private void LetGo(string why)
@@ -423,7 +427,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             {
                 ModLog.Every("AsksvinReverse.Back:180", RuleLog.StatusSeconds,
                     $"AsksvinReverse.Back: returns because !Backing.Add(_character) (line 180) - " +
-                        $"dt={RuleLog.Shown(dt)}, turn={RuleLog.Shown(turn)}, _character={RuleLog.Shown(_character)}");
+                    $"dt={RuleLog.Shown(dt)}, turn={RuleLog.Shown(turn)}, _character={RuleLog.Shown(_character)}");
             }
 
             return;
@@ -442,7 +446,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
             if (RuleLog.Take("AsksvinReverse.StopBacking:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("AsksvinReverse.StopBacking:none", RuleLog.StatusSeconds,
-                    $"AsksvinReverse.StopBacking: was not backing - returns - tick {System.Environment.TickCount}");
+                    $"AsksvinReverse.StopBacking: was not backing - returns - tick {Environment.TickCount}");
             }
 
             return;
@@ -458,7 +462,7 @@ internal sealed class AsksvinReverse : MonoBehaviour
         if (RuleLog.Take("AsksvinReverse.Ridden", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinReverse.Ridden", RuleLog.StatusSeconds,
-                $"AsksvinReverse.Ridden - tick {System.Environment.TickCount}");
+                $"AsksvinReverse.Ridden - tick {Environment.TickCount}");
         }
 
         Sadle s = _tame != null ? _tame.m_saddle : null;

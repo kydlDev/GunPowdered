@@ -1,8 +1,5 @@
 // AsksvinTowTestHooks.Part2.cs - more members of AsksvinTowTestHooks (class split: no class over 500 lines)
 
-using System.Linq;
-using System.Text;
-using GunPowdered.Features.MobileCannon.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -30,7 +27,7 @@ internal static partial class AsksvinTowTestHooks
             {
                 ModLog.Verbose(
                     "AsksvinTowTestHooks.Follow: returns \"no player or no asksvin\" because p == null || ai == null " +
-                        "(line 194)");
+                    "(line 194)");
             }
 
             return "no player or no asksvin";
@@ -84,7 +81,7 @@ internal static partial class AsksvinTowTestHooks
             {
                 ModLog.Every("AsksvinTowTestHooks.Turn:218", RuleLog.StatusSeconds,
                     "AsksvinTowTestHooks.Turn: returns \"no player or no asksvin\" because p == null || ai == null " +
-                        "(line 218)");
+                    "(line 218)");
             }
 
             return "no player or no asksvin";

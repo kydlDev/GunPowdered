@@ -1,11 +1,5 @@
 // CannonTestHooks.Part3.cs - more members of CannonTestHooks (class split: no class over 500 lines)
 
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Reflection;
-using GunPowdered.Features.Cannon.Infrastructure;
-using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
 using UnityEngine;
@@ -69,7 +63,7 @@ internal static partial class CannonTestHooks
             {
                 ModLog.Verbose(
                     $"CannonTestHooks.PlaceOnLine: returns {placeOnLine} because go == null || _stock == null (line " +
-                        $"233)");
+                    $"233)");
             }
 
             return placeOnLine;

@@ -50,7 +50,7 @@ internal static class SpawnBlock
         int removed = RemoveLavaRocks(radius);
         string s =
             $"spawns blocked within {radius:0} m for {MaxSeconds:0} s, removed {removed} falling lava rock(s), " +
-                $"active {Active}";
+            $"active {Active}";
         ModLog.Info("SpawnBlock: " + s);
         return s;
     }
@@ -98,7 +98,7 @@ internal static class SpawnBlock
         Blocked++;
         ModLog.Info(
             $"SpawnBlock: spawn of {prefab} at {spawnPoint:F0} skipped, {distance:F0} m from the player ({Blocked} " +
-                $"since armed)");
+            $"since armed)");
         bool allows = allowed;
         if (RuleLog.IsOn())
         {
@@ -123,7 +123,7 @@ internal static class SpawnBlock
             {
                 ModLog.Verbose(
                     "SpawnBlock.RemoveLavaRocks: returns 0 because player == null || ZNetScene.instance == null " +
-                        "(line 71)");
+                    "(line 71)");
             }
 
             return 0;

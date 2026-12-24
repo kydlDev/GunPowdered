@@ -1,5 +1,6 @@
 // GrenadeFuse.cs - D-157 (user 2026-11-23: the Explosives skill, grenade = "Add a fuse after landing"): a ...
 
+using System;
 using GunPowdered.Configuration;
 using GunPowdered.Features.Dynamite.Infrastructure;
 using GunPowdered.Features.Skilling.Domain;
@@ -50,8 +51,7 @@ internal sealed class GrenadeFuse : MonoBehaviour, IProjectile
             if (RuleLog.Take("GrenadeFuse.Update:skip", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeFuse.Update:skip", RuleLog.StatusSeconds,
-                    $"GrenadeFuse.Update: burst, no view or not the owner - returns - tick " +
-                        $"{System.Environment.TickCount}");
+                    $"GrenadeFuse.Update: burst, no view or not the owner - returns - tick {Environment.TickCount}");
             }
 
             return;
@@ -63,7 +63,7 @@ internal sealed class GrenadeFuse : MonoBehaviour, IProjectile
         {
             zdo.Set(LitKey, (long)(ZNet.instance.GetTimeSeconds() * MillisecondsPerSecond));
             ModLog.Verbose($"GrenadeFuse: no lit time (set up on another client) - starts now - tick " +
-                $"{System.Environment.TickCount}");
+                           $"{Environment.TickCount}");
             return;
         }
 
@@ -134,7 +134,7 @@ internal sealed class GrenadeFuse : MonoBehaviour, IProjectile
             if (RuleLog.Take("GrenadeFuse.Spark:none", RuleLog.StatusSeconds))
             {
                 ModLog.Every("GrenadeFuse.Spark:none", RuleLog.StatusSeconds,
-                    $"GrenadeFuse.Spark: no vfx_torch_hit - returns - tick {System.Environment.TickCount}");
+                    $"GrenadeFuse.Spark: no vfx_torch_hit - returns - tick {Environment.TickCount}");
             }
 
             return;

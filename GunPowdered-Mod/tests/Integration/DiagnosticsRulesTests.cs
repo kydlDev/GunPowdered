@@ -65,7 +65,7 @@ public class DiagnosticsRulesTests
         }).Select(Path.GetFileName).ToList();
         Assert.That(silent, Is.Empty,
             "PROJECT_RULES 28: per-frame code (Update / FixedUpdate / LateUpdate / Tick) writes ModLog.Every(key, " +
-                "seconds, \"what it does now, with values and units\")");
+            "seconds, \"what it does now, with values and units\")");
     }
 
     [Test]
@@ -81,7 +81,7 @@ public class DiagnosticsRulesTests
             .Any(f => Tracks.IsMatch(Code(f)));
         Assert.That(driving.Count == 0 || tracks, Is.True,
             "PROJECT_RULES 28: these files drive creatures, so the mod tracks them - FlightRecorder.Track(creature, " +
-                "label, () => \"the mod's state\") where it takes one over: " +
+            "label, () => \"the mod's state\") where it takes one over: " +
             string.Join(", ", driving));
     }
 }

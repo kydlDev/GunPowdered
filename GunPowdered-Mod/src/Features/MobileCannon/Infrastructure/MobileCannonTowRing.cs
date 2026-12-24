@@ -1,13 +1,15 @@
 // MobileCannonTowRing.cs - The tow ring a player looks at to hitch or unhitch a Mobile Cannon
 
+using System;
 using GunPowdered.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
 namespace GunPowdered.Features.MobileCannon.Infrastructure;
 
-/// <summary>The cannon's tow ring at the end of the trail: E hitches the cannon to a harnessed Asksvin or unhitches
-/// it.</summary>
+/// <summary>
+///     The cannon's tow ring at the end of the trail: E hitches the cannon to a harnessed Asksvin or unhitches it.
+/// </summary>
 internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactable
 {
     internal MobileCannonTow Tow { get; set; }
@@ -17,8 +19,7 @@ internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactab
         if (RuleLog.Take("MobileCannonTowRing.GetHoverName:8", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowRing.GetHoverName:8", RuleLog.StatusSeconds,
-                $"MobileCannonTowRing.GetHoverName: returns 'Mobile Cannon tow ring' - tick " +
-                    $"{System.Environment.TickCount}");
+                $"MobileCannonTowRing.GetHoverName: returns 'Mobile Cannon tow ring' - tick {Environment.TickCount}");
         }
 
         return PlayerText.Shown("Mobile Cannon tow ring");
@@ -28,7 +29,7 @@ internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactab
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"MobileCannonTowRing.GetHoverText - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"MobileCannonTowRing.GetHoverText - tick {Environment.TickCount}");
         }
 
         string what = Tow != null && Tow.Towed ? "Unhitch from the Asksvin" : "Hitch to a harnessed Asksvin";
@@ -49,7 +50,7 @@ internal sealed class MobileCannonTowRing : MonoBehaviour, Hoverable, Interactab
         if (RuleLog.Take("MobileCannonTowRing.GetHoverOffset:9", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonTowRing.GetHoverOffset:9", RuleLog.StatusSeconds,
-                $"MobileCannonTowRing.GetHoverOffset: returns 0f - tick {System.Environment.TickCount}");
+                $"MobileCannonTowRing.GetHoverOffset: returns 0f - tick {Environment.TickCount}");
         }
 
         return 0f;

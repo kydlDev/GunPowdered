@@ -15,8 +15,9 @@ internal static class CannonInventory
 {
     private const float DropDistance = 0.6f;
 
-    /// <summary>How many items of the prefab the inventory holds (all stacks). Expected outcome: 0 for a null
-    /// inventory.</summary>
+    /// <summary>
+    ///     How many items of the prefab the inventory holds (all stacks). Expected outcome: 0 for a null inventory.
+    /// </summary>
     internal static int Count(Inventory inv, string prefab)
     {
         if (RuleLog.Take("CannonInventory.Count", RuleLog.StatusSeconds))
@@ -31,7 +32,7 @@ internal static class CannonInventory
             {
                 ModLog.Every("CannonInventory.Count:1", RuleLog.StatusSeconds,
                     $"CannonInventory.Count: returns 0 because inv == null - inv={RuleLog.Shown(inv)}, " +
-                        $"prefab={RuleLog.Shown(prefab)}");
+                    $"prefab={RuleLog.Shown(prefab)}");
             }
 
             return 0;
@@ -56,8 +57,9 @@ internal static class CannonInventory
         return count;
     }
 
-    /// <summary>How many of each cannon ball (CannonAmmoRules.Balls, in that order) the inventory holds
-    /// (D-145).</summary>
+    /// <summary>
+    ///     How many of each cannon ball (CannonAmmoRules.Balls, in that order) the inventory holds (D-145).
+    /// </summary>
     internal static int[] BallsCarried(Inventory inv)
     {
         if (RuleLog.Take("CannonInventory.BallsCarried", RuleLog.StatusSeconds))
@@ -127,8 +129,8 @@ internal static class CannonInventory
             {
                 ModLog.Every("CannonInventory.Give:55", RuleLog.StatusSeconds,
                     $"CannonInventory.Give: returns 0 because p == null || go == null || amount <= 0 (line 55) - " +
-                        $"p={RuleLog.Shown(p)}, prefab={RuleLog.Shown(prefab)}, amount={RuleLog.Shown(amount)}, " +
-                        $"go={RuleLog.Shown(go)}");
+                    $"p={RuleLog.Shown(p)}, prefab={RuleLog.Shown(prefab)}, amount={RuleLog.Shown(amount)}, " +
+                    $"go={RuleLog.Shown(go)}");
             }
 
             return 0;
@@ -162,15 +164,16 @@ internal static class CannonInventory
         return give;
     }
 
-    /// <summary>Drops amount items of the prefab into the world at the position. Expected outcome: the number
-    /// dropped.</summary>
+    /// <summary>
+    ///     Drops amount items of the prefab into the world at the position. Expected outcome: the number dropped.
+    /// </summary>
     internal static int Drop(string prefab, int amount, Vector3 at)
     {
         if (RuleLog.Take("CannonInventory.Drop", RuleLog.StatusSeconds))
         {
             ModLog.Every("CannonInventory.Drop", RuleLog.StatusSeconds,
                 $"CannonInventory.Drop(prefab={RuleLog.Shown(prefab)}, amount={RuleLog.Shown(amount)}, " +
-                    $"at={RuleLog.Shown(at)})");
+                $"at={RuleLog.Shown(at)})");
         }
 
         GameObject go = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
@@ -180,7 +183,7 @@ internal static class CannonInventory
             {
                 ModLog.Every("CannonInventory.Drop:71", RuleLog.StatusSeconds,
                     $"CannonInventory.Drop: returns 0 because go == null (line 71) - prefab={RuleLog.Shown(prefab)}, " +
-                        $"amount={RuleLog.Shown(amount)}, at={RuleLog.Shown(at)}, go={RuleLog.Shown(go)}");
+                    $"amount={RuleLog.Shown(amount)}, at={RuleLog.Shown(at)}, go={RuleLog.Shown(go)}");
             }
 
             return 0;
@@ -235,7 +238,7 @@ internal static class CannonInventory
                 {
                     ModLog.Every("CannonInventory.HoldsTorch:87", RuleLog.StatusSeconds,
                         "CannonInventory.HoldsTorch: returns true because i.m_equipped && i.m_shared.m_itemType == " +
-                            "ItemDrop.ItemData.ItemType.Torch (line 87)");
+                        "ItemDrop.ItemData.ItemType.Torch (line 87)");
                 }
 
                 return true;

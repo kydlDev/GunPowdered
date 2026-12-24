@@ -46,7 +46,7 @@ internal static class BundleVisuals
             {
                 ModLog.Every("BundleVisuals.Apply:29", RuleLog.StatusSeconds,
                     $"BundleVisuals.Apply: returns true because target.transform.Find(ModelChild) != null (line 29) " +
-                        $"- id={RuleLog.Shown(id)}, target={RuleLog.Shown(target)}");
+                    $"- id={RuleLog.Shown(id)}, target={RuleLog.Shown(target)}");
             }
 
             return true;
@@ -175,8 +175,9 @@ internal static class BundleVisuals
         return Plugin.Bundle != null ? Plugin.Bundle.LoadAsset<Sprite>(IconName(id)) : null;
     }
 
-    /// <summary>The icon file name (without extension) of a prefab id: the id without GP_, except the Leaching
-    /// Station.</summary>
+    /// <summary>
+    ///     The icon file name (without extension) of a prefab id: the id without GP_, except the Leaching Station.
+    /// </summary>
     internal static string IconName(string id)
     {
         if (RuleLog.IsOn())
@@ -190,7 +191,7 @@ internal static class BundleVisuals
             {
                 ModLog.Every("BundleVisuals.IconName:1", RuleLog.StatusSeconds,
                     $"BundleVisuals.IconName: returns 'LeachingStation' because id == GunPowderedPrefabs.LeachingVat " +
-                        $"- id={RuleLog.Shown(id)}");
+                    $"- id={RuleLog.Shown(id)}");
             }
 
             return "LeachingStation";

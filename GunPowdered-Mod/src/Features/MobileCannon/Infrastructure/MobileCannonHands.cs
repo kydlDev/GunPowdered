@@ -27,7 +27,7 @@ internal static class MobileCannonHands
         {
             ModLog.Every("MobileCannonHands.Hold", RuleLog.StatusSeconds,
                 $"MobileCannonHands.Hold(animator={RuleLog.Shown(animator)}, gripA={RuleLog.Shown(gripA)}, " +
-                    $"gripB={RuleLog.Shown(gripB)}, towardsCannon={RuleLog.Shown(towardsCannon)})");
+                $"gripB={RuleLog.Shown(gripB)}, towardsCannon={RuleLog.Shown(towardsCannon)})");
         }
 
         if (!CanHold(animator, gripA, gripB))
@@ -36,9 +36,8 @@ internal static class MobileCannonHands
             {
                 ModLog.Every("MobileCannonHands.Hold:1", RuleLog.StatusSeconds,
                     $"MobileCannonHands.Hold: returns false because animator == null || !animator.isHuman || gripA " +
-                        $"== null || gripB == null - animator={RuleLog.Shown(animator)}, " +
-                        $"gripA={RuleLog.Shown(gripA)}, gripB={RuleLog.Shown(gripB)}, " +
-                        $"towardsCannon={RuleLog.Shown(towardsCannon)}");
+                    $"== null || gripB == null - animator={RuleLog.Shown(animator)}, gripA={RuleLog.Shown(gripA)}, " +
+                    $"gripB={RuleLog.Shown(gripB)}, towardsCannon={RuleLog.Shown(towardsCannon)}");
             }
 
             return false;
@@ -61,8 +60,10 @@ internal static class MobileCannonHands
         return hold;
     }
 
-    private static bool CanHold(Animator animator, Transform gripA, Transform gripB) =>
-        animator != null && animator.isHuman && gripA != null && gripB != null;
+    private static bool CanHold(Animator animator, Transform gripA, Transform gripB)
+    {
+        return animator != null && animator.isHuman && gripA != null && gripB != null;
+    }
 
     private static bool Arm(Animator a, bool right, Vector3 grip, Vector3 forward, Transform body)
     {
@@ -70,7 +71,7 @@ internal static class MobileCannonHands
         {
             ModLog.Every("MobileCannonHands.Arm", RuleLog.StatusSeconds,
                 $"MobileCannonHands.Arm(a={RuleLog.Shown(a)}, right={RuleLog.Shown(right)}, " +
-                    $"grip={RuleLog.Shown(grip)}, forward={RuleLog.Shown(forward)}, body={RuleLog.Shown(body)})");
+                $"grip={RuleLog.Shown(grip)}, forward={RuleLog.Shown(forward)}, body={RuleLog.Shown(body)})");
         }
 
         Transform[] bones = ArmBones(a, right);
@@ -81,7 +82,7 @@ internal static class MobileCannonHands
             {
                 ModLog.Every("MobileCannonHands.Arm:35", RuleLog.StatusSeconds,
                     "MobileCannonHands.Arm: returns false because upper == null || lower == null || hand == null || " +
-                        "mid == null || thumb == null (line 35)");
+                    "mid == null || thumb == null (line 35)");
             }
 
             return false;
@@ -104,8 +105,8 @@ internal static class MobileCannonHands
         {
             ModLog.Every("MobileCannonHands.Arm:48", RuleLog.StatusSeconds,
                 $"MobileCannonHands.Arm: returns true (line 48) - a={RuleLog.Shown(a)}, " +
-                    $"right={RuleLog.Shown(right)}, grip={RuleLog.Shown(grip)}, forward={RuleLog.Shown(forward)}, " +
-                    $"body={RuleLog.Shown(body)}");
+                $"right={RuleLog.Shown(right)}, grip={RuleLog.Shown(grip)}, forward={RuleLog.Shown(forward)}, " +
+                $"body={RuleLog.Shown(body)}");
         }
 
         return true;
@@ -146,8 +147,8 @@ internal static class MobileCannonHands
         {
             ModLog.Every("MobileCannonHands.Orient", RuleLog.StatusSeconds,
                 $"MobileCannonHands.Orient(hand={RuleLog.Shown(hand)}, mid={RuleLog.Shown(mid)}, " +
-                    $"thumb={RuleLog.Shown(thumb)}, side={RuleLog.Shown(side)}, fingers={RuleLog.Shown(fingers)}, " +
-                    $"palm={RuleLog.Shown(palm)})");
+                $"thumb={RuleLog.Shown(thumb)}, side={RuleLog.Shown(side)}, fingers={RuleLog.Shown(fingers)}, " +
+                $"palm={RuleLog.Shown(palm)})");
         }
 
         Vector3 cf = (mid.position - hand.position).normalized;
@@ -160,7 +161,7 @@ internal static class MobileCannonHands
             {
                 ModLog.Every("MobileCannonHands.Orient:58", RuleLog.StatusSeconds,
                     "MobileCannonHands.Orient: returns because cn.sqrMagnitude < 1e-6f || dn.sqrMagnitude < 1e-6f " +
-                        "(line 58)");
+                    "(line 58)");
             }
 
             return;
@@ -170,15 +171,16 @@ internal static class MobileCannonHands
                         hand.rotation;
     }
 
-    /// <summary>Two-bone IK: the end bone on the target (or as close as the arm reaches), the elbow towards the
-    /// hint.</summary>
+    /// <summary>
+    ///     Two-bone IK: the end bone on the target (or as close as the arm reaches), the elbow towards the hint.
+    /// </summary>
     private static void Solve(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 hint)
     {
         if (RuleLog.Take("MobileCannonHands.Solve", RuleLog.StatusSeconds))
         {
             ModLog.Every("MobileCannonHands.Solve", RuleLog.StatusSeconds,
                 $"MobileCannonHands.Solve(upper={RuleLog.Shown(upper)}, lower={RuleLog.Shown(lower)}, " +
-                    $"end={RuleLog.Shown(end)}, target={RuleLog.Shown(target)}, hint={RuleLog.Shown(hint)})");
+                $"end={RuleLog.Shown(end)}, target={RuleLog.Shown(target)}, hint={RuleLog.Shown(hint)})");
         }
 
         Vector3 a = upper.position;
@@ -189,8 +191,8 @@ internal static class MobileCannonHands
             {
                 ModLog.Every("MobileCannonHands.Solve:68", RuleLog.StatusSeconds,
                     $"MobileCannonHands.Solve: returns because ab < 1e-4f || bc < 1e-4f (line 68) - " +
-                        $"upper={RuleLog.Shown(upper)}, lower={RuleLog.Shown(lower)}, end={RuleLog.Shown(end)}, " +
-                        $"target={RuleLog.Shown(target)}, hint={RuleLog.Shown(hint)}");
+                    $"upper={RuleLog.Shown(upper)}, lower={RuleLog.Shown(lower)}, end={RuleLog.Shown(end)}, " +
+                    $"target={RuleLog.Shown(target)}, hint={RuleLog.Shown(hint)}");
             }
 
             return;

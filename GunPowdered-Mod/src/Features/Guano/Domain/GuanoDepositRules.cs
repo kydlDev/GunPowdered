@@ -83,7 +83,7 @@ internal static class GuanoDepositRules
         {
             RuleLog.Every("GuanoDepositRules.DepositCount:43", RuleLog.StatusSeconds,
                 $"GuanoDepositRules.DepositCount: returns 0 (line 43) - kind={RuleLog.Shown(kind)}, " +
-                    $"next01={RuleLog.Shown(next01)}");
+                $"next01={RuleLog.Shown(next01)}");
         }
 
         return 0;

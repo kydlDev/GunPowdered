@@ -2,13 +2,11 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Text;
 using GunPowdered.Bootstrap;
 using GunPowdered.Core;
 using KydlCore.Common;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace GunPowdered.Features.MobileCannon.Infrastructure;
 
@@ -38,7 +36,7 @@ internal sealed partial class AsksvinHarness
                 {
                     ModLog.Every("AsksvinHarness.TailReport:221", RuleLog.StatusSeconds,
                         "AsksvinHarness.TailReport: skips to the next item (continue) because t.Key == null (line " +
-                            "221)");
+                        "221)");
                 }
 
                 continue;
@@ -52,7 +50,7 @@ internal sealed partial class AsksvinHarness
                 {
                     ModLog.Every("AsksvinHarness.TailReport:224", RuleLog.StatusSeconds,
                         "AsksvinHarness.TailReport: skips to the next item (continue) because t.Value >= v.Length " +
-                            "(line 224)");
+                        "(line 224)");
                 }
 
                 continue;
@@ -62,7 +60,7 @@ internal sealed partial class AsksvinHarness
             Vector3 drawn = Matrix4x4.TRS(s.position, s.rotation, Vector3.one).MultiplyPoint3x4(v[t.Value]);
             sb.Append(
                 $"; {s.name} tail drawn {drawn:0.00} (ring - tail dy {ring.y - drawn.y:0.00} m, " +
-                    $"{(ring - drawn).magnitude:0.00} m apart)");
+                $"{(ring - drawn).magnitude:0.00} m apart)");
         }
 
         string tails = sb.Length > 0 ? sb.ToString() : "; no skinned harness meshes";
@@ -80,7 +78,7 @@ internal sealed partial class AsksvinHarness
         if (RuleLog.Take("AsksvinHarness.MakeVisual", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.MakeVisual", RuleLog.StatusSeconds,
-                $"AsksvinHarness.MakeVisual - tick {System.Environment.TickCount}");
+                $"AsksvinHarness.MakeVisual - tick {Environment.TickCount}");
         }
 
         Transform model = Model();
@@ -90,7 +88,7 @@ internal sealed partial class AsksvinHarness
             {
                 ModLog.Every("AsksvinHarness.MakeVisual:365", RuleLog.StatusSeconds,
                     $"AsksvinHarness.MakeVisual: returns null because model == null (line 365) - " +
-                        $"model={RuleLog.Shown(model)}");
+                    $"model={RuleLog.Shown(model)}");
             }
 
             return null;
@@ -126,7 +124,7 @@ internal sealed partial class AsksvinHarness
         if (RuleLog.Take("AsksvinHarness.Model", RuleLog.StatusSeconds))
         {
             ModLog.Every("AsksvinHarness.Model", RuleLog.StatusSeconds,
-                $"AsksvinHarness.Model - tick {System.Environment.TickCount}");
+                $"AsksvinHarness.Model - tick {Environment.TickCount}");
         }
 
         GameObject source = Plugin.Bundle != null

@@ -23,7 +23,7 @@ public class ArchitectureRulesTests
     private static readonly Regex ForbiddenType =
         new(
             @"\b(GameObject|Component|MonoBehaviour|Transform|Vector3|Quaternion|Character|Humanoid|MonsterAI|BaseAI|" +
-                @"ZNetView|ZDO|ZNet|ZNetScene|Player|Time\.time|Physics|ModLog|KyHub)\b");
+            @"ZNetView|ZDO|ZNet|ZNetScene|Player|Time\.time|Physics|ModLog|KyHub)\b");
 
     private static readonly Regex LineComment = new(@"//.*$", RegexOptions.Multiline);
     private static readonly Regex StringLiteral = new(@"""([^""\\]|\\.)*""");
@@ -119,7 +119,7 @@ public class ArchitectureRulesTests
         Assert.That(sync,
             Does.Match(
                 @"KyNetwork\.Register\(Plugin\.ModGuid, Plugin\.ModName, Plugin\.ModVersion,\s+" +
-                    @"KyNetworkLevel\.(EveryoneMustHave|ClientOnly)\)"),
+                @"KyNetworkLevel\.(EveryoneMustHave|ClientOnly)\)"),
             "exact versions; EveryoneMustHave for a shared-world mod, ClientOnly for a client-only mod");
     }
 

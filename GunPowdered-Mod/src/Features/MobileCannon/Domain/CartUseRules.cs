@@ -26,7 +26,7 @@ internal static class CartUseRules
         {
             RuleLog.Every("CartUseRules.OnHandle", RuleLog.StatusSeconds,
                 $"CartUseRules.OnHandle(metresFromHandle={RuleLog.Shown(metresFromHandle)}): returns {on} (reach " +
-                    $"{HandleReach} m)");
+                $"{HandleReach} m)");
         }
 
         return on;

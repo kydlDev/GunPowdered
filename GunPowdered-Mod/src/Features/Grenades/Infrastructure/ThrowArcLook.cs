@@ -1,11 +1,8 @@
 // ThrowArcLook.cs - the dashed texture of the drawn throw
 
-using HarmonyLib;
-using System.Collections.Generic;
-using System.Reflection;
+using System;
 using KydlCore.Common;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace GunPowdered.Features.Grenades.Infrastructure;
 
@@ -22,7 +19,7 @@ internal static class ThrowArcLook
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ThrowArcLook.DashTexture - tick {System.Environment.TickCount}");
+            ModLog.Verbose($"ThrowArcLook.DashTexture - tick {Environment.TickCount}");
         }
 
         var tex = new Texture2D(8, 1, TextureFormat.RGBA32, false)

@@ -1,7 +1,7 @@
 // GuanoPlacer.cs - Rolls and places Bat Guano deposits in one cave (D-016): GuanoDepositRules decides how ...
 
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using GunPowdered.Core;
 using GunPowdered.Features.Guano.Domain;
 using GunPowdered.Integrations.Valheim;
@@ -33,8 +33,10 @@ internal static class GuanoPlacer
         return placeResult;
     }
 
-    /// <summary>Same, and says how many deposits the roll asked for (a planned deposit that found no floor is the
-    /// difference).</summary>
+    /// <summary>
+    ///     Same, and says how many deposits the roll asked for (a planned deposit that found no floor is the
+    ///     difference).
+    /// </summary>
     internal static int Place(CaveKind kind, IList<Vector3> spots, int seed, out int planned)
     {
         var rng = new SeededRandom(seed ^ 0x6A09E667);
@@ -46,7 +48,7 @@ internal static class GuanoPlacer
             // every spot, dealt evenly over the cave's floors (D-151: lowest floor first, one per floor per round,
             // random within a floor); a spot without a floor under it (a wall piece, a gap) is skipped and the next one
             // is tried (seen in game: 2 of 3 missed)
-            List<double> heights = spots.Select(p => (double)p.y).ToList();
+            var heights = spots.Select(p => (double)p.y).ToList();
             int[] order = GuanoSpreadRules.FloorOrder(heights, () => rng.NextDouble()).ToArray();
             for (int s = 0; s < order.Length && placed < plan.Length; s++)
             {

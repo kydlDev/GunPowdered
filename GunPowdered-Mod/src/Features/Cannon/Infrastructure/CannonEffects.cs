@@ -51,8 +51,9 @@ internal static class CannonEffects
         return play;
     }
 
-    /// <summary>The blast out of the muzzle, along the shot. Expected outcome: the number of effect objects
-    /// made.</summary>
+    /// <summary>
+    ///     The blast out of the muzzle, along the shot. Expected outcome: the number of effect objects made.
+    /// </summary>
     internal static int PlayMuzzle(Vector3 at, Vector3 forward)
     {
         if (RuleLog.Take("CannonEffects.PlayMuzzle", RuleLog.StatusSeconds))
@@ -73,8 +74,9 @@ internal static class CannonEffects
         return playMuzzle;
     }
 
-    /// <summary>The spark burst where the ball hits something. Expected outcome: the number of effect objects
-    /// made.</summary>
+    /// <summary>
+    ///     The spark burst where the ball hits something. Expected outcome: the number of effect objects made.
+    /// </summary>
     internal static int PlayImpact(Vector3 at, Vector3 normal)
     {
         if (RuleLog.Take("CannonEffects.PlayImpact", RuleLog.StatusSeconds))
@@ -102,7 +104,7 @@ internal static class CannonEffects
             {
                 ModLog.Every("CannonEffects.Play:53", RuleLog.StatusSeconds,
                     $"CannonEffects.Play: returns 0 because ZNetScene.instance == null (line 53) - " +
-                        $"names={RuleLog.Shown(names)}, at={RuleLog.Shown(at)}, rotation={RuleLog.Shown(rotation)}");
+                    $"names={RuleLog.Shown(names)}, at={RuleLog.Shown(at)}, rotation={RuleLog.Shown(rotation)}");
             }
 
             return 0;
@@ -123,8 +125,7 @@ internal static class CannonEffects
                 {
                     ModLog.Every("CannonEffects.Play:61", RuleLog.StatusSeconds,
                         $"CannonEffects.Play: skips to the next item (continue) (line 61) - " +
-                            $"names={RuleLog.Shown(names)}, at={RuleLog.Shown(at)}, " +
-                            $"rotation={RuleLog.Shown(rotation)}");
+                        $"names={RuleLog.Shown(names)}, at={RuleLog.Shown(at)}, rotation={RuleLog.Shown(rotation)}");
                 }
 
                 continue;

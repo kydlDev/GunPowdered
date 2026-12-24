@@ -34,7 +34,7 @@ internal static class LeachingUpgradeRules
 
     internal static BatchAmounts ToBatch(LeachingVatRules.VatAmounts a)
     {
-        BatchAmounts toBatchResult = new BatchAmounts(a.Guano, a.Water, a.Fuel);
+        var toBatchResult = new BatchAmounts(a.Guano, a.Water, a.Fuel);
         if (RuleLog.Take("LeachingUpgradeRules.ToBatch:1", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.ToBatch:1", RuleLog.StatusSeconds,
@@ -46,7 +46,7 @@ internal static class LeachingUpgradeRules
 
     internal static LeachingVatRules.VatAmounts ToVat(BatchAmounts a)
     {
-        LeachingVatRules.VatAmounts toVatResult = new LeachingVatRules.VatAmounts(a.First, a.Second, a.Third);
+        var toVatResult = new LeachingVatRules.VatAmounts(a.First, a.Second, a.Third);
         if (RuleLog.Take("LeachingUpgradeRules.ToVat:3", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LeachingUpgradeRules.ToVat:3", RuleLog.StatusSeconds,
@@ -56,8 +56,9 @@ internal static class LeachingUpgradeRules
         return toVatResult;
     }
 
-    /// <summary>The station's step: the number of DIFFERENT extension kinds in range, at most
-    /// <see cref="MaxStep" />.</summary>
+    /// <summary>
+    ///     The station's step: the number of DIFFERENT extension kinds in range, at most <see cref="MaxStep" />.
+    /// </summary>
     internal static int Step(IEnumerable<string> kindsInRange)
     {
         int stepResult = BatchStationRules.Step(Spec, kindsInRange);
@@ -83,8 +84,9 @@ internal static class LeachingUpgradeRules
         return unitsPerBatchResult;
     }
 
-    /// <summary>The full batch at this step: 10 / 10 / 4 at step 0, 60 / 60 / 24 at step 5 with the default
-    /// unit.</summary>
+    /// <summary>
+    ///     The full batch at this step: 10 / 10 / 4 at step 0, 60 / 60 / 24 at step 5 with the default unit.
+    /// </summary>
     internal static LeachingVatRules.VatAmounts FullBatch(LeachingVatRules.VatAmounts unit, int step)
     {
         LeachingVatRules.VatAmounts fullBatchResult = ToVat(BatchStationRules.FullBatch(Spec, ToBatch(unit), step));

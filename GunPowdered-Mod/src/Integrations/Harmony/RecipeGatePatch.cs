@@ -26,7 +26,7 @@ internal static class RecipeGatePatch
         if (RuleLog.Take("RecipeGatePatch.BeforeDiscover", RuleLog.StatusSeconds))
         {
             ModLog.Every("RecipeGatePatch.BeforeDiscover", RuleLog.StatusSeconds,
-                $"RecipeGatePatch.BeforeDiscover: tick {System.Environment.TickCount}");
+                $"RecipeGatePatch.BeforeDiscover: tick {Environment.TickCount}");
         }
 
         Refresh();
@@ -39,7 +39,7 @@ internal static class RecipeGatePatch
         if (RuleLog.Take("RecipeGatePatch.BeforeList", RuleLog.StatusSeconds))
         {
             ModLog.Every("RecipeGatePatch.BeforeList", RuleLog.StatusSeconds,
-                $"RecipeGatePatch.BeforeList: tick {System.Environment.TickCount}");
+                $"RecipeGatePatch.BeforeList: tick {Environment.TickCount}");
         }
 
         Refresh();

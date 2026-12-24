@@ -88,7 +88,7 @@ internal static class GuanoSpreadRules
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"GuanoSpreadRules.Shuffle: returns - list={RuleLog.Shown(list)}, " +
-                $"next01={RuleLog.Shown(next01)}");
+                            $"next01={RuleLog.Shown(next01)}");
         }
     }
 }

@@ -32,7 +32,7 @@ internal static class GrenadeAimRules
         {
             RuleLog.Every("GrenadeAimRules.Next", RuleLog.StatusSeconds,
                 $"GrenadeAimRules.Next(phase={phase}, attackHeld={attackHeld}, blockPressed={blockPressed}): returns " +
-                    $"{next}");
+                $"{next}");
         }
 
         return next;

@@ -1,6 +1,5 @@
 // MusketTestHooks.Pose.cs - Musket test hooks, part 2 (G04 class size): hands, lift, dodge, grip, trace and blocker
 
-using System.Collections.Generic;
 using System.Linq;
 using GunPowdered.Features.Musket.Infrastructure;
 using GunPowdered.Integrations.HarmonyPatches;
@@ -164,7 +163,8 @@ internal static partial class MusketTestHooks
             GameObject other = Traverse.Create(vis).Field("m_rightItemInstance").GetValue<GameObject>();
             answer = $"dodging {p.InDodge()}; musket " +
                      (model != null ? HandDistances(p, model) : "not in the right hand") + "; offhand " +
-                     (other != null && other.transform.parent != null ? "under " + other.transform.parent.name
+                     (other != null && other.transform.parent != null
+                         ? "under " + other.transform.parent.name
                          : "none");
         }
 
@@ -183,8 +183,9 @@ internal static partial class MusketTestHooks
         return answer;
     }
 
-    /// <summary>Diagnostic: logs the next N frames of every other player's musket rig (MusketRig.Trace): "tracing N
-    /// frames".</summary>
+    /// <summary>
+    ///     Diagnostic: logs the next N frames of every other player's musket rig (MusketRig.Trace): "tracing N frames".
+    /// </summary>
     [TestHook("GunPowdered.musketTrace")]
     private static string Trace(double frames)
     {
@@ -195,8 +196,9 @@ internal static partial class MusketTestHooks
         return s;
     }
 
-    /// <summary>D-155: the item the local player blocks with now: "blocker NAME" (prefab name) or "blocker
-    /// nothing".</summary>
+    /// <summary>
+    ///     D-155: the item the local player blocks with now: "blocker NAME" (prefab name) or "blocker nothing".
+    /// </summary>
     [TestHook("GunPowdered.musketBlocker")]
     private static string Blocker()
     {

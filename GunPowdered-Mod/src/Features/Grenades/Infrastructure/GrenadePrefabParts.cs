@@ -1,7 +1,5 @@
 // GrenadePrefabParts.cs - The model in the hand and the blast without digging, for the Spiked Grenade's prefabs
 
-using System;
-using GunPowdered.Integrations.Items;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -37,7 +35,7 @@ internal static class GrenadePrefabParts
             {
                 ModLog.Verbose(
                     $"GrenadePrefabParts.AttachHandModel: returns true because attach.Find(\"gp_model\") != null " +
-                        $"(line 222) - item={RuleLog.Shown(item)}");
+                    $"(line 222) - item={RuleLog.Shown(item)}");
             }
 
             return true;

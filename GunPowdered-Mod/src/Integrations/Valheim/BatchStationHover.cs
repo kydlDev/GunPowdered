@@ -21,9 +21,9 @@ internal static class BatchStationHover
         BatchAmounts full = BatchStationRules.FullBatch(c.Spec, c.Unit(), step);
         string line =
             $"Upgrades {step}/{c.Spec.MaxStep}: up to {full.First} {c.Spec.FirstName} + {full.Second} " +
-                $"{c.Spec.SecondName} + {full.Third} {c.Spec.ThirdName} -> " +
-                $"{BatchStationRules.Output(BatchStationRules.UnitsPerBatch(c.Spec, step), c.OutputPerUnit())} " +
-                $"{c.OutputName}, {c.MinutesAt(step)} min";
+            $"{c.Spec.SecondName} + {full.Third} {c.Spec.ThirdName} -> " +
+            $"{BatchStationRules.Output(BatchStationRules.UnitsPerBatch(c.Spec, step), c.OutputPerUnit())} " +
+            $"{c.OutputName}, {c.MinutesAt(step)} min";
         if (RuleLog.IsOn())
         {
             ModLog.Every("BatchStation.UpgradeLine:" + c.Label, RuleLog.StatusSeconds,
@@ -39,7 +39,7 @@ internal static class BatchStationHover
         BatchStationSpec s = c.Spec;
         string text =
             $"{s.FirstName} {held.First}/{full.First}, {s.SecondName} {held.Second}/{full.Second}, {s.ThirdName} " +
-                $"{held.Third}/{full.Third}";
+            $"{held.Third}/{full.Third}";
         if (RuleLog.IsOn())
         {
             ModLog.Every("BatchStation.Holds:" + c.Label, RuleLog.StatusSeconds,
@@ -60,7 +60,7 @@ internal static class BatchStationHover
                 zdo.GetFloat(c.KeyMinutes, (float)c.MinutesAt(0)));
             line =
                 $"{Loc.T(c.RunVerb)} {zdo.GetInt(c.KeyOut)} {c.OutputName} " +
-                    $"({Mathf.CeilToInt((float)(left / SecondsPerMinute))} min left)";
+                $"({Mathf.CeilToInt((float)(left / SecondsPerMinute))} min left)";
         }
         else
         {

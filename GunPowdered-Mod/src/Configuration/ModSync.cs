@@ -13,8 +13,10 @@ namespace GunPowdered.Configuration;
 /// </summary>
 internal static class ModSync
 {
-    /// <summary>The mod's ServerSync instance (made by KydlCore on first use, which is <see cref="Start" /> in
-    /// Plugin.Awake).</summary>
+    /// <summary>
+    ///     The mod's ServerSync instance (made by KydlCore on first use, which is <see cref="Start" /> in
+    ///     Plugin.Awake).
+    /// </summary>
     internal static readonly ConfigSync Sync = KyNetwork.Register(Plugin.ModGuid, Plugin.ModName, Plugin.ModVersion,
         KyNetworkLevel.EveryoneMustHave);
 
@@ -26,7 +28,7 @@ internal static class ModSync
     {
         ModLog.Verbose(
             $"ModSync.Start: network check active for {Sync.Name} {Sync.CurrentVersion} (required on every player: " +
-                $"{Sync.ModRequired})");
+            $"{Sync.ModRequired})");
         return Sync != null;
     }
 }

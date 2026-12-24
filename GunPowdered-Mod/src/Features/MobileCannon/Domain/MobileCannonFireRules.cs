@@ -24,8 +24,8 @@ internal static class MobileCannonFireRules
         {
             RuleLog.Every("MobileCannonFireRules.WhyNotLoad", RuleLog.StatusSeconds,
                 $"MobileCannonFireRules.WhyNotLoad(loaded={RuleLog.Shown(loaded)}, " +
-                    $"powderHave={RuleLog.Shown(powderHave)}, powderNeed={RuleLog.Shown(powderNeed)}, " +
-                    $"ballsHave={RuleLog.Shown(ballsHave)})");
+                $"powderHave={RuleLog.Shown(powderHave)}, powderNeed={RuleLog.Shown(powderNeed)}, " +
+                $"ballsHave={RuleLog.Shown(ballsHave)})");
         }
 
         if (loaded)
@@ -46,7 +46,7 @@ internal static class MobileCannonFireRules
             {
                 RuleLog.Every("MobileCannonFireRules.WhyNotLoad:20", RuleLog.StatusSeconds,
                     $"MobileCannonFireRules.WhyNotLoad: returns {whyNotLoad} because powderHave < powderNeed (line " +
-                        $"20)");
+                    $"20)");
             }
 
             return whyNotLoad;
@@ -69,7 +69,7 @@ internal static class MobileCannonFireRules
         {
             RuleLog.Every("MobileCannonFireRules.WhyNotLight", RuleLog.StatusSeconds,
                 $"MobileCannonFireRules.WhyNotLight(loaded={RuleLog.Shown(loaded)}, lit={RuleLog.Shown(lit)}, " +
-                    $"torchInHand={RuleLog.Shown(torchInHand)})");
+                $"torchInHand={RuleLog.Shown(torchInHand)})");
         }
 
         if (!loaded)
@@ -115,7 +115,7 @@ internal static class MobileCannonFireRules
         {
             RuleLog.Every("MobileCannonFireRules.Range", RuleLog.StatusSeconds,
                 $"MobileCannonFireRules.Range(speed={RuleLog.Shown(speed)}, " +
-                    $"pitchDegrees={RuleLog.Shown(pitchDegrees)}, gravity={RuleLog.Shown(gravity)})");
+                $"pitchDegrees={RuleLog.Shown(pitchDegrees)}, gravity={RuleLog.Shown(gravity)})");
         }
 
         if (gravity <= 0f || speed <= 0f)
@@ -124,8 +124,8 @@ internal static class MobileCannonFireRules
             {
                 RuleLog.Every("MobileCannonFireRules.Range:3", RuleLog.StatusSeconds,
                     $"MobileCannonFireRules.Range: returns 0f because gravity <= 0f || speed <= 0f - " +
-                        $"speed={RuleLog.Shown(speed)}, pitchDegrees={RuleLog.Shown(pitchDegrees)}, " +
-                        $"gravity={RuleLog.Shown(gravity)}");
+                    $"speed={RuleLog.Shown(speed)}, pitchDegrees={RuleLog.Shown(pitchDegrees)}, " +
+                    $"gravity={RuleLog.Shown(gravity)}");
             }
 
             return 0f;
