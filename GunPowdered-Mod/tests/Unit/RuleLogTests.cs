@@ -11,12 +11,16 @@ public class RuleLogTests
 {
     private readonly List<string> _written = new();
     private bool _debug;
+    private Func<bool> _oldDebugOn;
+    private Action<string> _oldSink;
 
     [SetUp]
     public void Connect()
     {
         _written.Clear();
         _debug = true;
+        _oldSink = RuleLog.Sink;
+        _oldDebugOn = RuleLog.DebugOn;
         RuleLog.Sink = _written.Add;
         RuleLog.DebugOn = () => _debug;
     }
@@ -24,8 +28,8 @@ public class RuleLogTests
     [TearDown]
     public void Disconnect()
     {
-        RuleLog.Sink = null;
-        RuleLog.DebugOn = null;
+        RuleLog.Sink = _oldSink;
+        RuleLog.DebugOn = _oldDebugOn;
     }
 
     [Test]
