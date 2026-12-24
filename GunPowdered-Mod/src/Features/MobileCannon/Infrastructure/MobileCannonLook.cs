@@ -66,7 +66,14 @@ internal static class MobileCannonLook
 
     private static bool IsNearerHit(RaycastHit hit, Vagon cart, float best)
     {
-        return hit.collider != null && hit.collider.GetComponentInParent<Vagon>() == cart && hit.distance < best;
+        bool nearer = hit.collider != null && hit.collider.GetComponentInParent<Vagon>() == cart && hit.distance < best;
+        if (RuleLog.Take("MobileCannonLook.IsNearerHit", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonLook.IsNearerHit", RuleLog.StatusSeconds,
+                $"MobileCannonLook.IsNearerHit: returns {RuleLog.Shown(nearer)}");
+        }
+
+        return nearer;
     }
 
     /// <summary>Whether the local player looks at the handle of <paramref name="cart" />.</summary>

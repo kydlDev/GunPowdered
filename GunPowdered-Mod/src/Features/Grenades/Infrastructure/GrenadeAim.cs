@@ -394,7 +394,14 @@ internal static class GrenadeAim
 
     private static bool IsLivingLocal(Player player)
     {
-        return player != null && player == Player.m_localPlayer && !player.IsDead();
+        bool living = player != null && player == Player.m_localPlayer && !player.IsDead();
+        if (RuleLog.Take("GrenadeAim.IsLivingLocal", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("GrenadeAim.IsLivingLocal", RuleLog.StatusSeconds,
+                $"GrenadeAim.IsLivingLocal: returns {RuleLog.Shown(living)}");
+        }
+
+        return living;
     }
 
     // the landing spot dropped onto the ground below it, so the solver aims at the floor and not at the air

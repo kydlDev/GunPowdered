@@ -188,7 +188,7 @@ public static partial class GunPowderedApi
     ///     The Iron Musket (D-095, D-097): its magazine and its stats. The members here need no running game; reading
     ///     or setting the load of a musket item and the shot event are in the game-side part of this class.
     /// </summary>
-    public static class Musket
+    public static partial class Musket
     {
         /// <summary>The most cartridges a musket holds; a reload never goes above it.</summary>
         internal const int Capacity = MusketRules.Capacity;

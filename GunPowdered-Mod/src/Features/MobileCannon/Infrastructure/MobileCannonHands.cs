@@ -62,7 +62,14 @@ internal static class MobileCannonHands
 
     private static bool CanHold(Animator animator, Transform gripA, Transform gripB)
     {
-        return animator != null && animator.isHuman && gripA != null && gripB != null;
+        bool canHold = animator != null && animator.isHuman && gripA != null && gripB != null;
+        if (RuleLog.Take("MobileCannonHands.CanHold", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MobileCannonHands.CanHold", RuleLog.StatusSeconds,
+                $"MobileCannonHands.CanHold: returns {RuleLog.Shown(canHold)}");
+        }
+
+        return canHold;
     }
 
     private static bool Arm(Animator a, bool right, Vector3 grip, Vector3 forward, Transform body)

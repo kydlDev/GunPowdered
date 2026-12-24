@@ -93,7 +93,14 @@ internal static class MusketAmmoHud
 
     private static bool AnyWindowOpen()
     {
-        return InventoryGui.IsVisible() || Menu.IsVisible();
+        bool open = InventoryGui.IsVisible() || Menu.IsVisible();
+        if (RuleLog.Take("MusketAmmoHud.AnyWindowOpen", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MusketAmmoHud.AnyWindowOpen", RuleLog.StatusSeconds,
+                $"MusketAmmoHud.AnyWindowOpen: returns {RuleLog.Shown(open)}");
+        }
+
+        return open;
     }
 
     private static bool Make()

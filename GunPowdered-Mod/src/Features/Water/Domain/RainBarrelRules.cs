@@ -88,7 +88,14 @@ internal static class RainBarrelRules
 
     private static bool AreUsable(float current, float capacity, float ratePerMinute, float elapsedSeconds)
     {
-        return IsUsable(current) && IsUsable(capacity) && IsUsable(ratePerMinute) && IsUsable(elapsedSeconds);
+        bool usable = IsUsable(current) && IsUsable(capacity) && IsUsable(ratePerMinute) && IsUsable(elapsedSeconds);
+        if (RuleLog.Take("RainBarrelRules.AreUsable", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("RainBarrelRules.AreUsable", RuleLog.StatusSeconds,
+                $"RainBarrelRules.AreUsable: returns {RuleLog.Shown(usable)}");
+        }
+
+        return usable;
     }
 
     private static string WhyDry(bool isRaining, bool isCovered)

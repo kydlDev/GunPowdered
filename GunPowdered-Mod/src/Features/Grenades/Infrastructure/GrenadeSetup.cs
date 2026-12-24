@@ -290,8 +290,15 @@ internal static class GrenadeSetup
 
     private static bool IsApplied(Attack attack, float speed, Aoe blast)
     {
-        return Mathf.Approximately(attack.m_projectileVel, speed) &&
+        bool applied = Mathf.Approximately(attack.m_projectileVel, speed) &&
                Mathf.Approximately(blast.m_radius, ModSettings.GrenadeRadius.Value) && blast.m_hitProps;
+        if (RuleLog.Take("GrenadeSetup.IsApplied", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("GrenadeSetup.IsApplied", RuleLog.StatusSeconds,
+                $"GrenadeSetup.IsApplied: returns {RuleLog.Shown(applied)}");
+        }
+
+        return applied;
     }
 
     private static GameObject CloneFirst(string id, string[] bases)

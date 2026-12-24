@@ -237,7 +237,14 @@ internal sealed partial class MusketRig
 
     private Transform ChestBone()
     {
-        return _animator.GetBoneTransform(HumanBodyBones.UpperChest) ??
+        Transform chest = _animator.GetBoneTransform(HumanBodyBones.UpperChest) ??
                _animator.GetBoneTransform(HumanBodyBones.Chest);
+        if (RuleLog.Take("MusketRig.ChestBone", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("MusketRig.ChestBone", RuleLog.StatusSeconds,
+                $"MusketRig.ChestBone: returns {RuleLog.Shown(chest)}");
+        }
+
+        return chest;
     }
 }
