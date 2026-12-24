@@ -47,7 +47,7 @@ internal static class MusketInput
                 _aim = new KyKeyHint
                 {
                     Key = ModSettings.MusketAimKey,
-                    Hint = MusketRules.HintAim,
+                    Hint = Loc.Token(MusketRules.HintAim),
                     GamepadButton = PadHintButton(ModSettings.MusketAimPad)
                 };
             }
@@ -95,7 +95,7 @@ internal static class MusketInput
                 _reload = new KyKeyHint
                 {
                     Key = ModSettings.MusketReloadKey,
-                    Hint = MusketRules.HintReload,
+                    Hint = Loc.Token(MusketRules.HintReload),
                     GamepadButton = PadHintButton(ModSettings.MusketReloadPad)
                 };
             }

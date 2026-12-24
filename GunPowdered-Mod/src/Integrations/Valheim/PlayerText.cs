@@ -47,7 +47,8 @@ internal static class PlayerText
         Match hint = KeyHint.Match(line);
         string key = hint.Success ? hint.Groups[1].Value : "", english = hint.Success ? hint.Groups[2].Value : line;
         TextHit hit = Table.Find(english);
-        string shown = key + (hit != null ? Loc.T(hit.Key, hit.Values) : english);
+        // a value can be a sentence of the table itself: "Cannot start yet: Needs 2 more Water"
+        string shown = key + (hit != null ? Loc.T(hit.Key, hit.Values.Select(Line).ToArray()) : english);
         ModLog.Verbose($"PlayerText.Line: '{line}', returns '{shown}'");
         return shown;
     }

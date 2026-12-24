@@ -191,7 +191,7 @@ internal static class AsksvinHarnessHoverPatch
         AsksvinHarness h = __instance != null ? __instance.GetComponent<AsksvinHarness>() : null;
         if (h != null && h.Harnessed && !string.IsNullOrEmpty(__result))
         {
-            __result += "\nWears a cannon harness";
+            __result += PlayerText.Shown("\nWears a cannon harness");
         }
     }
 }

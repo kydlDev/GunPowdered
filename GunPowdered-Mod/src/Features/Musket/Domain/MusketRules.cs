@@ -20,7 +20,9 @@ internal static class MusketRules
     internal const int Capacity = 5;
 
     /// <summary>The key hints while the musket is in hand.</summary>
-    internal const string HintFire = "Fire", HintReload = "Reload", HintBlock = "Block";
+    internal const string HintFire = "gunpowdered_hint_fire",
+        HintReload = "gunpowdered_hint_reload",
+        HintBlock = "gunpowdered_hint_block";
 
     internal const string Full = "The Iron Musket is fully loaded",
         NoCartridges = "You need Cartridges",
@@ -31,7 +33,7 @@ internal static class MusketRules
     ///     up.
     /// </summary>
     internal const string
-        HintAim = "Both hands",
+        HintAim = "gunpowdered_hint_aim",
         NotAimed = "Raise the Iron Musket first"; // D-182: the key only brings the musket into both hands
 
     /// <summary>D-155: why a reload is refused or stopped while moving (running is allowed).</summary>

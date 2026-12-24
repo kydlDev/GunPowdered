@@ -98,10 +98,12 @@ internal static class MusketSetup
         }
 
         _hints = KyKeyHints.Add(GunPowderedPrefabs.Musket,
-            new KyKeyHint { Button = "Attack", Hint = MusketRules.HintFire },
-            MusketInput.AimHint ?? new KyKeyHint { Button = "SecondaryAttack", Hint = MusketRules.HintAim }, // D-155
-            MusketInput.ReloadHint ?? new KyKeyHint { Button = "SecondaryAttack", Hint = MusketRules.HintReload },
-            new KyKeyHint { Button = "Block", Hint = MusketRules.HintBlock });
+            new KyKeyHint { Button = "Attack", Hint = Loc.Token(MusketRules.HintFire) },
+            MusketInput.AimHint ?? // D-155
+            new KyKeyHint { Button = "SecondaryAttack", Hint = Loc.Token(MusketRules.HintAim) },
+            MusketInput.ReloadHint ??
+            new KyKeyHint { Button = "SecondaryAttack", Hint = Loc.Token(MusketRules.HintReload) },
+            new KyKeyHint { Button = "Block", Hint = Loc.Token(MusketRules.HintBlock) });
         ModLog.Verbose("MusketSetup: key hints " + _hints);
     }
 

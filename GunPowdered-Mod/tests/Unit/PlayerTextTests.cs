@@ -42,6 +42,19 @@ public class PlayerTextTests
         Assert.That(Table.Find(sentence), Is.Not.Null, "not in UiText.En: nobody could translate it");
     }
 
+    [TestCase("Wears a cannon harness", "name_wearing_harness")]
+    [TestCase("Upgrades 1/5: up to 20 Bat Guano + 20 Water + 8 Wood -> 10 Saltpeter, 25 min", "name_upgrades")]
+    [TestCase("Leaching 5 Saltpeter (3 min left)", "name_time_left")]
+    [TestCase("Cannot start yet: Needs 5 more Bat Guano, 5 more Water and 2 more Wood", "name_cannot_start")]
+    [TestCase("Starting", "name_starting")]
+    [TestCase("Needs 5 more Bat Guano, 5 more Water and 2 more Wood", "msg_needs_three")]
+    [TestCase("Needs 5 more Water and 2 more Wood", "msg_needs_two")]
+    [TestCase("Needs 2 more Wood", "msg_needs_one")]
+    public void StationAndHarnessTexts_AreInTheTextTable(string sentence, string key)
+    {
+        Assert.That(Table.Find(sentence)?.Key, Is.EqualTo("gunpowdered_" + key));
+    }
+
     [Test]
     public void SentencesWithValues_GiveTheValuesBack()
     {
