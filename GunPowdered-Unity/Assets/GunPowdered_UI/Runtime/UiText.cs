@@ -105,7 +105,19 @@ internal static class UiText
         { "gunpowdered_name_cannon_fuse_burning", "{0} (fuse burning!)" },
         { "gunpowdered_name_cannon_loaded", "{0} (loaded)" },
         { "gunpowdered_name_mouse_wheel", "Mouse wheel" },
-        { "gunpowdered_name_holds", "Holds {0}" }
+        { "gunpowdered_name_holds", "Holds {0}" },
+        { "gunpowdered_name_wearing_harness", "Wears a cannon harness" },
+        { "gunpowdered_name_upgrades", "Upgrades {0}/{1}: up to {2} -> {3}, {4} min" },
+        { "gunpowdered_name_time_left", "{0} ({1} min left)" },
+        { "gunpowdered_name_cannot_start", "Cannot start yet: {0}" },
+        { "gunpowdered_name_starting", "Starting" },
+        { "gunpowdered_msg_needs_three", "Needs {0} more {1}, {2} more {3} and {4} more {5}" },
+        { "gunpowdered_msg_needs_two", "Needs {0} more {1} and {2} more {3}" },
+        { "gunpowdered_msg_needs_one", "Needs {0} more {1}" },
+        { "gunpowdered_hint_fire", "Fire" },
+        { "gunpowdered_hint_reload", "Reload" },
+        { "gunpowdered_hint_block", "Block" },
+        { "gunpowdered_hint_aim", "Both hands" }
     };
 
 
