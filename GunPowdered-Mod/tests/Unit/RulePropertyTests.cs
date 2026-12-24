@@ -41,6 +41,11 @@ public class RulePropertyTests
         return new[] { a.First, a.Second, a.Third };
     }
 
+    private static bool Between(int value, int least, int most)
+    {
+        return value >= least && value <= most;
+    }
+
     [Test]
     public void Take_NeverMoreThanThePlayerHas_OrThanFits()
     {
@@ -56,8 +61,9 @@ public class RulePropertyTests
             BatchAmounts perUse = BatchStationRules.FillPerUse(Spec, f.Unit, f.Step);
             int[] take = List(BatchStationRules.Take(f.Have, full, perUse, f.Player));
             int[] have = List(f.Have), most = List(full), use = List(perUse), player = List(f.Player);
-            return Enumerable.Range(0, 3).All(i => take[i] >= 0 && take[i] <= player[i] && take[i] <= use[i] &&
-                                                   (take[i] == 0 || have[i] + take[i] <= most[i]));
+            bool given = Enumerable.Range(0, 3).All(i => Between(take[i], 0, Math.Min(player[i], use[i])));
+            bool fits = Enumerable.Range(0, 3).All(i => take[i] == 0 || have[i] + take[i] <= most[i]);
+            return given && fits;
         }));
     }
 
@@ -98,8 +104,9 @@ public class RulePropertyTests
             {
                 int used = MusketRules.CartridgesToLoad(loaded, carried);
                 int after = MusketRules.AfterReload(loaded, carried);
-                return used >= 0 && used <= Math.Max(0, carried) && after >= 0 && after <= MusketRules.Capacity &&
-                       MusketRules.WhyNotReload(loaded, carried) == null == used > 0;
+                bool mayReload = MusketRules.WhyNotReload(loaded, carried) == null;
+                bool inside = Between(used, 0, Math.Max(0, carried)) && Between(after, 0, MusketRules.Capacity);
+                return inside && mayReload == used > 0;
             }));
     }
 
