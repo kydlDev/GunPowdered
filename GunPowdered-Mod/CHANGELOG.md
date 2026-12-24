@@ -2,13 +2,17 @@
 
 ## 1.0.3
 
+### New
+- **Your own recipes:** station, station level, amount and ingredients of every item and piece are settings. Only the server's admin can change them; the other players get the server's values.
+- **Play it in your language:** every text, the settings page included, can be translated. Copy `config/GunPowdered/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side of each line.
+
 ### Changed
-- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
-- Needs KydlCore 1.3.0 or newer. KydlCore writes `config/GunPowdered/translation/English.json` when the game starts; copy it to `German.json`, `French.json` and so on to translate the mod.
-- The settings page (F6) shows every section name, setting name, description and the tab title in your language too.
-- The recipe of every item and piece of the mod (station, station level, amount and ingredients) is a setting in the config file and in the F6 menu. Only the server's admin can change it; the other players get the server's values.
+- Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
 - The leftover Example tab is gone from the F6 menu.
-- Internal clean-up: no code-analysis suppressions are left.
+- README: shorter, with fewer pictures.
+
+### Testing
+- Checks of this build are still running
 
 ## 1.0.2
 
