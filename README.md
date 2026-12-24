@@ -45,6 +45,8 @@ Press **F6** and pick GunPowdered, or edit `BepInEx/config/com.kydldev.GunPowder
 | Recipes | | Station, station level, amount and ingredients of every item and piece (admin only) |
 | DebugLog / Enable | false | Detailed log lines for bug reports |
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Multiplayer
 Every player and the server need the mod and KydlCore, in exactly the same version.
 
