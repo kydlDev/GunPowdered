@@ -102,3 +102,6 @@ CLAUDE.md
 
 # the user's exported damage sheets (user 2026-11-21: not tracked)
 GunPowdered weapon damage*
+
+# The game's own UI pictures: only the F6 preview in the Unity editor reads them. Not ours, so they stay local.
+**/Preview/GameAssets/UIAtlas*.png*
